@@ -45,9 +45,9 @@ export default function ActivityPage() {
     setApprovedBookings(prev => [...prev, { ...bookingToApprove, status: 'Approved' }]);
   };
 
-  const handleGo = (bookingToGo: Booking) => {
-    setApprovedBookings(prev => prev.filter(b => b.id !== bookingToGo.id));
-    setOngoingBookings(prev => [...prev, { ...bookingToGo, status: 'Ongoing' }]);
+  const handleStart = (bookingToStart: Booking) => {
+    setApprovedBookings(prev => prev.filter(b => b.id !== bookingToStart.id));
+    setOngoingBookings(prev => [...prev, { ...bookingToStart, status: 'Ongoing' }]);
   };
 
   const handleFinish = (bookingToFinish: Booking) => {
@@ -77,7 +77,7 @@ export default function ActivityPage() {
                   <BookingList bookings={requestingBookings} showCancel showApprove onApprove={handleApprove} />
               </TabsContent>
               <TabsContent value="approved">
-                  <BookingList bookings={approvedBookings} showGo onGo={handleGo} />
+                  <BookingList bookings={approvedBookings} showStart onStart={handleStart} />
               </TabsContent>
               <TabsContent value="ongoing">
                   <BookingList bookings={ongoingBookings} showFinish onFinish={handleFinish} />
@@ -96,10 +96,10 @@ type BookingListProps = {
   bookings: Booking[];
   showCancel?: boolean;
   showApprove?: boolean;
-  showGo?: boolean;
+  showStart?: boolean;
   showFinish?: boolean;
   onApprove?: (booking: Booking) => void;
-  onGo?: (booking: Booking) => void;
+  onStart?: (booking: Booking) => void;
   onFinish?: (booking: Booking) => void;
 };
 
@@ -125,15 +125,15 @@ type BookingCardProps = {
   booking: Booking;
   showCancel?: boolean;
   showApprove?: boolean;
-  showGo?: boolean;
+  showStart?: boolean;
   showFinish?: boolean;
   onApprove?: (booking: Booking) => void;
-  onGo?: (booking: Booking) => void;
+  onStart?: (booking: Booking) => void;
   onFinish?: (booking: Booking) => void;
 };
 
 
-function BookingCard({ booking, showCancel = false, showApprove = false, showGo = false, showFinish = false, onApprove, onGo, onFinish }: BookingCardProps) {
+function BookingCard({ booking, showCancel = false, showApprove = false, showStart = false, showFinish = false, onApprove, onStart, onFinish }: BookingCardProps) {
   const getBadgeVariant = (status: Booking['status']) => {
       switch (status) {
           case 'Completed':
@@ -173,8 +173,8 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showGo 
             {showCancel && booking.status === 'Requesting' && (
                 <Button variant="destructive" size="sm">Cancel</Button>
             )}
-            {showGo && booking.status === 'Approved' && onGo && (
-                <Button variant="default" size="sm" onClick={() => onGo(booking)}>Go</Button>
+            {showStart && booking.status === 'Approved' && onStart && (
+                <Button variant="default" size="sm" onClick={() => onStart(booking)}>Start</Button>
             )}
             {showFinish && booking.status === 'Ongoing' && onFinish && (
                 <Button variant="secondary" size="sm" onClick={() => onFinish(booking)}>Finish</Button>
