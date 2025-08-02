@@ -21,6 +21,8 @@ export type Booking = {
   status: 'Ongoing' | 'Completed' | 'Requesting' | 'Approved' | 'Cancelled';
   imageUrl: string;
   dataAiHint: string;
+  driver: string;
+  purpose: string;
 };
 
 export type Notification = {

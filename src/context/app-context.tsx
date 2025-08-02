@@ -3,7 +3,7 @@
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import type { Vehicle, Booking, Driver } from '@/lib/types';
-import { getVehicles, updateVehicle, getDrivers } from '@/lib/firestore';
+import { getVehicles, updateVehicle, getDrivers, getBookings, addBooking as addBookingFs, updateBooking } from '@/lib/firestore';
 import { deleteField } from 'firebase/firestore';
 
 interface AppContextType {
@@ -17,7 +17,7 @@ interface AppContextType {
         ongoing: Booking[];
         completed: Booking[];
     };
-    addBooking: (booking: Booking) => void;
+    addBooking: (booking: Omit<Booking, 'id' | 'status'>) => void;
     approveBooking: (booking: Booking) => void;
     startBooking: (booking: Booking) => void;
     finishBooking: (booking: Booking) => void;
@@ -37,26 +37,30 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const [completedBookings, setCompletedBookings] = useState<Booking[]>([]);
 
     useEffect(() => {
-        const fetchVehiclesAndDrivers = async () => {
+        const fetchData = async () => {
             setLoadingVehicles(true);
             setLoadingDrivers(true);
-            const vehiclesFromDb = await getVehicles();
-            const driversFromDb = await getDrivers();
+            const [vehiclesFromDb, driversFromDb, bookingsFromDb] = await Promise.all([
+                getVehicles(),
+                getDrivers(),
+                getBookings()
+            ]);
+            
             setDrivers(driversFromDb);
             setLoadingDrivers(false);
 
-            const allBookings = [...requestingBookings, ...approvedBookings, ...ongoingBookings];
+            setRequestingBookings(bookingsFromDb.filter(b => b.status === 'Requesting'));
+            setApprovedBookings(bookingsFromDb.filter(b => b.status === 'Approved'));
+            setOngoingBookings(bookingsFromDb.filter(b => b.status === 'Ongoing'));
+            setCompletedBookings(bookingsFromDb.filter(b => b.status === 'Completed'));
+
+            const allBookings = bookingsFromDb.filter(b => b.status !== 'Completed' && b.status !== 'Cancelled');
             const bookedVehicleIds = new Set(allBookings.map(b => b.vehicleId));
 
             const updatedVehicles = vehiclesFromDb.map(v => {
                  if (bookedVehicleIds.has(v.id)) {
                     const booking = allBookings.find(b => b.vehicleId === v.id);
                     return { ...v, status: 'Booked' as const, bookedBy: booking?.user };
-                }
-                // Check if it was booked before and now it's not
-                const completedBooking = completedBookings.find(b => b.vehicleId === v.id);
-                if(v.status === 'Booked' && !bookedVehicleIds.has(v.id) && completedBooking) {
-                    return { ...v, status: 'Available' as const, bookedBy: undefined };
                 }
                 return v;
             });
@@ -65,12 +69,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             setLoadingVehicles(false);
         };
 
-        fetchVehiclesAndDrivers();
-    }, [requestingBookings, approvedBookings, ongoingBookings, completedBookings]);
+        fetchData();
+    }, []);
 
 
     const updateVehicleStatus = async (vehicleId: string, status: Vehicle['status'], bookedBy?: string) => {
-        const localUpdate = { ...vehicles.find(v => v.id === vehicleId), status, bookedBy };
         setVehicles(prev => prev.map(v => v.id === vehicleId ? { ...v, status, bookedBy } : v));
 
         const firestoreUpdate: Partial<Vehicle> & { bookedBy?: any } = { status };
@@ -82,25 +85,35 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         await updateVehicle(vehicleId, firestoreUpdate);
     };
 
-    const addBooking = (booking: Booking) => {
-        setRequestingBookings(prev => [...prev, booking]);
+    const addBooking = async (booking: Omit<Booking, 'id'| 'status'>) => {
+        const newBookingData = { ...booking, status: 'Requesting' as const };
+        const newBookingId = await addBookingFs(newBookingData);
+        const newBooking = { ...newBookingData, id: newBookingId };
+
+        setRequestingBookings(prev => [...prev, newBooking]);
         updateVehicleStatus(booking.vehicleId, 'Booked', booking.user);
     };
 
-    const approveBooking = (bookingToApprove: Booking) => {
+    const approveBooking = async (bookingToApprove: Booking) => {
         setRequestingBookings(prev => prev.filter(b => b.id !== bookingToApprove.id));
-        setApprovedBookings(prev => [...prev, { ...bookingToApprove, status: 'Approved' }]);
+        const updatedBooking = { ...bookingToApprove, status: 'Approved' as const };
+        setApprovedBookings(prev => [...prev, updatedBooking]);
+        await updateBooking(bookingToApprove.id, { status: 'Approved' });
     };
 
-    const startBooking = (bookingToStart: Booking) => {
+    const startBooking = async (bookingToStart: Booking) => {
         setApprovedBookings(prev => prev.filter(b => b.id !== bookingToStart.id));
-        setOngoingBookings(prev => [...prev, { ...bookingToStart, status: 'Ongoing' }]);
+        const updatedBooking = { ...bookingToStart, status: 'Ongoing' as const };
+        setOngoingBookings(prev => [...prev, updatedBooking]);
+        await updateBooking(bookingToStart.id, { status: 'Ongoing' });
     };
 
-    const finishBooking = (bookingToFinish: Booking) => {
+    const finishBooking = async (bookingToFinish: Booking) => {
         setOngoingBookings(prev => prev.filter(b => b.id !== bookingToFinish.id));
-        setCompletedBookings(prev => [...prev, { ...bookingToFinish, status: 'Completed' }]);
-        updateVehicleStatus(bookingToFinish.vehicleId, 'Available', undefined);
+        const updatedBooking = { ...bookingToFinish, status: 'Completed' as const };
+        setCompletedBookings(prev => [...prev, updatedBooking]);
+        await updateVehicleStatus(bookingToFinish.vehicleId, 'Available');
+        await updateBooking(bookingToFinish.id, { status: 'Completed' });
     };
 
     const value = {

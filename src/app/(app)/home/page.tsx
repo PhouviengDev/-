@@ -19,20 +19,19 @@ export default function HomePage() {
     setIsBookingFormOpen(true);
   };
   
-  const handleBookingCreated = (booking: Omit<Booking, 'id' | 'user' | 'status' | 'imageUrl' | 'dataAiHint'> & { vehicle: Vehicle }) => {
-    const newBooking: Booking = {
-        id: `B${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`,
+  const handleBookingCreated = (booking: Omit<Booking, 'id' | 'status'> & { vehicle: Vehicle }) => {
+    addBooking({
         vehicle: booking.vehicle.name,
         vehicleId: booking.vehicle.id,
         user: 'New User', // Replace with actual user
         startDate: booking.startDate,
         endDate: booking.endDate,
         goingTime: booking.goingTime,
-        status: 'Requesting',
         imageUrl: booking.vehicle.imageUrl,
         dataAiHint: booking.vehicle.dataAiHint,
-    }
-    addBooking(newBooking);
+        driver: booking.driver,
+        purpose: booking.purpose,
+    });
   };
 
   return (

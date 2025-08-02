@@ -63,7 +63,7 @@ type BookingFormProps = {
   vehicle: Vehicle
   isOpen: boolean
   onOpenChange: (open: boolean) => void
-  onBookingCreated: (booking: Omit<Booking, 'id' | 'user' | 'status' | 'imageUrl' | 'dataAiHint' | 'vehicleId'> & { vehicle: Vehicle }) => void;
+  onBookingCreated: (booking: Omit<Booking, 'id' | 'status' | 'imageUrl' | 'dataAiHint' | 'vehicleId' | 'user' | 'vehicle'> & { vehicle: Vehicle }) => void;
 }
 
 export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated }: BookingFormProps) {
@@ -87,6 +87,8 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated }:
         startDate: format(data.dateRange.from, "yyyy-MM-dd"),
         endDate: format(data.dateRange.to, "yyyy-MM-dd"),
         goingTime: data.goingTime,
+        purpose: data.purpose,
+        driver: data.driver,
     });
     toast({
       title: "Booking Requested",

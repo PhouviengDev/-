@@ -1,10 +1,11 @@
 
 import { db } from './firebase';
-import { collection, addDoc, getDocs, doc, setDoc } from 'firebase/firestore';
-import type { Vehicle, Driver } from './types';
+import { collection, addDoc, getDocs, doc, setDoc, updateDoc } from 'firebase/firestore';
+import type { Vehicle, Driver, Booking } from './types';
 
 const VEHICLES_COLLECTION = 'vehicles';
 const DRIVERS_COLLECTION = 'drivers';
+const BOOKINGS_COLLECTION = 'bookings';
 
 // Add a new vehicle to Firestore
 export const addVehicle = async (vehicleData: Omit<Vehicle, 'id'>): Promise<string> => {
@@ -68,3 +69,40 @@ export const getDrivers = async (): Promise<Driver[]> => {
         return [];
     }
 };
+
+// Add a new booking to Firestore
+export const addBooking = async (bookingData: Omit<Booking, 'id'>): Promise<string> => {
+    try {
+        const docRef = await addDoc(collection(db, BOOKINGS_COLLECTION), bookingData);
+        return docRef.id;
+    } catch (e) {
+        console.error("Error adding document: ", e);
+        throw new Error("Could not add booking");
+    }
+};
+
+// Get all bookings from Firestore
+export const getBookings = async (): Promise<Booking[]> => {
+    try {
+        const querySnapshot = await getDocs(collection(db, BOOKINGS_COLLECTION));
+        const bookings: Booking[] = [];
+        querySnapshot.forEach((doc) => {
+            bookings.push({ id: doc.id, ...doc.data() } as Booking);
+        });
+        return bookings;
+    } catch (e) {
+        console.error("Error getting documents: ", e);
+        return [];
+    }
+}
+
+// Update a booking in Firestore
+export const updateBooking = async (bookingId: string, bookingData: Partial<Booking>) => {
+    try {
+        const bookingRef = doc(db, BOOKINGS_COLLECTION, bookingId);
+        await updateDoc(bookingRef, bookingData);
+    } catch (e) {
+        console.error("Error updating document: ", e);
+        throw new Error("Could not update booking");
+    }
+}
