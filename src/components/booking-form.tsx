@@ -105,11 +105,11 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated }:
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg max-h-[90vh]">
+      <DialogContent className="sm:max-w-lg max-h-[90vh] flex flex-col">
         <DialogHeader>
           <DialogTitle>Book {vehicle.name}</DialogTitle>
         </DialogHeader>
-        <ScrollArea className="pr-6 -mr-6">
+        <div className="flex-1 overflow-y-auto pr-6 -mr-6">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormField
@@ -270,8 +270,8 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated }:
             />
           </form>
         </Form>
-        </ScrollArea>
-        <DialogFooter className="pt-4">
+        </div>
+        <DialogFooter className="pt-4 flex-shrink-0">
             <DialogClose asChild>
                 <Button type="button" variant="ghost">Cancel</Button>
             </DialogClose>
