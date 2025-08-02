@@ -4,6 +4,7 @@
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import type { Vehicle, Booking, Driver } from '@/lib/types';
 import { getVehicles, updateVehicle, getDrivers } from '@/lib/firestore';
+import { deleteField } from 'firebase/firestore';
 
 interface AppContextType {
     vehicles: Vehicle[];
@@ -69,8 +70,16 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
 
     const updateVehicleStatus = async (vehicleId: string, status: Vehicle['status'], bookedBy?: string) => {
+        const localUpdate = { ...vehicles.find(v => v.id === vehicleId), status, bookedBy };
         setVehicles(prev => prev.map(v => v.id === vehicleId ? { ...v, status, bookedBy } : v));
-        await updateVehicle(vehicleId, { status, bookedBy });
+
+        const firestoreUpdate: Partial<Vehicle> & { bookedBy?: any } = { status };
+        if (bookedBy) {
+            firestoreUpdate.bookedBy = bookedBy;
+        } else {
+            firestoreUpdate.bookedBy = deleteField();
+        }
+        await updateVehicle(vehicleId, firestoreUpdate);
     };
 
     const addBooking = (booking: Booking) => {
