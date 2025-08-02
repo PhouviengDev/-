@@ -1,19 +1,11 @@
 
 "use client"
 
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import type { Vehicle, Booking } from '@/lib/types';
+import { getVehicles, updateVehicle } from '@/lib/firestore';
 
 // Initial Data
-const initialVehicles: Vehicle[] = [
-    { id: "1", name: "Toyota Camry", type: "Sedan", seats: 5, imageUrl: "https://placehold.co/600x400.png", dataAiHint: "sedan car", licensePlate: "ABC-123", status: "Available" },
-    { id: "2", name: "Honda CR-V", type: "SUV", seats: 5, imageUrl: "https://placehold.co/600x400.png", dataAiHint: "suv car", licensePlate: "DEF-456", status: "Available" },
-    { id: "3", name: "Ford Focus", type: "Hatchback", seats: 5, imageUrl: "https://placehold.co/600x400.png", dataAiHint: "hatchback car", licensePlate: "GHI-789", status: "Available" },
-    { id: "4", name: "Chevrolet Malibu", type: "Sedan", seats: 5, imageUrl: "https://placehold.co/600x400.png", dataAiHint: "luxury sedan", licensePlate: "JKL-101", status: "Available" },
-    { id: "5", name: "Jeep Grand Cherokee", type: "SUV", seats: 5, imageUrl: "https://placehold.co/600x400.png", dataAiHint: "offroad jeep", licensePlate: "MNO-212", status: "Available" },
-    { id: "6", name: "Volkswagen Golf", type: "Hatchback", seats: 5, imageUrl: "https://placehold.co/600x400.png", dataAiHint: "compact car", licensePlate: "PQR-343", status: "Available" },
-];
-
 const initialRequestingBookings: Booking[] = [
     { id: 'B005', vehicleId: '6', vehicle: 'Volkswagen Golf', user: 'David', startDate: '2023-10-30', endDate: '2023-10-31', goingTime: '09:00', status: 'Requesting', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'compact car' },
     { id: 'B006', vehicleId: '4', vehicle: 'Chevrolet Malibu', user: 'Eve', startDate: '2023-11-01', endDate: '2023-11-01', goingTime: '14:00', status: 'Requesting', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'luxury sedan' },
@@ -33,8 +25,10 @@ const initialCompletedBookings: Booking[] = [
     { id: 'B004', vehicleId: '5', vehicle: 'Jeep Grand Cherokee', user: 'Alice', startDate: '2023-10-20', endDate: '2023-10-22', goingTime: '16:00', status: 'Completed', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'offroad jeep' },
 ];
 
+
 interface AppContextType {
     vehicles: Vehicle[];
+    loadingVehicles: boolean;
     bookings: {
         requesting: Booking[];
         approved: Booking[];
@@ -50,32 +44,46 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
-    const [vehicles, setVehicles] = useState<Vehicle[]>(() => {
-        // Set initial vehicle statuses based on bookings
-        const bookedVehicleIds = new Set([
-            ...initialRequestingBookings.map(b => b.vehicleId),
-            ...initialApprovedBookings.map(b => b.vehicleId),
-            ...initialOngoingBookings.map(b => b.vehicleId),
-        ]);
-
-        const allBookings = [...initialRequestingBookings, ...initialApprovedBookings, ...initialOngoingBookings];
-
-        return initialVehicles.map(v => {
-            if (bookedVehicleIds.has(v.id)) {
-                const booking = allBookings.find(b => b.vehicleId === v.id);
-                return { ...v, status: 'Booked', bookedBy: booking?.user };
-            }
-            return v;
-        });
-    });
+    const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+    const [loadingVehicles, setLoadingVehicles] = useState(true);
     
     const [requestingBookings, setRequestingBookings] = useState(initialRequestingBookings);
     const [approvedBookings, setApprovedBookings] = useState(initialApprovedBookings);
     const [ongoingBookings, setOngoingBookings] = useState(initialOngoingBookings);
     const [completedBookings, setCompletedBookings] = useState(initialCompletedBookings);
 
-    const updateVehicleStatus = (vehicleId: string, status: Vehicle['status'], bookedBy?: string) => {
+    useEffect(() => {
+        const fetchVehicles = async () => {
+            setLoadingVehicles(true);
+            const vehiclesFromDb = await getVehicles();
+
+            const allBookings = [...requestingBookings, ...approvedBookings, ...ongoingBookings];
+            const bookedVehicleIds = new Set(allBookings.map(b => b.vehicleId));
+
+            const updatedVehicles = vehiclesFromDb.map(v => {
+                 if (bookedVehicleIds.has(v.id)) {
+                    const booking = allBookings.find(b => b.vehicleId === v.id);
+                    return { ...v, status: 'Booked' as const, bookedBy: booking?.user };
+                }
+                // Check if it was booked before and now it's not
+                const completedBooking = completedBookings.find(b => b.vehicleId === v.id);
+                if(v.status === 'Booked' && !bookedVehicleIds.has(v.id) && completedBooking) {
+                    return { ...v, status: 'Available' as const, bookedBy: undefined };
+                }
+                return v;
+            });
+
+            setVehicles(updatedVehicles);
+            setLoadingVehicles(false);
+        };
+
+        fetchVehicles();
+    }, [requestingBookings, approvedBookings, ongoingBookings, completedBookings]);
+
+
+    const updateVehicleStatus = async (vehicleId: string, status: Vehicle['status'], bookedBy?: string) => {
         setVehicles(prev => prev.map(v => v.id === vehicleId ? { ...v, status, bookedBy } : v));
+        await updateVehicle(vehicleId, { status, bookedBy });
     };
 
     const addBooking = (booking: Booking) => {
@@ -101,6 +109,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
     const value = {
         vehicles,
+        loadingVehicles,
         bookings: {
             requesting: requestingBookings,
             approved: approvedBookings,

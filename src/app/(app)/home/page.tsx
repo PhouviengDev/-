@@ -6,9 +6,10 @@ import { VehicleCard } from "@/components/vehicle-card";
 import { BookingForm } from "@/components/booking-form";
 import type { Vehicle, Booking } from "@/lib/types";
 import { useAppContext } from "@/context/app-context";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function HomePage() {
-  const { vehicles, addBooking } = useAppContext();
+  const { vehicles, addBooking, loadingVehicles } = useAppContext();
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
   const [isBookingFormOpen, setIsBookingFormOpen] = useState(false);
 
@@ -43,9 +44,20 @@ export default function HomePage() {
         </p>
       </div>
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-        {vehicles.map((vehicle) => (
-          <VehicleCard key={vehicle.id} vehicle={vehicle} onBookNow={handleBookNow} />
-        ))}
+        {loadingVehicles ? (
+            Array.from({ length: 8 }).map((_, i) => (
+                <div key={i} className="space-y-2">
+                    <Skeleton className="h-48 w-full rounded-lg" />
+                    <Skeleton className="h-4 w-3/4" />
+                    <Skeleton className="h-4 w-1/2" />
+                    <Skeleton className="h-9 w-full rounded-md" />
+                </div>
+            ))
+        ) : (
+            vehicles.map((vehicle) => (
+              <VehicleCard key={vehicle.id} vehicle={vehicle} onBookNow={handleBookNow} />
+            ))
+        )}
       </div>
        {selectedVehicle && (
         <BookingForm

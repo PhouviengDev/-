@@ -26,6 +26,7 @@ import { toast } from "@/hooks/use-toast"
 import type { Vehicle } from "@/lib/types"
 import { Input } from "./ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select"
+import { addVehicle } from "@/lib/firestore"
 
 const addVehicleFormSchema = z.object({
   name: z.string().min(1, "Model is required."),
@@ -41,7 +42,7 @@ type AddVehicleFormValues = z.infer<typeof addVehicleFormSchema>
 type AddVehicleFormProps = {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
-  onVehicleAdded: (vehicle: Omit<Vehicle, 'dataAiHint'>) => void
+  onVehicleAdded: (vehicle: Vehicle) => void
 }
 
 export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded }: AddVehicleFormProps) {
@@ -50,25 +51,34 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded }: AddVehi
     defaultValues: {
       name: "",
       licensePlate: "",
-      imageUrl: "",
+      imageUrl: "https://placehold.co/600x400.png",
       seats: 5,
       type: "Sedan",
       status: "Available",
     }
   })
 
-  function onSubmit(data: AddVehicleFormValues) {
-    const newVehicle = {
-        id: `V${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`,
-        ...data
+  async function onSubmit(data: AddVehicleFormValues) {
+    try {
+        const newVehicleData = {
+            ...data,
+            dataAiHint: `${data.type.toLowerCase()} car`,
+        }
+        const newVehicleId = await addVehicle(newVehicleData);
+        onVehicleAdded({ id: newVehicleId, ...newVehicleData });
+        toast({
+            title: "Vehicle Added",
+            description: `${data.name} has been added to the fleet.`,
+        });
+        onOpenChange(false);
+        form.reset();
+    } catch (error) {
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Failed to add the vehicle. Please try again.",
+        });
     }
-    onVehicleAdded(newVehicle);
-    toast({
-      title: "Vehicle Added",
-      description: `${data.name} has been added to the fleet.`,
-    })
-    onOpenChange(false)
-    form.reset()
   }
 
   return (
