@@ -64,28 +64,30 @@ export default function ActivityPage() {
           Track your ongoing and completed bookings.
         </p>
       </div>
-      <Tabs defaultValue="requesting" className="w-full">
-        <TabsList className="flex flex-wrap h-auto">
-          <TabsTrigger value="requesting">Requesting</TabsTrigger>
-          <TabsTrigger value="approved">Approved</TabsTrigger>
-          <TabsTrigger value="ongoing">Ongoing</TabsTrigger>
-          <TabsTrigger value="completed">History</TabsTrigger>
-        </TabsList>
-        <div className="pt-8">
-            <TabsContent value="requesting">
-                <BookingList bookings={requestingBookings} showCancel showApprove onApprove={handleApprove} />
-            </TabsContent>
-            <TabsContent value="approved">
-                <BookingList bookings={approvedBookings} showGo onGo={handleGo} />
-            </TabsContent>
-            <TabsContent value="ongoing">
-                <BookingList bookings={ongoingBookings} showFinish onFinish={handleFinish} />
-            </TabsContent>
-            <TabsContent value="completed">
-               <BookingList bookings={completedBookings} />
-            </TabsContent>
-        </div>
-      </Tabs>
+      <div className="space-y-4">
+        <Tabs defaultValue="requesting" className="w-full">
+            <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
+            <TabsTrigger value="requesting">Requesting</TabsTrigger>
+            <TabsTrigger value="approved">Approved</TabsTrigger>
+            <TabsTrigger value="ongoing">Ongoing</TabsTrigger>
+            <TabsTrigger value="completed">History</TabsTrigger>
+          </TabsList>
+          <div className="pt-8">
+              <TabsContent value="requesting">
+                  <BookingList bookings={requestingBookings} showCancel showApprove onApprove={handleApprove} />
+              </TabsContent>
+              <TabsContent value="approved">
+                  <BookingList bookings={approvedBookings} showGo onGo={handleGo} />
+              </TabsContent>
+              <TabsContent value="ongoing">
+                  <BookingList bookings={ongoingBookings} showFinish onFinish={handleFinish} />
+              </TabsContent>
+              <TabsContent value="completed">
+                <BookingList bookings={completedBookings} />
+              </TabsContent>
+          </div>
+        </Tabs>
+      </div>
     </div>
   );
 }
