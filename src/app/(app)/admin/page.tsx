@@ -1,3 +1,4 @@
+
 import Link from "next/link";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Car, Users, CheckSquare } from "lucide-react";
@@ -19,7 +20,7 @@ const adminSections = [
         title: "Approve Bookings",
         description: "Review and approve pending booking requests.",
         icon: CheckSquare,
-        href: "#"
+        href: "/activity"
     },
 ]
 
