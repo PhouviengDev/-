@@ -119,7 +119,7 @@ export default function AdminPage() {
                                         <TableCell>{vehicle.seats}</TableCell>
                                         <TableCell>{vehicle.type}</TableCell>
                                         <TableCell>
-                                            <Badge variant={getStatusVariant(vehicle.status)}>{vehicle.status}</Badge>
+                                            <Badge variant={getStatusVariant('Available')}>Available</Badge>
                                         </TableCell>
                                     </TableRow>
                                 ))
