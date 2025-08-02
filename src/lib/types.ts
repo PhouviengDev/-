@@ -28,3 +28,12 @@ export type Notification = {
   timestamp: string;
   read: boolean;
 };
+
+export type Driver = {
+    id: string;
+    name: string;
+    mobile: string;
+    licenseNumber: string;
+    licenseExpiry: string;
+    imageUrl: string;
+};

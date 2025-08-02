@@ -13,7 +13,7 @@ const adminSections = [
         title: "Manage Drivers",
         description: "Onboard new drivers and manage existing profiles.",
         icon: Users,
-        href: "#"
+        href: "/admin/drivers"
     },
     {
         title: "Approve Bookings",

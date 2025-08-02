@@ -1,0 +1,155 @@
+
+"use client"
+
+import { zodResolver } from "@hookform/resolvers/zod"
+import { useForm } from "react-hook-form"
+import { z } from "zod"
+
+import { Button } from "@/components/ui/button"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogClose,
+} from "@/components/ui/dialog"
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form"
+import { toast } from "@/hooks/use-toast"
+import type { Driver } from "@/lib/types"
+import { Input } from "./ui/input"
+
+const addDriverFormSchema = z.object({
+  name: z.string().min(1, "Driver name is required."),
+  mobile: z.string().min(1, "Mobile phone is required."),
+  licenseNumber: z.string().min(1, "License number is required."),
+  licenseExpiry: z.string().min(1, "License expiry date is required."),
+  imageUrl: z.string().url("Please enter a valid image URL."),
+})
+
+type AddDriverFormValues = z.infer<typeof addDriverFormSchema>
+
+type AddDriverFormProps = {
+  isOpen: boolean
+  onOpenChange: (open: boolean) => void
+  onDriverAdded: (driver: Driver) => void
+}
+
+export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded }: AddDriverFormProps) {
+  const form = useForm<AddDriverFormValues>({
+    resolver: zodResolver(addDriverFormSchema),
+    defaultValues: {
+      name: "",
+      mobile: "",
+      licenseNumber: "",
+      licenseExpiry: "",
+      imageUrl: "https://placehold.co/100x100.png",
+    }
+  })
+
+  function onSubmit(data: AddDriverFormValues) {
+    const newDriver = {
+        id: `D${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`,
+        ...data
+    }
+    onDriverAdded(newDriver);
+    toast({
+      title: "Driver Added",
+      description: `${data.name} has been added to the team.`,
+    })
+    onOpenChange(false)
+    form.reset()
+  }
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle>Add New Driver</DialogTitle>
+        </DialogHeader>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Driver Name</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g. John Doe" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="mobile"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Mobile Phone</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g. 123-456-7890" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="licenseNumber"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>License Number</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g. D123456" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="licenseExpiry"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>License Expiry</FormLabel>
+                  <FormControl>
+                    <Input type="date" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="imageUrl"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Image URL</FormLabel>
+                  <FormControl>
+                    <Input placeholder="https://placehold.co/100x100.png" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <DialogFooter className="pt-4">
+                <DialogClose asChild>
+                    <Button type="button" variant="ghost">Cancel</Button>
+                </DialogClose>
+                <Button type="submit">Add Driver</Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  )
+}
