@@ -11,21 +11,17 @@ import type { Vehicle, Driver } from "@/lib/types";
 import { AddVehicleForm } from "@/components/add-vehicle-form";
 import { AddDriverForm } from "@/components/add-driver-form";
 import { PlusCircle } from "lucide-react";
-import { getVehicles } from "@/lib/firestore";
+import { getVehicles, getDrivers } from "@/lib/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
-
-const initialDrivers: Driver[] = [
-  { id: "1", name: "John Doe", mobile: "123-456-7890", licenseNumber: "D12345", licenseExpiry: "2025-12-31", imageUrl: "https://placehold.co/100x100.png" },
-  { id: "2", name: "Jane Smith", mobile: "098-765-4321", licenseNumber: "S67890", licenseExpiry: "2024-11-30", imageUrl: "https://placehold.co/100x100.png" },
-];
 
 export default function AdminPage() {
     const [vehicles, setVehicles] = useState<Vehicle[]>([]);
     const [loadingVehicles, setLoadingVehicles] = useState(true);
     const [isAddVehicleOpen, setIsAddVehicleOpen] = useState(false);
 
-    const [drivers, setDrivers] = useState(initialDrivers);
+    const [drivers, setDrivers] = useState<Driver[]>([]);
+    const [loadingDrivers, setLoadingDrivers] = useState(true);
     const [isAddDriverOpen, setIsAddDriverOpen] = useState(false);
 
     useEffect(() => {
@@ -36,6 +32,14 @@ export default function AdminPage() {
             setLoadingVehicles(false);
         };
         fetchVehicles();
+
+        const fetchDrivers = async () => {
+            setLoadingDrivers(true);
+            const driversFromDb = await getDrivers();
+            setDrivers(driversFromDb);
+            setLoadingDrivers(false);
+        };
+        fetchDrivers();
     }, []);
 
     const handleVehicleAdded = (newVehicle: Vehicle) => {
@@ -149,17 +153,29 @@ export default function AdminPage() {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            {drivers.map((driver) => (
-                                <TableRow key={driver.id}>
-                                    <TableCell>
-                                        <Image src={driver.imageUrl} alt={driver.name} width={40} height={40} className="rounded-full object-cover" />
-                                    </TableCell>
-                                    <TableCell className="font-medium">{driver.name}</TableCell>
-                                    <TableCell>{driver.mobile}</TableCell>
-                                    <TableCell>{driver.licenseNumber}</TableCell>
-                                    <TableCell>{driver.licenseExpiry}</TableCell>
+                            {loadingDrivers ? (
+                                Array.from({ length: 2 }).map((_, i) => (
+                                <TableRow key={i}>
+                                    <TableCell><Skeleton className="h-10 w-10 rounded-full" /></TableCell>
+                                    <TableCell><Skeleton className="h-4 w-32" /></TableCell>
+                                    <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+                                    <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+                                    <TableCell><Skeleton className="h-4 w-24" /></TableCell>
                                 </TableRow>
-                            ))}
+                                ))
+                            ) : (
+                                drivers.map((driver) => (
+                                    <TableRow key={driver.id}>
+                                        <TableCell>
+                                            <Image src={driver.imageUrl} alt={driver.name} width={40} height={40} className="rounded-full object-cover" />
+                                        </TableCell>
+                                        <TableCell className="font-medium">{driver.name}</TableCell>
+                                        <TableCell>{driver.mobile}</TableCell>
+                                        <TableCell>{driver.licenseNumber}</TableCell>
+                                        <TableCell>{driver.licenseExpiry}</TableCell>
+                                    </TableRow>
+                                ))
+                            )}
                         </TableBody>
                     </Table>
                 </CardContent>

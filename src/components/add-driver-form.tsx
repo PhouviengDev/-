@@ -25,6 +25,7 @@ import {
 import { toast } from "@/hooks/use-toast"
 import type { Driver } from "@/lib/types"
 import { Input } from "./ui/input"
+import { addDriver } from "@/lib/firestore"
 
 const addDriverFormSchema = z.object({
   name: z.string().min(1, "Driver name is required."),
@@ -54,18 +55,23 @@ export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded }: AddDriver
     }
   })
 
-  function onSubmit(data: AddDriverFormValues) {
-    const newDriver = {
-        id: `D${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`,
-        ...data
+  async function onSubmit(data: AddDriverFormValues) {
+    try {
+        const newDriverId = await addDriver(data);
+        onDriverAdded({ id: newDriverId, ...data });
+        toast({
+            title: "Driver Added",
+            description: `${data.name} has been added to the team.`,
+        });
+        onOpenChange(false);
+        form.reset();
+    } catch (error) {
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Failed to add the driver. Please try again.",
+        });
     }
-    onDriverAdded(newDriver);
-    toast({
-      title: "Driver Added",
-      description: `${data.name} has been added to the team.`,
-    })
-    onOpenChange(false)
-    form.reset()
   }
 
   return (

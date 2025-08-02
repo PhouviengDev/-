@@ -1,9 +1,10 @@
 
 import { db } from './firebase';
 import { collection, addDoc, getDocs, doc, setDoc } from 'firebase/firestore';
-import type { Vehicle } from './types';
+import type { Vehicle, Driver } from './types';
 
 const VEHICLES_COLLECTION = 'vehicles';
+const DRIVERS_COLLECTION = 'drivers';
 
 // Add a new vehicle to Firestore
 export const addVehicle = async (vehicleData: Omit<Vehicle, 'id'>): Promise<string> => {
@@ -41,3 +42,29 @@ export const updateVehicle = async (vehicleId: string, vehicleData: Partial<Vehi
         throw new Error("Could not update vehicle");
     }
 }
+
+// Add a new driver to Firestore
+export const addDriver = async (driverData: Omit<Driver, 'id'>): Promise<string> => {
+    try {
+        const docRef = await addDoc(collection(db, DRIVERS_COLLECTION), driverData);
+        return docRef.id;
+    } catch (e) {
+        console.error("Error adding document: ", e);
+        throw new Error("Could not add driver");
+    }
+};
+
+// Get all drivers from Firestore
+export const getDrivers = async (): Promise<Driver[]> => {
+    try {
+        const querySnapshot = await getDocs(collection(db, DRIVERS_COLLECTION));
+        const drivers: Driver[] = [];
+        querySnapshot.forEach((doc) => {
+            drivers.push({ id: doc.id, ...doc.data() } as Driver);
+        });
+        return drivers;
+    } catch (e) {
+        console.error("Error getting documents: ", e);
+        return [];
+    }
+};
