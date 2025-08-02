@@ -51,18 +51,20 @@ export default function ActivityPage() {
           <TabsTrigger value="ongoing">Ongoing</TabsTrigger>
           <TabsTrigger value="completed">History</TabsTrigger>
         </TabsList>
-        <TabsContent value="requesting" className="mt-8">
-            <BookingList bookings={requestingBookings} showCancel />
-        </TabsContent>
-        <TabsContent value="approved" className="mt-8">
-            <BookingList bookings={approvedBookings} />
-        </TabsContent>
-        <TabsContent value="ongoing" className="mt-8">
-            <BookingList bookings={ongoingBookings} />
-        </TabsContent>
-        <TabsContent value="completed" className="mt-8">
-           <BookingList bookings={completedBookings} />
-        </TabsContent>
+        <div className="pt-8">
+            <TabsContent value="requesting">
+                <BookingList bookings={requestingBookings} showCancel />
+            </TabsContent>
+            <TabsContent value="approved">
+                <BookingList bookings={approvedBookings} />
+            </TabsContent>
+            <TabsContent value="ongoing">
+                <BookingList bookings={ongoingBookings} />
+            </TabsContent>
+            <TabsContent value="completed">
+               <BookingList bookings={completedBookings} />
+            </TabsContent>
+        </div>
       </Tabs>
     </div>
   );
