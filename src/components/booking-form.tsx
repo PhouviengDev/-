@@ -36,6 +36,7 @@ import type { Vehicle } from "@/lib/types"
 import { Input } from "./ui/input"
 import { Textarea } from "./ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select"
+import { ScrollArea } from "./ui/scroll-area"
 
 const bookingFormSchema = z.object({
   dateRange: z.object({
@@ -104,10 +105,11 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated }:
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg max-h-[90vh]">
         <DialogHeader>
           <DialogTitle>Book {vehicle.name}</DialogTitle>
         </DialogHeader>
+        <ScrollArea className="pr-6 -mr-6">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormField
@@ -266,16 +268,15 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated }:
                 </FormItem>
               )}
             />
-
-
-             <DialogFooter>
-                <DialogClose asChild>
-                    <Button type="button" variant="ghost">Cancel</Button>
-                </DialogClose>
-                <Button type="submit">Submit Request</Button>
-            </DialogFooter>
           </form>
         </Form>
+        </ScrollArea>
+        <DialogFooter className="pt-4">
+            <DialogClose asChild>
+                <Button type="button" variant="ghost">Cancel</Button>
+            </DialogClose>
+            <Button type="submit" onClick={form.handleSubmit(onSubmit)}>Submit Request</Button>
+        </DialogFooter>
       </DialogContent>
     </Dialog>
   )
