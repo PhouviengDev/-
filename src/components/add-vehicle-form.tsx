@@ -1,17 +1,15 @@
-
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
-
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
   DialogHeader,
-  DialogTitle,
   DialogFooter,
+  DialogTitle,
   DialogClose,
 } from "@/components/ui/dialog"
 import {
@@ -193,3 +191,5 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded }: AddVehi
     </Dialog>
   )
 }
+
+export { AddVehicleForm }
