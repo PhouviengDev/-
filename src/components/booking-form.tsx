@@ -247,7 +247,7 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated }:
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Driver</FormLabel>
-                  <Select onValuechange={field.onChange} defaultValue={field.value}>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select a driver" />
