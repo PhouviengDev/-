@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
-  CardDescription,
   CardFooter,
   CardHeader,
   CardTitle,
@@ -13,9 +12,10 @@ import {
 
 type VehicleCardProps = {
   vehicle: Vehicle;
+  onBookNow: (vehicle: Vehicle) => void;
 };
 
-export function VehicleCard({ vehicle }: VehicleCardProps) {
+export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
   return (
     <Card className="overflow-hidden shadow-lg transition-transform duration-300 hover:scale-105 hover:shadow-xl">
       <CardHeader className="p-0">
@@ -43,7 +43,7 @@ export function VehicleCard({ vehicle }: VehicleCardProps) {
         </div>
       </CardContent>
       <CardFooter className="p-4 pt-0">
-        <Button className="w-full">Book Now</Button>
+        <Button className="w-full" onClick={() => onBookNow(vehicle)}>Book Now</Button>
       </CardFooter>
     </Card>
   );

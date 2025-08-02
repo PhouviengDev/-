@@ -1,7 +1,11 @@
-import { VehicleCard } from "@/components/vehicle-card";
-import type { Vehicle } from "@/lib/types";
+"use client"
 
-const vehicles: Vehicle[] = [
+import { useState } from "react";
+import { VehicleCard } from "@/components/vehicle-card";
+import { BookingForm } from "@/components/booking-form";
+import type { Vehicle, Booking } from "@/lib/types";
+
+const initialVehicles: Vehicle[] = [
   { id: "1", name: "Toyota Camry", type: "Sedan", seats: 5, imageUrl: "https://placehold.co/600x400.png", dataAiHint: "sedan car" },
   { id: "2", name: "Honda CR-V", type: "SUV", seats: 5, imageUrl: "https://placehold.co/600x400.png", dataAiHint: "suv car" },
   { id: "3", name: "Ford Focus", type: "Hatchback", seats: 5, imageUrl: "https://placehold.co/600x400.png", dataAiHint: "hatchback car" },
@@ -10,7 +14,23 @@ const vehicles: Vehicle[] = [
   { id: "6", name: "Volkswagen Golf", type: "Hatchback", seats: 5, imageUrl: "https://placehold.co/600x400.png", dataAiHint: "compact car" },
 ];
 
+let newBookings: Booking[] = [];
+
 export default function HomePage() {
+  const [vehicles] = useState<Vehicle[]>(initialVehicles);
+  const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
+  const [isBookingFormOpen, setIsBookingFormOpen] = useState(false);
+
+  const handleBookNow = (vehicle: Vehicle) => {
+    setSelectedVehicle(vehicle);
+    setIsBookingFormOpen(true);
+  };
+  
+  const handleBookingCreated = (booking: Booking) => {
+    newBookings.push(booking);
+  };
+
+
   return (
     <div className="space-y-6">
       <div>
@@ -21,9 +41,19 @@ export default function HomePage() {
       </div>
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
         {vehicles.map((vehicle) => (
-          <VehicleCard key={vehicle.id} vehicle={vehicle} />
+          <VehicleCard key={vehicle.id} vehicle={vehicle} onBookNow={handleBookNow} />
         ))}
       </div>
+       {selectedVehicle && (
+        <BookingForm
+          vehicle={selectedVehicle}
+          isOpen={isBookingFormOpen}
+          onOpenChange={setIsBookingFormOpen}
+          onBookingCreated={handleBookingCreated}
+        />
+      )}
     </div>
   );
 }
+
+export { newBookings };

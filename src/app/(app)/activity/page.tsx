@@ -1,3 +1,5 @@
+"use client"
+
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -16,8 +18,9 @@ import {
 } from "@/components/ui/tabs";
 import type { Booking } from "@/lib/types";
 import Image from "next/image";
+import { newBookings } from "../home/page";
 
-const requestingBookings: Booking[] = [
+const initialRequestingBookings: Booking[] = [
     { id: 'B005', vehicle: 'Volkswagen Golf', user: 'David', startDate: '2023-10-30', endDate: '2023-10-31', status: 'Requested', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'compact car' },
     { id: 'B006', vehicle: 'Chevrolet Malibu', user: 'Eve', startDate: '2023-11-01', endDate: '2023-11-01', status: 'Requested', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'luxury sedan' },
     { id: 'B007', vehicle: 'Tesla Model 3', user: 'Frank', startDate: '2023-11-02', endDate: '2023-11-05', status: 'Cancelled', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'electric car' },
@@ -37,6 +40,8 @@ const completedBookings: Booking[] = [
 ];
 
 export default function ActivityPage() {
+  const requestingBookings = [...initialRequestingBookings, ...newBookings];
+
   return (
     <div className="space-y-6">
        <div>
