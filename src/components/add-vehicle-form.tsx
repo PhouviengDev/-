@@ -168,7 +168,7 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded }: AddVehi
                         <FormControl>
                         <SelectTrigger>
                             <SelectValue placeholder="Select status" />
-                        </Trigger>
+                        </SelectTrigger>
                         </FormControl>
                         <SelectContent>
                             <SelectItem value="Available">Available</SelectItem>

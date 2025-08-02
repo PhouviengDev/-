@@ -1,6 +1,7 @@
 import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
+import { RootProvider } from '@/components/layout/root-provider';
 
 export const metadata: Metadata = {
   title: 'Vehicle Booking',
@@ -20,7 +21,7 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=PT+Sans:wght@400;700&display=swap" rel="stylesheet" />
       </head>
       <body className="font-body antialiased">
-        {children}
+        <RootProvider>{children}</RootProvider>
         <Toaster />
       </body>
     </html>
