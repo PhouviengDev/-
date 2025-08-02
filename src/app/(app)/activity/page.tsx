@@ -1,6 +1,7 @@
 
 "use client"
 
+import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -14,27 +15,41 @@ import type { Booking } from "@/lib/types";
 import Image from "next/image";
 import { newBookings } from "../home/page";
 
-const initialRequestingBookings: Booking[] = [
+const initialRequestingData: Booking[] = [
     { id: 'B005', vehicle: 'Volkswagen Golf', user: 'David', startDate: '2023-10-30', endDate: '2023-10-31', goingTime: '09:00', status: 'Requesting', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'compact car' },
     { id: 'B006', vehicle: 'Chevrolet Malibu', user: 'Eve', startDate: '2023-11-01', endDate: '2023-11-01', goingTime: '14:00', status: 'Requesting', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'luxury sedan' },
     { id: 'B007', vehicle: 'Tesla Model 3', user: 'Frank', startDate: '2023-11-02', endDate: '2023-11-05', goingTime: '11:30', status: 'Cancelled', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'electric car' },
 ];
 
-const approvedBookings: Booking[] = [
+const initialApprovedData: Booking[] = [
     { id: 'B002', vehicle: 'Honda CR-V', user: 'Bob', startDate: '2023-10-28', endDate: '2023-10-29', goingTime: '10:00', status: 'Approved', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'suv car' },
 ];
 
-const ongoingBookings: Booking[] = [
+const initialOngoingData: Booking[] = [
     { id: 'B001', vehicle: 'Toyota Camry', user: 'Alice', startDate: '2023-10-27', endDate: '2023-10-27', goingTime: '08:00', status: 'Ongoing', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'sedan car' },
 ];
 
-const completedBookings: Booking[] = [
+const initialCompletedData: Booking[] = [
     { id: 'B003', vehicle: 'Ford Focus', user: 'Charlie', startDate: '2023-10-25', endDate: '2023-10-25', goingTime: '13:00', status: 'Completed', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'hatchback car' },
     { id: 'B004', vehicle: 'Jeep Grand Cherokee', user: 'Alice', startDate: '2023-10-20', endDate: '2023-10-22', goingTime: '16:00', status: 'Completed', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'offroad jeep' },
 ];
 
 export default function ActivityPage() {
-  const requestingBookings = [...initialRequestingBookings, ...newBookings];
+  const [requestingBookings, setRequestingBookings] = useState([...initialRequestingData, ...newBookings]);
+  const [approvedBookings, setApprovedBookings] = useState(initialApprovedData);
+  const [ongoingBookings, setOngoingBookings] = useState(initialOngoingData);
+  const [completedBookings, setCompletedBookings] = useState(initialCompletedData);
+
+  const handleApprove = (bookingToApprove: Booking) => {
+    setRequestingBookings(prev => prev.filter(b => b.id !== bookingToApprove.id));
+    setApprovedBookings(prev => [...prev, { ...bookingToApprove, status: 'Approved' }]);
+  };
+
+  const handleGo = (bookingToGo: Booking) => {
+    setApprovedBookings(prev => prev.filter(b => b.id !== bookingToGo.id));
+    setOngoingBookings(prev => [...prev, { ...bookingToGo, status: 'Ongoing' }]);
+  };
+
 
   return (
     <div className="space-y-6">
@@ -53,10 +68,10 @@ export default function ActivityPage() {
         </TabsList>
         <div className="pt-8">
             <TabsContent value="requesting">
-                <BookingList bookings={requestingBookings} showCancel />
+                <BookingList bookings={requestingBookings} showCancel showApprove onApprove={handleApprove} />
             </TabsContent>
             <TabsContent value="approved">
-                <BookingList bookings={approvedBookings} />
+                <BookingList bookings={approvedBookings} showGo onGo={handleGo} />
             </TabsContent>
             <TabsContent value="ongoing">
                 <BookingList bookings={ongoingBookings} />
@@ -70,7 +85,16 @@ export default function ActivityPage() {
   );
 }
 
-function BookingList({ bookings, showCancel = false }: { bookings: Booking[], showCancel?: boolean }) {
+type BookingListProps = {
+  bookings: Booking[];
+  showCancel?: boolean;
+  showApprove?: boolean;
+  showGo?: boolean;
+  onApprove?: (booking: Booking) => void;
+  onGo?: (booking: Booking) => void;
+};
+
+function BookingList({ bookings, ...props }: BookingListProps) {
   if (bookings.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
@@ -82,14 +106,23 @@ function BookingList({ bookings, showCancel = false }: { bookings: Booking[], sh
   return (
     <div className="space-y-4">
       {bookings.map((booking) => (
-        <BookingCard key={booking.id} booking={booking} showCancel={showCancel} />
+        <BookingCard key={booking.id} booking={booking} {...props} />
       ))}
     </div>
   );
 }
 
+type BookingCardProps = {
+  booking: Booking;
+  showCancel?: boolean;
+  showApprove?: boolean;
+  showGo?: boolean;
+  onApprove?: (booking: Booking) => void;
+  onGo?: (booking: Booking) => void;
+};
 
-function BookingCard({ booking, showCancel = false }: { booking: Booking, showCancel?: boolean }) {
+
+function BookingCard({ booking, showCancel = false, showApprove = false, showGo = false, onApprove, onGo }: BookingCardProps) {
   const getBadgeVariant = (status: Booking['status']) => {
       switch (status) {
           case 'Completed':
@@ -122,11 +155,17 @@ function BookingCard({ booking, showCancel = false }: { booking: Booking, showCa
             </div>
             <Badge variant={getBadgeVariant(booking.status)} className="mr-4">{booking.status}</Badge>
           </div>
-          {showCancel && booking.status === 'Requesting' && (
-            <div className="mt-2">
+          <div className="mt-2 flex gap-2">
+            {showApprove && booking.status === 'Requesting' && onApprove && (
+                <Button variant="default" size="sm" onClick={() => onApprove(booking)}>Approve</Button>
+            )}
+            {showCancel && booking.status === 'Requesting' && (
                 <Button variant="destructive" size="sm">Cancel</Button>
-            </div>
-          )}
+            )}
+            {showGo && booking.status === 'Approved' && onGo && (
+                <Button variant="default" size="sm" onClick={() => onGo(booking)}>Go</Button>
+            )}
+          </div>
         </div>
       </div>
     </Card>
