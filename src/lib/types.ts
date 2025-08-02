@@ -1,0 +1,25 @@
+export type Vehicle = {
+  id: string;
+  name: string;
+  type: 'Sedan' | 'SUV' | 'Hatchback';
+  seats: number;
+  imageUrl: string;
+  dataAiHint: string;
+};
+
+export type Booking = {
+  id: string;
+  vehicle: string;
+  user: string;
+  startDate: string;
+  endDate: string;
+  status: 'Ongoing' | 'Completed' | 'Requested' | 'Approved';
+};
+
+export type Notification = {
+  id: string;
+  title: string;
+  description: string;
+  timestamp: string;
+  read: boolean;
+};
