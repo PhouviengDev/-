@@ -26,7 +26,6 @@ import { toast } from "@/hooks/use-toast"
 import type { Vehicle } from "@/lib/types"
 import { Input } from "./ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select"
-import { addVehicle } from "@/lib/firestore"
 
 const addVehicleFormSchema = z.object({
   name: z.string().min(1, "Model is required."),
@@ -42,7 +41,7 @@ type AddVehicleFormValues = z.infer<typeof addVehicleFormSchema>
 type AddVehicleFormProps = {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
-  onVehicleAdded: (vehicle: Vehicle) => void
+  onVehicleAdded: (vehicle: Omit<Vehicle, 'id' | 'dataAiHint'>) => void
 }
 
 export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded }: AddVehicleFormProps) {
@@ -60,12 +59,7 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded }: AddVehi
 
   async function onSubmit(data: AddVehicleFormValues) {
     try {
-        const newVehicleData = {
-            ...data,
-            dataAiHint: `${data.type.toLowerCase()} car`,
-        }
-        const newVehicleId = await addVehicle(newVehicleData);
-        onVehicleAdded({ id: newVehicleId, ...newVehicleData });
+        onVehicleAdded(data);
         toast({
             title: "Vehicle Added",
             description: `${data.name} has been added to the fleet.`,
@@ -175,7 +169,7 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded }: AddVehi
                         <FormControl>
                         <SelectTrigger>
                             <SelectValue placeholder="Select status" />
-                        </SelectTrigger>
+                        </Trigger>
                         </FormControl>
                         <SelectContent>
                             <SelectItem value="Available">Available</SelectItem>

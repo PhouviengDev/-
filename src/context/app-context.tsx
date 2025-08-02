@@ -3,7 +3,7 @@
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import type { Vehicle, Booking, Driver } from '@/lib/types';
-import { getVehicles, updateVehicle, getDrivers, getBookings, addBooking as addBookingFs, updateBooking } from '@/lib/firestore';
+import { getVehicles, updateVehicle, getDrivers, getBookings, addBooking as addBookingFs, updateBooking, addVehicle as addVehicleFs, addDriver as addDriverFs } from '@/lib/firestore';
 import { deleteField } from 'firebase/firestore';
 
 interface AppContextType {
@@ -17,6 +17,8 @@ interface AppContextType {
         ongoing: Booking[];
         completed: Booking[];
     };
+    addVehicle: (vehicle: Omit<Vehicle, 'id' | 'dataAiHint'>) => void;
+    addDriver: (driver: Omit<Driver, 'id'>) => void;
     addBooking: (booking: Omit<Booking, 'id' | 'status'>) => void;
     approveBooking: (booking: Booking) => void;
     startBooking: (booking: Booking) => void;
@@ -85,6 +87,20 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         await updateVehicle(vehicleId, firestoreUpdate);
     };
 
+    const addVehicle = async (vehicle: Omit<Vehicle, 'id' | 'dataAiHint'>) => {
+        const newVehicleData = {
+            ...vehicle,
+            dataAiHint: `${vehicle.type.toLowerCase()} car`,
+        }
+        const newVehicleId = await addVehicleFs(newVehicleData);
+        setVehicles(prev => [...prev, { id: newVehicleId, ...newVehicleData }]);
+    };
+    
+    const addDriver = async (driver: Omit<Driver, 'id'>) => {
+        const newDriverId = await addDriverFs(driver);
+        setDrivers(prev => [...prev, { id: newDriverId, ...driver }]);
+    };
+
     const addBooking = async (booking: Omit<Booking, 'id'| 'status'>) => {
         const newBookingData = { ...booking, status: 'Requesting' as const };
         const newBookingId = await addBookingFs(newBookingData);
@@ -127,6 +143,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             ongoing: ongoingBookings,
             completed: completedBookings,
         },
+        addVehicle,
+        addDriver,
         addBooking,
         approveBooking,
         startBooking,

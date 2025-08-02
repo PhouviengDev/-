@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -11,43 +11,21 @@ import type { Vehicle, Driver } from "@/lib/types";
 import { AddVehicleForm } from "@/components/add-vehicle-form";
 import { AddDriverForm } from "@/components/add-driver-form";
 import { PlusCircle } from "lucide-react";
-import { getVehicles, getDrivers } from "@/lib/firestore";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
+import { useAppContext } from "@/context/app-context";
 
 export default function AdminPage() {
-    const [vehicles, setVehicles] = useState<Vehicle[]>([]);
-    const [loadingVehicles, setLoadingVehicles] = useState(true);
+    const { vehicles, loadingVehicles, drivers, loadingDrivers, addVehicle: addVehicleToContext, addDriver: addDriverToContext } = useAppContext();
     const [isAddVehicleOpen, setIsAddVehicleOpen] = useState(false);
-
-    const [drivers, setDrivers] = useState<Driver[]>([]);
-    const [loadingDrivers, setLoadingDrivers] = useState(true);
     const [isAddDriverOpen, setIsAddDriverOpen] = useState(false);
 
-    useEffect(() => {
-        const fetchVehicles = async () => {
-            setLoadingVehicles(true);
-            const vehiclesFromDb = await getVehicles();
-            setVehicles(vehiclesFromDb);
-            setLoadingVehicles(false);
-        };
-        fetchVehicles();
-
-        const fetchDrivers = async () => {
-            setLoadingDrivers(true);
-            const driversFromDb = await getDrivers();
-            setDrivers(driversFromDb);
-            setLoadingDrivers(false);
-        };
-        fetchDrivers();
-    }, []);
-
-    const handleVehicleAdded = (newVehicle: Vehicle) => {
-        setVehicles(prev => [...prev, newVehicle]);
+    const handleVehicleAdded = (newVehicle: Omit<Vehicle, 'id' | 'dataAiHint'>) => {
+        addVehicleToContext(newVehicle);
     };
     
-    const handleDriverAdded = (newDriver: Driver) => {
-        setDrivers(prev => [...prev, newDriver]);
+    const handleDriverAdded = (newDriver: Omit<Driver, 'id'>) => {
+        addDriverToContext(newDriver);
     };
 
     const getStatusVariant = (status: Vehicle['status']) => {
