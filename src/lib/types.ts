@@ -5,6 +5,8 @@ export type Vehicle = {
   seats: number;
   imageUrl: string;
   dataAiHint: string;
+  licensePlate: string;
+  status: 'Available' | 'Maintenance' | 'Booked';
 };
 
 export type Booking = {

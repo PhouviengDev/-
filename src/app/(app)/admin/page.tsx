@@ -7,7 +7,7 @@ const adminSections = [
         title: "Manage Vehicles",
         description: "Add, edit, or remove vehicles from the fleet.",
         icon: Car,
-        href: "#"
+        href: "/admin/vehicles"
     },
     {
         title: "Manage Drivers",

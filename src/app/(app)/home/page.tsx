@@ -6,18 +6,18 @@ import { BookingForm } from "@/components/booking-form";
 import type { Vehicle, Booking } from "@/lib/types";
 
 const initialVehicles: Vehicle[] = [
-  { id: "1", name: "Toyota Camry", type: "Sedan", seats: 5, imageUrl: "https://placehold.co/600x400.png", dataAiHint: "sedan car" },
-  { id: "2", name: "Honda CR-V", type: "SUV", seats: 5, imageUrl: "https://placehold.co/600x400.png", dataAiHint: "suv car" },
-  { id: "3", name: "Ford Focus", type: "Hatchback", seats: 5, imageUrl: "https://placehold.co/600x400.png", dataAiHint: "hatchback car" },
-  { id: "4", name: "Chevrolet Malibu", type: "Sedan", seats: 5, imageUrl: "https://placehold.co/600x400.png", dataAiHint: "luxury sedan" },
-  { id: "5", name: "Jeep Grand Cherokee", type: "SUV", seats: 5, imageUrl: "https://placehold.co/600x400.png", dataAiHint: "offroad jeep" },
-  { id: "6", name: "Volkswagen Golf", type: "Hatchback", seats: 5, imageUrl: "https://placehold.co/600x400.png", dataAiHint: "compact car" },
+  { id: "1", name: "Toyota Camry", type: "Sedan", seats: 5, imageUrl: "https://placehold.co/600x400.png", dataAiHint: "sedan car", licensePlate: "ABC-123", status: "Available" },
+  { id: "2", name: "Honda CR-V", type: "SUV", seats: 5, imageUrl: "https://placehold.co/600x400.png", dataAiHint: "suv car", licensePlate: "DEF-456", status: "Available" },
+  { id: "3", name: "Ford Focus", type: "Hatchback", seats: 5, imageUrl: "https://placehold.co/600x400.png", dataAiHint: "hatchback car", licensePlate: "GHI-789", status: "Available" },
+  { id: "4", name: "Chevrolet Malibu", type: "Sedan", seats: 5, imageUrl: "https://placehold.co/600x400.png", dataAiHint: "luxury sedan", licensePlate: "JKL-101", status: "Available" },
+  { id: "5", name: "Jeep Grand Cherokee", type: "SUV", seats: 5, imageUrl: "https://placehold.co/600x400.png", dataAiHint: "offroad jeep", licensePlate: "MNO-212", status: "Available" },
+  { id: "6", name: "Volkswagen Golf", type: "Hatchback", seats: 5, imageUrl: "https://placehold.co/600x400.png", dataAiHint: "compact car", licensePlate: "PQR-343", status: "Available" },
 ];
 
 let newBookings: Booking[] = [];
 
 export default function HomePage() {
-  const [vehicles] = useState<Vehicle[]>(initialVehicles);
+  const [vehicles] = useState<Vehicle[]>(initialVehicles.filter(v => v.status === 'Available'));
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
   const [isBookingFormOpen, setIsBookingFormOpen] = useState(false);
 
