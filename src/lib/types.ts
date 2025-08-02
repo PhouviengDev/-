@@ -13,7 +13,9 @@ export type Booking = {
   user: string;
   startDate: string;
   endDate: string;
-  status: 'Ongoing' | 'Completed' | 'Requested' | 'Approved';
+  status: 'Ongoing' | 'Completed' | 'Requested' | 'Approved' | 'Cancelled';
+  imageUrl: string;
+  dataAiHint: string;
 };
 
 export type Notification = {
