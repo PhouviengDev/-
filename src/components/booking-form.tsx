@@ -33,11 +33,11 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { toast } from "@/hooks/use-toast"
-import type { Vehicle, Booking } from "@/lib/types"
+import type { Vehicle, Booking, Driver } from "@/lib/types"
 import { Input } from "./ui/input"
 import { Textarea } from "./ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select"
-import { ScrollArea } from "./ui/scroll-area"
+import { useAppContext } from "@/context/app-context"
 
 const bookingFormSchema = z.object({
   dateRange: z.object({
@@ -66,9 +66,8 @@ type BookingFormProps = {
   onBookingCreated: (booking: Omit<Booking, 'id' | 'user' | 'status' | 'imageUrl' | 'dataAiHint' | 'vehicleId'> & { vehicle: Vehicle }) => void;
 }
 
-const availableDrivers = ["John Doe", "Jane Smith", "Mike Johnson", "Auto-assign"];
-
 export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated }: BookingFormProps) {
+  const { drivers } = useAppContext();
   const form = useForm<BookingFormValues>({
     resolver: zodResolver(bookingFormSchema),
     defaultValues: {
@@ -96,6 +95,8 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated }:
     onOpenChange(false)
     form.reset()
   }
+
+  const availableDrivers = [...drivers.map(d => d.name), "Auto-assign"];
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -246,7 +247,7 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated }:
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Driver</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select onValuechange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select a driver" />

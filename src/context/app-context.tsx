@@ -2,8 +2,8 @@
 "use client"
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import type { Vehicle, Booking } from '@/lib/types';
-import { getVehicles, updateVehicle } from '@/lib/firestore';
+import type { Vehicle, Booking, Driver } from '@/lib/types';
+import { getVehicles, updateVehicle, getDrivers } from '@/lib/firestore';
 
 // Initial Data
 const initialRequestingBookings: Booking[] = [
@@ -29,6 +29,8 @@ const initialCompletedBookings: Booking[] = [
 interface AppContextType {
     vehicles: Vehicle[];
     loadingVehicles: boolean;
+    drivers: Driver[];
+    loadingDrivers: boolean;
     bookings: {
         requesting: Booking[];
         approved: Booking[];
@@ -46,6 +48,8 @@ const AppContext = createContext<AppContextType | undefined>(undefined);
 export const AppProvider = ({ children }: { children: ReactNode }) => {
     const [vehicles, setVehicles] = useState<Vehicle[]>([]);
     const [loadingVehicles, setLoadingVehicles] = useState(true);
+    const [drivers, setDrivers] = useState<Driver[]>([]);
+    const [loadingDrivers, setLoadingDrivers] = useState(true);
     
     const [requestingBookings, setRequestingBookings] = useState(initialRequestingBookings);
     const [approvedBookings, setApprovedBookings] = useState(initialApprovedBookings);
@@ -53,9 +57,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const [completedBookings, setCompletedBookings] = useState(initialCompletedBookings);
 
     useEffect(() => {
-        const fetchVehicles = async () => {
+        const fetchVehiclesAndDrivers = async () => {
             setLoadingVehicles(true);
+            setLoadingDrivers(true);
             const vehiclesFromDb = await getVehicles();
+            const driversFromDb = await getDrivers();
+            setDrivers(driversFromDb);
+            setLoadingDrivers(false);
 
             const allBookings = [...requestingBookings, ...approvedBookings, ...ongoingBookings];
             const bookedVehicleIds = new Set(allBookings.map(b => b.vehicleId));
@@ -77,7 +85,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             setLoadingVehicles(false);
         };
 
-        fetchVehicles();
+        fetchVehiclesAndDrivers();
     }, [requestingBookings, approvedBookings, ongoingBookings, completedBookings]);
 
 
@@ -110,6 +118,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const value = {
         vehicles,
         loadingVehicles,
+        drivers,
+        loadingDrivers,
         bookings: {
             requesting: requestingBookings,
             approved: approvedBookings,
