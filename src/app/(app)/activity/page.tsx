@@ -50,6 +50,11 @@ export default function ActivityPage() {
     setOngoingBookings(prev => [...prev, { ...bookingToGo, status: 'Ongoing' }]);
   };
 
+  const handleFinish = (bookingToFinish: Booking) => {
+    setOngoingBookings(prev => prev.filter(b => b.id !== bookingToFinish.id));
+    setCompletedBookings(prev => [...prev, { ...bookingToFinish, status: 'Completed' }]);
+  };
+
 
   return (
     <div className="space-y-6">
@@ -74,7 +79,7 @@ export default function ActivityPage() {
                 <BookingList bookings={approvedBookings} showGo onGo={handleGo} />
             </TabsContent>
             <TabsContent value="ongoing">
-                <BookingList bookings={ongoingBookings} />
+                <BookingList bookings={ongoingBookings} showFinish onFinish={handleFinish} />
             </TabsContent>
             <TabsContent value="completed">
                <BookingList bookings={completedBookings} />
@@ -90,8 +95,10 @@ type BookingListProps = {
   showCancel?: boolean;
   showApprove?: boolean;
   showGo?: boolean;
+  showFinish?: boolean;
   onApprove?: (booking: Booking) => void;
   onGo?: (booking: Booking) => void;
+  onFinish?: (booking: Booking) => void;
 };
 
 function BookingList({ bookings, ...props }: BookingListProps) {
@@ -117,12 +124,14 @@ type BookingCardProps = {
   showCancel?: boolean;
   showApprove?: boolean;
   showGo?: boolean;
+  showFinish?: boolean;
   onApprove?: (booking: Booking) => void;
   onGo?: (booking: Booking) => void;
+  onFinish?: (booking: Booking) => void;
 };
 
 
-function BookingCard({ booking, showCancel = false, showApprove = false, showGo = false, onApprove, onGo }: BookingCardProps) {
+function BookingCard({ booking, showCancel = false, showApprove = false, showGo = false, showFinish = false, onApprove, onGo, onFinish }: BookingCardProps) {
   const getBadgeVariant = (status: Booking['status']) => {
       switch (status) {
           case 'Completed':
@@ -164,6 +173,9 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showGo 
             )}
             {showGo && booking.status === 'Approved' && onGo && (
                 <Button variant="default" size="sm" onClick={() => onGo(booking)}>Go</Button>
+            )}
+            {showFinish && booking.status === 'Ongoing' && onFinish && (
+                <Button variant="secondary" size="sm" onClick={() => onFinish(booking)}>Finish</Button>
             )}
           </div>
         </div>
