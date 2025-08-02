@@ -19,7 +19,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
   return (
     <Card className="overflow-hidden shadow-lg transition-transform duration-300 hover:scale-105 hover:shadow-xl">
       <CardHeader className="p-0">
-        <div className="relative h-48 w-full">
+        <div className="relative h-40 w-full md:h-48">
           <Image
             src={vehicle.imageUrl}
             alt={vehicle.name}
@@ -30,8 +30,8 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
         </div>
       </CardHeader>
       <CardContent className="p-4">
-        <CardTitle className="font-headline text-xl">{vehicle.name}</CardTitle>
-        <div className="mt-2 flex items-center space-x-4 text-muted-foreground">
+        <CardTitle className="font-headline text-lg md:text-xl">{vehicle.name}</CardTitle>
+        <div className="mt-2 flex items-center space-x-4 text-sm text-muted-foreground">
           <div className="flex items-center gap-2">
             <Car className="h-4 w-4 text-accent-foreground" />
             <span>{vehicle.type}</span>
@@ -43,7 +43,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
         </div>
       </CardContent>
       <CardFooter className="p-4 pt-0">
-        <Button className="w-full" onClick={() => onBookNow(vehicle)}>Book Now</Button>
+        <Button size="sm" className="w-full md:w-auto md:flex-grow" onClick={() => onBookNow(vehicle)}>Book Now</Button>
       </CardFooter>
     </Card>
   );
