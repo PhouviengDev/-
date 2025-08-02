@@ -1,6 +1,7 @@
 "use client"
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Table,
@@ -21,8 +22,8 @@ import Image from "next/image";
 import { newBookings } from "../home/page";
 
 const initialRequestingBookings: Booking[] = [
-    { id: 'B005', vehicle: 'Volkswagen Golf', user: 'David', startDate: '2023-10-30', endDate: '2023-10-31', status: 'Requested', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'compact car' },
-    { id: 'B006', vehicle: 'Chevrolet Malibu', user: 'Eve', startDate: '2023-11-01', endDate: '2023-11-01', status: 'Requested', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'luxury sedan' },
+    { id: 'B005', vehicle: 'Volkswagen Golf', user: 'David', startDate: '2023-10-30', endDate: '2023-10-31', status: 'Requesting', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'compact car' },
+    { id: 'B006', vehicle: 'Chevrolet Malibu', user: 'Eve', startDate: '2023-11-01', endDate: '2023-11-01', status: 'Requesting', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'luxury sedan' },
     { id: 'B007', vehicle: 'Tesla Model 3', user: 'Frank', startDate: '2023-11-02', endDate: '2023-11-05', status: 'Cancelled', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'electric car' },
 ];
 
@@ -63,7 +64,7 @@ export default function ActivityPage() {
               <CardTitle>Requesting Bookings</CardTitle>
             </CardHeader>
             <CardContent>
-              <BookingTable bookings={requestingBookings} />
+              <BookingTable bookings={requestingBookings} showCancel />
             </CardContent>
           </Card>
         </TabsContent>
@@ -102,7 +103,7 @@ export default function ActivityPage() {
   );
 }
 
-function BookingTable({ bookings }: { bookings: Booking[] }) {
+function BookingTable({ bookings, showCancel = false }: { bookings: Booking[], showCancel?: boolean }) {
     const getBadgeVariant = (status: Booking['status']) => {
         switch (status) {
             case 'Completed':
@@ -111,7 +112,7 @@ function BookingTable({ bookings }: { bookings: Booking[] }) {
                 return 'default';
             case 'Ongoing':
                 return 'default';
-            case 'Requested':
+            case 'Requesting':
                 return 'outline';
             case 'Cancelled':
                 return 'destructive';
@@ -126,7 +127,8 @@ function BookingTable({ bookings }: { bookings: Booking[] }) {
                     <TableHead>Vehicle</TableHead>
                     <TableHead>User</TableHead>
                     <TableHead>Dates</TableHead>
-                    <TableHead className="text-right">Status</TableHead>
+                    <TableHead>Status</TableHead>
+                    {showCancel && <TableHead className="text-right">Action</TableHead>}
                 </TableRow>
             </TableHeader>
             <TableBody>
@@ -142,9 +144,16 @@ function BookingTable({ bookings }: { bookings: Booking[] }) {
                         </TableCell>
                         <TableCell>{booking.user}</TableCell>
                         <TableCell>{booking.startDate} to {booking.endDate}</TableCell>
-                        <TableCell className="text-right">
+                        <TableCell>
                            <Badge variant={getBadgeVariant(booking.status)}>{booking.status}</Badge>
                         </TableCell>
+                        {showCancel && (
+                             <TableCell className="text-right">
+                                {booking.status === 'Requesting' && (
+                                    <Button variant="destructive" size="sm">Cancel</Button>
+                                )}
+                            </TableCell>
+                        )}
                     </TableRow>
                 ))}
             </TableBody>

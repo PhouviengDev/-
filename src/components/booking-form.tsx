@@ -87,7 +87,7 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated }:
         user: 'New User',
         startDate: format(data.dateRange.from, "yyyy-MM-dd"),
         endDate: format(data.dateRange.to, "yyyy-MM-dd"),
-        status: 'Requested' as const,
+        status: 'Requesting' as const,
         imageUrl: vehicle.imageUrl,
         dataAiHint: vehicle.dataAiHint,
         // include other form data as needed
