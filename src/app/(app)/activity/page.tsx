@@ -125,7 +125,6 @@ function BookingTable({ bookings, showCancel = false }: { bookings: Booking[], s
             <TableHeader>
                 <TableRow>
                     <TableHead>Vehicle</TableHead>
-                    <TableHead>User</TableHead>
                     <TableHead>Dates</TableHead>
                     <TableHead>Status</TableHead>
                     {showCancel && <TableHead className="text-right">Action</TableHead>}
@@ -142,7 +141,6 @@ function BookingTable({ bookings, showCancel = false }: { bookings: Booking[], s
                             <span>{booking.vehicle}</span>
                           </div>
                         </TableCell>
-                        <TableCell>{booking.user}</TableCell>
                         <TableCell>{booking.startDate} to {booking.endDate}</TableCell>
                         <TableCell>
                            <Badge variant={getBadgeVariant(booking.status)}>{booking.status}</Badge>
