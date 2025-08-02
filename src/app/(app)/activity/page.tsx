@@ -2,15 +2,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Tabs,
   TabsContent,
@@ -52,112 +44,88 @@ export default function ActivityPage() {
         </p>
       </div>
       <Tabs defaultValue="requesting" className="w-full">
-        <TabsList>
+        <TabsList className="grid w-full grid-cols-2 md:grid-cols-4">
           <TabsTrigger value="requesting">Requesting</TabsTrigger>
           <TabsTrigger value="approved">Approved</TabsTrigger>
           <TabsTrigger value="ongoing">Ongoing</TabsTrigger>
           <TabsTrigger value="completed">History</TabsTrigger>
         </TabsList>
         <TabsContent value="requesting">
-          <Card>
-            <CardHeader>
-              <CardTitle>Requesting Bookings</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <BookingTable bookings={requestingBookings} showCancel />
-            </CardContent>
-          </Card>
+            <BookingList bookings={requestingBookings} showCancel />
         </TabsContent>
         <TabsContent value="approved">
-          <Card>
-            <CardHeader>
-              <CardTitle>Approved Bookings</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <BookingTable bookings={approvedBookings} />
-            </CardContent>
-          </Card>
+            <BookingList bookings={approvedBookings} />
         </TabsContent>
         <TabsContent value="ongoing">
-          <Card>
-            <CardHeader>
-              <CardTitle>Ongoing & Upcoming Bookings</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <BookingTable bookings={ongoingBookings} />
-            </CardContent>
-          </Card>
+            <BookingList bookings={ongoingBookings} />
         </TabsContent>
         <TabsContent value="completed">
-           <Card>
-            <CardHeader>
-              <CardTitle>Booking History</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <BookingTable bookings={completedBookings} />
-            </CardContent>
-          </Card>
+           <BookingList bookings={completedBookings} />
         </TabsContent>
       </Tabs>
     </div>
   );
 }
 
-function BookingTable({ bookings, showCancel = false }: { bookings: Booking[], showCancel?: boolean }) {
-    const getBadgeVariant = (status: Booking['status']) => {
-        switch (status) {
-            case 'Completed':
-                return 'secondary';
-            case 'Approved':
-                return 'default';
-            case 'Ongoing':
-                return 'default';
-            case 'Requesting':
-                return 'outline';
-            case 'Cancelled':
-                return 'destructive';
-            default:
-                return 'default';
-        }
-    }
+function BookingList({ bookings, showCancel = false }: { bookings: Booking[], showCancel?: boolean }) {
+  if (bookings.length === 0) {
     return (
-        <Table>
-            <TableHeader>
-                <TableRow>
-                    <TableHead>Vehicle</TableHead>
-                    <TableHead>Date & Time</TableHead>
-                    <TableHead>Status</TableHead>
-                    {showCancel && <TableHead className="text-right">Action</TableHead>}
-                </TableRow>
-            </TableHeader>
-            <TableBody>
-                {bookings.map((booking) => (
-                    <TableRow key={booking.id}>
-                        <TableCell className="font-medium">
-                          <div className="flex items-center gap-3">
-                            <div className="relative h-10 w-16 flex-shrink-0">
-                              <Image src={booking.imageUrl} alt={booking.vehicle} layout="fill" className="rounded-md object-cover" data-ai-hint={booking.dataAiHint} />
-                            </div>
-                            <span>{booking.vehicle}</span>
-                          </div>
-                        </TableCell>
-                        <TableCell>
-                          <div>{booking.startDate}</div>
-                          <div className="text-sm text-muted-foreground">{booking.goingTime}</div>
-                        </TableCell>
-                        <TableCell>
-                           <Badge variant={getBadgeVariant(booking.status)}>{booking.status}</Badge>
-                        </TableCell>
-                        {showCancel && (
-                             <TableCell className="text-right">
-                                {booking.status === 'Requesting' && (
-                                    <Button variant="destructive" size="sm">Cancel</Button>
-                                )}
-                            </TableCell>
-                        )}
-                    </TableRow>
-                ))}
-            </TableBody>
-        </Table>
+      <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
+        <h3 className="text-xl font-medium">No Bookings Found</h3>
+        <p className="text-sm text-muted-foreground">There are no bookings in this category.</p>
+      </div>
     )
+  }
+  return (
+    <div className="space-y-4">
+      {bookings.map((booking) => (
+        <BookingCard key={booking.id} booking={booking} showCancel={showCancel} />
+      ))}
+    </div>
+  );
+}
+
+
+function BookingCard({ booking, showCancel = false }: { booking: Booking, showCancel?: boolean }) {
+  const getBadgeVariant = (status: Booking['status']) => {
+      switch (status) {
+          case 'Completed':
+              return 'secondary';
+          case 'Approved':
+              return 'default';
+          case 'Ongoing':
+              return 'default';
+          case 'Requesting':
+              return 'outline';
+          case 'Cancelled':
+              return 'destructive';
+          default:
+              return 'default';
+      }
+  }
+
+  return (
+    <Card className="overflow-hidden shadow-sm">
+      <div className="flex gap-4">
+        <div className="relative h-28 w-28 flex-shrink-0">
+          <Image src={booking.imageUrl} alt={booking.vehicle} fill className="object-cover" data-ai-hint={booking.dataAiHint} />
+        </div>
+        <div className="flex-1 p-4 pr-0">
+          <div className="flex justify-between items-start">
+            <div>
+              <p className="font-semibold">{booking.vehicle}</p>
+              <p className="text-sm text-muted-foreground">{booking.startDate}</p>
+              <p className="text-xs text-muted-foreground">{booking.goingTime}</p>
+            </div>
+            <Badge variant={getBadgeVariant(booking.status)} className="mr-4">{booking.status}</Badge>
+          </div>
+          {showCancel && booking.status === 'Requesting' && (
+            <div className="mt-2">
+                <Button variant="destructive" size="sm">Cancel</Button>
+            </div>
+          )}
+        </div>
+      </div>
+    </Card>
+  )
 }
