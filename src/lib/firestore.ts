@@ -1,6 +1,6 @@
 
 import { db } from './firebase';
-import { collection, addDoc, getDocs, doc, setDoc, updateDoc } from 'firebase/firestore';
+import { collection, addDoc, getDocs, doc, setDoc, updateDoc, deleteField } from 'firebase/firestore';
 import type { Vehicle, Driver, Booking } from './types';
 
 const VEHICLES_COLLECTION = 'vehicles';
@@ -34,10 +34,10 @@ export const getVehicles = async (): Promise<Vehicle[]> => {
 };
 
 // Update a vehicle in Firestore
-export const updateVehicle = async (vehicleId: string, vehicleData: Partial<Vehicle>) => {
+export const updateVehicle = async (vehicleId: string, vehicleData: Partial<Vehicle> | { bookedBy: any }) => {
     try {
         const vehicleRef = doc(db, VEHICLES_COLLECTION, vehicleId);
-        await setDoc(vehicleRef, vehicleData, { merge: true });
+        await updateDoc(vehicleRef, vehicleData);
     } catch (e) {
         console.error("Error updating document: ", e);
         throw new Error("Could not update vehicle");
