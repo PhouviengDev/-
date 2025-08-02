@@ -6,12 +6,9 @@ import type { Vehicle } from './types';
 const VEHICLES_COLLECTION = 'vehicles';
 
 // Add a new vehicle to Firestore
-export const addVehicle = async (vehicleData: Omit<Vehicle, 'id' | 'dataAiHint'>): Promise<string> => {
+export const addVehicle = async (vehicleData: Omit<Vehicle, 'id'>): Promise<string> => {
     try {
-        const docRef = await addDoc(collection(db, VEHICLES_COLLECTION), {
-            ...vehicleData,
-            dataAiHint: `${vehicleData.type.toLowerCase()} car`,
-        });
+        const docRef = await addDoc(collection(db, VEHICLES_COLLECTION), vehicleData);
         return docRef.id;
     } catch (e) {
         console.error("Error adding document: ", e);
