@@ -165,7 +165,7 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded }: AddVehi
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Status</FormLabel>
-                    <Select onValuechange={field.onChange} defaultValue={field.value}>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                         <SelectTrigger>
                             <SelectValue placeholder="Select status" />
