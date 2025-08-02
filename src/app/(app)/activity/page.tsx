@@ -22,22 +22,22 @@ import Image from "next/image";
 import { newBookings } from "../home/page";
 
 const initialRequestingBookings: Booking[] = [
-    { id: 'B005', vehicle: 'Volkswagen Golf', user: 'David', startDate: '2023-10-30', endDate: '2023-10-31', status: 'Requesting', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'compact car' },
-    { id: 'B006', vehicle: 'Chevrolet Malibu', user: 'Eve', startDate: '2023-11-01', endDate: '2023-11-01', status: 'Requesting', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'luxury sedan' },
-    { id: 'B007', vehicle: 'Tesla Model 3', user: 'Frank', startDate: '2023-11-02', endDate: '2023-11-05', status: 'Cancelled', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'electric car' },
+    { id: 'B005', vehicle: 'Volkswagen Golf', user: 'David', startDate: '2023-10-30', endDate: '2023-10-31', goingTime: '09:00', status: 'Requesting', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'compact car' },
+    { id: 'B006', vehicle: 'Chevrolet Malibu', user: 'Eve', startDate: '2023-11-01', endDate: '2023-11-01', goingTime: '14:00', status: 'Requesting', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'luxury sedan' },
+    { id: 'B007', vehicle: 'Tesla Model 3', user: 'Frank', startDate: '2023-11-02', endDate: '2023-11-05', goingTime: '11:30', status: 'Cancelled', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'electric car' },
 ];
 
 const approvedBookings: Booking[] = [
-    { id: 'B002', vehicle: 'Honda CR-V', user: 'Bob', startDate: '2023-10-28', endDate: '2023-10-29', status: 'Approved', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'suv car' },
+    { id: 'B002', vehicle: 'Honda CR-V', user: 'Bob', startDate: '2023-10-28', endDate: '2023-10-29', goingTime: '10:00', status: 'Approved', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'suv car' },
 ];
 
 const ongoingBookings: Booking[] = [
-    { id: 'B001', vehicle: 'Toyota Camry', user: 'Alice', startDate: '2023-10-27', endDate: '2023-10-27', status: 'Ongoing', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'sedan car' },
+    { id: 'B001', vehicle: 'Toyota Camry', user: 'Alice', startDate: '2023-10-27', endDate: '2023-10-27', goingTime: '08:00', status: 'Ongoing', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'sedan car' },
 ];
 
 const completedBookings: Booking[] = [
-    { id: 'B003', vehicle: 'Ford Focus', user: 'Charlie', startDate: '2023-10-25', endDate: '2023-10-25', status: 'Completed', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'hatchback car' },
-    { id: 'B004', vehicle: 'Jeep Grand Cherokee', user: 'Alice', startDate: '2023-10-20', endDate: '2023-10-22', status: 'Completed', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'offroad jeep' },
+    { id: 'B003', vehicle: 'Ford Focus', user: 'Charlie', startDate: '2023-10-25', endDate: '2023-10-25', goingTime: '13:00', status: 'Completed', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'hatchback car' },
+    { id: 'B004', vehicle: 'Jeep Grand Cherokee', user: 'Alice', startDate: '2023-10-20', endDate: '2023-10-22', goingTime: '16:00', status: 'Completed', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'offroad jeep' },
 ];
 
 export default function ActivityPage() {
@@ -141,7 +141,7 @@ function BookingTable({ bookings, showCancel = false }: { bookings: Booking[], s
                             <span>{booking.vehicle}</span>
                           </div>
                         </TableCell>
-                        <TableCell>{booking.startDate} to {booking.endDate}</TableCell>
+                        <TableCell>{booking.goingTime}</TableCell>
                         <TableCell>
                            <Badge variant={getBadgeVariant(booking.status)}>{booking.status}</Badge>
                         </TableCell>

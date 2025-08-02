@@ -13,6 +13,7 @@ export type Booking = {
   user: string;
   startDate: string;
   endDate: string;
+  goingTime: string;
   status: 'Ongoing' | 'Completed' | 'Requesting' | 'Approved' | 'Cancelled';
   imageUrl: string;
   dataAiHint: string;
