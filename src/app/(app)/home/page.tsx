@@ -1,35 +1,38 @@
+
 "use client"
 
 import { useState } from "react";
 import { VehicleCard } from "@/components/vehicle-card";
 import { BookingForm } from "@/components/booking-form";
 import type { Vehicle, Booking } from "@/lib/types";
-
-const initialVehicles: Vehicle[] = [
-  { id: "1", name: "Toyota Camry", type: "Sedan", seats: 5, imageUrl: "https://placehold.co/600x400.png", dataAiHint: "sedan car", licensePlate: "ABC-123", status: "Available" },
-  { id: "2", name: "Honda CR-V", type: "SUV", seats: 5, imageUrl: "https://placehold.co/600x400.png", dataAiHint: "suv car", licensePlate: "DEF-456", status: "Available" },
-  { id: "3", name: "Ford Focus", type: "Hatchback", seats: 5, imageUrl: "https://placehold.co/600x400.png", dataAiHint: "hatchback car", licensePlate: "GHI-789", status: "Available" },
-  { id: "4", name: "Chevrolet Malibu", type: "Sedan", seats: 5, imageUrl: "https://placehold.co/600x400.png", dataAiHint: "luxury sedan", licensePlate: "JKL-101", status: "Available" },
-  { id: "5", name: "Jeep Grand Cherokee", type: "SUV", seats: 5, imageUrl: "https://placehold.co/600x400.png", dataAiHint: "offroad jeep", licensePlate: "MNO-212", status: "Available" },
-  { id: "6", name: "Volkswagen Golf", type: "Hatchback", seats: 5, imageUrl: "https://placehold.co/600x400.png", dataAiHint: "compact car", licensePlate: "PQR-343", status: "Available" },
-];
-
-let newBookings: Booking[] = [];
+import { useAppContext } from "@/context/app-context";
 
 export default function HomePage() {
-  const [vehicles] = useState<Vehicle[]>(initialVehicles.filter(v => v.status === 'Available'));
+  const { vehicles, addBooking } = useAppContext();
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
   const [isBookingFormOpen, setIsBookingFormOpen] = useState(false);
 
   const handleBookNow = (vehicle: Vehicle) => {
+    if (vehicle.status !== 'Available') return;
     setSelectedVehicle(vehicle);
     setIsBookingFormOpen(true);
   };
   
-  const handleBookingCreated = (booking: Booking) => {
-    newBookings.push(booking);
+  const handleBookingCreated = (booking: Omit<Booking, 'id' | 'user' | 'status' | 'imageUrl' | 'dataAiHint'> & { vehicle: Vehicle }) => {
+    const newBooking: Booking = {
+        id: `B${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`,
+        vehicle: booking.vehicle.name,
+        vehicleId: booking.vehicle.id,
+        user: 'New User', // Replace with actual user
+        startDate: booking.startDate,
+        endDate: booking.endDate,
+        goingTime: booking.goingTime,
+        status: 'Requesting',
+        imageUrl: booking.vehicle.imageUrl,
+        dataAiHint: booking.vehicle.dataAiHint,
+    }
+    addBooking(newBooking);
   };
-
 
   return (
     <div className="space-y-6">
@@ -55,5 +58,3 @@ export default function HomePage() {
     </div>
   );
 }
-
-export { newBookings };

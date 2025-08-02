@@ -1,3 +1,4 @@
+
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -32,7 +33,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { toast } from "@/hooks/use-toast"
-import type { Vehicle } from "@/lib/types"
+import type { Vehicle, Booking } from "@/lib/types"
 import { Input } from "./ui/input"
 import { Textarea } from "./ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select"
@@ -62,7 +63,7 @@ type BookingFormProps = {
   vehicle: Vehicle
   isOpen: boolean
   onOpenChange: (open: boolean) => void
-  onBookingCreated: (booking: any) => void
+  onBookingCreated: (booking: Omit<Booking, 'id' | 'user' | 'status' | 'imageUrl' | 'dataAiHint' | 'vehicleId'> & { vehicle: Vehicle }) => void;
 }
 
 const availableDrivers = ["John Doe", "Jane Smith", "Mike Johnson", "Auto-assign"];
@@ -82,19 +83,12 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated }:
   })
 
   function onSubmit(data: BookingFormValues) {
-    const newBooking = {
-        id: `B${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`,
-        vehicle: vehicle.name,
-        user: 'New User',
+    onBookingCreated({
+        vehicle: vehicle,
         startDate: format(data.dateRange.from, "yyyy-MM-dd"),
         endDate: format(data.dateRange.to, "yyyy-MM-dd"),
         goingTime: data.goingTime,
-        status: 'Requesting' as const,
-        imageUrl: vehicle.imageUrl,
-        dataAiHint: vehicle.dataAiHint,
-        // include other form data as needed
-    }
-    onBookingCreated(newBooking);
+    });
     toast({
       title: "Booking Requested",
       description: `Your request for ${vehicle.name} has been submitted.`,

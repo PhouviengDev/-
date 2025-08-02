@@ -1,5 +1,6 @@
+
 import Image from "next/image";
-import { Users, Car } from "lucide-react";
+import { Users, Car, UserCheck } from "lucide-react";
 import type { Vehicle } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import {
@@ -9,6 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { cn } from "@/lib/utils";
 
 type VehicleCardProps = {
   vehicle: Vehicle;
@@ -16,8 +18,14 @@ type VehicleCardProps = {
 };
 
 export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
+  const isBooked = vehicle.status === 'Booked';
+
   return (
-    <Card className="overflow-hidden shadow-lg transition-transform duration-300 hover:scale-105 hover:shadow-xl">
+    <Card className={cn(
+        "overflow-hidden shadow-lg transition-transform duration-300", 
+        !isBooked && "hover:scale-105 hover:shadow-xl",
+        isBooked && "bg-muted/50"
+    )}>
       <CardHeader className="p-0">
         <div className="relative h-40 w-full md:h-48">
           <Image
@@ -27,6 +35,14 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
             className="object-cover"
             data-ai-hint={vehicle.dataAiHint}
           />
+           {isBooked && (
+            <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+              <div className="text-center text-white">
+                <p className="font-bold text-lg">Booked</p>
+                {vehicle.bookedBy && <p className="text-sm">by {vehicle.bookedBy}</p>}
+              </div>
+            </div>
+          )}
         </div>
       </CardHeader>
       <CardContent className="p-4">
@@ -43,7 +59,14 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
         </div>
       </CardContent>
       <CardFooter className="p-4 pt-0">
-        <Button size="sm" className="w-full md:w-auto md:flex-grow" onClick={() => onBookNow(vehicle)}>Book Now</Button>
+        <Button 
+            size="sm" 
+            className="w-full" 
+            onClick={() => onBookNow(vehicle)}
+            disabled={isBooked}
+        >
+            {isBooked ? 'Booked' : 'Book Now'}
+        </Button>
       </CardFooter>
     </Card>
   );
