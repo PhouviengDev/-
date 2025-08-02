@@ -16,9 +16,17 @@ import {
 } from "@/components/ui/tabs";
 import type { Booking } from "@/lib/types";
 
+const requestingBookings: Booking[] = [
+    { id: 'B005', vehicle: 'Volkswagen Golf', user: 'David', startDate: '2023-10-30', endDate: '2023-10-31', status: 'Requested' },
+    { id: 'B006', vehicle: 'Chevrolet Malibu', user: 'Eve', startDate: '2023-11-01', endDate: '2023-11-01', status: 'Requested' },
+];
+
+const approvedBookings: Booking[] = [
+    { id: 'B002', vehicle: 'Honda CR-V', user: 'Bob', startDate: '2023-10-28', endDate: '2023-10-29', status: 'Approved' },
+];
+
 const ongoingBookings: Booking[] = [
     { id: 'B001', vehicle: 'Toyota Camry', user: 'Alice', startDate: '2023-10-27', endDate: '2023-10-27', status: 'Ongoing' },
-    { id: 'B002', vehicle: 'Honda CR-V', user: 'Bob', startDate: '2023-10-28', endDate: '2023-10-29', status: 'Approved' },
 ];
 
 const completedBookings: Booking[] = [
@@ -35,11 +43,33 @@ export default function ActivityPage() {
           Track your ongoing and completed bookings.
         </p>
       </div>
-      <Tabs defaultValue="ongoing" className="w-full">
+      <Tabs defaultValue="requesting" className="w-full">
         <TabsList>
+          <TabsTrigger value="requesting">Requesting</TabsTrigger>
+          <TabsTrigger value="approved">Approved</TabsTrigger>
           <TabsTrigger value="ongoing">Ongoing</TabsTrigger>
           <TabsTrigger value="completed">History</TabsTrigger>
         </TabsList>
+        <TabsContent value="requesting">
+          <Card>
+            <CardHeader>
+              <CardTitle>Requesting Bookings</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <BookingTable bookings={requestingBookings} />
+            </CardContent>
+          </Card>
+        </TabsContent>
+        <TabsContent value="approved">
+          <Card>
+            <CardHeader>
+              <CardTitle>Approved Bookings</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <BookingTable bookings={approvedBookings} />
+            </CardContent>
+          </Card>
+        </TabsContent>
         <TabsContent value="ongoing">
           <Card>
             <CardHeader>
@@ -66,6 +96,20 @@ export default function ActivityPage() {
 }
 
 function BookingTable({ bookings }: { bookings: Booking[] }) {
+    const getBadgeVariant = (status: Booking['status']) => {
+        switch (status) {
+            case 'Completed':
+                return 'secondary';
+            case 'Approved':
+                return 'default';
+            case 'Ongoing':
+                return 'default';
+            case 'Requested':
+                return 'outline';
+            default:
+                return 'default';
+        }
+    }
     return (
         <Table>
             <TableHeader>
@@ -83,7 +127,7 @@ function BookingTable({ bookings }: { bookings: Booking[] }) {
                         <TableCell>{booking.user}</TableCell>
                         <TableCell>{booking.startDate} to {booking.endDate}</TableCell>
                         <TableCell className="text-right">
-                           <Badge variant={booking.status === 'Completed' ? "secondary" : "default"}>{booking.status}</Badge>
+                           <Badge variant={getBadgeVariant(booking.status)}>{booking.status}</Badge>
                         </TableCell>
                     </TableRow>
                 ))}
