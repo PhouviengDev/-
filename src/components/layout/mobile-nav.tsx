@@ -31,7 +31,7 @@ export function MobileNav() {
                 isActive && "text-primary"
               )}
             >
-              <item.icon className="h-5 w-5 text-accent-foreground" />
+              <item.icon className="h-5 w-5" />
               <span>{item.label}</span>
             </Link>
           )

@@ -38,7 +38,7 @@ export function SidebarNav() {
                   isActive && "bg-primary/10 text-primary"
                 )}
               >
-                <item.icon className="h-4 w-4 text-accent-foreground" />
+                <item.icon className="h-4 w-4" />
                 {item.label}
               </Link>
             )
