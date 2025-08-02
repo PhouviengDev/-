@@ -5,27 +5,6 @@ import React, { createContext, useContext, useState, ReactNode, useEffect } from
 import type { Vehicle, Booking, Driver } from '@/lib/types';
 import { getVehicles, updateVehicle, getDrivers } from '@/lib/firestore';
 
-// Initial Data
-const initialRequestingBookings: Booking[] = [
-    { id: 'B005', vehicleId: '6', vehicle: 'Volkswagen Golf', user: 'David', startDate: '2023-10-30', endDate: '2023-10-31', goingTime: '09:00', status: 'Requesting', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'compact car' },
-    { id: 'B006', vehicleId: '4', vehicle: 'Chevrolet Malibu', user: 'Eve', startDate: '2023-11-01', endDate: '2023-11-01', goingTime: '14:00', status: 'Requesting', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'luxury sedan' },
-    { id: 'B007', vehicleId: '3', vehicle: 'Tesla Model 3', user: 'Frank', startDate: '2023-11-02', endDate: '2023-11-05', goingTime: '11:30', status: 'Cancelled', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'electric car' },
-];
-
-const initialApprovedBookings: Booking[] = [
-    { id: 'B002', vehicleId: '2', vehicle: 'Honda CR-V', user: 'Bob', startDate: '2023-10-28', endDate: '2023-10-29', goingTime: '10:00', status: 'Approved', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'suv car' },
-];
-
-const initialOngoingBookings: Booking[] = [
-    { id: 'B001', vehicleId: '1', vehicle: 'Toyota Camry', user: 'Alice', startDate: '2023-10-27', endDate: '2023-10-27', goingTime: '08:00', status: 'Ongoing', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'sedan car' },
-];
-
-const initialCompletedBookings: Booking[] = [
-    { id: 'B003', vehicleId: '3', vehicle: 'Ford Focus', user: 'Charlie', startDate: '2023-10-25', endDate: '2023-10-25', goingTime: '13:00', status: 'Completed', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'hatchback car' },
-    { id: 'B004', vehicleId: '5', vehicle: 'Jeep Grand Cherokee', user: 'Alice', startDate: '2023-10-20', endDate: '2023-10-22', goingTime: '16:00', status: 'Completed', imageUrl: 'https://placehold.co/600x400.png', dataAiHint: 'offroad jeep' },
-];
-
-
 interface AppContextType {
     vehicles: Vehicle[];
     loadingVehicles: boolean;
@@ -51,10 +30,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const [drivers, setDrivers] = useState<Driver[]>([]);
     const [loadingDrivers, setLoadingDrivers] = useState(true);
     
-    const [requestingBookings, setRequestingBookings] = useState(initialRequestingBookings);
-    const [approvedBookings, setApprovedBookings] = useState(initialApprovedBookings);
-    const [ongoingBookings, setOngoingBookings] = useState(initialOngoingBookings);
-    const [completedBookings, setCompletedBookings] = useState(initialCompletedBookings);
+    const [requestingBookings, setRequestingBookings] = useState<Booking[]>([]);
+    const [approvedBookings, setApprovedBookings] = useState<Booking[]>([]);
+    const [ongoingBookings, setOngoingBookings] = useState<Booking[]>([]);
+    const [completedBookings, setCompletedBookings] = useState<Booking[]>([]);
 
     useEffect(() => {
         const fetchVehiclesAndDrivers = async () => {
