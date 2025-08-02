@@ -191,5 +191,3 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded }: AddVehi
     </Dialog>
   )
 }
-
-export { AddVehicleForm }
