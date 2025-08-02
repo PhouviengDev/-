@@ -1,6 +1,5 @@
 "use client"
 
-import { useState } from "react"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
@@ -21,6 +20,7 @@ import {
 import {
   Form,
   FormControl,
+  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -33,6 +33,9 @@ import {
 } from "@/components/ui/popover"
 import { toast } from "@/hooks/use-toast"
 import type { Vehicle } from "@/lib/types"
+import { Input } from "./ui/input"
+import { Textarea } from "./ui/textarea"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select"
 
 const bookingFormSchema = z.object({
   dateRange: z.object({
@@ -43,6 +46,13 @@ const bookingFormSchema = z.object({
       required_error: "An end date is required.",
     }),
   }),
+  goingTime: z.string().min(1, "Going time is required."),
+  comebackTime: z.string().min(1, "Comeback time is required."),
+  purpose: z.string().min(1, "Purpose is required."),
+  fromDestination: z.string().min(1, "From destination is required."),
+  toDestination: z.string().min(1, "To destination is required."),
+  attendees: z.string().optional(),
+  driver: z.string().min(1, "Driver selection is required."),
 })
 
 type BookingFormValues = z.infer<typeof bookingFormSchema>
@@ -54,9 +64,20 @@ type BookingFormProps = {
   onBookingCreated: (booking: any) => void
 }
 
+const availableDrivers = ["John Doe", "Jane Smith", "Mike Johnson", "Auto-assign"];
+
 export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated }: BookingFormProps) {
   const form = useForm<BookingFormValues>({
     resolver: zodResolver(bookingFormSchema),
+    defaultValues: {
+        goingTime: '',
+        comebackTime: '',
+        purpose: '',
+        fromDestination: '',
+        toDestination: '',
+        attendees: '',
+        driver: '',
+    }
   })
 
   function onSubmit(data: BookingFormValues) {
@@ -69,6 +90,7 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated }:
         status: 'Requested' as const,
         imageUrl: vehicle.imageUrl,
         dataAiHint: vehicle.dataAiHint,
+        // include other form data as needed
     }
     onBookingCreated(newBooking);
     toast({
@@ -81,12 +103,12 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated }:
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle>Book {vehicle.name}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormField
               control={form.control}
               name="dateRange"
@@ -134,6 +156,117 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated }:
                 </FormItem>
               )}
             />
+
+            <div className="grid grid-cols-2 gap-4">
+                 <FormField
+                    control={form.control}
+                    name="goingTime"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Going Time</FormLabel>
+                        <FormControl>
+                            <Input type="time" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                 />
+                 <FormField
+                    control={form.control}
+                    name="comebackTime"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Come Back Time</FormLabel>
+                        <FormControl>
+                            <Input type="time" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+            </div>
+            
+            <FormField
+                control={form.control}
+                name="purpose"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Purpose</FormLabel>
+                    <FormControl>
+                        <Textarea placeholder="e.g. Client meeting" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+            />
+
+            <div className="grid grid-cols-2 gap-4">
+                <FormField
+                    control={form.control}
+                    name="fromDestination"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>From</FormLabel>
+                        <FormControl>
+                            <Input placeholder="e.g. Office" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="toDestination"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>To</FormLabel>
+                        <FormControl>
+                            <Input placeholder="e.g. Client's Location" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+            </div>
+
+            <FormField
+              control={form.control}
+              name="attendees"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Attendee List (Optional)</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="e.g. John Smith, Jane Doe" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="driver"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Driver</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a driver" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {availableDrivers.map((driver) => (
+                        <SelectItem key={driver} value={driver}>{driver}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+
              <DialogFooter>
                 <DialogClose asChild>
                     <Button type="button" variant="ghost">Cancel</Button>
