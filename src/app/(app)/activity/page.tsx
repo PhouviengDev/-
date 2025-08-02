@@ -45,7 +45,7 @@ export default function ActivityPage() {
         </p>
       </div>
       <Tabs defaultValue="requesting" className="w-full">
-        <TabsList className="grid w-full grid-cols-2 md:grid-cols-4">
+        <TabsList className="flex flex-wrap h-auto">
           <TabsTrigger value="requesting">Requesting</TabsTrigger>
           <TabsTrigger value="approved">Approved</TabsTrigger>
           <TabsTrigger value="ongoing">Ongoing</TabsTrigger>
