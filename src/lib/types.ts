@@ -29,6 +29,8 @@ export type Booking = {
   updatedAt?: string;
   fromDestination: string;
   toDestination: string;
+  rating?: number;
+  feedback?: string;
 };
 
 export type Notification = {

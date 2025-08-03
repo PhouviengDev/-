@@ -25,10 +25,13 @@ import {
 } from "@/components/ui/alert-dialog"
 import { useState } from "react";
 import { format } from 'date-fns';
+import { Star } from "lucide-react";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "@/hooks/use-toast";
 
 
 export default function ActivityPage() {
-    const { bookings, approveBooking, startBooking, finishBooking, cancelBooking } = useAppContext();
+    const { bookings, approveBooking, startBooking, finishBooking, cancelBooking, submitFeedback } = useAppContext();
     const { requesting, approved, ongoing, completed } = bookings;
 
     return (
@@ -58,7 +61,7 @@ export default function ActivityPage() {
                             <BookingList bookings={ongoing} showFinish onFinish={finishBooking} />
                         </TabsContent>
                         <TabsContent value="completed">
-                            <BookingList bookings={completed} />
+                            <BookingList bookings={completed} showFeedback onSubmitFeedback={submitFeedback} />
                         </TabsContent>
                     </div>
                 </Tabs>
@@ -73,10 +76,12 @@ type BookingListProps = {
   showApprove?: boolean;
   showStart?: boolean;
   showFinish?: boolean;
+  showFeedback?: boolean;
   onApprove?: (booking: Booking) => void;
   onStart?: (booking: Booking) => void;
   onFinish?: (booking: Booking) => void;
   onCancel?: (booking: Booking) => void;
+  onSubmitFeedback?: (bookingId: string, rating: number, feedback: string) => void;
 };
 
 function BookingList({ bookings, ...props }: BookingListProps) {
@@ -103,15 +108,20 @@ type BookingCardProps = {
   showApprove?: boolean;
   showStart?: boolean;
   showFinish?: boolean;
+  showFeedback?: boolean;
   onApprove?: (booking: Booking) => void;
   onStart?: (booking: Booking) => void;
   onFinish?: (booking: Booking) => void;
   onCancel?: (booking: Booking) => void;
+  onSubmitFeedback?: (bookingId: string, rating: number, feedback: string) => void;
 };
 
 
-function BookingCard({ booking, showCancel = false, showApprove = false, showStart = false, showFinish = false, onApprove, onStart, onFinish, onCancel }: BookingCardProps) {
+function BookingCard({ booking, showCancel = false, showApprove = false, showStart = false, showFinish = false, showFeedback = false, onApprove, onStart, onFinish, onCancel, onSubmitFeedback }: BookingCardProps) {
   const [isCancelAlertOpen, setIsCancelAlertOpen] = useState(false);
+  const [rating, setRating] = useState(booking.rating || 0);
+  const [feedback, setFeedback] = useState(booking.feedback || "");
+
   const getBadgeVariant = (status: Booking['status']) => {
       switch (status) {
           case 'Completed':
@@ -136,10 +146,26 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     return booking.startDate;
   }
 
+  const handleFeedbackSubmit = () => {
+    if (onSubmitFeedback && rating > 0) {
+        onSubmitFeedback(booking.id, rating, feedback);
+        toast({
+            title: "Feedback Submitted",
+            description: "Thank you for your feedback!",
+        });
+    } else {
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Please provide a rating before submitting.",
+        });
+    }
+  }
+
   return (
     <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
-      <div className="flex gap-4">
-        <div className="relative h-28 w-28 flex-shrink-0">
+      <div className="flex flex-col md:flex-row md:gap-4">
+        <div className="relative h-28 w-full md:w-28 flex-shrink-0">
           <Image src={booking.imageUrl} alt={booking.vehicle} fill className="object-cover" data-ai-hint={booking.dataAiHint} />
         </div>
         <div className="flex-1 p-4 pr-0">
@@ -184,6 +210,27 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                 <Button variant="secondary" size="sm" onClick={() => onFinish(booking)}>Finish</Button>
             )}
           </div>
+           {showFeedback && booking.status === 'Completed' && (
+                <div className="mt-4 mr-4 space-y-2">
+                    <p className="text-sm font-medium">Driver Feedback</p>
+                    <div className="flex items-center gap-1">
+                        {[1, 2, 3, 4, 5].map((star) => (
+                            <Star
+                                key={star}
+                                className={`h-5 w-5 cursor-pointer ${rating >= star ? 'text-yellow-400 fill-yellow-400' : 'text-muted-foreground'}`}
+                                onClick={() => setRating(star)}
+                            />
+                        ))}
+                    </div>
+                    <Textarea 
+                        placeholder="Leave a comment..."
+                        value={feedback}
+                        onChange={(e) => setFeedback(e.target.value)}
+                        className="text-sm"
+                    />
+                    <Button size="sm" onClick={handleFeedbackSubmit}>Submit Feedback</Button>
+                </div>
+            )}
         </div>
       </div>
     </div>

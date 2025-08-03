@@ -27,6 +27,7 @@ interface AppContextType {
     startBooking: (booking: Booking) => void;
     finishBooking: (booking: Booking) => void;
     cancelBooking: (booking: Booking) => void;
+    submitFeedback: (bookingId: string, rating: number, feedback: string) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -208,6 +209,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const startBooking = (bookingToStart: Booking) => moveBooking(bookingToStart.id, setApprovedBookings, setOngoingBookings, 'Ongoing');
     const finishBooking = (bookingToFinish: Booking) => moveBooking(bookingToFinish.id, setOngoingBookings, setCompletedBookings, 'Completed');
 
+    const submitFeedback = async (bookingId: string, rating: number, feedback: string) => {
+        const feedbackData = { rating, feedback };
+        setCompletedBookings(prev => prev.map(b => b.id === bookingId ? { ...b, ...feedbackData } : b));
+        setAllBookings(prev => prev.map(b => b.id === bookingId ? { ...b, ...feedbackData } : b));
+        await updateBooking(bookingId, feedbackData);
+    };
+
     const value = {
         vehicles,
         loadingVehicles,
@@ -229,6 +237,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         startBooking,
         finishBooking,
         cancelBooking,
+        submitFeedback,
     };
 
     return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
