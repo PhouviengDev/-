@@ -251,7 +251,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
             </div>
             <Badge variant={getBadgeVariant(booking.status)}>{booking.status}</Badge>
           </div>
-          <div className="mt-4 flex gap-2">
+          <div className="mt-4 flex flex-wrap gap-2">
             {showApprove && booking.status === 'Requesting' && onApprove && (
                 <AlertDialog open={isApproveAlertOpen} onOpenChange={setIsApproveAlertOpen}>
                     <AlertDialogTrigger asChild>
