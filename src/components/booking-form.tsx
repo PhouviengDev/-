@@ -80,7 +80,8 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated, i
   const form = useForm<BookingFormValues>({
     resolver: zodResolver(bookingFormSchema),
     defaultValues: {
-        goingTime: initialTime || '',
+        date: new Date(),
+        goingTime: initialTime || format(new Date(), 'HH:mm'),
         comebackTime: '',
         purpose: '',
         fromDestination: '',
@@ -91,13 +92,19 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated, i
   })
 
   useEffect(() => {
-    if (initialTime) {
-      form.setValue('goingTime', initialTime);
+    if (isOpen) {
+        form.reset({
+            date: new Date(),
+            goingTime: initialTime || format(new Date(), 'HH:mm'),
+            comebackTime: '',
+            purpose: '',
+            fromDestination: '',
+            toDestination: '',
+            attendees: '',
+            driver: '',
+        });
     }
-    if (!isOpen) {
-      form.reset();
-    }
-  }, [initialTime, isOpen, form]);
+  }, [isOpen, initialTime, form]);
 
   function onSubmit(data: BookingFormValues) {
     onBookingCreated({
