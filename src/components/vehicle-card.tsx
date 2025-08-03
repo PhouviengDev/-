@@ -48,7 +48,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                  {vehicle.toDestination && (
                     <div className="mt-1 text-xs flex items-center gap-2">
                         <MapPin className="h-3 w-3" />
-                        <span>To: {vehicle.toDestination}</span>
+                        <span>{vehicle.toDestination}</span>
                     </div>
                 )}
             </div>
