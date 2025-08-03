@@ -26,7 +26,7 @@ type View = 'Today' | 'Week';
 
 export default function DashboardPage() {
   const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers } = useAppContext();
-  const [carDetailView, setCarDetailView] = useState<View>('Week');
+  const [carDetailView, setCarDetailView] = useState<View>('Today');
   const [selectedDate, setSelectedDate] = useState<Date | 'all'>('all');
 
   const weekDays = eachDayOfInterval({
@@ -233,13 +233,6 @@ export default function DashboardPage() {
                 </>
               )}
             </div>
-            <div className="pt-4">
-              {isLoading ? (
-                <Skeleton className="h-96" />
-              ) : (
-                <DriverLoadMeter drivers={drivers} bookings={weeklyBookings} />
-              )}
-            </div>
              <div className="pt-4">
                 {isLoading ? (
                     <Skeleton className="h-96" />
@@ -247,8 +240,16 @@ export default function DashboardPage() {
                     <DriverBookingTrendsChart drivers={drivers} bookings={allBookings} />
                 )}
             </div>
+             <div className="pt-4">
+              {isLoading ? (
+                <Skeleton className="h-96" />
+              ) : (
+                <DriverLoadMeter drivers={drivers} bookings={weeklyBookings} />
+              )}
+            </div>
         </TabsContent>
       </Tabs>
     </div>
   );
 }
+
