@@ -9,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { isToday, isThisWeek, isThisMonth, isThisYear, parseISO, startOfWeek, endOfWeek, eachDayOfInterval, format, isEqual, isSameDay } from "date-fns";
 import type { Booking } from "@/lib/types";
 import { DriverFeedbackList } from "@/components/dashboard/driver-feedback-list";
@@ -27,7 +27,7 @@ type View = 'Today' | 'Week' | 'Month' | 'Year';
 export default function DashboardPage() {
   const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers } = useAppContext();
   const [carDetailView, setCarDetailView] = useState<View>('Today');
-  const [selectedDate, setSelectedDate] = useState<Date | 'all'>('all');
+  const [selectedDate, setSelectedDate] = useState<Date | null>(new Date());
 
   const weekDays = eachDayOfInterval({
     start: startOfWeek(new Date(), { weekStartsOn: 1 }),
@@ -41,7 +41,17 @@ export default function DashboardPage() {
     ...bookings.completed,
   ], [bookings]);
 
+  useEffect(() => {
+    if (carDetailView !== 'Week') {
+        setSelectedDate(new Date());
+    } else {
+        setSelectedDate(new Date());
+    }
+  }, [carDetailView]);
+
   const filteredBookings = useMemo(() => {
+    if (!selectedDate) return [];
+
     if (carDetailView === 'Today') {
         return allBookings.filter(b => isToday(parseISO(b.startDate)));
     }
@@ -54,7 +64,7 @@ export default function DashboardPage() {
     
     // Week view
     const weekBookings = allBookings.filter(b => isThisWeek(parseISO(b.startDate), { weekStartsOn: 1 }));
-    if (selectedDate === 'all' || carDetailView !== 'Week') {
+    if (carDetailView !== 'Week' || !selectedDate) {
         return weekBookings;
     }
     return weekBookings.filter(b => isSameDay(parseISO(b.startDate), selectedDate));
@@ -63,7 +73,6 @@ export default function DashboardPage() {
   
   const handleViewChange = (view: View) => {
     setCarDetailView(view);
-    setSelectedDate('all');
   }
 
   const totalBookings = filteredBookings.length;
@@ -122,11 +131,10 @@ export default function DashboardPage() {
 
             {carDetailView === 'Week' && (
                 <div className="flex flex-wrap items-center gap-2">
-                    <Button variant={selectedDate === 'all' ? 'secondary' : 'outline'} size="sm" onClick={() => setSelectedDate('all')}>All Week</Button>
                     {weekDays.map(day => (
                         <Button 
                             key={day.toString()} 
-                            variant={selectedDate !== 'all' && isEqual(day, selectedDate) ? 'secondary' : 'outline'} 
+                            variant={selectedDate && isEqual(day, selectedDate) ? 'secondary' : 'outline'} 
                             size="sm"
                             onClick={() => setSelectedDate(day)}
                         >
