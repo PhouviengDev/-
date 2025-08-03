@@ -480,15 +480,6 @@ export default function AdminPage() {
                             </Table>
                         </div>
                     </div>
-                    <div className="md:col-span-2 mt-4 rounded-lg border border-dashed p-4">
-                        <div className="flex items-start gap-3">
-                           <BrainCircuit className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
-                           <div>
-                             <h4 className="font-semibold">Recommendation</h4>
-                             <p className="text-sm text-muted-foreground">Encourage more early-week usage to balance demand and review the possibility of offering weekend services if there's interest.</p>
-                           </div>
-                        </div>
-                    </div>
                 </CardContent>
             </Card>
 
@@ -594,3 +585,4 @@ export default function AdminPage() {
             />
         </div>
     );
+    
