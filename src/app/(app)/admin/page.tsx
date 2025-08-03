@@ -175,7 +175,7 @@ export default function AdminPage() {
                                         </TableCell>
                                         <TableCell>
                                             <Button variant="ghost" size="icon" onClick={() => openVehicleForm(vehicle)}>
-                                                <Pencil />
+                                                <Pencil className="h-4 w-4" />
                                             </Button>
                                         </TableCell>
                                     </TableRow>
@@ -245,7 +245,7 @@ export default function AdminPage() {
                                         </TableCell>
                                         <TableCell>
                                             <Button variant="ghost" size="icon" onClick={() => openDriverForm(driver)}>
-                                                <Pencil />
+                                                <Pencil className="h-4 w-4" />
                                             </Button>
                                         </TableCell>
                                     </TableRow>
