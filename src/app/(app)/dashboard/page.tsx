@@ -45,13 +45,11 @@ export default function DashboardPage() {
     if (carDetailView !== 'Week') {
         setSelectedDate(new Date());
     } else {
-        setSelectedDate(new Date());
+        setSelectedDate(null); // Default to all week
     }
   }, [carDetailView]);
 
   const filteredBookings = useMemo(() => {
-    if (!selectedDate) return [];
-
     if (carDetailView === 'Today') {
         return allBookings.filter(b => isToday(parseISO(b.startDate)));
     }
@@ -64,7 +62,7 @@ export default function DashboardPage() {
     
     // Week view
     const weekBookings = allBookings.filter(b => isThisWeek(parseISO(b.startDate), { weekStartsOn: 1 }));
-    if (carDetailView !== 'Week' || !selectedDate) {
+    if (selectedDate === null) {
         return weekBookings;
     }
     return weekBookings.filter(b => isSameDay(parseISO(b.startDate), selectedDate));
@@ -131,11 +129,19 @@ export default function DashboardPage() {
 
             {carDetailView === 'Week' && (
                 <div className="flex flex-wrap items-center gap-2">
+                    <Button 
+                        variant={selectedDate === null ? 'secondary' : 'outline'}
+                        size="sm"
+                        onClick={() => setSelectedDate(null)}
+                    >
+                        All Week
+                    </Button>
                     {weekDays.map(day => (
                         <Button 
                             key={day.toString()} 
                             variant={selectedDate && isEqual(day, selectedDate) ? 'secondary' : 'outline'} 
                             size="sm"
+                            className="h-8 w-8 p-0"
                             onClick={() => setSelectedDate(day)}
                         >
                             {format(day, 'd')}
