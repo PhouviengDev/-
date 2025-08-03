@@ -19,6 +19,7 @@ import { BookingsOverTimeChart } from "@/components/dashboard/bookings-over-time
 import { DriverActivityChart } from "@/components/dashboard/driver-activity-chart";
 import { DriverLoadMeter } from "@/components/dashboard/driver-load-meter";
 import { DriverBookingTrendsChart } from "@/components/dashboard/driver-booking-trends-chart";
+import { FleetStatusByTypeChart } from "@/components/dashboard/fleet-status-by-type-chart";
 
 type View = 'Today' | 'Week';
 
@@ -214,6 +215,7 @@ export default function DashboardPage() {
                         <MostBookedCarsChart bookings={allBookings} />
                         <BookingsOverTimeChart bookings={allBookings} />
                         <DriverActivityChart drivers={drivers} bookings={allBookings} />
+                        <FleetStatusByTypeChart vehicles={vehicles} />
                     </div>
                     <DriverLoadMeter drivers={drivers} bookings={weeklyBookings} />
                 </div>
