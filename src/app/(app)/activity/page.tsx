@@ -160,6 +160,7 @@ type BookingCardProps = {
 function BookingCard({ booking, showCancel = false, showApprove = false, showStart = false, showFinish = false, showFeedback = false, showAssign = false, onApprove, onStart, onFinish, onCancel, onAssign, onSubmitFeedback, availableDrivers = [] }: BookingCardProps) {
   const [isCancelAlertOpen, setIsCancelAlertOpen] = useState(false);
   const [isApproveAlertOpen, setIsApproveAlertOpen] = useState(false);
+  const [isStartAlertOpen, setIsStartAlertOpen] = useState(false);
   const [isAssignDialogOpen, setIsAssignDialogOpen] = useState(false);
   const [selectedDriver, setSelectedDriver] = useState<string>("");
 
@@ -325,7 +326,25 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
               </AlertDialog>
             )}
             {showStart && booking.status === 'Approved' && onStart && (
-                <Button variant="default" size="sm" onClick={() => onStart(booking)}>Start</Button>
+                <AlertDialog open={isStartAlertOpen} onOpenChange={setIsStartAlertOpen}>
+                    <AlertDialogTrigger asChild>
+                        <Button variant="default" size="sm">Start Trip</Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>Confirm Start</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                Are you sure you want to start this trip? This will move the booking to the "Ongoing" state.
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel>Close</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => onStart(booking)}>
+                                Confirm Start
+                            </AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
             )}
             {showFinish && booking.status === 'Ongoing' && onFinish && (
                 <Button variant="secondary" size="sm" onClick={() => onFinish(booking)}>Finish</Button>
@@ -365,5 +384,3 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     </div>
   )
 }
-
-    
