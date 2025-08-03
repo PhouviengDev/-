@@ -71,18 +71,17 @@ export default function DashboardPage() {
 
   const filteredBookings = useMemo(() => {
     if (carDetailView === 'Week') {
-        const firstDayOfYear = startOfWeek(setYear(new Date(0), selectedYear), { weekStartsOn: 1 });
-        const weekStart = addWeeks(firstDayOfYear, selectedWeek - 1);
-        const weekEnd = endOfWeek(weekStart, { weekStartsOn: 1 });
-
-        return allBookings.filter(b => {
-            try {
-                const bookingDate = parseISO(b.startDate);
-                return isWithinInterval(bookingDate, { start: weekStart, end: weekEnd });
-            } catch (error) {
-                return false;
-            }
-        });
+      const firstDayOfYear = startOfWeek(setYear(new Date(0), selectedYear), { weekStartsOn: 1 });
+      const weekStart = addWeeks(firstDayOfYear, selectedWeek - 1);
+      const weekEnd = endOfWeek(weekStart, { weekStartsOn: 1 });
+      return allBookings.filter(b => {
+        try {
+          const bookingDate = parseISO(b.startDate);
+          return isWithinInterval(bookingDate, { start: weekStart, end: weekEnd });
+        } catch (error) {
+          return false;
+        }
+      });
     }
     if (carDetailView === 'Month') {
       return allBookings.filter(b => {
@@ -94,8 +93,15 @@ export default function DashboardPage() {
       return allBookings.filter(b => getYear(parseISO(b.startDate)) === selectedYear);
     }
     // Default to Today
-    return allBookings.filter(b => isToday(parseISO(b.startDate)));
+    return allBookings.filter(b => {
+      try {
+        return isToday(parseISO(b.startDate));
+      } catch (error) {
+        return false;
+      }
+    });
   }, [allBookings, carDetailView, selectedYear, selectedMonth, selectedWeek]);
+
 
   const handleViewChange = (view: View) => {
     setCarDetailView(view);
@@ -130,8 +136,15 @@ export default function DashboardPage() {
   }, [bookings.completed]);
 
   const weeklyBookings = useMemo(() => {
-    return allBookings.filter(b => isThisWeek(parseISO(b.startDate), { weekStartsOn: 1 }));
+    return allBookings.filter(b => {
+      try {
+        return isThisWeek(parseISO(b.startDate), { weekStartsOn: 1 });
+      } catch (error) {
+        return false;
+      }
+    });
   }, [allBookings]);
+
 
   return (
     <div className="space-y-6">
@@ -152,7 +165,7 @@ export default function DashboardPage() {
         </TabsList>
         <TabsContent value="overview" className="space-y-4 pt-4">
             <Tabs defaultValue="Today" onValueChange={(value) => handleViewChange(value as View)} className="w-full">
-                <TabsList className="grid w-full grid-cols-1 xs:grid-cols-2 sm:grid-cols-4 gap-2">
+                <TabsList className="grid w-full grid-cols-1 sm:grid-cols-4 gap-2">
                     <TabsTrigger value="Today">Today</TabsTrigger>
                     <TabsTrigger value="Week">Week</TabsTrigger>
                     <TabsTrigger value="Month">Month</TabsTrigger>
