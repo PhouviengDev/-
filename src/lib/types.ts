@@ -23,6 +23,7 @@ export type Booking = {
   dataAiHint: string;
   driver: string;
   purpose: string;
+  updatedAt?: string;
 };
 
 export type Notification = {

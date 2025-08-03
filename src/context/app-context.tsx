@@ -147,9 +147,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         });
 
         if (bookingToMove) {
-            const updatedBooking = { ...bookingToMove, status: newStatus };
+            const updatedAt = new Date().toISOString();
+            const updatedBooking = { ...bookingToMove, status: newStatus, updatedAt };
             toState(prev => [...prev, updatedBooking].sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime()));
-            await updateBooking(bookingId, { status: newStatus });
+            await updateBooking(bookingId, { status: newStatus, updatedAt });
             
             const updatedBookings = allBookings.map(b => b.id === bookingId ? updatedBooking : b);
             setAllBookings(updatedBookings);

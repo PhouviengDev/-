@@ -24,6 +24,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { useState } from "react";
+import { format } from 'date-fns';
 
 
 export default function ActivityPage() {
@@ -128,6 +129,13 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
       }
   }
 
+  const getDisplayDate = () => {
+    if (booking.status === 'Cancelled' && booking.updatedAt) {
+      return `Cancelled on ${format(new Date(booking.updatedAt), "LLL dd, yyyy 'at' hh:mm a")}`;
+    }
+    return booking.startDate;
+  }
+
   return (
     <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
       <div className="flex gap-4">
@@ -138,7 +146,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
           <div className="flex justify-between items-start">
             <div>
               <p className="font-semibold">{booking.vehicle}</p>
-              <p className="text-sm text-muted-foreground">{booking.startDate}</p>
+              <p className="text-sm text-muted-foreground">{getDisplayDate()}</p>
               <p className="text-xs text-muted-foreground">{booking.goingTime}</p>
             </div>
             <Badge variant={getBadgeVariant(booking.status)} className="mr-4">{booking.status}</Badge>
