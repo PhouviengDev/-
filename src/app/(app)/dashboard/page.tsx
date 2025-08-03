@@ -91,7 +91,7 @@ export default function DashboardPage() {
     }
     // Default to Today
     return allBookings.filter(b => isToday(parseISO(b.startDate)));
-  }, [allBookings, carDetailView, selectedYear, selectedMonth, selectedWeek, currentDate]);
+  }, [allBookings, carDetailView, selectedYear, selectedMonth, selectedWeek]);
 
   const handleViewChange = (view: View) => {
     setCarDetailView(view);
@@ -138,14 +138,6 @@ export default function DashboardPage() {
                     An overview of your fleet&apos;s performance and booking activity.
                 </p>
             </div>
-            <Tabs defaultValue="Today" onValueChange={(value) => handleViewChange(value as View)} className="w-full sm:w-auto">
-                <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
-                    <TabsTrigger value="Today">Today</TabsTrigger>
-                    <TabsTrigger value="Week">Week</TabsTrigger>
-                    <TabsTrigger value="Month">Month</TabsTrigger>
-                    <TabsTrigger value="Year">Year</TabsTrigger>
-                </TabsList>
-            </Tabs>
        </div>
 
        <Tabs defaultValue="overview">
@@ -155,6 +147,15 @@ export default function DashboardPage() {
           <TabsTrigger value="drivers">Drivers</TabsTrigger>
         </TabsList>
         <TabsContent value="overview" className="space-y-4 pt-4">
+            <Tabs defaultValue="Today" onValueChange={(value) => handleViewChange(value as View)} className="w-full sm:w-auto">
+                <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
+                    <TabsTrigger value="Today">Today</TabsTrigger>
+                    <TabsTrigger value="Week">Week</TabsTrigger>
+                    <TabsTrigger value="Month">Month</TabsTrigger>
+                    <TabsTrigger value="Year">Year</TabsTrigger>
+                </TabsList>
+            </Tabs>
+            
             {carDetailView === 'Week' && (
                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                      <Select value={selectedWeek.toString()} onValueChange={(val) => setSelectedWeek(parseInt(val))}>
