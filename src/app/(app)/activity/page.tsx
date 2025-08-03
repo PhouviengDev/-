@@ -12,9 +12,22 @@ import {
 import type { Booking } from "@/lib/types";
 import Image from "next/image";
 import { useAppContext } from "@/context/app-context";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { useState } from "react";
+
 
 export default function ActivityPage() {
-    const { bookings, approveBooking, startBooking, finishBooking } = useAppContext();
+    const { bookings, approveBooking, startBooking, finishBooking, cancelBooking } = useAppContext();
     const { requesting, approved, ongoing, completed } = bookings;
 
     return (
@@ -35,7 +48,7 @@ export default function ActivityPage() {
                     </TabsList>
                     <div className="pt-8">
                         <TabsContent value="requesting">
-                            <BookingList bookings={requesting} showCancel showApprove onApprove={approveBooking} />
+                            <BookingList bookings={requesting} showCancel showApprove onApprove={approveBooking} onCancel={cancelBooking}/>
                         </TabsContent>
                         <TabsContent value="approved">
                             <BookingList bookings={approved} showStart onStart={startBooking} />
@@ -62,6 +75,7 @@ type BookingListProps = {
   onApprove?: (booking: Booking) => void;
   onStart?: (booking: Booking) => void;
   onFinish?: (booking: Booking) => void;
+  onCancel?: (booking: Booking) => void;
 };
 
 function BookingList({ bookings, ...props }: BookingListProps) {
@@ -91,10 +105,12 @@ type BookingCardProps = {
   onApprove?: (booking: Booking) => void;
   onStart?: (booking: Booking) => void;
   onFinish?: (booking: Booking) => void;
+  onCancel?: (booking: Booking) => void;
 };
 
 
-function BookingCard({ booking, showCancel = false, showApprove = false, showStart = false, showFinish = false, onApprove, onStart, onFinish }: BookingCardProps) {
+function BookingCard({ booking, showCancel = false, showApprove = false, showStart = false, showFinish = false, onApprove, onStart, onFinish, onCancel }: BookingCardProps) {
+  const [isCancelAlertOpen, setIsCancelAlertOpen] = useState(false);
   const getBadgeVariant = (status: Booking['status']) => {
       switch (status) {
           case 'Completed':
@@ -131,8 +147,27 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
             {showApprove && booking.status === 'Requesting' && onApprove && (
                 <Button variant="default" size="sm" onClick={() => onApprove(booking)}>Approve</Button>
             )}
-            {showCancel && booking.status === 'Requesting' && (
-                <Button variant="destructive" size="sm">Cancel</Button>
+            {showCancel && booking.status === 'Requesting' && onCancel && (
+              <AlertDialog open={isCancelAlertOpen} onOpenChange={setIsCancelAlertOpen}>
+                <AlertDialogTrigger asChild>
+                  <Button variant="destructive" size="sm">Cancel</Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                      This action cannot be undone. This will permanently cancel the booking
+                      and release the vehicle.
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>Close</AlertDialogCancel>
+                    <AlertDialogAction onClick={() => onCancel(booking)}>
+                      Confirm Cancel
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             )}
             {showStart && booking.status === 'Approved' && onStart && (
                 <Button variant="default" size="sm" onClick={() => onStart(booking)}>Start</Button>

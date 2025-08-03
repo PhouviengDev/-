@@ -24,6 +24,7 @@ interface AppContextType {
     approveBooking: (booking: Booking) => void;
     startBooking: (booking: Booking) => void;
     finishBooking: (booking: Booking) => void;
+    cancelBooking: (booking: Booking) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -63,7 +64,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             setRequestingBookings(bookingsFromDb.filter(b => b.status === 'Requesting'));
             setApprovedBookings(bookingsFromDb.filter(b => b.status === 'Approved'));
             setOngoingBookings(bookingsFromDb.filter(b => b.status === 'Ongoing'));
-            setCompletedBookings(bookingsFromDb.filter(b => b.status === 'Completed'));
+            setCompletedBookings(bookingsFromDb.filter(b => b.status === 'Completed' || b.status === 'Cancelled'));
 
             const bookedVehicleIds = new Set(activeBookings.map(b => b.vehicleId));
 
@@ -82,11 +83,20 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         fetchData();
     }, []);
 
-    const refreshAvailableDrivers = (updatedBookings: Booking[], allDrivers: Driver[]) => {
+    const refreshDriversAndVehicles = (updatedBookings: Booking[], allDrivers: Driver[]) => {
         const activeBookings = updatedBookings.filter(b => b.status === 'Requesting' || b.status === 'Approved' || b.status === 'Ongoing');
         const bookedDriverNames = new Set(activeBookings.map(b => b.driver));
         const availableDriversList = allDrivers.filter(d => !bookedDriverNames.has(d.name));
         setAvailableDrivers(availableDriversList);
+
+        const bookedVehicleIds = new Set(activeBookings.map(b => b.vehicleId));
+        setVehicles(prevVehicles => prevVehicles.map(v => {
+            if (bookedVehicleIds.has(v.id)) {
+                const booking = activeBookings.find(b => b.vehicleId === v.id);
+                return { ...v, status: 'Booked' as const, bookedBy: booking?.user };
+            }
+            return { ...v, status: 'Available' as const, bookedBy: undefined };
+        }));
     };
 
     const updateVehicleStatus = async (vehicleId: string, status: Vehicle['status'], bookedBy?: string) => {
@@ -126,7 +136,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         setAllBookings(updatedBookings);
         setRequestingBookings(prev => [...prev, newBooking]);
         updateVehicleStatus(booking.vehicleId, 'Booked', booking.user);
-        refreshAvailableDrivers(updatedBookings, drivers);
+        refreshDriversAndVehicles(updatedBookings, drivers);
     };
 
     const moveBooking = async (bookingId: string, fromState: React.Dispatch<React.SetStateAction<Booking[]>>, toState: React.Dispatch<React.SetStateAction<Booking[]>>, newStatus: Booking['status']) => {
@@ -138,15 +148,15 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
         if (bookingToMove) {
             const updatedBooking = { ...bookingToMove, status: newStatus };
-            toState(prev => [...prev, updatedBooking]);
+            toState(prev => [...prev, updatedBooking].sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime()));
             await updateBooking(bookingId, { status: newStatus });
             
             const updatedBookings = allBookings.map(b => b.id === bookingId ? updatedBooking : b);
             setAllBookings(updatedBookings);
-            refreshAvailableDrivers(updatedBookings, drivers);
+            refreshDriversAndVehicles(updatedBookings, drivers);
             
             if (newStatus === 'Completed' || newStatus === 'Cancelled') {
-                await updateVehicleStatus(bookingToMove.vehicleId, 'Available');
+                await updateVehicle(bookingToMove.vehicleId, { status: 'Available', bookedBy: deleteField() });
             }
         }
     };
@@ -154,6 +164,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const approveBooking = (bookingToApprove: Booking) => moveBooking(bookingToApprove.id, setRequestingBookings, setApprovedBookings, 'Approved');
     const startBooking = (bookingToStart: Booking) => moveBooking(bookingToStart.id, setApprovedBookings, setOngoingBookings, 'Ongoing');
     const finishBooking = (bookingToFinish: Booking) => moveBooking(bookingToFinish.id, setOngoingBookings, setCompletedBookings, 'Completed');
+    const cancelBooking = (bookingToCancel: Booking) => moveBooking(bookingToCancel.id, setRequestingBookings, setCompletedBookings, 'Cancelled');
 
     const value = {
         vehicles,
@@ -173,6 +184,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         approveBooking,
         startBooking,
         finishBooking,
+        cancelBooking,
     };
 
     return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
