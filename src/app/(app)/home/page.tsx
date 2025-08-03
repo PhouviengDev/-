@@ -31,6 +31,7 @@ export default function HomePage() {
         startDate: booking.startDate,
         endDate: booking.endDate,
         goingTime: booking.goingTime,
+        comebackTime: booking.comebackTime,
         imageUrl: booking.vehicle.imageUrl,
         dataAiHint: booking.vehicle.dataAiHint,
         driver: booking.driver,

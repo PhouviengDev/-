@@ -21,6 +21,7 @@ export type Booking = {
   startDate: string;
   endDate: string;
   goingTime: string;
+  comebackTime: string;
   status: 'Ongoing' | 'Completed' | 'Requesting' | 'Approved' | 'Cancelled';
   imageUrl: string;
   dataAiHint: string;

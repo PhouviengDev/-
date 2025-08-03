@@ -98,6 +98,7 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated, i
         startDate: format(data.dateRange.from, "yyyy-MM-dd"),
         endDate: format(data.dateRange.to, "yyyy-MM-dd"),
         goingTime: data.goingTime,
+        comebackTime: data.comebackTime,
         purpose: data.purpose,
         driver: data.driver,
         fromDestination: data.fromDestination,
