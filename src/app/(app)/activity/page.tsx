@@ -255,7 +255,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
             {showApprove && booking.status === 'Requesting' && onApprove && (
                 <AlertDialog open={isApproveAlertOpen} onOpenChange={setIsApproveAlertOpen}>
                     <AlertDialogTrigger asChild>
-                        <Button variant="default" size="sm">Approve</Button>
+                        <Button variant="default" size="xs">Approve</Button>
                     </AlertDialogTrigger>
                     <AlertDialogContent>
                         <AlertDialogHeader>
@@ -277,8 +277,8 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
             {showAssign && (booking.status === 'Requesting' || booking.status === 'Approved') && onAssign && (
               <Dialog open={isAssignDialogOpen} onOpenChange={setIsAssignDialogOpen}>
                 <DialogTrigger asChild>
-                   <Button variant="outline" size="sm">
-                      {booking.status === 'Requesting' ? <UserPlus className="h-4 w-4 mr-2" /> : <Pencil className="h-4 w-4 mr-2" />}
+                   <Button variant="outline" size="xs">
+                      {booking.status === 'Requesting' ? <UserPlus className="h-3 w-3 mr-1" /> : <Pencil className="h-3 w-3 mr-1" />}
                       {booking.status === 'Requesting' ? 'Assign' : 'Edit'}
                     </Button>
                 </DialogTrigger>
@@ -314,7 +314,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
             {showCancel && (booking.status === 'Requesting' || booking.status === 'Approved') && onCancel && (
               <AlertDialog open={isCancelAlertOpen} onOpenChange={setIsCancelAlertOpen}>
                 <AlertDialogTrigger asChild>
-                  <Button variant="destructive" size="sm">Cancel</Button>
+                  <Button variant="destructive" size="xs">Cancel</Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
