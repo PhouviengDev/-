@@ -236,20 +236,22 @@ export default function DashboardPage() {
                  <DriverActivityChart drivers={drivers} bookings={allBookings} />
               )}
             </div>
+            <div className="pt-4">
+              {isLoading ? (
+                <Skeleton className="h-96" />
+              ) : (
+                <DriverLoadMeter drivers={drivers} bookings={weeklyBookings} />
+              )}
+            </div>
         </TabsContent>
         <TabsContent value="destinationDetail" className="space-y-4">
              {isLoading ? (
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     <Skeleton className="h-96 lg:col-span-2" />
-                    <Skeleton className="h-80" /> 
-                    <Skeleton className="h-80" /> 
-                    <Skeleton className="h-80 lg:col-span-2" />
-                    <Skeleton className="h-80 lg:col-span-2" />
                 </div>
             ) : (
                 <div className="space-y-4">
                     <DriverBookingTrendsChart drivers={drivers} bookings={allBookings} />
-                    <DriverLoadMeter drivers={drivers} bookings={weeklyBookings} />
                 </div>
             )}
         </TabsContent>
