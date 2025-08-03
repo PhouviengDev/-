@@ -60,7 +60,7 @@ export function DriverActivityChart({ bookings, drivers }: DriverActivityChartPr
   }, [bookings, drivers]);
 
   return (
-    <Card className="shadow-sm lg:col-span-2">
+    <Card className="shadow-sm h-full">
       <CardHeader>
         <CardTitle>Driver Activity</CardTitle>
         <CardDescription>Number of ongoing and completed bookings per driver.</CardDescription>

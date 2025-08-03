@@ -158,7 +158,7 @@ export default function DashboardPage() {
        </div>
 
        <Tabs defaultValue="overview">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-1 sm:grid-cols-3 h-auto sm:h-10">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="cars">Cars</TabsTrigger>
           <TabsTrigger value="drivers">Drivers</TabsTrigger>
@@ -259,7 +259,7 @@ export default function DashboardPage() {
               ))}
             </div>
           ) : (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <StatsCard title="Total Bookings" value={totalBookings.toString()} icon={CalendarCheck} description={`Filtered by ${carDetailView}`} />
               <StatsCard title="Active Bookings" value={(approvedBookings + ongoingBookings).toString()} icon={Activity} details={[
                   { label: 'Approved', value: approvedBookings, icon: ShieldCheck },
@@ -275,19 +275,21 @@ export default function DashboardPage() {
               ]} />
             </div>
           )}
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-                <Card className="col-span-7">
+            <div className="grid grid-cols-1 gap-4">
+                <Card className="col-span-1">
                      <BookingsOverTimeChart bookings={allBookings} />
                 </Card>
             </div>
-             <div className="grid gap-4 md:grid-cols-2">
+             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <CarStatusChart vehicles={vehicles} bookings={bookings} />
                 <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
             </div>
         </TabsContent>
         <TabsContent value="cars" className="space-y-4 pt-4">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <MostBookedCarsChart bookings={allBookings} />
+                <div className="lg:col-span-2">
+                    <MostBookedCarsChart bookings={allBookings} />
+                </div>
                 <FleetStatusByTypeChart vehicles={vehicles} />
             </div>
              <Card>
@@ -302,7 +304,9 @@ export default function DashboardPage() {
         </TabsContent>
          <TabsContent value="drivers" className="space-y-4 pt-4">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <DriverActivityChart bookings={allBookings} drivers={drivers} />
+                <div className="lg:col-span-2">
+                    <DriverActivityChart bookings={allBookings} drivers={drivers} />
+                </div>
                 <TopDriversByRatingChart bookings={allBookings} drivers={drivers} />
             </div>
              <DriverLoadMeter drivers={drivers} bookings={weeklyBookings} />

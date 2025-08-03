@@ -79,7 +79,7 @@ export function TopDriversByRatingChart({ bookings, drivers }: TopDriversByRatin
   }
 
   return (
-    <Card className="shadow-sm lg:col-span-2">
+    <Card className="shadow-sm h-full">
       <CardHeader>
         <CardTitle>Top Drivers by Rating</CardTitle>
         <CardDescription>Average user rating for the best-performing drivers.</CardDescription>

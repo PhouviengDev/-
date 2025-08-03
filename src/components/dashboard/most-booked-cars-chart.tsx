@@ -42,7 +42,7 @@ export function MostBookedCarsChart({ bookings }: MostBookedCarsChartProps) {
   }, [bookings]);
 
   return (
-    <Card className="shadow-sm lg:col-span-2">
+    <Card className="shadow-sm h-full">
       <CardHeader>
         <CardTitle>Most Frequently Booked Cars</CardTitle>
         <CardDescription>Top 10 most popular cars in the fleet.</CardDescription>
