@@ -47,7 +47,7 @@ export function BookingsChart({ bookings }: BookingsChartProps) {
   }, [bookings]);
 
   return (
-    <Card className="col-span-1 shadow-sm lg:col-span-2">
+    <Card className="shadow-sm">
       <CardHeader>
         <CardTitle>Booking Overview</CardTitle>
       </CardHeader>

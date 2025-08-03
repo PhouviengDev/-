@@ -14,6 +14,7 @@ import { isToday, isThisWeek, parseISO, startOfWeek, endOfWeek, eachDayOfInterva
 import type { Booking } from "@/lib/types";
 import { DriverFeedbackList } from "@/components/dashboard/driver-feedback-list";
 import { CarStatusChart } from "@/components/dashboard/car-status-chart";
+import { MostBookedCarsChart } from "@/components/dashboard/most-booked-cars-chart";
 
 type View = 'Today' | 'Week';
 
@@ -187,16 +188,18 @@ export default function DashboardPage() {
             </div>
         </TabsContent>
         <TabsContent value="destinationDetail">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 {isLoading ? (
                     <>
                         <Skeleton className="h-80" /> 
                         <Skeleton className="h-80" /> 
+                        <Skeleton className="h-80 lg:col-span-2" /> 
                     </>
                 ) : (
                     <>
                         <BookingsChart bookings={allBookings} />
                         <CarStatusChart vehicles={vehicles} bookings={bookings} />
+                        <MostBookedCarsChart bookings={allBookings} />
                     </>
                 )}
             </div>
