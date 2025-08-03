@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { useState, useMemo } from "react";
 import { isToday, isThisWeek, parseISO, startOfWeek, endOfWeek, eachDayOfInterval, format, isEqual, isSameDay } from "date-fns";
 import type { Booking } from "@/lib/types";
+import { DriverFeedbackList } from "@/components/dashboard/driver-feedback-list";
 
 type View = 'Today' | 'Week';
 
@@ -69,6 +70,11 @@ export default function DashboardPage() {
   const activeDriverCount = new Set([...bookings.approved, ...bookings.ongoing, ...bookings.completed.filter(b => b.status === 'Completed')].map(b => b.driver)).size;
 
   const isLoading = loadingVehicles || loadingDrivers;
+
+  const feedbackData = useMemo(() => {
+    const completedWithFeedback = bookings.completed.filter(b => b.status === 'Completed' && b.rating);
+    return completedWithFeedback;
+  }, [bookings.completed]);
 
   return (
     <div className="space-y-6">
@@ -169,6 +175,13 @@ export default function DashboardPage() {
                             ]}
                         />
                     </>
+                )}
+            </div>
+             <div className="pt-4">
+                {isLoading ? (
+                    <Skeleton className="h-80" />
+                ) : (
+                    <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
                 )}
             </div>
         </TabsContent>
