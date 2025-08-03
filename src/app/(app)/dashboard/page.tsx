@@ -176,6 +176,13 @@ export default function DashboardPage() {
                     <MostBookedCarsChart bookings={allBookings} />
                 )}
             </div>
+            <div className="pt-4">
+                {isLoading ? (
+                    <Skeleton className="h-80" />
+                ) : (
+                    <FleetStatusByTypeChart vehicles={vehicles} />
+                )}
+            </div>
         </TabsContent>
         <TabsContent value="driverDetail" className="space-y-4">
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -232,7 +239,6 @@ export default function DashboardPage() {
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                         <TopDriversByRatingChart drivers={drivers} bookings={allBookings} />
                         <DriverActivityChart drivers={drivers} bookings={allBookings} />
-                        <FleetStatusByTypeChart vehicles={vehicles} />
                     </div>
                     <DriverLoadMeter drivers={drivers} bookings={weeklyBookings} />
                 </div>
