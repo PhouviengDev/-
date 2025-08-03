@@ -71,14 +71,8 @@ export default function DashboardPage() {
 
   const filteredBookings = useMemo(() => {
     if (carDetailView === 'Week') {
-        const dateFromWeek = setWeek(setYear(new Date(), selectedYear), selectedWeek, { weekStartsOn: 1 });
-        const weekStart = startOfWeek(dateFromWeek, { weekStartsOn: 1 });
-        const weekEnd = endOfWeek(dateFromWeek, { weekStartsOn: 1 });
-
-        return allBookings.filter(b => {
-            const bookingDate = parseISO(b.startDate);
-            return bookingDate >= weekStart && bookingDate <= weekEnd;
-        });
+        // As requested, do not filter for week view.
+        return allBookings.filter(b => isThisWeek(parseISO(b.startDate), { weekStartsOn: 1 }));
     }
     if (carDetailView === 'Month') {
       return allBookings.filter(b => {
