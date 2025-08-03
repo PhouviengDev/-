@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useState, useMemo, useEffect } from "react";
-import { isToday, isThisWeek, isThisMonth, isThisYear, parseISO, startOfWeek, endOfWeek, eachDayOfInterval, format, isEqual, isSameDay } from "date-fns";
+import { isToday, isThisWeek, isThisMonth, isThisYear, parseISO } from "date-fns";
 import type { Booking } from "@/lib/types";
 import { DriverFeedbackList } from "@/components/dashboard/driver-feedback-list";
 import { CarStatusChart } from "@/components/dashboard/car-status-chart";
@@ -27,12 +27,6 @@ type View = 'Today' | 'Week' | 'Month' | 'Year';
 export default function DashboardPage() {
   const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers } = useAppContext();
   const [carDetailView, setCarDetailView] = useState<View>('Today');
-  const [selectedDate, setSelectedDate] = useState<Date | null>(new Date());
-
-  const weekDays = eachDayOfInterval({
-    start: startOfWeek(new Date(), { weekStartsOn: 1 }),
-    end: endOfWeek(new Date(), { weekStartsOn: 1 })
-  });
 
   const allBookings = useMemo(() => [
     ...bookings.requesting,
@@ -41,17 +35,9 @@ export default function DashboardPage() {
     ...bookings.completed,
   ], [bookings]);
 
-  useEffect(() => {
-    if (carDetailView !== 'Week') {
-        setSelectedDate(new Date());
-    } else {
-        setSelectedDate(null); // Default to all week
-    }
-  }, [carDetailView]);
-
   const filteredBookings = useMemo(() => {
-    if (carDetailView === 'Today') {
-        return allBookings.filter(b => isToday(parseISO(b.startDate)));
+    if (carDetailView === 'Week') {
+        return allBookings.filter(b => isThisWeek(parseISO(b.startDate), { weekStartsOn: 1 }));
     }
     if (carDetailView === 'Month') {
         return allBookings.filter(b => isThisMonth(parseISO(b.startDate)));
@@ -59,15 +45,10 @@ export default function DashboardPage() {
     if (carDetailView === 'Year') {
         return allBookings.filter(b => isThisYear(parseISO(b.startDate)));
     }
-    
-    // Week view
-    const weekBookings = allBookings.filter(b => isThisWeek(parseISO(b.startDate), { weekStartsOn: 1 }));
-    if (selectedDate === null) {
-        return weekBookings;
-    }
-    return weekBookings.filter(b => isSameDay(parseISO(b.startDate), selectedDate));
+    // Default to Today
+    return allBookings.filter(b => isToday(parseISO(b.startDate)));
 
-  }, [allBookings, carDetailView, selectedDate]);
+  }, [allBookings, carDetailView]);
   
   const handleViewChange = (view: View) => {
     setCarDetailView(view);
@@ -123,32 +104,9 @@ export default function DashboardPage() {
             <div className="flex items-center gap-2">
                 <Button variant={carDetailView === 'Today' ? 'default' : 'outline'} onClick={() => handleViewChange('Today')}>Today</Button>
                 <Button variant={carDetailView === 'Week' ? 'default' : 'outline'} onClick={() => handleViewChange('Week')}>Week</Button>
-                <Button variant={carDetailView === 'Month' ? 'default' : 'outline'} onClick={() => handleViewChange('Month')}>Month</Button>
+                <Button variant={carDetailView === 'Month' ? 'default' : 'outline'} onClick={() => handleViewchange('Month')}>Month</Button>
                 <Button variant={carDetailView === 'Year' ? 'default' : 'outline'} onClick={() => handleViewChange('Year')}>Year</Button>
             </div>
-
-            {carDetailView === 'Week' && (
-                <div className="flex flex-wrap items-center gap-2">
-                    <Button 
-                        variant={selectedDate === null ? 'secondary' : 'outline'}
-                        size="sm"
-                        onClick={() => setSelectedDate(null)}
-                    >
-                        All Week
-                    </Button>
-                    {weekDays.map(day => (
-                        <Button 
-                            key={day.toString()} 
-                            variant={selectedDate && isEqual(day, selectedDate) ? 'secondary' : 'outline'} 
-                            size="sm"
-                            className="h-8 w-8 p-0 text-xs"
-                            onClick={() => setSelectedDate(day)}
-                        >
-                            {format(day, 'd')}
-                        </Button>
-                    ))}
-                </div>
-            )}
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {isLoading ? (
