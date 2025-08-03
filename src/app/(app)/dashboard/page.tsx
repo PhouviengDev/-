@@ -42,7 +42,6 @@ export default function DashboardPage() {
   ], [bookings]);
 
   const filteredBookings = useMemo(() => {
-    setSelectedDate('all');
     if (carDetailView === 'Today') {
         return allBookings.filter(b => isToday(parseISO(b.startDate)));
     }
@@ -61,6 +60,11 @@ export default function DashboardPage() {
     return weekBookings.filter(b => isSameDay(parseISO(b.startDate), selectedDate));
 
   }, [allBookings, carDetailView, selectedDate]);
+  
+  const handleViewChange = (view: View) => {
+    setCarDetailView(view);
+    setSelectedDate('all');
+  }
 
   const totalBookings = filteredBookings.length;
   const requestingBookings = filteredBookings.filter(b => b.status === 'Requesting').length;
@@ -110,10 +114,10 @@ export default function DashboardPage() {
         </TabsList>
         <TabsContent value="carDetail" className="space-y-4">
             <div className="flex items-center gap-2">
-                <Button variant={carDetailView === 'Today' ? 'default' : 'outline'} onClick={() => setCarDetailView('Today')}>Today</Button>
-                <Button variant={carDetailView === 'Week' ? 'default' : 'outline'} onClick={() => setCarDetailView('Week')}>Week</Button>
-                <Button variant={carDetailView === 'Month' ? 'default' : 'outline'} onClick={() => setCarDetailView('Month')}>Month</Button>
-                <Button variant={carDetailView === 'Year' ? 'default' : 'outline'} onClick={() => setCarDetailView('Year')}>Year</Button>
+                <Button variant={carDetailView === 'Today' ? 'default' : 'outline'} onClick={() => handleViewChange('Today')}>Today</Button>
+                <Button variant={carDetailView === 'Week' ? 'default' : 'outline'} onClick={() => handleViewChange('Week')}>Week</Button>
+                <Button variant={carDetailView === 'Month' ? 'default' : 'outline'} onClick={() => handleViewChange('Month')}>Month</Button>
+                <Button variant={carDetailView === 'Year' ? 'default' : 'outline'} onClick={() => handleViewChange('Year')}>Year</Button>
             </div>
 
             {carDetailView === 'Week' && (
@@ -126,13 +130,13 @@ export default function DashboardPage() {
                             size="sm"
                             onClick={() => setSelectedDate(day)}
                         >
-                            {format(day, 'EEE')}
+                            {format(day, 'd')}
                         </Button>
                     ))}
                 </div>
             )}
 
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {isLoading ? (
                 <>
                   <Skeleton className="h-32" />
