@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { useState } from "react";
 import { format } from 'date-fns';
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 
 
 export default function ActivityPage() {
@@ -41,12 +42,15 @@ export default function ActivityPage() {
             </div>
             <div className="space-y-4">
                 <Tabs defaultValue="requesting" className="w-full">
-                    <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
-                        <TabsTrigger value="requesting">Requesting</TabsTrigger>
-                        <TabsTrigger value="approved">Approved</TabsTrigger>
-                        <TabsTrigger value="ongoing">Ongoing</TabsTrigger>
-                        <TabsTrigger value="completed">History</TabsTrigger>
-                    </TabsList>
+                    <ScrollArea className="w-full whitespace-nowrap">
+                        <TabsList className="inline-flex w-max">
+                            <TabsTrigger value="requesting">Requesting</TabsTrigger>
+                            <TabsTrigger value="approved">Approved</TabsTrigger>
+                            <TabsTrigger value="ongoing">Ongoing</TabsTrigger>
+                            <TabsTrigger value="completed">History</TabsTrigger>
+                        </TabsList>
+                        <ScrollBar orientation="horizontal" className="invisible" />
+                    </ScrollArea>
                     <div className="pt-8">
                         <TabsContent value="requesting">
                             <BookingList bookings={requesting} showCancel showApprove onApprove={approveBooking} onCancel={cancelBooking}/>
