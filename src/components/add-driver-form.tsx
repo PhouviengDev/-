@@ -147,6 +147,9 @@ export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded }: AddDriver
             />
             <DialogFooter className="pt-4">
                 <DialogClose asChild>
+                    <Button type="button" variant="outline">Exit</Button>
+                </DialogClose>
+                <DialogClose asChild>
                     <Button type="button" variant="ghost">Cancel</Button>
                 </DialogClose>
                 <Button type="submit">Add Driver</Button>
