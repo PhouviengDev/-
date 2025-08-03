@@ -170,7 +170,6 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
   const [feedback, setFeedback] = useState(booking.feedback || "");
 
   const hasSubmittedFeedback = !!booking.rating;
-  const isHistoryCard = showFeedback;
 
   const getBadgeVariant = (status: Booking['status']) => {
       switch (status) {
@@ -227,20 +226,17 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
 
   return (
     <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
-      <div className={cn("flex gap-4", isHistoryCard ? 'flex-row p-4 items-center' : 'flex-col md:flex-row')}>
-        <div className={cn(
-            "relative flex-shrink-0",
-            isHistoryCard ? 'h-20 w-20' : 'h-28 w-full md:w-40'
-        )}>
+      <div className="flex items-center gap-4 p-4">
+        <div className="relative h-20 w-20 flex-shrink-0">
           <Image 
             src={booking.imageUrl} 
             alt={booking.vehicle} 
             fill 
-            className={cn("object-cover", isHistoryCard && 'rounded-full')} 
+            className="rounded-full object-cover" 
             data-ai-hint={booking.dataAiHint} 
           />
         </div>
-        <div className={cn("flex-1", !isHistoryCard && 'p-4 pr-0')}>
+        <div className="flex-1">
           <div className="flex justify-between items-start">
             <div>
               <p className="font-semibold">{booking.vehicle}</p>
@@ -253,7 +249,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                     <span className="font-medium">{booking.toDestination}</span>
                </div>
             </div>
-            <Badge variant={getBadgeVariant(booking.status)} className="mr-4">{booking.status}</Badge>
+            <Badge variant={getBadgeVariant(booking.status)}>{booking.status}</Badge>
           </div>
           <div className="mt-4 flex gap-2">
             {showApprove && booking.status === 'Requesting' && onApprove && (
@@ -381,7 +377,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
             )}
           </div>
            {showFeedback && booking.status === 'Completed' && (
-            <div className="mt-4 mr-4 space-y-2">
+            <div className="mt-4 space-y-2">
                 <p className="text-sm font-medium">Driver Feedback</p>
                 <div className="flex items-center gap-1">
                     {[1, 2, 3, 4, 5].map((star) => (
