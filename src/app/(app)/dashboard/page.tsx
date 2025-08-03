@@ -148,7 +148,7 @@ export default function DashboardPage() {
                     </SelectTrigger>
                     <SelectContent>
                         {weeksInYear.map(week => (
-                            <SelectItem key={week.weekNumber} value={week.weekNumber.toString()}>{week.label}</SelectItem>
+                            <SelectItem key={`${week.weekNumber}-${week.label}`} value={week.weekNumber.toString()}>{week.label}</SelectItem>
                         ))}
                     </SelectContent>
                 </Select>
