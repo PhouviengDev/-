@@ -42,46 +42,6 @@ export default function DashboardPage() {
         </p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {isLoading ? (
-          <>
-            <Skeleton className="h-32" />
-            <Skeleton className="h-32" />
-            <Skeleton className="h-32" />
-          </>
-        ) : (
-          <>
-            <StatsCard 
-              title="Total Bookings" 
-              value={totalBookings.toString()} 
-              icon={CalendarCheck}
-              details={[
-                { label: 'Completed', value: completedBookings, icon: CheckCircle },
-                { label: 'Cancelled', value: cancelledBookings, icon: XCircle },
-              ]}
-            />
-            <StatsCard 
-              title="Vehicle Status" 
-              value={totalCars.toString()} 
-              icon={Car} 
-              details={[
-                { label: 'Available', value: availableCars, icon: ShieldCheck },
-                { label: 'Maintenance', value: maintenanceCars, icon: Wrench },
-              ]}
-            />
-            <StatsCard 
-              title="Driver Status" 
-              value={totalDrivers.toString()} 
-              icon={Users} 
-              details={[
-                { label: 'Available', value: availableDrivers, icon: UserCheck },
-                { label: 'On Leave', value: onLeaveDrivers, icon: UserX },
-              ]}
-            />
-          </>
-        )}
-      </div>
-
       <Tabs defaultValue="carDetail" className="space-y-4">
         <TabsList>
           <TabsTrigger value="carDetail">Car Detail</TabsTrigger>
@@ -89,12 +49,56 @@ export default function DashboardPage() {
           <TabsTrigger value="destinationDetail">Destination Detail</TabsTrigger>
         </TabsList>
         <TabsContent value="carDetail" className="space-y-4">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {isLoading ? (
+                <>
+                  <Skeleton className="h-32" />
+                  <Skeleton className="h-32" />
+                </>
+              ) : (
+                <>
+                  <StatsCard 
+                    title="Total Bookings" 
+                    value={totalBookings.toString()} 
+                    icon={CalendarCheck}
+                    details={[
+                      { label: 'Completed', value: completedBookings, icon: CheckCircle },
+                      { label: 'Cancelled', value: cancelledBookings, icon: XCircle },
+                    ]}
+                  />
+                  <StatsCard 
+                    title="Vehicle Status" 
+                    value={totalCars.toString()} 
+                    icon={Car} 
+                    details={[
+                      { label: 'Available', value: availableCars, icon: ShieldCheck },
+                      { label: 'Maintenance', value: maintenanceCars, icon: Wrench },
+                    ]}
+                  />
+                </>
+              )}
+            </div>
             <div className="grid grid-cols-1 gap-4">
                 {isLoading ? <Skeleton className="h-80" /> : <BookingsChart bookings={allBookings} />}
             </div>
         </TabsContent>
-        <TabsContent value="driverDetail">
-            <Card>
+        <TabsContent value="driverDetail" className="space-y-4">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {isLoading ? (
+                    <Skeleton className="h-32" />
+                ) : (
+                    <StatsCard 
+                        title="Driver Status" 
+                        value={totalDrivers.toString()} 
+                        icon={Users} 
+                        details={[
+                            { label: 'Available', value: availableDrivers, icon: UserCheck },
+                            { label: 'On Leave', value: onLeaveDrivers, icon: UserX },
+                        ]}
+                    />
+                )}
+            </div>
+             <Card>
                 <CardHeader>
                     <CardTitle>Driver Details</CardTitle>
                     <CardDescription>Overview of driver activity and availability.</CardDescription>
