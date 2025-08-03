@@ -5,6 +5,7 @@ import type { Vehicle, Booking } from "@/lib/types";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { format } from 'date-fns';
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
+import { cn } from "@/lib/utils";
 
 type VehicleTimelineProps = {
   vehicles: Vehicle[];
@@ -40,9 +41,9 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow }: VehicleTimeli
 
   return (
     <ScrollArea className="w-full whitespace-nowrap rounded-lg border">
-        <div className="p-4 min-w-[800px]">
+        <div className="relative p-4 min-w-[800px]">
         <div className="grid" style={{ gridTemplateColumns: '150px repeat(24, 1fr)' }}>
-            <div className="font-semibold text-muted-foreground">Vehicle</div>
+            <div className="font-semibold text-muted-foreground sticky left-0 z-10 bg-background pr-2">Vehicle</div>
             {timeSlots.map(slot => (
             <div key={slot} className="text-center text-xs text-muted-foreground">
                 {slot.split(':')[0]}
@@ -52,7 +53,7 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow }: VehicleTimeli
         <div className="space-y-2 mt-2">
             {vehicles.map(vehicle => (
             <div key={vehicle.id} className="grid items-center" style={{ gridTemplateColumns: '150px repeat(24, 1fr)' }}>
-                <div className="overflow-hidden text-ellipsis whitespace-nowrap pr-2 font-medium">{vehicle.name}</div>
+                <div className="overflow-hidden text-ellipsis whitespace-nowrap pr-2 font-medium sticky left-0 z-10 bg-background h-full flex items-center border-r">{vehicle.name}</div>
                 {timeSlots.map(slot => {
                 const booking = getBookingForSlot(vehicle.id, slot);
                 return (
@@ -61,11 +62,9 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow }: VehicleTimeli
                         <TooltipTrigger asChild>
                         <div
                             onClick={() => !booking && onBookNow(vehicle, slot)}
-                            className={`h-10 border-l border-r border-dashed ${
-                            booking
-                                ? 'cursor-not-allowed bg-accent'
-                                : 'cursor-pointer bg-green-100 hover:bg-green-200'
-                            }`}
+                            className={cn("h-10 border-l border-r border-dashed",
+                              booking ? 'cursor-not-allowed bg-accent' : 'cursor-pointer bg-green-100 hover:bg-green-200'
+                            )}
                         ></div>
                         </TooltipTrigger>
                         <TooltipContent>
