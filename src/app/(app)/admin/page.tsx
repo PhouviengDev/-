@@ -127,7 +127,7 @@ export default function AdminPage() {
                     <div className="flex items-center gap-2">
                         <Button variant="outline" onClick={handleDownloadPdf}>
                             <FileDown className="mr-2" />
-                            Download PDF
+                            PDF
                         </Button>
                         <Button onClick={() => openVehicleForm()}>
                             <PlusCircle className="mr-2" />
