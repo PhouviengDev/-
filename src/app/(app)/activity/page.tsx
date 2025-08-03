@@ -122,6 +122,8 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
   const [rating, setRating] = useState(booking.rating || 0);
   const [feedback, setFeedback] = useState(booking.feedback || "");
 
+  const hasSubmittedFeedback = !!booking.rating;
+
   const getBadgeVariant = (status: Booking['status']) => {
       switch (status) {
           case 'Completed':
@@ -211,26 +213,34 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
             )}
           </div>
            {showFeedback && booking.status === 'Completed' && (
-                <div className="mt-4 mr-4 space-y-2">
-                    <p className="text-sm font-medium">Driver Feedback</p>
-                    <div className="flex items-center gap-1">
-                        {[1, 2, 3, 4, 5].map((star) => (
-                            <Star
-                                key={star}
-                                className={`h-5 w-5 cursor-pointer ${rating >= star ? 'text-yellow-400 fill-yellow-400' : 'text-muted-foreground'}`}
-                                onClick={() => setRating(star)}
-                            />
-                        ))}
-                    </div>
-                    <Textarea 
-                        placeholder="Leave a comment..."
-                        value={feedback}
-                        onChange={(e) => setFeedback(e.target.value)}
-                        className="text-sm"
-                    />
-                    <Button size="sm" onClick={handleFeedbackSubmit}>Submit Feedback</Button>
+            <div className="mt-4 mr-4 space-y-2">
+                <p className="text-sm font-medium">Driver Feedback</p>
+                <div className="flex items-center gap-1">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                        <Star
+                            key={star}
+                            className={`h-5 w-5 ${rating >= star ? 'text-yellow-400 fill-yellow-400' : 'text-muted-foreground'} ${!hasSubmittedFeedback ? 'cursor-pointer' : 'cursor-default'}`}
+                            onClick={() => !hasSubmittedFeedback && setRating(star)}
+                        />
+                    ))}
                 </div>
-            )}
+                {hasSubmittedFeedback ? (
+                    <p className="text-sm text-muted-foreground italic">
+                        {booking.feedback || "No comment provided."}
+                    </p>
+                ) : (
+                    <>
+                        <Textarea 
+                            placeholder="Leave a comment..."
+                            value={feedback}
+                            onChange={(e) => setFeedback(e.target.value)}
+                            className="text-sm"
+                        />
+                        <Button size="sm" onClick={handleFeedbackSubmit}>Submit Feedback</Button>
+                    </>
+                )}
+            </div>
+           )}
         </div>
       </div>
     </div>
