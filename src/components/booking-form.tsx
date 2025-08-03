@@ -4,7 +4,7 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
-import { format, isBefore, parse } from "date-fns"
+import { format, isBefore, parse, parseISO } from "date-fns"
 import { CalendarIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -40,7 +40,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 import { useAppContext } from "@/context/app-context"
 import { useEffect } from "react"
 
-const bookingFormSchema = z.object({
+const createBookingFormSchema = (bookings: Booking[], vehicleId: string) => z.object({
   date: z.date({
     required_error: "A booking date is required.",
   }),
@@ -63,9 +63,41 @@ const bookingFormSchema = z.object({
 }, {
     message: "Booking time cannot be in the past.",
     path: ["goingTime"],
+}).superRefine((data, ctx) => {
+    const newBookingStart = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.goingTime}`, 'yyyy-MM-dd HH:mm', new Date());
+    const newBookingEnd = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.comebackTime}`, 'yyyy-MM-dd HH:mm', new Date());
+
+    if (isBefore(newBookingEnd, newBookingStart)) {
+        ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Comeback time cannot be before going time.",
+            path: ["comebackTime"],
+        });
+    }
+
+    const vehicleBookingsOnDate = bookings.filter(b => 
+        b.vehicleId === vehicleId && 
+        format(parseISO(b.startDate), 'yyyy-MM-dd') === format(data.date, 'yyyy-MM-dd')
+    );
+    
+    for (const existingBooking of vehicleBookingsOnDate) {
+        const existingStart = parse(`${existingBooking.startDate} ${existingBooking.goingTime}`, 'yyyy-MM-dd HH:mm', new Date());
+        const existingEnd = parse(`${existingBooking.endDate} ${existingBooking.comebackTime}`, 'yyyy-MM-dd HH:mm', new Date());
+
+        const overlaps = (newBookingStart < existingEnd && newBookingEnd > existingStart);
+        
+        if (overlaps) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: `This time slot overlaps with an existing booking from ${format(existingStart, 'HH:mm')} to ${format(existingEnd, 'HH:mm')}.`,
+                path: ["goingTime"],
+            });
+            break;
+        }
+    }
 });
 
-type BookingFormValues = z.infer<typeof bookingFormSchema>
+type BookingFormValues = z.infer<ReturnType<typeof createBookingFormSchema>>
 
 type BookingFormProps = {
   vehicle: Vehicle
@@ -73,10 +105,14 @@ type BookingFormProps = {
   onOpenChange: (open: boolean) => void
   onBookingCreated: (booking: Omit<Booking, 'id' | 'status' | 'imageUrl' | 'dataAiHint' | 'vehicleId' | 'user' | 'vehicle'> & { vehicle: Vehicle }) => void;
   initialTime?: string | null;
+  bookings: Booking[];
 }
 
-export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated, initialTime = null }: BookingFormProps) {
+export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated, initialTime = null, bookings = [] }: BookingFormProps) {
   const { availableDrivers } = useAppContext();
+  
+  const bookingFormSchema = createBookingFormSchema(bookings, vehicle.id);
+
   const form = useForm<BookingFormValues>({
     resolver: zodResolver(bookingFormSchema),
     defaultValues: {

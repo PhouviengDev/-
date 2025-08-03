@@ -102,6 +102,7 @@ export default function HomePage() {
           onOpenChange={setIsBookingFormOpen}
           onBookingCreated={handleBookingCreated}
           initialTime={selectedTime}
+          bookings={activeBookings}
         />
       )}
     </div>
