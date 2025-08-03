@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import { Car, Users, CalendarCheck, CheckCircle, XCircle, Wrench, ShieldCheck, UserCheck, UserX, Clock, ThumbsUp, Truck, Activity, ChevronLeft, ChevronRight } from "lucide-react";
@@ -10,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useState, useMemo, useEffect } from "react";
-import { isToday, isThisWeek, isThisMonth, isThisYear, parseISO, getWeek, getYear, getMonth, startOfWeek, endOfWeek, setWeek, parse, addWeeks, subWeeks } from "date-fns";
+import { isToday, isThisWeek, isThisMonth, isThisYear, parseISO, getWeek, getYear, getMonth, startOfWeek, endOfWeek, setWeek, parse, addWeeks, subWeeks, eachDayOfInterval, format, isSameDay } from "date-fns";
 import type { Booking } from "@/lib/types";
 import { DriverFeedbackList } from "@/components/dashboard/driver-feedback-list";
 import { CarStatusChart } from "@/components/dashboard/car-status-chart";
@@ -23,6 +24,7 @@ import { CarUtilizationGauge } from "@/components/dashboard/car-utilization-gaug
 import { TopDriversByRatingChart } from "@/components/dashboard/top-drivers-by-rating-chart";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getWeeksInYear } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 type View = 'Today' | 'Week' | 'Month' | 'Year';
 
@@ -30,11 +32,12 @@ export default function DashboardPage() {
   const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers } = useAppContext();
   const [carDetailView, setCarDetailView] = useState<View>('Today');
   
-  const [selectedDate, setSelectedDate] = useState(new Date());
+  const [currentDate, setCurrentDate] = useState(new Date());
+  const [selectedDay, setSelectedDay] = useState<Date | null>(null);
 
-  const currentYear = getYear(selectedDate);
-  const currentMonth = getMonth(selectedDate);
-  const currentWeek = getWeek(selectedDate, { weekStartsOn: 1 });
+  const currentYear = getYear(currentDate);
+  const currentMonth = getMonth(currentDate);
+  const currentWeek = getWeek(currentDate, { weekStartsOn: 1 });
 
   const [selectedYear, setSelectedYear] = useState<number>(currentYear);
   const [selectedMonth, setSelectedMonth] = useState<number>(currentMonth);
@@ -60,25 +63,29 @@ export default function DashboardPage() {
   const weeksInYear = useMemo(() => getWeeksInYear(selectedYear), [selectedYear]);
   const monthNames = ["January", "February", "March", "April", "May", "June", 
                      "July", "August", "September", "October", "November", "December"];
+  
+  const weekDays = useMemo(() => {
+    const start = startOfWeek(currentDate, { weekStartsOn: 1 });
+    const end = endOfWeek(currentDate, { weekStartsOn: 1 });
+    return eachDayOfInterval({ start, end });
+  }, [currentDate]);
 
   useEffect(() => {
-    setSelectedYear(getYear(selectedDate));
-    setSelectedMonth(getMonth(selectedDate));
-    setSelectedWeek(getWeek(selectedDate, { weekStartsOn: 1 }));
-  }, [selectedDate]);
+    setSelectedYear(getYear(currentDate));
+    setSelectedMonth(getMonth(currentDate));
+    setSelectedWeek(getWeek(currentDate, { weekStartsOn: 1 }));
+  }, [currentDate]);
 
   const filteredBookings = useMemo(() => {
     if (carDetailView === 'Week') {
-        const weekStart = startOfWeek(selectedDate, { weekStartsOn: 1 });
-        const weekEnd = endOfWeek(selectedDate, { weekStartsOn: 1 });
-
+        if (selectedDay) {
+            return allBookings.filter(b => isSameDay(parseISO(b.startDate), selectedDay));
+        }
+        const weekStart = startOfWeek(currentDate, { weekStartsOn: 1 });
+        const weekEnd = endOfWeek(currentDate, { weekStartsOn: 1 });
         return allBookings.filter(b => {
-            try {
-                const bookingDate = parseISO(b.startDate);
-                return bookingDate >= weekStart && bookingDate <= weekEnd;
-            } catch (e) {
-                return false;
-            }
+            const bookingDate = parseISO(b.startDate);
+            return bookingDate >= weekStart && bookingDate <= weekEnd;
         });
     }
     if (carDetailView === 'Month') {
@@ -92,16 +99,22 @@ export default function DashboardPage() {
     }
     // Default to Today
     return allBookings.filter(b => isToday(parseISO(b.startDate)));
-  }, [allBookings, carDetailView, selectedYear, selectedMonth, selectedDate]);
+  }, [allBookings, carDetailView, selectedYear, selectedMonth, currentDate, selectedDay]);
 
   const handleViewChange = (view: View) => {
     setCarDetailView(view);
-    setSelectedDate(new Date()); // Reset date on view change
+    setCurrentDate(new Date()); // Reset date on view change
+    setSelectedDay(null);
   }
 
-  const handleWeekChange = (direction: 'prev' | 'next') => {
-      setSelectedDate(current => direction === 'prev' ? subWeeks(current, 1) : addWeeks(current, 1));
+  const handleDaySelect = (day: Date) => {
+    if (selectedDay && isSameDay(day, selectedDay)) {
+        setSelectedDay(null); // Deselect if clicking the same day
+    } else {
+        setSelectedDay(day);
+    }
   }
+
 
   const totalBookings = filteredBookings.length;
   const requestingBookings = filteredBookings.filter(b => b.status === 'Requesting').length;
@@ -135,10 +148,10 @@ export default function DashboardPage() {
   }, [allBookings]);
   
   const weekLabel = useMemo(() => {
-    const start = startOfWeek(selectedDate, { weekStartsOn: 1 });
-    const end = endOfWeek(selectedDate, { weekStartsOn: 1 });
+    const start = startOfWeek(currentDate, { weekStartsOn: 1 });
+    const end = endOfWeek(currentDate, { weekStartsOn: 1 });
     return `${start.toLocaleDateString()} - ${end.toLocaleDateString()}`;
-  }, [selectedDate]);
+  }, [currentDate]);
 
 
   return (
@@ -159,16 +172,32 @@ export default function DashboardPage() {
        </div>
 
         {carDetailView === 'Week' && (
-            <div className="flex items-center gap-2">
-                 <Button variant="outline" size="icon" onClick={() => handleWeekChange('prev')}>
-                    <ChevronLeft className="h-4 w-4" />
-                </Button>
-                <div className="text-center font-medium text-sm p-2 rounded-md border w-48">
-                    {weekLabel}
+             <div className="flex items-center justify-between gap-2">
+                 <div className="flex items-center gap-2">
+                    <Button variant="outline" size="icon" onClick={() => setCurrentDate(subWeeks(currentDate, 1))}>
+                        <ChevronLeft className="h-4 w-4" />
+                    </Button>
+                    <div className="text-center font-medium text-sm p-2 rounded-md border w-48">
+                        {weekLabel}
+                    </div>
+                    <Button variant="outline" size="icon" onClick={() => setCurrentDate(addWeeks(currentDate, 1))}>
+                        <ChevronRight className="h-4 w-4" />
+                    </Button>
                 </div>
-                 <Button variant="outline" size="icon" onClick={() => handleWeekChange('next')}>
-                    <ChevronRight className="h-4 w-4" />
-                </Button>
+                 <div className="flex items-center gap-1 rounded-md border p-1">
+                    {weekDays.map(day => (
+                        <Button 
+                            key={day.toString()} 
+                            variant={selectedDay && isSameDay(day, selectedDay) ? 'default' : 'ghost'} 
+                            size="sm" 
+                            className="h-8 px-2 flex flex-col items-center justify-center leading-none"
+                            onClick={() => handleDaySelect(day)}
+                        >
+                            <span className="text-xs">{format(day, 'EEE')}</span>
+                            <span>{format(day, 'd')}</span>
+                        </Button>
+                    ))}
+                </div>
             </div>
         )}
 
@@ -296,3 +325,5 @@ export default function DashboardPage() {
     </div>
   );
 }
+
+    
