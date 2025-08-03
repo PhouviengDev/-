@@ -141,7 +141,7 @@ export default function DashboardPage() {
                             key={day.toString()} 
                             variant={selectedDate && isEqual(day, selectedDate) ? 'secondary' : 'outline'} 
                             size="sm"
-                            className="h-8 w-8 p-0"
+                            className="h-8 w-8 p-0 text-xs"
                             onClick={() => setSelectedDate(day)}
                         >
                             {format(day, 'd')}
