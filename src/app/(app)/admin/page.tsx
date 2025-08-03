@@ -10,10 +10,12 @@ import { Badge } from "@/components/ui/badge";
 import type { Vehicle, Driver } from "@/lib/types";
 import { AddVehicleForm } from "@/components/add-vehicle-form";
 import { AddDriverForm } from "@/components/add-driver-form";
-import { PlusCircle, Pencil } from "lucide-react";
+import { PlusCircle, Pencil, FileDown } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { useAppContext } from "@/context/app-context";
+import jsPDF from "jspdf";
+import autoTable from 'jspdf-autotable';
 
 export default function AdminPage() {
     const { 
@@ -81,6 +83,17 @@ export default function AdminPage() {
         }
     }
 
+    const handleDownloadPdf = () => {
+        const doc = new jsPDF();
+        doc.text("Vehicle Data", 14, 15);
+        autoTable(doc, {
+            startY: 20,
+            head: [['Model', 'License Plate', 'Seats', 'Type', 'Status']],
+            body: vehicles.map(v => [v.name, v.licensePlate, v.seats, v.type, v.status]),
+        });
+        doc.save('vehicle_data.pdf');
+    }
+
     return (
         <div className="space-y-8">
             <div>
@@ -97,10 +110,16 @@ export default function AdminPage() {
                         <CardTitle className="font-headline text-2xl">Manage Vehicles</CardTitle>
                         <CardDescription>Add, edit, or remove vehicles from the fleet.</CardDescription>
                     </div>
-                    <Button onClick={() => openVehicleForm()}>
-                        <PlusCircle className="mr-2" />
-                        Add Vehicle
-                    </Button>
+                    <div className="flex items-center gap-2">
+                        <Button variant="outline" onClick={handleDownloadPdf}>
+                            <FileDown className="mr-2" />
+                            Download PDF
+                        </Button>
+                        <Button onClick={() => openVehicleForm()}>
+                            <PlusCircle className="mr-2" />
+                            Add Vehicle
+                        </Button>
+                    </div>
                 </CardHeader>
                 <CardContent className="p-0">
                     <Table>
