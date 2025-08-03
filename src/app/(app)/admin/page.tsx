@@ -1,27 +1,29 @@
 
 "use client"
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import type { Vehicle, Driver } from "@/lib/types";
+import type { Vehicle, Driver, Booking } from "@/lib/types";
 import { AddVehicleForm } from "@/components/add-vehicle-form";
 import { AddDriverForm } from "@/components/add-driver-form";
-import { PlusCircle, Pencil, FileDown } from "lucide-react";
+import { PlusCircle, Pencil, FileDown, TrendingUp, Car, User, Wrench, Calendar } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { useAppContext } from "@/context/app-context";
 import jsPDF from "jspdf";
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
+import { getMonth, getYear, isThisMonth, parseISO } from "date-fns";
 
 export default function AdminPage() {
     const { 
         vehicles, loadingVehicles, 
         drivers, loadingDrivers, 
+        bookings,
         addVehicle: addVehicleToContext, 
         addDriver: addDriverToContext,
         updateVehicle: updateVehicleInContext,
@@ -33,6 +35,42 @@ export default function AdminPage() {
 
     const [isAddDriverOpen, setIsAddDriverOpen] = useState(false);
     const [editingDriver, setEditingDriver] = useState<Driver | null>(null);
+
+    const allBookings = useMemo(() => [
+        ...bookings.requesting,
+        ...bookings.approved,
+        ...bookings.ongoing,
+        ...bookings.completed,
+    ], [bookings]);
+
+    const monthlyReport = useMemo(() => {
+        const monthlyBookings = allBookings.filter(b => isThisMonth(parseISO(b.startDate)));
+        
+        const totalBookings = monthlyBookings.length;
+        
+        const carBookingCounts = monthlyBookings.reduce((acc, booking) => {
+            acc[booking.vehicle] = (acc[booking.vehicle] || 0) + 1;
+            return acc;
+        }, {} as Record<string, number>);
+
+        const mostUsedCar = Object.keys(carBookingCounts).reduce((a, b) => carBookingCounts[a] > carBookingCounts[b] ? a : b, '');
+        
+        const driverBookingCounts = monthlyBookings.reduce((acc, booking) => {
+            acc[booking.driver] = (acc[booking.driver] || 0) + 1;
+            return acc;
+        }, {} as Record<string, number>);
+
+        const mostActiveDriver = Object.keys(driverBookingCounts).reduce((a, b) => driverBookingCounts[a] > driverBookingCounts[b] ? a : b, '');
+
+        const maintenanceEvents = vehicles.filter(v => v.status === 'Maintenance').length;
+
+        return {
+            totalBookings,
+            mostUsedCar: mostUsedCar || "N/A",
+            mostActiveDriver: mostActiveDriver || "N/A",
+            maintenanceEvents,
+        }
+    }, [allBookings, vehicles]);
 
     const handleVehicleAdded = (newVehicle: Omit<Vehicle, 'id' | 'dataAiHint'>) => {
         addVehicleToContext(newVehicle);
@@ -259,13 +297,46 @@ export default function AdminPage() {
             
             <Card>
                 <CardHeader>
-                    <CardTitle className="font-headline text-2xl">Approve Bookings</CardTitle>
-                    <CardDescription>Review and approve pending booking requests.</CardDescription>
+                    <CardTitle className="font-headline text-2xl">Monthly Booking Report</CardTitle>
+                    <CardDescription>Key performance highlights for the current month.</CardDescription>
                 </CardHeader>
-                <CardContent>
-                    <Button asChild>
-                        <Link href="/activity">Go to Activity Page</Link>
-                    </Button>
+                <CardContent className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                     <div className="flex items-start gap-4 rounded-lg bg-secondary p-4">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20 text-primary">
+                            <Calendar className="h-6 w-6" />
+                        </div>
+                        <div>
+                            <p className="text-sm font-medium text-muted-foreground">Total Bookings</p>
+                            <p className="text-2xl font-bold">{monthlyReport.totalBookings}</p>
+                        </div>
+                     </div>
+                     <div className="flex items-start gap-4 rounded-lg bg-secondary p-4">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20 text-primary">
+                            <Car className="h-6 w-6" />
+                        </div>
+                        <div>
+                            <p className="text-sm font-medium text-muted-foreground">Most Used Car</p>
+                            <p className="text-2xl font-bold truncate">{monthlyReport.mostUsedCar}</p>
+                        </div>
+                     </div>
+                     <div className="flex items-start gap-4 rounded-lg bg-secondary p-4">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20 text-primary">
+                            <User className="h-6 w-6" />
+                        </div>
+                        <div>
+                            <p className="text-sm font-medium text-muted-foreground">Most Active Driver</p>
+                            <p className="text-2xl font-bold truncate">{monthlyReport.mostActiveDriver}</p>
+                        </div>
+                     </div>
+                      <div className="flex items-start gap-4 rounded-lg bg-secondary p-4">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-destructive/20 text-destructive">
+                            <Wrench className="h-6 w-6" />
+                        </div>
+                        <div>
+                            <p className="text-sm font-medium text-muted-foreground">Maintenance Events</p>
+                            <p className="text-2xl font-bold">{monthlyReport.maintenanceEvents}</p>
+                        </div>
+                     </div>
                 </CardContent>
             </Card>
 
@@ -287,6 +358,8 @@ export default function AdminPage() {
         </div>
     );
 }
+
+    
 
     
 
