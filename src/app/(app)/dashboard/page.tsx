@@ -45,7 +45,7 @@ export default function DashboardPage() {
     ...bookings.approved,
     ...bookings.ongoing,
     ...bookings.completed,
-  ], [bookings]);
+  ], [bookings, loadingVehicles, loadingDrivers]);
 
   const availableYears = useMemo(() => {
     if (loadingDrivers || loadingVehicles) return [currentYear];
@@ -68,12 +68,14 @@ export default function DashboardPage() {
 
   const filteredBookings = useMemo(() => {
     if (carDetailView === 'Week') {
-      const weekStart = startOfWeek(parse(`${selectedYear}-W${selectedWeek.toString().padStart(2, '0')}`), { weekStartsOn: 1 });
-      const weekEnd = endOfWeek(parse(`${selectedYear}-W${selectedWeek.toString().padStart(2, '0')}`), { weekStartsOn: 1 });
-      return allBookings.filter(b => {
-          const bookingDate = parseISO(b.startDate);
-          return bookingDate >= weekStart && bookingDate <= weekEnd;
-      });
+        const weekString = `${selectedYear}-W${selectedWeek.toString().padStart(2, '0')}`;
+        const weekStart = startOfWeek(parse(weekString, 'yyyy-WII', new Date()), { weekStartsOn: 1 });
+        const weekEnd = endOfWeek(parse(weekString, 'yyyy-WII', new Date()), { weekStartsOn: 1 });
+
+        return allBookings.filter(b => {
+            const bookingDate = parseISO(b.startDate);
+            return bookingDate >= weekStart && bookingDate <= weekEnd;
+        });
     }
     if (carDetailView === 'Month') {
       return allBookings.filter(b => {
@@ -330,3 +332,6 @@ export default function DashboardPage() {
   );
 }
 
+
+
+    
