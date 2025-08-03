@@ -10,14 +10,14 @@ import { Badge } from "@/components/ui/badge";
 import type { Vehicle, Driver, Booking } from "@/lib/types";
 import { AddVehicleForm } from "@/components/add-vehicle-form";
 import { AddDriverForm } from "@/components/add-driver-form";
-import { PlusCircle, Pencil, FileDown, TrendingUp, Car, User, Wrench, Calendar, Star } from "lucide-react";
+import { PlusCircle, Pencil, FileDown, TrendingUp, Car, User, Wrench, Calendar, Star, LineChart, BrainCircuit } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { useAppContext } from "@/context/app-context";
 import jsPDF from "jspdf";
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
-import { getMonth, getYear, isThisMonth, parseISO, differenceInHours } from "date-fns";
+import { getMonth, getYear, isThisMonth, parseISO, differenceInHours, format } from "date-fns";
 
 export default function AdminPage() {
     const { 
@@ -137,6 +137,39 @@ export default function AdminPage() {
             }
         }).sort((a,b) => b.trips - a.trips);
     }, [completedBookings, drivers]);
+
+    const bookingTrends = useMemo(() => {
+        const bookingsByStatus = {
+            Completed: allBookings.filter(b => b.status === 'Completed').length,
+            Ongoing: bookings.ongoing.length,
+            Approved: bookings.approved.length,
+            Cancelled: allBookings.filter(b => b.status === 'Cancelled').length,
+        };
+
+        const bookingsByDay: { [key: string]: number } = {
+            'Monday': 0, 'Tuesday': 0, 'Wednesday': 0, 'Thursday': 0, 'Friday': 0, 'Saturday': 0, 'Sunday': 0
+        };
+        const dayCounts: { [key: string]: number } = {};
+
+        allBookings.forEach(b => {
+            try {
+                const dayOfWeek = format(parseISO(b.startDate), 'EEEE');
+                bookingsByDay[dayOfWeek]++;
+            } catch {}
+        });
+        
+        // This part is for average, but let's just show total for now.
+        const dayOfWeekData = Object.entries(bookingsByDay).map(([day, total]) => ({
+            day,
+            total,
+        }));
+        
+        return {
+            bookingsByStatus,
+            dayOfWeekData
+        }
+    }, [allBookings, bookings]);
+
 
     const handleVehicleAdded = (newVehicle: Omit<Vehicle, 'id' | 'dataAiHint'>) => {
         addVehicleToContext(newVehicle);
@@ -406,6 +439,59 @@ export default function AdminPage() {
                 </CardContent>
             </Card>
 
+            <Card>
+                <CardHeader>
+                    <CardTitle className="font-headline text-2xl flex items-center gap-2">
+                        <LineChart className="w-6 h-6" />
+                        Booking Trends
+                    </CardTitle>
+                    <CardDescription>A look at booking distribution and weekly patterns.</CardDescription>
+                </CardHeader>
+                <CardContent className="grid gap-6 md:grid-cols-2">
+                    <div>
+                        <h4 className="font-semibold mb-2">Bookings by Status</h4>
+                        <div className="space-y-2 rounded-lg bg-secondary p-4">
+                            {Object.entries(bookingTrends.bookingsByStatus).map(([status, count]) => (
+                                <div key={status} className="flex justify-between items-center text-sm">
+                                    <span className="font-medium text-muted-foreground">{status}</span>
+                                    <span className="font-bold">{count}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                    <div>
+                         <h4 className="font-semibold mb-2">Bookings by Day of Week</h4>
+                        <div className="rounded-lg bg-secondary p-4">
+                             <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Day</TableHead>
+                                        <TableHead className="text-right">Total Bookings</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {bookingTrends.dayOfWeekData.map(({day, total}) => (
+                                        <TableRow key={day}>
+                                            <TableCell className="font-medium">{day}</TableCell>
+                                            <TableCell className="text-right font-bold">{total}</TableCell>
+                                        </TableRow>
+                                    ))}
+                                </TableBody>
+                            </Table>
+                        </div>
+                    </div>
+                    <div className="md:col-span-2 mt-4 rounded-lg border border-dashed p-4">
+                        <div className="flex items-start gap-3">
+                           <BrainCircuit className="w-6 h-6 text-primary flex-shrink-0 mt-1" />
+                           <div>
+                             <h4 className="font-semibold">Recommendation</h4>
+                             <p className="text-sm text-muted-foreground">Encourage more early-week usage to balance demand and review the possibility of offering weekend services if there's interest.</p>
+                           </div>
+                        </div>
+                    </div>
+                </CardContent>
+            </Card>
+
              <Card>
                 <CardHeader>
                     <CardTitle className="font-headline text-2xl">Vehicle Utilization Overview</CardTitle>
@@ -508,4 +594,5 @@ export default function AdminPage() {
             />
         </div>
     );
-}
+
+    
