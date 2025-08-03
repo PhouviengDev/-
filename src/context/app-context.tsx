@@ -33,13 +33,19 @@ interface AppContextType {
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
 const sortBookings = (a: Booking, b: Booking) => {
-    // For completed/cancelled, sort by updatedAt if available, otherwise by start date
+    // For Requesting, sort by goingTime ascending (queue order)
+    if (a.status === 'Requesting' && b.status === 'Requesting') {
+        const dateA = new Date(`${a.startDate}T${a.goingTime}`);
+        const dateB = new Date(`${b.startDate}T${b.goingTime}`);
+        return dateA.getTime() - dateB.getTime();
+    }
+    // For completed/cancelled, sort by updatedAt if available, otherwise by start date desc
     if (a.status === 'Completed' || a.status === 'Cancelled' || b.status === 'Completed' || b.status === 'Cancelled') {
         const dateA = a.updatedAt ? new Date(a.updatedAt) : new Date(`${a.startDate}T${a.goingTime}`);
         const dateB = b.updatedAt ? new Date(b.updatedAt) : new Date(`${b.startDate}T${b.goingTime}`);
         return dateB.getTime() - dateA.getTime();
     }
-    // For other statuses, sort by start date and time
+    // For other statuses, sort by start date and time desc
     const dateA = new Date(`${a.startDate}T${a.goingTime}`);
     const dateB = new Date(`${b.startDate}T${b.goingTime}`);
     return dateB.getTime() - dateA.getTime();
@@ -81,10 +87,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             const availableDriversList = driversWithStatus.filter(d => d.status === 'Available' && !bookedDriverNames.has(d.name));
             setAvailableDrivers(availableDriversList);
 
-            setRequestingBookings(sortedBookings.filter(b => b.status === 'Requesting'));
-            setApprovedBookings(sortedBookings.filter(b => b.status === 'Approved'));
-            setOngoingBookings(sortedBookings.filter(b => b.status === 'Ongoing'));
-            setCompletedBookings(sortedBookings.filter(b => b.status === 'Completed' || b.status === 'Cancelled'));
+            setRequestingBookings(sortedBookings.filter(b => b.status === 'Requesting').sort(sortBookings));
+            setApprovedBookings(sortedBookings.filter(b => b.status === 'Approved').sort(sortBookings));
+            setOngoingBookings(sortedBookings.filter(b => b.status === 'Ongoing').sort(sortBookings));
+            setCompletedBookings(sortedBookings.filter(b => b.status === 'Completed' || b.status === 'Cancelled').sort(sortBookings));
 
             const bookedVehicleIds = new Set(activeBookings.map(b => b.vehicleId));
 
@@ -173,7 +179,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         refreshDriversAndVehicles(updatedBookings, drivers);
     };
 
-    const moveBooking = async (bookingId: string, fromState: React.Dispatch<React.SetStateAction<Booking[]>>, toState: React.Dispatch<React.SetStateAction<Booking[]>>, newStatus: Booking['status']) => {
+    const moveBooking = async (bookingId: string, fromState: React.Dispatch<React.SetStateAction<Booking[]>>, toState: React.Dispatch<React.SetStateAction<Booking[]>>, newStatus: Booking['status'], updatedData: Partial<Booking> = {}) => {
         let bookingToMove: Booking | undefined;
         fromState(prev => {
             bookingToMove = prev.find(b => b.id === bookingId);
@@ -182,9 +188,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
         if (bookingToMove) {
             const updatedAt = new Date().toISOString();
-            const updatedBooking = { ...bookingToMove, status: newStatus, updatedAt };
+            const updatedBooking = { ...bookingToMove, status: newStatus, updatedAt, ...updatedData };
             toState(prev => [...prev, updatedBooking].sort(sortBookings));
-            await updateBooking(bookingId, { status: newStatus, updatedAt });
+            
+            const dataToUpdate: Partial<Booking> & { updatedAt: string } = { status: newStatus, updatedAt, ...updatedData };
+            await updateBooking(bookingId, dataToUpdate);
             
             const updatedBookings = allBookings.map(b => b.id === bookingId ? updatedBooking : b).sort(sortBookings);
             setAllBookings(updatedBookings);
@@ -205,7 +213,26 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         await moveBooking(bookingToCancel.id, fromState, setCompletedBookings, 'Cancelled');
     };
 
-    const approveBooking = (bookingToApprove: Booking) => moveBooking(bookingToApprove.id, setRequestingBookings, setApprovedBookings, 'Approved');
+    const approveBooking = async (bookingToApprove: Booking) => {
+        let assignedDriver = bookingToApprove.driver;
+        if (assignedDriver === "Auto-assign") {
+            const bookedDriverNames = new Set(
+                [...approvedBookings, ...ongoingBookings].map(b => b.driver)
+            );
+            const nextAvailableDriver = drivers.find(d => d.status === 'Available' && !bookedDriverNames.has(d.name));
+            
+            if (nextAvailableDriver) {
+                assignedDriver = nextAvailableDriver.name;
+            } else {
+                // Handle case where no drivers are available, maybe keep it in requesting?
+                // For now, we'll let it be "Auto-assign" which is not a real driver.
+                console.warn("No available drivers to auto-assign.");
+                assignedDriver = "No Driver Available"; // Or some other indicator
+            }
+        }
+        await moveBooking(bookingToApprove.id, setRequestingBookings, setApprovedBookings, 'Approved', { driver: assignedDriver });
+    };
+
     const startBooking = (bookingToStart: Booking) => moveBooking(bookingToStart.id, setApprovedBookings, setOngoingBookings, 'Ongoing');
     const finishBooking = (bookingToFinish: Booking) => moveBooking(bookingToFinish.id, setOngoingBookings, setCompletedBookings, 'Completed');
 
