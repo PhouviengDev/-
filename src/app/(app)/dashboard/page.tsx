@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useState, useMemo } from "react";
-import { isToday, isThisWeek, parseISO, startOfWeek, endOfWeek, eachDayOfInterval, format, isEqual, isSameDay } from "date-fns";
+import { isToday, isThisWeek, isThisMonth, isThisYear, parseISO, startOfWeek, endOfWeek, eachDayOfInterval, format, isEqual, isSameDay } from "date-fns";
 import type { Booking } from "@/lib/types";
 import { DriverFeedbackList } from "@/components/dashboard/driver-feedback-list";
 import { CarStatusChart } from "@/components/dashboard/car-status-chart";
@@ -22,7 +22,7 @@ import { FleetStatusByTypeChart } from "@/components/dashboard/fleet-status-by-t
 import { CarUtilizationGauge } from "@/components/dashboard/car-utilization-gauge";
 import { TopDriversByRatingChart } from "@/components/dashboard/top-drivers-by-rating-chart";
 
-type View = 'Today' | 'Week';
+type View = 'Today' | 'Week' | 'Month' | 'Year';
 
 export default function DashboardPage() {
   const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers } = useAppContext();
@@ -42,14 +42,20 @@ export default function DashboardPage() {
   ], [bookings]);
 
   const filteredBookings = useMemo(() => {
+    setSelectedDate('all');
     if (carDetailView === 'Today') {
-        setSelectedDate('all');
         return allBookings.filter(b => isToday(parseISO(b.startDate)));
+    }
+    if (carDetailView === 'Month') {
+        return allBookings.filter(b => isThisMonth(parseISO(b.startDate)));
+    }
+    if (carDetailView === 'Year') {
+        return allBookings.filter(b => isThisYear(parseISO(b.startDate)));
     }
     
     // Week view
     const weekBookings = allBookings.filter(b => isThisWeek(parseISO(b.startDate), { weekStartsOn: 1 }));
-    if (selectedDate === 'all') {
+    if (selectedDate === 'all' || carDetailView !== 'Week') {
         return weekBookings;
     }
     return weekBookings.filter(b => isSameDay(parseISO(b.startDate), selectedDate));
@@ -106,6 +112,8 @@ export default function DashboardPage() {
             <div className="flex items-center gap-2">
                 <Button variant={carDetailView === 'Today' ? 'default' : 'outline'} onClick={() => setCarDetailView('Today')}>Today</Button>
                 <Button variant={carDetailView === 'Week' ? 'default' : 'outline'} onClick={() => setCarDetailView('Week')}>Week</Button>
+                <Button variant={carDetailView === 'Month' ? 'default' : 'outline'} onClick={() => setCarDetailView('Month')}>Month</Button>
+                <Button variant={carDetailView === 'Year' ? 'default' : 'outline'} onClick={() => setCarDetailView('Year')}>Year</Button>
             </div>
 
             {carDetailView === 'Week' && (
@@ -252,4 +260,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
