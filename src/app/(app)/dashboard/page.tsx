@@ -164,14 +164,18 @@ export default function DashboardPage() {
           <TabsTrigger value="drivers">Drivers</TabsTrigger>
         </TabsList>
         <TabsContent value="overview" className="space-y-4 pt-4">
-            <Tabs defaultValue="Today" onValueChange={(value) => handleViewChange(value as View)} className="w-full">
-                <TabsList className="grid w-full grid-cols-1 xs:grid-cols-2 sm:grid-cols-4 gap-2">
-                    <TabsTrigger value="Today">Today</TabsTrigger>
-                    <TabsTrigger value="Week">Week</TabsTrigger>
-                    <TabsTrigger value="Month">Month</TabsTrigger>
-                    <TabsTrigger value="Year">Year</TabsTrigger>
-                </TabsList>
-            </Tabs>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <Select value={carDetailView} onValueChange={(value) => handleViewChange(value as View)}>
+                <SelectTrigger className="w-full sm:w-48">
+                    <SelectValue placeholder="Select View" />
+                </SelectTrigger>
+                <SelectContent>
+                    <SelectItem value="Today">Today</SelectItem>
+                    <SelectItem value="Week">Week</SelectItem>
+                    <SelectItem value="Month">Month</SelectItem>
+                    <SelectItem value="Year">Year</SelectItem>
+                </SelectContent>
+            </Select>
             
             {carDetailView === 'Week' && (
                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
@@ -237,6 +241,7 @@ export default function DashboardPage() {
                     </Select>
                 </div>
             )}
+          </div>
           
           {isLoading ? (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
