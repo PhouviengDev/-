@@ -1,0 +1,75 @@
+
+"use client"
+
+import { useMemo } from "react";
+import { Pie, PieChart, Cell } from "recharts"
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
+import type { Vehicle } from "@/lib/types";
+
+const GAUGE_COLORS = ["hsl(var(--destructive))", "hsl(var(--chart-1))"]; // Booked (red-ish), Available (green-ish)
+
+type CarUtilizationGaugeProps = {
+  vehicles: Vehicle[];
+};
+
+export function CarUtilizationGauge({ vehicles }: CarUtilizationGaugeProps) {
+  const { totalVehicles, bookedVehicles, utilizationPercentage } = useMemo(() => {
+    const total = vehicles.length;
+    if (total === 0) {
+        return { totalVehicles: 0, bookedVehicles: 0, utilizationPercentage: 0 };
+    }
+    const booked = vehicles.filter(v => v.status === 'Booked').length;
+    const percentage = (booked / total) * 100;
+    return { totalVehicles: total, bookedVehicles: booked, utilizationPercentage: percentage };
+  }, [vehicles]);
+
+  if (totalVehicles === 0) {
+    return null;
+  }
+
+  const chartData = [
+      { name: 'Booked', value: utilizationPercentage },
+      { name: 'Available', value: 100 - utilizationPercentage },
+  ];
+
+  return (
+    <Card className="shadow-sm">
+        <CardHeader className="pb-2">
+            <CardTitle className="text-sm font-medium">Fleet Utilization</CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-col items-center justify-center">
+             <div className="relative h-28 w-28">
+              <PieChart width={112} height={112}>
+                <Pie
+                  data={chartData}
+                  dataKey="value"
+                  nameKey="name"
+                  cx="50%"
+                  cy="50%"
+                  innerRadius={35}
+                  outerRadius={50}
+                  startAngle={90}
+                  endAngle={-270}
+                  stroke="none"
+                  paddingAngle={0}
+                >
+                  <Cell fill={GAUGE_COLORS[0]} />
+                  <Cell fill={GAUGE_COLORS[1]} />
+                </Pie>
+              </PieChart>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-2xl font-bold">{Math.round(utilizationPercentage)}%</span>
+              </div>
+            </div>
+             <p className="mt-2 text-xs text-muted-foreground text-center px-2">
+                {bookedVehicles} of {totalVehicles} cars currently in use.
+             </p>
+        </CardContent>
+    </Card>
+  );
+}

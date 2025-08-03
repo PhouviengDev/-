@@ -20,6 +20,7 @@ import { DriverActivityChart } from "@/components/dashboard/driver-activity-char
 import { DriverLoadMeter } from "@/components/dashboard/driver-load-meter";
 import { DriverBookingTrendsChart } from "@/components/dashboard/driver-booking-trends-chart";
 import { FleetStatusByTypeChart } from "@/components/dashboard/fleet-status-by-type-chart";
+import { CarUtilizationGauge } from "@/components/dashboard/car-utilization-gauge";
 
 type View = 'Today' | 'Week';
 
@@ -124,9 +125,10 @@ export default function DashboardPage() {
                 </div>
             )}
 
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
               {isLoading ? (
                 <>
+                  <Skeleton className="h-32" />
                   <Skeleton className="h-32" />
                   <Skeleton className="h-32" />
                 </>
@@ -153,6 +155,7 @@ export default function DashboardPage() {
                       { label: 'Maintenance', value: maintenanceCars, icon: Wrench },
                     ]}
                   />
+                  <CarUtilizationGauge vehicles={vehicles} />
                 </>
               )}
             </div>
