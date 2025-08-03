@@ -53,7 +53,12 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow }: VehicleTimeli
         <div className="space-y-2 mt-2">
             {vehicles.map(vehicle => (
             <div key={vehicle.id} className="grid items-center" style={{ gridTemplateColumns: '150px repeat(24, 1fr)' }}>
-                <div className="overflow-hidden text-ellipsis whitespace-nowrap pr-2 font-medium sticky left-0 z-10 bg-background h-full flex items-center border-r">{vehicle.name}</div>
+                <div className="overflow-hidden text-ellipsis whitespace-nowrap pr-2 sticky left-0 z-10 bg-background h-full flex items-center border-r">
+                    <div>
+                        <div className="font-medium">{vehicle.name}</div>
+                        <div className="text-xs text-muted-foreground">{vehicle.licensePlate}</div>
+                    </div>
+                </div>
                 {timeSlots.map(slot => {
                 const booking = getBookingForSlot(vehicle.id, slot);
                 return (
