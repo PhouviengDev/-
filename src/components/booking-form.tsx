@@ -67,7 +67,7 @@ type BookingFormProps = {
 }
 
 export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated }: BookingFormProps) {
-  const { drivers } = useAppContext();
+  const { availableDrivers } = useAppContext();
   const form = useForm<BookingFormValues>({
     resolver: zodResolver(bookingFormSchema),
     defaultValues: {
@@ -98,7 +98,7 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated }:
     form.reset()
   }
 
-  const availableDrivers = [...drivers.map(d => d.name), "Auto-assign"];
+  const driverOptions = [...availableDrivers.map(d => d.name), "Auto-assign"];
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -256,7 +256,7 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated }:
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      {availableDrivers.map((driver) => (
+                      {driverOptions.map((driver) => (
                         <SelectItem key={driver} value={driver}>{driver}</SelectItem>
                       ))}
                     </SelectContent>

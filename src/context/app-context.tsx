@@ -10,6 +10,7 @@ interface AppContextType {
     vehicles: Vehicle[];
     loadingVehicles: boolean;
     drivers: Driver[];
+    availableDrivers: Driver[];
     loadingDrivers: boolean;
     bookings: {
         requesting: Booking[];
@@ -31,12 +32,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const [vehicles, setVehicles] = useState<Vehicle[]>([]);
     const [loadingVehicles, setLoadingVehicles] = useState(true);
     const [drivers, setDrivers] = useState<Driver[]>([]);
+    const [availableDrivers, setAvailableDrivers] = useState<Driver[]>([]);
     const [loadingDrivers, setLoadingDrivers] = useState(true);
     
     const [requestingBookings, setRequestingBookings] = useState<Booking[]>([]);
     const [approvedBookings, setApprovedBookings] = useState<Booking[]>([]);
     const [ongoingBookings, setOngoingBookings] = useState<Booking[]>([]);
     const [completedBookings, setCompletedBookings] = useState<Booking[]>([]);
+    const [allBookings, setAllBookings] = useState<Booking[]>([]);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -50,21 +53,26 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             
             setDrivers(driversFromDb);
             setLoadingDrivers(false);
+            setAllBookings(bookingsFromDb);
+
+            const activeBookings = bookingsFromDb.filter(b => b.status === 'Requesting' || b.status === 'Approved' || b.status === 'Ongoing');
+            const bookedDriverNames = new Set(activeBookings.map(b => b.driver));
+            const availableDriversList = driversFromDb.filter(d => !bookedDriverNames.has(d.name));
+            setAvailableDrivers(availableDriversList);
 
             setRequestingBookings(bookingsFromDb.filter(b => b.status === 'Requesting'));
             setApprovedBookings(bookingsFromDb.filter(b => b.status === 'Approved'));
             setOngoingBookings(bookingsFromDb.filter(b => b.status === 'Ongoing'));
             setCompletedBookings(bookingsFromDb.filter(b => b.status === 'Completed'));
 
-            const allBookings = bookingsFromDb.filter(b => b.status !== 'Completed' && b.status !== 'Cancelled');
-            const bookedVehicleIds = new Set(allBookings.map(b => b.vehicleId));
+            const bookedVehicleIds = new Set(activeBookings.map(b => b.vehicleId));
 
             const updatedVehicles = vehiclesFromDb.map(v => {
                  if (bookedVehicleIds.has(v.id)) {
-                    const booking = allBookings.find(b => b.vehicleId === v.id);
+                    const booking = activeBookings.find(b => b.vehicleId === v.id);
                     return { ...v, status: 'Booked' as const, bookedBy: booking?.user };
                 }
-                return v;
+                return { ...v, status: 'Available' as const, bookedBy: undefined };
             });
 
             setVehicles(updatedVehicles);
@@ -74,6 +82,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         fetchData();
     }, []);
 
+    const refreshAvailableDrivers = (updatedBookings: Booking[], allDrivers: Driver[]) => {
+        const activeBookings = updatedBookings.filter(b => b.status === 'Requesting' || b.status === 'Approved' || b.status === 'Ongoing');
+        const bookedDriverNames = new Set(activeBookings.map(b => b.driver));
+        const availableDriversList = allDrivers.filter(d => !bookedDriverNames.has(d.name));
+        setAvailableDrivers(availableDriversList);
+    };
 
     const updateVehicleStatus = async (vehicleId: string, status: Vehicle['status'], bookedBy?: string) => {
         setVehicles(prev => prev.map(v => v.id === vehicleId ? { ...v, status, bookedBy } : v));
@@ -98,44 +112,54 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     
     const addDriver = async (driver: Omit<Driver, 'id'>) => {
         const newDriverId = await addDriverFs(driver);
-        setDrivers(prev => [...prev, { id: newDriverId, ...driver }]);
+        const newDriver = { id: newDriverId, ...driver };
+        setDrivers(prev => [...prev, newDriver]);
+        setAvailableDrivers(prev => [...prev, newDriver]);
     };
 
     const addBooking = async (booking: Omit<Booking, 'id'| 'status'>) => {
         const newBookingData = { ...booking, status: 'Requesting' as const };
         const newBookingId = await addBookingFs(newBookingData);
         const newBooking = { ...newBookingData, id: newBookingId };
-
+        
+        const updatedBookings = [...allBookings, newBooking];
+        setAllBookings(updatedBookings);
         setRequestingBookings(prev => [...prev, newBooking]);
         updateVehicleStatus(booking.vehicleId, 'Booked', booking.user);
+        refreshAvailableDrivers(updatedBookings, drivers);
     };
 
-    const approveBooking = async (bookingToApprove: Booking) => {
-        setRequestingBookings(prev => prev.filter(b => b.id !== bookingToApprove.id));
-        const updatedBooking = { ...bookingToApprove, status: 'Approved' as const };
-        setApprovedBookings(prev => [...prev, updatedBooking]);
-        await updateBooking(bookingToApprove.id, { status: 'Approved' });
+    const moveBooking = async (bookingId: string, fromState: React.Dispatch<React.SetStateAction<Booking[]>>, toState: React.Dispatch<React.SetStateAction<Booking[]>>, newStatus: Booking['status']) => {
+        let bookingToMove: Booking | undefined;
+        fromState(prev => {
+            bookingToMove = prev.find(b => b.id === bookingId);
+            return prev.filter(b => b.id !== bookingId)
+        });
+
+        if (bookingToMove) {
+            const updatedBooking = { ...bookingToMove, status: newStatus };
+            toState(prev => [...prev, updatedBooking]);
+            await updateBooking(bookingId, { status: newStatus });
+            
+            const updatedBookings = allBookings.map(b => b.id === bookingId ? updatedBooking : b);
+            setAllBookings(updatedBookings);
+            refreshAvailableDrivers(updatedBookings, drivers);
+            
+            if (newStatus === 'Completed' || newStatus === 'Cancelled') {
+                await updateVehicleStatus(bookingToMove.vehicleId, 'Available');
+            }
+        }
     };
 
-    const startBooking = async (bookingToStart: Booking) => {
-        setApprovedBookings(prev => prev.filter(b => b.id !== bookingToStart.id));
-        const updatedBooking = { ...bookingToStart, status: 'Ongoing' as const };
-        setOngoingBookings(prev => [...prev, updatedBooking]);
-        await updateBooking(bookingToStart.id, { status: 'Ongoing' });
-    };
-
-    const finishBooking = async (bookingToFinish: Booking) => {
-        setOngoingBookings(prev => prev.filter(b => b.id !== bookingToFinish.id));
-        const updatedBooking = { ...bookingToFinish, status: 'Completed' as const };
-        setCompletedBookings(prev => [...prev, updatedBooking]);
-        await updateVehicleStatus(bookingToFinish.vehicleId, 'Available');
-        await updateBooking(bookingToFinish.id, { status: 'Completed' });
-    };
+    const approveBooking = (bookingToApprove: Booking) => moveBooking(bookingToApprove.id, setRequestingBookings, setApprovedBookings, 'Approved');
+    const startBooking = (bookingToStart: Booking) => moveBooking(bookingToStart.id, setApprovedBookings, setOngoingBookings, 'Ongoing');
+    const finishBooking = (bookingToFinish: Booking) => moveBooking(bookingToFinish.id, setOngoingBookings, setCompletedBookings, 'Completed');
 
     const value = {
         vehicles,
         loadingVehicles,
         drivers,
+        availableDrivers,
         loadingDrivers,
         bookings: {
             requesting: requestingBookings,
