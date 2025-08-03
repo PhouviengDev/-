@@ -222,6 +222,13 @@ export default function DashboardPage() {
                     <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
                 )}
             </div>
+            <div className="pt-4">
+              {isLoading ? (
+                <Skeleton className="h-80" />
+              ) : (
+                <TopDriversByRatingChart drivers={drivers} bookings={allBookings} />
+              )}
+            </div>
         </TabsContent>
         <TabsContent value="destinationDetail" className="space-y-4">
              {isLoading ? (
@@ -231,13 +238,11 @@ export default function DashboardPage() {
                     <Skeleton className="h-80" /> 
                     <Skeleton className="h-80 lg:col-span-2" />
                     <Skeleton className="h-80 lg:col-span-2" />
-                    <Skeleton className="h-80 lg:col-span-2" />
                 </div>
             ) : (
                 <div className="space-y-4">
                     <DriverBookingTrendsChart drivers={drivers} bookings={allBookings} />
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                        <TopDriversByRatingChart drivers={drivers} bookings={allBookings} />
                         <DriverActivityChart drivers={drivers} bookings={allBookings} />
                     </div>
                     <DriverLoadMeter drivers={drivers} bookings={weeklyBookings} />
