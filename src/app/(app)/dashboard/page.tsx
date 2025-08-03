@@ -2,7 +2,6 @@
 "use client"
 
 import { Car, Users, CalendarCheck, CheckCircle, XCircle, Wrench, ShieldCheck, UserCheck, UserX, Clock, ThumbsUp, Truck, Activity, ChevronLeft, ChevronRight } from "lucide-react";
-import { BookingsOverTimeChart } from "@/components/dashboard/bookings-over-time-chart";
 import { StatsCard } from "@/components/dashboard/stats-card";
 import { useAppContext } from "@/context/app-context";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -274,11 +273,6 @@ export default function DashboardPage() {
               ]} />
             </div>
           )}
-            <div className="grid grid-cols-1 gap-4">
-                <Card className="col-span-1">
-                     <BookingsOverTimeChart bookings={allBookings} />
-                </Card>
-            </div>
              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                 <CarStatusChart vehicles={vehicles} bookings={bookings} />
                 <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
