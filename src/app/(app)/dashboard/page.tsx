@@ -278,11 +278,7 @@ export default function DashboardPage() {
             </div>
         </TabsContent>
         <TabsContent value="cars" className="space-y-4 pt-4">
-             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <MostBookedCarsChart bookings={allBookings} />
-                <FleetStatusByTypeChart vehicles={vehicles} />
-            </div>
-             <Card>
+            <Card>
                 <CardHeader>
                     <CardTitle>Fleet Utilization</CardTitle>
                     <CardDescription>A snapshot of how many cars are currently in use.</CardDescription>
@@ -290,7 +286,11 @@ export default function DashboardPage() {
                 <CardContent className="flex justify-center p-4">
                     <CarUtilizationGauge vehicles={vehicles} />
                 </CardContent>
-             </Card>
+            </Card>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <MostBookedCarsChart bookings={allBookings} />
+                <FleetStatusByTypeChart vehicles={vehicles} />
+            </div>
         </TabsContent>
          <TabsContent value="drivers" className="space-y-4 pt-4">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
