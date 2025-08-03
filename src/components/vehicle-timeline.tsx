@@ -52,8 +52,8 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow }: VehicleTimeli
         </div>
         <div className="space-y-2 mt-2">
             {vehicles.map(vehicle => (
-            <div key={vehicle.id} className="grid items-center" style={{ gridTemplateColumns: '150px repeat(24, 1fr)' }}>
-                <div className="overflow-hidden text-ellipsis whitespace-nowrap pr-2 sticky left-0 z-10 bg-background h-full flex items-center border-r">
+            <div key={vehicle.id} className="grid items-stretch" style={{ gridTemplateColumns: '150px repeat(24, 1fr)' }}>
+                <div className="overflow-hidden text-ellipsis whitespace-nowrap pr-2 sticky left-0 z-10 bg-background h-full flex items-center border-r py-1">
                     <div>
                         <div className="font-medium">{vehicle.name}</div>
                         <div className="text-xs text-muted-foreground">{vehicle.licensePlate}</div>
@@ -67,7 +67,7 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow }: VehicleTimeli
                         <TooltipTrigger asChild>
                         <div
                             onClick={() => !booking && onBookNow(vehicle, slot)}
-                            className={cn("h-10 border-l border-r border-dashed",
+                            className={cn("h-full border-l border-r border-dashed min-h-10",
                               booking ? 'cursor-not-allowed bg-accent' : 'cursor-pointer bg-green-100 hover:bg-green-200'
                             )}
                         ></div>
