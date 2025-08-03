@@ -16,6 +16,7 @@ import Link from "next/link";
 import { useAppContext } from "@/context/app-context";
 import jsPDF from "jspdf";
 import autoTable from 'jspdf-autotable';
+import * as XLSX from 'xlsx';
 
 export default function AdminPage() {
     const { 
@@ -93,6 +94,19 @@ export default function AdminPage() {
         });
         doc.save('vehicle_data.pdf');
     }
+
+    const handleDownloadDriverExcel = () => {
+        const worksheet = XLSX.utils.json_to_sheet(drivers.map(d => ({
+            Name: d.name,
+            'Mobile Phone': d.mobile,
+            'License Number': d.licenseNumber,
+            'License Expiry': d.licenseExpiry,
+            Status: d.status,
+        })));
+        const workbook = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(workbook, worksheet, "Drivers");
+        XLSX.writeFile(workbook, "driver_data.xlsx");
+    };
 
     return (
         <div className="space-y-8">
@@ -180,10 +194,16 @@ export default function AdminPage() {
                         <CardTitle className="font-headline text-2xl">Manage Drivers</CardTitle>
                         <CardDescription>Onboard new drivers and manage existing profiles.</CardDescription>
                     </div>
-                    <Button onClick={() => openDriverForm()}>
-                        <PlusCircle className="mr-2" />
-                        Add Driver
-                    </Button>
+                    <div className="flex items-center gap-2">
+                        <Button variant="outline" onClick={handleDownloadDriverExcel}>
+                            <FileDown className="mr-2" />
+                            Download Excel
+                        </Button>
+                        <Button onClick={() => openDriverForm()}>
+                            <PlusCircle className="mr-2" />
+                            Add Driver
+                        </Button>
+                    </div>
                 </CardHeader>
                 <CardContent className="p-0">
                     <Table>
