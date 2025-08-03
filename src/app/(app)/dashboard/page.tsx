@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useState, useMemo, useEffect } from "react";
-import { isToday, isThisWeek, isThisMonth, isThisYear, parseISO } from "date-fns";
+import { isToday, isThisWeek, isThisMonth, isThisYear, parseISO, getWeek, getYear, getMonth, parse, startOfWeek, endOfWeek } from "date-fns";
 import type { Booking } from "@/lib/types";
 import { DriverFeedbackList } from "@/components/dashboard/driver-feedback-list";
 import { CarStatusChart } from "@/components/dashboard/car-status-chart";
@@ -21,12 +21,24 @@ import { DriverBookingTrendsChart } from "@/components/dashboard/driver-booking-
 import { FleetStatusByTypeChart } from "@/components/dashboard/fleet-status-by-type-chart";
 import { CarUtilizationGauge } from "@/components/dashboard/car-utilization-gauge";
 import { TopDriversByRatingChart } from "@/components/dashboard/top-drivers-by-rating-chart";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { getWeeksInYear } from "@/lib/utils";
+
 
 type View = 'Today' | 'Week' | 'Month' | 'Year';
 
 export default function DashboardPage() {
   const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers } = useAppContext();
   const [carDetailView, setCarDetailView] = useState<View>('Today');
+  
+  const currentYear = getYear(new Date());
+  const currentMonth = getMonth(new Date());
+  const currentWeek = getWeek(new Date(), { weekStartsOn: 1 });
+
+  const [selectedYear, setSelectedYear] = useState<number>(currentYear);
+  const [selectedMonth, setSelectedMonth] = useState<number>(currentMonth);
+  const [selectedWeek, setSelectedWeek] = useState<number>(currentWeek);
+
 
   const allBookings = useMemo(() => [
     ...bookings.requesting,
@@ -35,20 +47,47 @@ export default function DashboardPage() {
     ...bookings.completed,
   ], [bookings]);
 
+  const availableYears = useMemo(() => {
+    if (loadingDrivers || loadingVehicles) return [currentYear];
+    const years = new Set(allBookings.map(b => getYear(parseISO(b.startDate))));
+    if (!years.has(currentYear)) {
+      years.add(currentYear);
+    }
+    return Array.from(years).sort((a, b) => b - a);
+  }, [allBookings, loadingDrivers, loadingVehicles, currentYear]);
+
+  const weeksInYear = useMemo(() => getWeeksInYear(selectedYear), [selectedYear]);
+  const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+
+  useEffect(() => {
+    setSelectedYear(currentYear);
+    setSelectedMonth(currentMonth);
+    setSelectedWeek(currentWeek);
+  }, [currentYear, currentMonth, currentWeek]);
+
   const filteredBookings = useMemo(() => {
     if (carDetailView === 'Week') {
-        return allBookings.filter(b => isThisWeek(parseISO(b.startDate), { weekStartsOn: 1 }));
+      const weekStart = startOfWeek(parse(`${selectedYear}-W${selectedWeek.toString().padStart(2, '0')}`), { weekStartsOn: 1 });
+      const weekEnd = endOfWeek(parse(`${selectedYear}-W${selectedWeek.toString().padStart(2, '0')}`), { weekStartsOn: 1 });
+      return allBookings.filter(b => {
+          const bookingDate = parseISO(b.startDate);
+          return bookingDate >= weekStart && bookingDate <= weekEnd;
+      });
     }
     if (carDetailView === 'Month') {
-        return allBookings.filter(b => isThisMonth(parseISO(b.startDate)));
+      return allBookings.filter(b => {
+        const bookingDate = parseISO(b.startDate);
+        return getYear(bookingDate) === selectedYear && getMonth(bookingDate) === selectedMonth;
+      });
     }
     if (carDetailView === 'Year') {
-        return allBookings.filter(b => isThisYear(parseISO(b.startDate)));
+      return allBookings.filter(b => getYear(parseISO(b.startDate)) === selectedYear);
     }
     // Default to Today
     return allBookings.filter(b => isToday(parseISO(b.startDate)));
 
-  }, [allBookings, carDetailView]);
+  }, [allBookings, carDetailView, selectedYear, selectedMonth, selectedWeek]);
   
   const handleViewChange = (view: View) => {
     setCarDetailView(view);
@@ -101,11 +140,65 @@ export default function DashboardPage() {
           <TabsTrigger value="driverDetail">Driver Detail</TabsTrigger>
         </TabsList>
         <TabsContent value="carDetail" className="space-y-4">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
                 <Button variant={carDetailView === 'Today' ? 'default' : 'outline'} onClick={() => handleViewChange('Today')}>Today</Button>
                 <Button variant={carDetailView === 'Week' ? 'default' : 'outline'} onClick={() => handleViewChange('Week')}>Week</Button>
                 <Button variant={carDetailView === 'Month' ? 'default' : 'outline'} onClick={() => handleViewChange('Month')}>Month</Button>
                 <Button variant={carDetailView === 'Year' ? 'default' : 'outline'} onClick={() => handleViewChange('Year')}>Year</Button>
+                
+                {carDetailView === 'Year' && (
+                    <Select value={selectedYear.toString()} onValueChange={(val) => setSelectedYear(Number(val))}>
+                        <SelectTrigger className="w-auto min-w-[120px]">
+                            <SelectValue placeholder="Select Year" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {availableYears.map(year => (
+                                <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                )}
+
+                {(carDetailView === 'Month' || carDetailView === 'Week') && (
+                     <Select value={selectedYear.toString()} onValueChange={(val) => setSelectedYear(Number(val))}>
+                        <SelectTrigger className="w-auto min-w-[120px]">
+                            <SelectValue placeholder="Select Year" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {availableYears.map(year => (
+                                <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                )}
+
+                {carDetailView === 'Month' && (
+                    <Select value={selectedMonth.toString()} onValueChange={(val) => setSelectedMonth(Number(val))}>
+                        <SelectTrigger className="w-auto min-w-[150px]">
+                            <SelectValue placeholder="Select Month" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {monthNames.map((month, index) => (
+                                <SelectItem key={month} value={index.toString()}>{month}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                )}
+
+                {carDetailView === 'Week' && (
+                    <Select value={selectedWeek.toString()} onValueChange={(val) => setSelectedWeek(Number(val))}>
+                        <SelectTrigger className="w-auto min-w-[200px]">
+                            <SelectValue placeholder="Select Week" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {weeksInYear.map(week => (
+                                <SelectItem key={week.weekNumber} value={week.weekNumber.toString()}>
+                                    Week {week.weekNumber}: {week.label}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                )}
             </div>
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -236,3 +329,4 @@ export default function DashboardPage() {
     </div>
   );
 }
+
