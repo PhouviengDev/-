@@ -13,6 +13,7 @@ import { useState, useMemo } from "react";
 import { isToday, isThisWeek, parseISO, startOfWeek, endOfWeek, eachDayOfInterval, format, isEqual, isSameDay } from "date-fns";
 import type { Booking } from "@/lib/types";
 import { DriverFeedbackList } from "@/components/dashboard/driver-feedback-list";
+import { CarStatusChart } from "@/components/dashboard/car-status-chart";
 
 type View = 'Today' | 'Week';
 
@@ -186,8 +187,18 @@ export default function DashboardPage() {
             </div>
         </TabsContent>
         <TabsContent value="destinationDetail">
-            <div className="grid grid-cols-1 gap-4">
-                {isLoading ? <Skeleton className="h-80" /> : <BookingsChart bookings={allBookings} />}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {isLoading ? (
+                    <>
+                        <Skeleton className="h-80" /> 
+                        <Skeleton className="h-80" /> 
+                    </>
+                ) : (
+                    <>
+                        <BookingsChart bookings={allBookings} />
+                        <CarStatusChart vehicles={vehicles} bookings={bookings} />
+                    </>
+                )}
             </div>
         </TabsContent>
       </Tabs>
