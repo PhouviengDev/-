@@ -161,10 +161,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         }
     };
 
+    const cancelBooking = async (bookingToCancel: Booking) => {
+        const fromState = bookingToCancel.status === 'Requesting' ? setRequestingBookings : setApprovedBookings;
+        await moveBooking(bookingToCancel.id, fromState, setCompletedBookings, 'Cancelled');
+    };
+
     const approveBooking = (bookingToApprove: Booking) => moveBooking(bookingToApprove.id, setRequestingBookings, setApprovedBookings, 'Approved');
     const startBooking = (bookingToStart: Booking) => moveBooking(bookingToStart.id, setApprovedBookings, setOngoingBookings, 'Ongoing');
     const finishBooking = (bookingToFinish: Booking) => moveBooking(bookingToFinish.id, setOngoingBookings, setCompletedBookings, 'Completed');
-    const cancelBooking = (bookingToCancel: Booking) => moveBooking(bookingToCancel.id, setRequestingBookings, setCompletedBookings, 'Cancelled');
 
     const value = {
         vehicles,

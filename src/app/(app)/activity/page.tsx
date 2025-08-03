@@ -51,7 +51,7 @@ export default function ActivityPage() {
                             <BookingList bookings={requesting} showCancel showApprove onApprove={approveBooking} onCancel={cancelBooking}/>
                         </TabsContent>
                         <TabsContent value="approved">
-                            <BookingList bookings={approved} showStart onStart={startBooking} />
+                            <BookingList bookings={approved} showStart onStart={startBooking} showCancel onCancel={cancelBooking} />
                         </TabsContent>
                         <TabsContent value="ongoing">
                             <BookingList bookings={ongoing} showFinish onFinish={finishBooking} />
@@ -147,7 +147,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
             {showApprove && booking.status === 'Requesting' && onApprove && (
                 <Button variant="default" size="sm" onClick={() => onApprove(booking)}>Approve</Button>
             )}
-            {showCancel && booking.status === 'Requesting' && onCancel && (
+            {showCancel && (booking.status === 'Requesting' || booking.status === 'Approved') && onCancel && (
               <AlertDialog open={isCancelAlertOpen} onOpenChange={setIsCancelAlertOpen}>
                 <AlertDialogTrigger asChild>
                   <Button variant="destructive" size="sm">Cancel</Button>
