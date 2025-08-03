@@ -150,6 +150,7 @@ type BookingCardProps = {
 
 function BookingCard({ booking, showCancel = false, showApprove = false, showStart = false, showFinish = false, showFeedback = false, showAssign = false, onApprove, onStart, onFinish, onCancel, onAssign, onSubmitFeedback, availableDrivers = [] }: BookingCardProps) {
   const [isCancelAlertOpen, setIsCancelAlertOpen] = useState(false);
+  const [isApproveAlertOpen, setIsApproveAlertOpen] = useState(false);
   const [isAssignDialogOpen, setIsAssignDialogOpen] = useState(false);
   const [selectedDriver, setSelectedDriver] = useState<string>("");
 
@@ -234,7 +235,26 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
           </div>
           <div className="mt-4 flex gap-2">
             {showApprove && booking.status === 'Requesting' && onApprove && (
-                <Button variant="default" size="sm" onClick={() => onApprove(booking)}>Approve</Button>
+                <AlertDialog open={isApproveAlertOpen} onOpenChange={setIsApproveAlertOpen}>
+                    <AlertDialogTrigger asChild>
+                        <Button variant="default" size="sm">Approve</Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>Confirm Approval</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                Are you sure you want to approve this booking for the {booking.vehicle}?
+                                This will confirm the schedule for the driver and vehicle.
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel>Close</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => onApprove(booking)}>
+                                Confirm Approval
+                            </AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
             )}
             {showAssign && booking.status === 'Requesting' && onAssign && (
               <Dialog open={isAssignDialogOpen} onOpenChange={setIsAssignDialogOpen}>
