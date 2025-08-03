@@ -18,6 +18,7 @@ import { MostBookedCarsChart } from "@/components/dashboard/most-booked-cars-cha
 import { BookingsOverTimeChart } from "@/components/dashboard/bookings-over-time-chart";
 import { DriverActivityChart } from "@/components/dashboard/driver-activity-chart";
 import { DriverLoadMeter } from "@/components/dashboard/driver-load-meter";
+import { DriverBookingTrendsChart } from "@/components/dashboard/driver-booking-trends-chart";
 
 type View = 'Today' | 'Week';
 
@@ -194,29 +195,29 @@ export default function DashboardPage() {
                 )}
             </div>
         </TabsContent>
-        <TabsContent value="destinationDetail">
-             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                {isLoading ? (
-                    <>
-                        <Skeleton className="h-80" /> 
-                        <Skeleton className="h-80" /> 
-                        <Skeleton className="h-80 lg:col-span-2" />
-                        <Skeleton className="h-80 lg:col-span-2" />
-                        <Skeleton className="h-80 lg:col-span-2" />
-                    </>
-                ) : (
-                    <>
+        <TabsContent value="destinationDetail" className="space-y-4">
+             {isLoading ? (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <Skeleton className="h-96 lg:col-span-2" />
+                    <Skeleton className="h-80" /> 
+                    <Skeleton className="h-80" /> 
+                    <Skeleton className="h-80 lg:col-span-2" />
+                    <Skeleton className="h-80 lg:col-span-2" />
+                    <Skeleton className="h-80 lg:col-span-2" />
+                </div>
+            ) : (
+                <div className="space-y-4">
+                    <DriverBookingTrendsChart drivers={drivers} bookings={allBookings} />
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                         <BookingsChart bookings={allBookings} />
                         <CarStatusChart vehicles={vehicles} bookings={bookings} />
                         <MostBookedCarsChart bookings={allBookings} />
                         <BookingsOverTimeChart bookings={allBookings} />
                         <DriverActivityChart drivers={drivers} bookings={allBookings} />
-                    </>
-                )}
-            </div>
-             <div className="pt-4">
-                {isLoading ? <Skeleton className="h-80" /> : <DriverLoadMeter drivers={drivers} bookings={weeklyBookings} /> }
-            </div>
+                    </div>
+                    <DriverLoadMeter drivers={drivers} bookings={weeklyBookings} />
+                </div>
+            )}
         </TabsContent>
       </Tabs>
     </div>
