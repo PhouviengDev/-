@@ -453,6 +453,51 @@ const bookingTrends = useMemo(() => {
 
             <Card>
                 <CardHeader>
+                    <CardTitle className="font-headline text-2xl">Driver Performance</CardTitle>
+                    <CardDescription>An overview of driver activity and user ratings.</CardDescription>
+                </CardHeader>
+                <CardContent className="p-0">
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Driver Name</TableHead>
+                                <TableHead>Trips</TableHead>
+                                <TableHead>Total Hours</TableHead>
+                                <TableHead>Avg. Trip Rating</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {loadingDrivers ? (
+                                Array.from({ length: 2 }).map((_, i) => (
+                                <TableRow key={i}>
+                                    <TableCell><Skeleton className="h-4 w-32" /></TableCell>
+                                    <TableCell><Skeleton className="h-4 w-16" /></TableCell>
+                                    <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+                                    <TableCell><Skeleton className="h-4 w-16" /></TableCell>
+                                </TableRow>
+                                ))
+                            ) : (
+                                driverPerformance.map((driver) => (
+                                    <TableRow key={driver.id}>
+                                        <TableCell className="font-medium">{driver.name}</TableCell>
+                                        <TableCell>{driver.trips}</TableCell>
+                                        <TableCell>{driver.totalHours}</TableCell>
+                                        <TableCell>
+                                            <div className="flex items-center gap-1">
+                                                <Star className="w-4 h-4 text-yellow-400 fill-yellow-400" />
+                                                <span>{driver.averageRating}</span>
+                                            </div>
+                                        </TableCell>
+                                    </TableRow>
+                                ))
+                            )}
+                        </TableBody>
+                    </Table>
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
                     <CardTitle className="font-headline text-2xl">Monthly Booking Report</CardTitle>
                     <CardDescription>Key performance highlights for the current month.</CardDescription>
                 </CardHeader>
@@ -536,50 +581,6 @@ const bookingTrends = useMemo(() => {
                 </CardContent>
             </Card>
             
-            <Card>
-                <CardHeader>
-                    <CardTitle className="font-headline text-2xl">Driver Performance</CardTitle>
-                    <CardDescription>An overview of driver activity and user ratings.</CardDescription>
-                </CardHeader>
-                <CardContent className="p-0">
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Driver Name</TableHead>
-                                <TableHead>Trips</TableHead>
-                                <TableHead>Total Hours</TableHead>
-                                <TableHead>Avg. Trip Rating</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {loadingDrivers ? (
-                                Array.from({ length: 2 }).map((_, i) => (
-                                <TableRow key={i}>
-                                    <TableCell><Skeleton className="h-4 w-32" /></TableCell>
-                                    <TableCell><Skeleton className="h-4 w-16" /></TableCell>
-                                    <TableCell><Skeleton className="h-4 w-20" /></TableCell>
-                                    <TableCell><Skeleton className="h-4 w-16" /></TableCell>
-                                </TableRow>
-                                ))
-                            ) : (
-                                driverPerformance.map((driver) => (
-                                    <TableRow key={driver.id}>
-                                        <TableCell className="font-medium">{driver.name}</TableCell>
-                                        <TableCell>{driver.trips}</TableCell>
-                                        <TableCell>{driver.totalHours}</TableCell>
-                                        <TableCell>
-                                            <div className="flex items-center gap-1">
-                                                <Star className="w-4 h-4 text-yellow-400 fill-yellow-400" />
-                                                <span>{driver.averageRating}</span>
-                                            </div>
-                                        </TableCell>
-                                    </TableRow>
-                                ))
-                            )}
-                        </TableBody>
-                    </Table>
-                </CardContent>
-            </Card>
         </TabsContent>
         <TabsContent value="cars" className="space-y-4 pt-4">
             <div className="grid grid-cols-1 gap-4">
