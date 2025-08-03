@@ -16,6 +16,7 @@ import { DriverFeedbackList } from "@/components/dashboard/driver-feedback-list"
 import { CarStatusChart } from "@/components/dashboard/car-status-chart";
 import { MostBookedCarsChart } from "@/components/dashboard/most-booked-cars-chart";
 import { BookingsOverTimeChart } from "@/components/dashboard/bookings-over-time-chart";
+import { DriverActivityChart } from "@/components/dashboard/driver-activity-chart";
 
 type View = 'Today' | 'Week';
 
@@ -194,7 +195,8 @@ export default function DashboardPage() {
                     <>
                         <Skeleton className="h-80" /> 
                         <Skeleton className="h-80" /> 
-                        <Skeleton className="h-80 lg:col-span-2" /> 
+                        <Skeleton className="h-80 lg:col-span-2" />
+                        <Skeleton className="h-80 lg:col-span-2" />
                     </>
                 ) : (
                     <>
@@ -202,6 +204,7 @@ export default function DashboardPage() {
                         <CarStatusChart vehicles={vehicles} bookings={bookings} />
                         <MostBookedCarsChart bookings={allBookings} />
                         <BookingsOverTimeChart bookings={allBookings} />
+                        <DriverActivityChart drivers={drivers} bookings={allBookings} />
                     </>
                 )}
             </div>
