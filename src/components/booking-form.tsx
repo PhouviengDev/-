@@ -41,13 +41,8 @@ import { useAppContext } from "@/context/app-context"
 import { useEffect } from "react"
 
 const bookingFormSchema = z.object({
-  dateRange: z.object({
-    from: z.date({
-      required_error: "A start date is required.",
-    }),
-    to: z.date({
-      required_error: "An end date is required.",
-    }),
+  date: z.date({
+    required_error: "A booking date is required.",
   }),
   goingTime: z.string().min(1, "Going time is required."),
   comebackTime: z.string().min(1, "Comeback time is required."),
@@ -95,7 +90,7 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated, i
   function onSubmit(data: BookingFormValues) {
     const now = new Date();
     const bookingDateTime = parse(
-      `${format(data.dateRange.from, 'yyyy-MM-dd')} ${data.goingTime}`,
+      `${format(data.date, 'yyyy-MM-dd')} ${data.goingTime}`,
       'yyyy-MM-dd HH:mm',
       new Date()
     );
@@ -112,8 +107,8 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated, i
 
     onBookingCreated({
         vehicle: vehicle,
-        startDate: format(data.dateRange.from, "yyyy-MM-dd"),
-        endDate: format(data.dateRange.to, "yyyy-MM-dd"),
+        startDate: format(data.date, "yyyy-MM-dd"),
+        endDate: format(data.date, "yyyy-MM-dd"),
         goingTime: data.goingTime,
         comebackTime: data.comebackTime,
         purpose: data.purpose,
@@ -142,10 +137,10 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated, i
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormField
               control={form.control}
-              name="dateRange"
+              name="date"
               render={({ field }) => (
                 <FormItem className="flex flex-col">
-                  <FormLabel>Booking Dates</FormLabel>
+                  <FormLabel>Booking Date</FormLabel>
                   <Popover>
                     <PopoverTrigger asChild>
                       <FormControl>
@@ -153,21 +148,14 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated, i
                           variant={"outline"}
                           className={cn(
                             "w-full justify-start text-left font-normal",
-                            !field.value?.from && "text-muted-foreground"
+                            !field.value && "text-muted-foreground"
                           )}
                         >
                           <CalendarIcon className="mr-2 h-4 w-4" />
-                          {field.value?.from ? (
-                            field.value.to ? (
-                              <>
-                                {format(field.value.from, "LLL dd, y")} -{" "}
-                                {format(field.value.to, "LLL dd, y")}
-                              </>
-                            ) : (
-                              format(field.value.from, "LLL dd, y")
-                            )
+                          {field.value ? (
+                            format(field.value, "LLL dd, y")
                           ) : (
-                            <span>Pick a date range</span>
+                            <span>Pick a date</span>
                           )}
                         </Button>
                       </FormControl>
@@ -175,11 +163,12 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated, i
                     <PopoverContent className="w-auto p-0" align="start">
                       <Calendar
                         initialFocus
-                        mode="range"
-                        defaultMonth={field.value?.from}
-                        selected={{from: field.value?.from, to: field.value?.to}}
+                        mode="single"
+                        selected={field.value}
                         onSelect={field.onChange}
-                        numberOfMonths={1}
+                        disabled={(date) =>
+                          date < new Date(new Date().setHours(0,0,0,0))
+                        }
                       />
                     </PopoverContent>
                   </Popover>
