@@ -4,6 +4,7 @@
 import type { Vehicle, Booking } from "@/lib/types";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { format } from 'date-fns';
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 type VehicleTimelineProps = {
   vehicles: Vehicle[];
@@ -38,52 +39,54 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow }: VehicleTimeli
   };
 
   return (
-    <div className="space-y-6 rounded-lg border p-4">
-      <div className="grid" style={{ gridTemplateColumns: '150px repeat(24, 1fr)' }}>
-        <div className="font-semibold text-muted-foreground">Vehicle</div>
-        {timeSlots.map(slot => (
-          <div key={slot} className="text-center text-xs text-muted-foreground">
-            {slot.split(':')[0]}
-          </div>
-        ))}
-      </div>
-      <div className="space-y-2">
-        {vehicles.map(vehicle => (
-          <div key={vehicle.id} className="grid items-center" style={{ gridTemplateColumns: '150px repeat(24, 1fr)' }}>
-            <div className="overflow-hidden text-ellipsis whitespace-nowrap pr-2 font-medium">{vehicle.name}</div>
-            {timeSlots.map(slot => {
-              const booking = getBookingForSlot(vehicle.id, slot);
-              return (
-                <TooltipProvider key={slot} delayDuration={100}>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <div
-                        onClick={() => !booking && onBookNow(vehicle, slot)}
-                        className={`h-10 border-l border-r border-dashed ${
-                          booking
-                            ? 'cursor-not-allowed bg-accent'
-                            : 'cursor-pointer bg-green-100 hover:bg-green-200'
-                        }`}
-                      ></div>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      {booking ? (
-                        <div>
-                          <p className="font-semibold">Booked by {booking.user}</p>
-                          <p>Purpose: {booking.purpose}</p>
-                          <p>Time: {booking.goingTime}</p>
-                        </div>
-                      ) : (
-                        <p>Click to book at {slot}</p>
-                      )}
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-              );
-            })}
-          </div>
-        ))}
-      </div>
-    </div>
+    <ScrollArea className="w-full whitespace-nowrap rounded-lg border">
+        <div className="p-4 min-w-[800px]">
+        <div className="grid" style={{ gridTemplateColumns: '150px repeat(24, 1fr)' }}>
+            <div className="font-semibold text-muted-foreground">Vehicle</div>
+            {timeSlots.map(slot => (
+            <div key={slot} className="text-center text-xs text-muted-foreground">
+                {slot.split(':')[0]}
+            </div>
+            ))}
+        </div>
+        <div className="space-y-2 mt-2">
+            {vehicles.map(vehicle => (
+            <div key={vehicle.id} className="grid items-center" style={{ gridTemplateColumns: '150px repeat(24, 1fr)' }}>
+                <div className="overflow-hidden text-ellipsis whitespace-nowrap pr-2 font-medium">{vehicle.name}</div>
+                {timeSlots.map(slot => {
+                const booking = getBookingForSlot(vehicle.id, slot);
+                return (
+                    <TooltipProvider key={slot} delayDuration={100}>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                        <div
+                            onClick={() => !booking && onBookNow(vehicle, slot)}
+                            className={`h-10 border-l border-r border-dashed ${
+                            booking
+                                ? 'cursor-not-allowed bg-accent'
+                                : 'cursor-pointer bg-green-100 hover:bg-green-200'
+                            }`}
+                        ></div>
+                        </TooltipTrigger>
+                        <TooltipContent>
+                        {booking ? (
+                            <div>
+                            <p className="font-semibold">Booked by {booking.user}</p>
+                            <p>Purpose: {booking.purpose}</p>
+                            <p>Time: {booking.goingTime}</p>
+                            </div>
+                        ) : (
+                            <p>Click to book at {slot}</p>
+                        )}
+                        </TooltipContent>
+                    </Tooltip>
+                    </TooltipProvider>
+                );
+                })}
+            </div>
+            ))}
+        </div>
+        </div>
+    </ScrollArea>
   );
 }
