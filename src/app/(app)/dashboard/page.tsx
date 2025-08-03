@@ -132,6 +132,7 @@ export default function DashboardPage() {
                   <Skeleton className="h-32" />
                   <Skeleton className="h-32" />
                   <Skeleton className="h-32" />
+                  <Skeleton className="h-32" />
                 </>
               ) : (
                 <>
@@ -157,6 +158,7 @@ export default function DashboardPage() {
                     ]}
                   />
                   <CarUtilizationGauge vehicles={vehicles} />
+                  <CarStatusChart vehicles={vehicles} bookings={bookings} />
                 </>
               )}
             </div>
@@ -221,7 +223,6 @@ export default function DashboardPage() {
                 <div className="space-y-4">
                     <DriverBookingTrendsChart drivers={drivers} bookings={allBookings} />
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                        <CarStatusChart vehicles={vehicles} bookings={bookings} />
                         <MostBookedCarsChart bookings={allBookings} />
                         <TopDriversByRatingChart drivers={drivers} bookings={allBookings} />
                         <DriverActivityChart drivers={drivers} bookings={allBookings} />
