@@ -81,7 +81,7 @@ export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded, onDriverEdi
 
   async function onSubmit(data: AddDriverFormValues) {
     try {
-        if (isEditMode) {
+        if (isEditMode && driver) {
             onDriverEdited({ ...driver, ...data });
             toast({
                 title: "Driver Updated",
@@ -199,9 +199,6 @@ export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded, onDriverEdi
               )}
             />
             <DialogFooter className="pt-4">
-                <DialogClose asChild>
-                    <Button type="button" variant="outline">Exit</Button>
-                </DialogClose>
                 <DialogClose asChild>
                     <Button type="button" variant="ghost">Cancel</Button>
                 </DialogClose>

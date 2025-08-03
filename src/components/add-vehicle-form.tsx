@@ -81,7 +81,7 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
 
   async function onSubmit(data: AddVehicleFormValues) {
     try {
-        if (isEditMode) {
+        if (isEditMode && vehicle) {
             onVehicleEdited({ ...vehicle, ...data });
             toast({
                 title: "Vehicle Updated",
@@ -198,7 +198,7 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
                         <FormControl>
                         <SelectTrigger>
                             <SelectValue placeholder="Select status" />
-                        </SelectTrigger>
+                        </Trigger>
                         </FormControl>
                         <SelectContent>
                             <SelectItem value="Available">Available</SelectItem>
@@ -212,9 +212,6 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
               />
             <DialogFooter className="pt-4">
                 <DialogClose asChild>
-                    <Button type="button" variant="outline">Exit</Button>
-                </DialogClose>
-                <DialogClose asChild>
                     <Button type="button" variant="ghost">Cancel</Button>
                 </DialogClose>
                 <Button type="submit">{isEditMode ? 'Save Changes' : 'Add Vehicle'}</Button>
@@ -225,5 +222,3 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
     </Dialog>
   )
 }
-
-    
