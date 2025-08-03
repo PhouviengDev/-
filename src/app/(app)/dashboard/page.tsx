@@ -1,7 +1,7 @@
 
 "use client"
 
-import { Car, Users, CalendarCheck, CheckCircle, XCircle, Wrench, ShieldCheck, UserCheck, UserX } from "lucide-react";
+import { Car, Users, CalendarCheck, CheckCircle, XCircle, Wrench, ShieldCheck, UserCheck, UserX, Clock, ThumbsUp, Truck } from "lucide-react";
 import { BookingsChart } from "@/components/dashboard/bookings-chart";
 import { StatsCard } from "@/components/dashboard/stats-card";
 import { useAppContext } from "@/context/app-context";
@@ -48,6 +48,9 @@ export default function DashboardPage() {
   }, [allBookings, carDetailView, selectedDate]);
 
   const totalBookings = filteredBookings.length;
+  const requestingBookings = filteredBookings.filter(b => b.status === 'Requesting').length;
+  const approvedBookings = filteredBookings.filter(b => b.status === 'Approved').length;
+  const ongoingBookings = filteredBookings.filter(b => b.status === 'Ongoing').length;
   const completedBookings = filteredBookings.filter(b => b.status === 'Completed').length;
   const cancelledBookings = filteredBookings.filter(b => b.status === 'Cancelled').length;
 
@@ -111,6 +114,9 @@ export default function DashboardPage() {
                     value={totalBookings.toString()} 
                     icon={CalendarCheck}
                     details={[
+                      { label: 'Requesting', value: requestingBookings, icon: Clock },
+                      { label: 'Approved', value: approvedBookings, icon: ThumbsUp },
+                      { label: 'Ongoing', value: ongoingBookings, icon: Truck },
                       { label: 'Completed', value: completedBookings, icon: CheckCircle },
                       { label: 'Cancelled', value: cancelledBookings, icon: XCircle },
                     ]}
