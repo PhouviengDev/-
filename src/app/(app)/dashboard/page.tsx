@@ -104,7 +104,7 @@ export default function DashboardPage() {
             <div className="flex items-center gap-2">
                 <Button variant={carDetailView === 'Today' ? 'default' : 'outline'} onClick={() => handleViewChange('Today')}>Today</Button>
                 <Button variant={carDetailView === 'Week' ? 'default' : 'outline'} onClick={() => handleViewChange('Week')}>Week</Button>
-                <Button variant={carDetailView === 'Month' ? 'default' : 'outline'} onClick={() => handleViewchange('Month')}>Month</Button>
+                <Button variant={carDetailView === 'Month' ? 'default' : 'outline'} onClick={() => handleViewChange('Month')}>Month</Button>
                 <Button variant={carDetailView === 'Year' ? 'default' : 'outline'} onClick={() => handleViewChange('Year')}>Year</Button>
             </div>
 
