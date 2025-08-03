@@ -139,10 +139,11 @@ export default function AdminPage() {
     }, [completedBookings, drivers]);
 
     const bookingTrends = useMemo(() => {
-        const bookingsByStatus = {
-            Completed: allBookings.filter(b => b.status === 'Completed').length,
-            Ongoing: bookings.ongoing.length,
+        const bookingsByStatus: Record<string, number> = {
+            Requesting: bookings.requesting.length,
             Approved: bookings.approved.length,
+            Ongoing: bookings.ongoing.length,
+            Completed: allBookings.filter(b => b.status === 'Completed').length,
             Cancelled: allBookings.filter(b => b.status === 'Cancelled').length,
         };
 
@@ -158,7 +159,6 @@ export default function AdminPage() {
             } catch {}
         });
         
-        // This part is for average, but let's just show total for now.
         const dayOfWeekData = Object.entries(bookingsByDay).map(([day, total]) => ({
             day,
             total,
@@ -594,5 +594,3 @@ export default function AdminPage() {
             />
         </div>
     );
-
-    
