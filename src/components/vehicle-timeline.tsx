@@ -42,8 +42,8 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow }: VehicleTimeli
   return (
     <ScrollArea className="w-full whitespace-nowrap rounded-lg border">
         <div className="relative p-4 min-w-[700px]">
-        <div className="grid" style={{ gridTemplateColumns: '130px repeat(24, 1fr)' }}>
-            <div className="font-semibold text-muted-foreground sticky left-0 z-10 bg-background pr-1">Vehicle</div>
+        <div className="grid" style={{ gridTemplateColumns: '120px repeat(24, 1fr)' }}>
+            <div className="font-semibold text-muted-foreground sticky left-0 z-10 bg-background">Vehicle</div>
             {timeSlots.map(slot => (
             <div key={slot} className="text-center text-xs text-muted-foreground">
                 {slot.split(':')[0]}
@@ -52,9 +52,9 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow }: VehicleTimeli
         </div>
         <div className="mt-2">
             {vehicles.map(vehicle => (
-            <div key={vehicle.id} className="grid items-stretch" style={{ gridTemplateColumns: '130px repeat(24, 1fr)' }}>
-                <div className="overflow-hidden text-ellipsis whitespace-nowrap pr-1 sticky left-0 z-10 bg-background h-full flex items-center border-r">
-                    <div className="py-2">
+            <div key={vehicle.id} className="grid items-center" style={{ gridTemplateColumns: '120px repeat(24, 1fr)' }}>
+                <div className="overflow-hidden text-ellipsis whitespace-nowrap sticky left-0 z-10 bg-background h-full flex items-center border-r">
+                    <div className="py-2 pr-2">
                         <div className="font-medium">{vehicle.name}</div>
                         <div className="text-xs text-muted-foreground">{vehicle.licensePlate}</div>
                     </div>
