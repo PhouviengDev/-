@@ -4,7 +4,7 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
-import { format } from "date-fns"
+import { format, isBefore, parse } from "date-fns"
 import { CalendarIcon } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -93,6 +93,23 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated, i
   }, [initialTime, isOpen, form]);
 
   function onSubmit(data: BookingFormValues) {
+    const now = new Date();
+    const bookingDateTime = parse(
+      `${format(data.dateRange.from, 'yyyy-MM-dd')} ${data.goingTime}`,
+      'yyyy-MM-dd HH:mm',
+      new Date()
+    );
+
+    if (isBefore(bookingDateTime, now)) {
+      toast({
+        variant: 'destructive',
+        title: 'Invalid Booking Time',
+        description: 'You cannot book a vehicle for a time that has already passed.',
+      });
+      return;
+    }
+
+
     onBookingCreated({
         vehicle: vehicle,
         startDate: format(data.dateRange.from, "yyyy-MM-dd"),
