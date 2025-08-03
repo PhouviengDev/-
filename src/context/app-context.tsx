@@ -93,7 +93,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                     return { ...v, status: 'Booked' as const, bookedBy: booking?.user, goingTime: booking?.goingTime, toDestination: booking?.toDestination };
                 }
                 // If not booked, maintain its existing status from DB ('Available' or 'Maintenance')
-                return { ...v, bookedBy: undefined, goingTime: undefined, toDestination: undefined };
+                return { ...v, bookedBy: undefined, goingTime: undefined, toDestination: undefined, status: v.status };
             });
 
             setVehicles(updatedVehicles);
@@ -116,7 +116,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                 return { ...v, status: 'Booked' as const, bookedBy: booking?.user, goingTime: booking?.goingTime, toDestination: booking?.toDestination };
             }
             // If not booked, return to its base status from DB ('Available' or 'Maintenance')
-            return { ...v, status: v.status === 'Booked' ? 'Available' : v.status, bookedBy: undefined, goingTime: undefined, toDestination: undefined };
+            return { ...v, status: v.status, bookedBy: undefined, goingTime: undefined, toDestination: undefined };
         }));
     };
 
@@ -134,19 +134,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     };
     
     const updateVehicle = async (vehicle: Vehicle) => {
-        // Prevent 'Booked' from being saved to Firestore
-        const vehicleToUpdate: Partial<Vehicle> = { ...vehicle };
-        if (vehicleToUpdate.status === 'Booked') {
-            vehicleToUpdate.status = 'Available';
-        }
-        
-        const { id, ...vehicleData } = vehicleToUpdate as Vehicle;
+        setVehicles(prev => prev.map(v => v.id === vehicle.id ? vehicle : v));
+        const { id, ...vehicleData } = vehicle as Vehicle;
         
         const cleanVehicleData = Object.fromEntries(
             Object.entries(vehicleData).filter(([_, v]) => v !== undefined)
         );
         
-        setVehicles(prev => prev.map(v => v.id === vehicle.id ? vehicle : v));
         await updateVehicleFs(id, cleanVehicleData);
     };
 

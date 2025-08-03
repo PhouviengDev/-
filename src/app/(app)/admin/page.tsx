@@ -63,8 +63,6 @@ export default function AdminPage() {
                 return 'default';
             case 'Maintenance':
                 return 'destructive';
-            case 'Booked':
-                return 'secondary';
             default:
                 return 'outline';
         }
@@ -76,6 +74,8 @@ export default function AdminPage() {
                 return 'default';
             case 'Take leave':
                 return 'destructive';
+            case 'Ongoing':
+                return 'secondary';
             default:
                 return 'outline';
         }

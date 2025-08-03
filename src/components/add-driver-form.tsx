@@ -34,7 +34,7 @@ const addDriverFormSchema = z.object({
   licenseNumber: z.string().min(1, "License number is required."),
   licenseExpiry: z.string().min(1, "License expiry date is required."),
   imageUrl: z.string().url("Please enter a valid image URL."),
-  status: z.enum(['Available', 'Take leave']),
+  status: z.enum(['Available', 'Take leave', 'Ongoing']),
 })
 
 type AddDriverFormValues = z.infer<typeof addDriverFormSchema>
@@ -192,6 +192,7 @@ export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded, onDriverEdi
                     <SelectContent>
                       <SelectItem value="Available">Available</SelectItem>
                       <SelectItem value="Take leave">Take leave</SelectItem>
+                      <SelectItem value="Ongoing">Ongoing</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
