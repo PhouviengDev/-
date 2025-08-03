@@ -350,7 +350,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
             {showFinish && booking.status === 'Ongoing' && onFinish && (
                 <AlertDialog open={isFinishAlertOpen} onOpenChange={setIsFinishAlertOpen}>
                     <AlertDialogTrigger asChild>
-                        <Button variant="secondary" size="sm">Finish</Button>
+                        <Button variant="outline" size="sm">Finish</Button>
                     </AlertDialogTrigger>
                     <AlertDialogContent>
                         <AlertDialogHeader>
