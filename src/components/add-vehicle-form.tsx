@@ -211,10 +211,10 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
                 )}
               />
             <DialogFooter className="pt-4">
-                <DialogClose asChild>
-                    <Button type="button" variant="ghost">Cancel</Button>
-                </DialogClose>
-                <Button type="submit">{isEditMode ? 'Save Changes' : 'Add Vehicle'}</Button>
+              <DialogClose asChild>
+                  <Button type="button" variant="ghost">Cancel</Button>
+              </DialogClose>
+              <Button type="submit">{isEditMode ? 'Save Changes' : 'Add Vehicle'}</Button>
             </DialogFooter>
           </form>
         </Form>
