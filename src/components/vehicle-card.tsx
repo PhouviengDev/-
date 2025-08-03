@@ -1,6 +1,6 @@
 
 import Image from "next/image";
-import { Users, Car, UserCheck, ShieldCheck, Clock, MapPin } from "lucide-react";
+import { Users, Car, UserCheck, ShieldCheck, Clock, MapPin, Wrench } from "lucide-react";
 import type { Vehicle } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import {
@@ -19,12 +19,14 @@ type VehicleCardProps = {
 
 export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
   const isBooked = vehicle.status === 'Booked';
+  const isMaintenance = vehicle.status === 'Maintenance';
+  const isUnavailable = isBooked || isMaintenance;
 
   return (
     <Card className={cn(
         "overflow-hidden shadow-lg transition-transform duration-300", 
-        !isBooked && "hover:scale-105 hover:shadow-xl",
-        isBooked && "bg-muted/50"
+        !isUnavailable && "hover:scale-105 hover:shadow-xl",
+        isUnavailable && "bg-muted/50"
     )}>
       <CardHeader className="p-0">
         <div className="relative h-40 w-full md:h-48">
@@ -53,6 +55,12 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                 )}
             </div>
           )}
+          {isMaintenance && (
+             <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center p-4 text-center text-white">
+                <Wrench className="h-8 w-8 mb-2" />
+                <p className="font-bold text-lg">Under Maintenance</p>
+            </div>
+          )}
         </div>
       </CardHeader>
       <CardContent className="p-4 pb-2">
@@ -74,9 +82,9 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
             size="sm" 
             className="w-full" 
             onClick={() => onBookNow(vehicle)}
-            disabled={isBooked}
+            disabled={isUnavailable}
         >
-            {isBooked ? 'Booked' : 'Book Now'}
+            {isBooked ? 'Booked' : isMaintenance ? 'Maintenance' : 'Book Now'}
         </Button>
       </CardFooter>
     </Card>
