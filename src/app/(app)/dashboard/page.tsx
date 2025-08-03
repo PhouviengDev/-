@@ -102,7 +102,6 @@ export default function DashboardPage() {
         <TabsList>
           <TabsTrigger value="carDetail">Car Detail</TabsTrigger>
           <TabsTrigger value="driverDetail">Driver Detail</TabsTrigger>
-          <TabsTrigger value="destinationDetail">Graph Statistic</TabsTrigger>
         </TabsList>
         <TabsContent value="carDetail" className="space-y-4">
             <div className="flex items-center gap-2">
@@ -250,25 +249,6 @@ export default function DashboardPage() {
                     <DriverBookingTrendsChart drivers={drivers} bookings={allBookings} />
                 )}
             </div>
-        </TabsContent>
-        <TabsContent value="destinationDetail" className="space-y-4">
-             {isLoading ? (
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                    <Skeleton className="h-96 lg:col-span-2" />
-                </div>
-            ) : (
-                <div className="space-y-4">
-                    {/* All charts have been moved. This tab can be repurposed or removed. */}
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Graph Statistics</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                            <p>All charts have been moved to the 'Car Detail' and 'Driver Detail' tabs.</p>
-                        </CardContent>
-                    </Card>
-                </div>
-            )}
         </TabsContent>
       </Tabs>
     </div>
