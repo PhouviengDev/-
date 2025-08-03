@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useState, useMemo, useEffect } from "react";
-import { isToday, isThisWeek, isThisMonth, isThisYear, parseISO, getWeek, getYear, getMonth, startOfWeek, endOfWeek, setWeek, parse, addWeeks, subWeeks, eachDayOfInterval, format, isSameDay, setYear, setMonth } from "date-fns";
+import { isToday, isThisWeek, isThisMonth, isThisYear, parseISO, getWeek, getYear, getMonth, startOfWeek, endOfWeek, setWeek, parse, addWeeks, subWeeks, eachDayOfInterval, format, isSameDay, setYear, setMonth, isWithinInterval } from "date-fns";
 import type { Booking } from "@/lib/types";
 import { DriverFeedbackList } from "@/components/dashboard/driver-feedback-list";
 import { CarStatusChart } from "@/components/dashboard/car-status-chart";
@@ -71,8 +71,15 @@ export default function DashboardPage() {
 
   const filteredBookings = useMemo(() => {
     if (carDetailView === 'Week') {
-        // As requested, do not filter for week view.
-        return allBookings.filter(b => isThisWeek(parseISO(b.startDate), { weekStartsOn: 1 }));
+        const yearDate = setYear(new Date(0), selectedYear);
+        const firstDayOfYear = startOfWeek(yearDate, { weekStartsOn: 1 });
+        const weekStart = addWeeks(firstDayOfYear, selectedWeek - 1);
+        const weekEnd = endOfWeek(weekStart, { weekStartsOn: 1 });
+
+        return allBookings.filter(b => {
+            const bookingDate = parseISO(b.startDate);
+            return isWithinInterval(bookingDate, { start: weekStart, end: weekEnd });
+        });
     }
     if (carDetailView === 'Month') {
       return allBookings.filter(b => {
