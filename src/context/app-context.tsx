@@ -5,6 +5,8 @@ import React, { createContext, useContext, useState, ReactNode, useEffect } from
 import type { Vehicle, Booking, Driver } from '@/lib/types';
 import { getVehicles, updateVehicle as updateVehicleFs, getDrivers, getBookings, addBooking as addBookingFs, updateBooking, addVehicle as addVehicleFs, addDriver as addDriverFs, updateDriver as updateDriverFs } from '@/lib/firestore';
 import { deleteField } from 'firebase/firestore';
+import { toast } from '@/hooks/use-toast';
+import { isBefore, parse } from 'date-fns';
 
 interface AppContextType {
     vehicles: Vehicle[];
@@ -49,6 +51,19 @@ const sortBookings = (a: Booking, b: Booking) => {
     const dateA = new Date(`${a.startDate}T${a.goingTime}`);
     const dateB = new Date(`${b.startDate}T${b.goingTime}`);
     return dateB.getTime() - dateA.getTime();
+};
+
+const checkOverlap = (bookingA: Booking, bookingB: Booking): boolean => {
+    if (bookingA.startDate !== bookingB.startDate) {
+        return false; // For simplicity, only check for same-day overlaps
+    }
+
+    const startA = parse(`${bookingA.startDate} ${bookingA.goingTime}`, 'yyyy-MM-dd HH:mm', new Date());
+    const endA = parse(`${bookingA.endDate} ${bookingA.comebackTime}`, 'yyyy-MM-dd HH:mm', new Date());
+    const startB = parse(`${bookingB.startDate} ${bookingB.goingTime}`, 'yyyy-MM-dd HH:mm', new Date());
+    const endB = parse(`${bookingB.endDate} ${bookingB.comebackTime}`, 'yyyy-MM-dd HH:mm', new Date());
+
+    return isBefore(startA, endB) && isBefore(startB, endA);
 };
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
@@ -114,7 +129,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const refreshDriversAndVehicles = (updatedBookings: Booking[], allDrivers: Driver[]) => {
         const activeBookings = updatedBookings.filter(b => b.status === 'Approved' || b.status === 'Ongoing');
         const bookedDriverNames = new Set(activeBookings.map(b => b.driver));
-        const availableDriversList = allDrivers.filter(d => d.status === 'Available' && !bookedDriverNames.has(d.name));
+        const availableDriversList = allDrivers.filter(d => d.status === 'Available');
         setAvailableDrivers(availableDriversList);
 
         const allActiveBookings = updatedBookings.filter(b => b.status === 'Requesting' || b.status === 'Approved' || b.status === 'Ongoing');
@@ -216,22 +231,42 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const approveBooking = async (bookingToApprove: Booking) => {
+        const activeDriverBookings = [...approvedBookings, ...ongoingBookings];
         let assignedDriver = bookingToApprove.driver;
+
+        // Auto-assign logic
         if (assignedDriver === "Auto-assign") {
-            const bookedDriverNames = new Set(
-                [...approvedBookings, ...ongoingBookings].map(b => b.driver)
-            );
-            const nextAvailableDriver = drivers.find(d => d.status === 'Available' && !bookedDriverNames.has(d.name));
-            
-            if (nextAvailableDriver) {
-                assignedDriver = nextAvailableDriver.name;
+            const availableDriversForAutoAssign = drivers.filter(d => {
+                if (d.status !== 'Available') return false;
+                const driverBookings = activeDriverBookings.filter(b => b.driver === d.name);
+                return !driverBookings.some(b => checkOverlap(b, bookingToApprove));
+            });
+
+            if (availableDriversForAutoAssign.length > 0) {
+                assignedDriver = availableDriversForAutoAssign[0].name;
             } else {
-                // Handle case where no drivers are available, maybe keep it in requesting?
-                // For now, we'll let it be "Auto-assign" which is not a real driver.
-                console.warn("No available drivers to auto-assign.");
-                assignedDriver = "No Driver Available"; // Or some other indicator
+                toast({
+                    variant: "destructive",
+                    title: "Auto-Assign Failed",
+                    description: "No available drivers for the selected time slot.",
+                });
+                return;
+            }
+        } else {
+            // Manual assignment conflict check
+            const driverBookings = activeDriverBookings.filter(b => b.driver === assignedDriver);
+            const hasConflict = driverBookings.some(b => checkOverlap(b, bookingToApprove));
+
+            if (hasConflict) {
+                toast({
+                    variant: "destructive",
+                    title: "Booking Conflict",
+                    description: `${assignedDriver} is already scheduled for an overlapping trip.`,
+                });
+                return;
             }
         }
+        
         await moveBooking(bookingToApprove.id, setRequestingBookings, setApprovedBookings, 'Approved', { driver: assignedDriver });
     };
 
