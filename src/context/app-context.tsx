@@ -114,10 +114,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             const updatedVehicles = vehiclesFromDb.map(v => {
                  if (bookedVehicleIds.has(v.id)) {
                     const booking = allActiveBookings.find(b => b.vehicleId === v.id);
-                    return { ...v, status: 'Booked' as const, bookedBy: booking?.user, goingTime: booking?.goingTime, toDestination: booking?.toDestination };
+                    return { ...v, status: 'Booked' as const, bookedBy: booking?.user, goingTime: booking?.goingTime, toDestination: booking?.toDestination, attendees: booking?.attendees };
                 }
                 // If not booked, maintain its existing status from DB ('Available' or 'Maintenance')
-                return { ...v, bookedBy: undefined, goingTime: undefined, toDestination: undefined, status: v.status };
+                return { ...v, bookedBy: undefined, goingTime: undefined, toDestination: undefined, status: v.status, attendees: undefined };
             });
 
             setVehicles(updatedVehicles);
@@ -138,15 +138,15 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         setVehicles(prevVehicles => prevVehicles.map(v => {
             if (bookedVehicleIds.has(v.id)) {
                 const booking = allActiveBookings.find(b => b.vehicleId === v.id);
-                return { ...v, status: 'Booked' as const, bookedBy: booking?.user, goingTime: booking?.goingTime, toDestination: booking?.toDestination };
+                return { ...v, status: 'Booked' as const, bookedBy: booking?.user, goingTime: booking?.goingTime, toDestination: booking?.toDestination, attendees: booking?.attendees };
             }
             // If not booked, return to its base status from DB ('Available' or 'Maintenance')
-            return { ...v, status: v.status, bookedBy: undefined, goingTime: undefined, toDestination: undefined };
+            return { ...v, status: v.status, bookedBy: undefined, goingTime: undefined, toDestination: undefined, attendees: undefined };
         }));
     };
 
-    const updateVehicleStatus = async (vehicleId: string, status: 'Booked', bookedBy?: string, goingTime?: string, toDestination?: string) => {
-        setVehicles(prev => prev.map(v => v.id === vehicleId ? { ...v, status, bookedBy, goingTime, toDestination } : v));
+    const updateVehicleStatus = async (vehicleId: string, status: 'Booked', bookedBy?: string, goingTime?: string, toDestination?: string, attendees?: string) => {
+        setVehicles(prev => prev.map(v => v.id === vehicleId ? { ...v, status, bookedBy, goingTime, toDestination, attendees } : v));
     };
 
     const addVehicle = async (vehicle: Omit<Vehicle, 'id' | 'dataAiHint'>) => {
@@ -193,7 +193,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         const updatedBookings = [...allBookings, newBooking].sort(sortBookings);
         setAllBookings(updatedBookings);
         setRequestingBookings(prev => [...prev, newBooking].sort(sortBookings));
-        updateVehicleStatus(booking.vehicleId, 'Booked', booking.user, booking.goingTime, booking.toDestination);
+        updateVehicleStatus(booking.vehicleId, 'Booked', booking.user, booking.goingTime, booking.toDestination, booking.attendees);
         refreshDriversAndVehicles(updatedBookings, drivers);
     };
 
@@ -218,7 +218,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             if (newStatus === 'Completed' || newStatus === 'Cancelled') {
                 const vehicleId = bookingToMove.vehicleId;
                 setVehicles(prev => prev.map(v => 
-                    v.id === vehicleId ? { ...v, status: 'Available', bookedBy: undefined, goingTime: undefined, toDestination: undefined } : v
+                    v.id === vehicleId ? { ...v, status: 'Available', bookedBy: undefined, goingTime: undefined, toDestination: undefined, attendees: undefined } : v
                 ));
             }
 

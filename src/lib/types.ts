@@ -11,6 +11,7 @@ export type Vehicle = {
   bookedBy?: string;
   goingTime?: string;
   toDestination?: string;
+  attendees?: string;
 };
 
 export type Booking = {
@@ -32,6 +33,7 @@ export type Booking = {
   toDestination: string;
   rating?: number;
   feedback?: string;
+  attendees?: string;
 };
 
 export type Notification = {
@@ -51,4 +53,5 @@ export type Driver = {
     imageUrl: string;
     status: 'Available' | 'Take leave' | 'Ongoing';
 };
+
 

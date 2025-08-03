@@ -38,6 +38,7 @@ export default function HomePage() {
         purpose: booking.purpose,
         fromDestination: booking.fromDestination,
         toDestination: booking.toDestination,
+        attendees: booking.attendees,
     });
   };
 
