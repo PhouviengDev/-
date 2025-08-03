@@ -17,6 +17,7 @@ import { CarStatusChart } from "@/components/dashboard/car-status-chart";
 import { MostBookedCarsChart } from "@/components/dashboard/most-booked-cars-chart";
 import { BookingsOverTimeChart } from "@/components/dashboard/bookings-over-time-chart";
 import { DriverActivityChart } from "@/components/dashboard/driver-activity-chart";
+import { DriverLoadMeter } from "@/components/dashboard/driver-load-meter";
 
 type View = 'Today' | 'Week';
 
@@ -79,6 +80,10 @@ export default function DashboardPage() {
     const completedWithFeedback = bookings.completed.filter(b => b.status === 'Completed' && b.rating);
     return completedWithFeedback;
   }, [bookings.completed]);
+
+  const weeklyBookings = useMemo(() => {
+    return allBookings.filter(b => isThisWeek(parseISO(b.startDate), { weekStartsOn: 1 }));
+  }, [allBookings]);
 
   return (
     <div className="space-y-6">
@@ -182,6 +187,9 @@ export default function DashboardPage() {
                 )}
             </div>
              <div className="pt-4">
+                {isLoading ? <Skeleton className="h-80" /> : <DriverLoadMeter drivers={drivers} bookings={weeklyBookings} /> }
+            </div>
+             <div className="pt-4">
                 {isLoading ? (
                     <Skeleton className="h-80" />
                 ) : (
@@ -195,6 +203,7 @@ export default function DashboardPage() {
                     <>
                         <Skeleton className="h-80" /> 
                         <Skeleton className="h-80" /> 
+                        <Skeleton className="h-80 lg:col-span-2" />
                         <Skeleton className="h-80 lg:col-span-2" />
                         <Skeleton className="h-80 lg:col-span-2" />
                     </>
