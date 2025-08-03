@@ -86,9 +86,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             const updatedVehicles = vehiclesFromDb.map(v => {
                  if (bookedVehicleIds.has(v.id)) {
                     const booking = activeBookings.find(b => b.vehicleId === v.id);
-                    return { ...v, status: 'Booked' as const, bookedBy: booking?.user };
+                    return { ...v, status: 'Booked' as const, bookedBy: booking?.user, goingTime: booking?.goingTime, toDestination: booking?.toDestination };
                 }
-                return { ...v, status: 'Available' as const, bookedBy: undefined };
+                return { ...v, status: 'Available' as const, bookedBy: undefined, goingTime: undefined, toDestination: undefined };
             });
 
             setVehicles(updatedVehicles);
@@ -108,20 +108,24 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         setVehicles(prevVehicles => prevVehicles.map(v => {
             if (bookedVehicleIds.has(v.id)) {
                 const booking = activeBookings.find(b => b.vehicleId === v.id);
-                return { ...v, status: 'Booked' as const, bookedBy: booking?.user };
+                return { ...v, status: 'Booked' as const, bookedBy: booking?.user, goingTime: booking?.goingTime, toDestination: booking?.toDestination };
             }
-            return { ...v, status: 'Available' as const, bookedBy: undefined };
+            return { ...v, status: 'Available' as const, bookedBy: undefined, goingTime: undefined, toDestination: undefined };
         }));
     };
 
-    const updateVehicleStatus = async (vehicleId: string, status: Vehicle['status'], bookedBy?: string) => {
-        setVehicles(prev => prev.map(v => v.id === vehicleId ? { ...v, status, bookedBy } : v));
+    const updateVehicleStatus = async (vehicleId: string, status: Vehicle['status'], bookedBy?: string, goingTime?: string, toDestination?: string) => {
+        setVehicles(prev => prev.map(v => v.id === vehicleId ? { ...v, status, bookedBy, goingTime, toDestination } : v));
 
-        const firestoreUpdate: Partial<Vehicle> & { bookedBy?: any } = { status };
+        const firestoreUpdate: Partial<Vehicle> & { bookedBy?: any, goingTime?: any, toDestination?: any } = { status };
         if (bookedBy) {
             firestoreUpdate.bookedBy = bookedBy;
+            firestoreUpdate.goingTime = goingTime;
+            firestoreUpdate.toDestination = toDestination;
         } else {
             firestoreUpdate.bookedBy = deleteField();
+            firestoreUpdate.goingTime = deleteField();
+            firestoreUpdate.toDestination = deleteField();
         }
         await updateVehicle(vehicleId, firestoreUpdate);
     };
@@ -150,7 +154,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         const updatedBookings = [...allBookings, newBooking].sort(sortBookings);
         setAllBookings(updatedBookings);
         setRequestingBookings(prev => [...prev, newBooking].sort(sortBookings));
-        updateVehicleStatus(booking.vehicleId, 'Booked', booking.user);
+        updateVehicleStatus(booking.vehicleId, 'Booked', booking.user, booking.goingTime, booking.toDestination);
         refreshDriversAndVehicles(updatedBookings, drivers);
     };
 

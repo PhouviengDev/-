@@ -100,6 +100,8 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated, i
         goingTime: data.goingTime,
         purpose: data.purpose,
         driver: data.driver,
+        fromDestination: data.fromDestination,
+        toDestination: data.toDestination,
     });
     toast({
       title: "Booking Requested",

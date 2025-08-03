@@ -1,6 +1,6 @@
 
 import Image from "next/image";
-import { Users, Car, UserCheck, ShieldCheck } from "lucide-react";
+import { Users, Car, UserCheck, ShieldCheck, Clock, MapPin } from "lucide-react";
 import type { Vehicle } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import {
@@ -36,11 +36,21 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
             data-ai-hint={vehicle.dataAiHint}
           />
            {isBooked && (
-            <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-              <div className="text-center text-white">
+            <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center p-4 text-center text-white">
                 <p className="font-bold text-lg">Booked</p>
                 {vehicle.bookedBy && <p className="text-sm">by {vehicle.bookedBy}</p>}
-              </div>
+                {vehicle.goingTime && (
+                    <div className="mt-2 text-xs flex items-center gap-2">
+                        <Clock className="h-3 w-3" />
+                        <span>{vehicle.goingTime}</span>
+                    </div>
+                )}
+                 {vehicle.toDestination && (
+                    <div className="mt-1 text-xs flex items-center gap-2">
+                        <MapPin className="h-3 w-3" />
+                        <span>To: {vehicle.toDestination}</span>
+                    </div>
+                )}
             </div>
           )}
         </div>

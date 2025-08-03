@@ -8,6 +8,8 @@ export type Vehicle = {
   licensePlate: string;
   status: 'Available' | 'Maintenance' | 'Booked';
   bookedBy?: string;
+  goingTime?: string;
+  toDestination?: string;
 };
 
 export type Booking = {
@@ -24,6 +26,8 @@ export type Booking = {
   driver: string;
   purpose: string;
   updatedAt?: string;
+  fromDestination: string;
+  toDestination: string;
 };
 
 export type Notification = {

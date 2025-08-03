@@ -35,6 +35,8 @@ export default function HomePage() {
         dataAiHint: booking.vehicle.dataAiHint,
         driver: booking.driver,
         purpose: booking.purpose,
+        fromDestination: booking.fromDestination,
+        toDestination: booking.toDestination,
     });
   };
 
