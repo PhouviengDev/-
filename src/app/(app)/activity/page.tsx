@@ -161,6 +161,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
   const [isCancelAlertOpen, setIsCancelAlertOpen] = useState(false);
   const [isApproveAlertOpen, setIsApproveAlertOpen] = useState(false);
   const [isStartAlertOpen, setIsStartAlertOpen] = useState(false);
+  const [isFinishAlertOpen, setIsFinishAlertOpen] = useState(false);
   const [isAssignDialogOpen, setIsAssignDialogOpen] = useState(false);
   const [selectedDriver, setSelectedDriver] = useState<string>("");
 
@@ -347,7 +348,25 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                 </AlertDialog>
             )}
             {showFinish && booking.status === 'Ongoing' && onFinish && (
-                <Button variant="secondary" size="sm" onClick={() => onFinish(booking)}>Finish</Button>
+                <AlertDialog open={isFinishAlertOpen} onOpenChange={setIsFinishAlertOpen}>
+                    <AlertDialogTrigger asChild>
+                        <Button variant="secondary" size="sm">Finish</Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                        <AlertDialogHeader>
+                            <AlertDialogTitle>Confirm Finish</AlertDialogTitle>
+                            <AlertDialogDescription>
+                                Are you sure you want to finish this trip? This will move the booking to the "History" state and open it up for feedback.
+                            </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                            <AlertDialogCancel>Close</AlertDialogCancel>
+                            <AlertDialogAction onClick={() => onFinish(booking)}>
+                                Confirm Finish
+                            </AlertDialogAction>
+                        </AlertDialogFooter>
+                    </AlertDialogContent>
+                </AlertDialog>
             )}
           </div>
            {showFeedback && booking.status === 'Completed' && (
