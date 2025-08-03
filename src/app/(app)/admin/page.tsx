@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import type { Vehicle, Driver, Booking } from "@/lib/types";
 import { AddVehicleForm } from "@/components/add-vehicle-form";
 import { AddDriverForm } from "@/components/add-driver-form";
-import { PlusCircle, Pencil, FileDown, TrendingUp, Car, User, Wrench, Calendar } from "lucide-react";
+import { PlusCircle, Pencil, FileDown, TrendingUp, Car, User, Wrench, Calendar, Star } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { useAppContext } from "@/context/app-context";
@@ -42,9 +42,17 @@ export default function AdminPage() {
         ...bookings.ongoing,
         ...bookings.completed,
     ], [bookings]);
+    
+    const completedBookings = useMemo(() => bookings.completed.filter(b => b.status === 'Completed'), [bookings.completed]);
 
     const monthlyReport = useMemo(() => {
-        const monthlyBookings = allBookings.filter(b => isThisMonth(parseISO(b.startDate)));
+        const monthlyBookings = allBookings.filter(b => {
+            try {
+                return isThisMonth(parseISO(b.startDate))
+            } catch {
+                return false;
+            }
+        });
         
         const totalBookings = monthlyBookings.length;
         
@@ -74,7 +82,7 @@ export default function AdminPage() {
     
     const vehicleUtilization = useMemo(() => {
         return vehicles.map(vehicle => {
-            const vehicleBookings = allBookings.filter(b => b.vehicleId === vehicle.id && b.status === 'Completed');
+            const vehicleBookings = completedBookings.filter(b => b.vehicleId === vehicle.id);
             const totalBookings = vehicleBookings.length;
 
             const hoursUsed = vehicleBookings.reduce((acc, booking) => {
@@ -99,7 +107,36 @@ export default function AdminPage() {
                 utilization: `${utilization.toFixed(0)}%`,
             };
         }).sort((a,b) => b.bookings - a.bookings);
-    }, [allBookings, vehicles]);
+    }, [completedBookings, vehicles]);
+    
+    const driverPerformance = useMemo(() => {
+        return drivers.map(driver => {
+            const driverBookings = completedBookings.filter(b => b.driver === driver.name);
+            const totalTrips = driverBookings.length;
+
+            const totalHours = driverBookings.reduce((acc, booking) => {
+                try {
+                    const startDate = parseISO(`${booking.startDate}T${booking.goingTime}`);
+                    const endDate = parseISO(`${booking.endDate}T${booking.comebackTime}`);
+                    const duration = differenceInHours(endDate, startDate);
+                    return acc + (duration > 0 ? duration : 0);
+                } catch {
+                    return acc;
+                }
+            }, 0);
+            
+            const ratedBookings = driverBookings.filter(b => b.rating && b.rating > 0);
+            const totalRating = ratedBookings.reduce((acc, b) => acc + (b.rating || 0), 0);
+            const averageRating = ratedBookings.length > 0 ? (totalRating / ratedBookings.length) : 0;
+
+            return {
+                ...driver,
+                trips: totalTrips,
+                totalHours: `${totalHours} hrs`,
+                averageRating: averageRating.toFixed(1)
+            }
+        }).sort((a,b) => b.trips - a.trips);
+    }, [completedBookings, drivers]);
 
     const handleVehicleAdded = (newVehicle: Omit<Vehicle, 'id' | 'dataAiHint'>) => {
         addVehicleToContext(newVehicle);
@@ -372,7 +409,7 @@ export default function AdminPage() {
              <Card>
                 <CardHeader>
                     <CardTitle className="font-headline text-2xl">Vehicle Utilization Overview</CardTitle>
-                    <CardDescription>A summary of car usage and availability.</CardDescription>
+                    <CardDescription>A summary of car usage and availability from completed trips.</CardDescription>
                 </CardHeader>
                 <CardContent className="p-0">
                     <Table>
@@ -401,6 +438,51 @@ export default function AdminPage() {
                                         <TableCell>{util.bookings}</TableCell>
                                         <TableCell>{util.hoursUsed}</TableCell>
                                         <TableCell>{util.utilization}</TableCell>
+                                    </TableRow>
+                                ))
+                            )}
+                        </TableBody>
+                    </Table>
+                </CardContent>
+            </Card>
+            
+            <Card>
+                <CardHeader>
+                    <CardTitle className="font-headline text-2xl">Driver Performance</CardTitle>
+                    <CardDescription>An overview of driver activity and user ratings.</CardDescription>
+                </CardHeader>
+                <CardContent className="p-0">
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Driver Name</TableHead>
+                                <TableHead>Trips</TableHead>
+                                <TableHead>Total Hours</TableHead>
+                                <TableHead>Avg. Trip Rating</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {loadingDrivers ? (
+                                Array.from({ length: 2 }).map((_, i) => (
+                                <TableRow key={i}>
+                                    <TableCell><Skeleton className="h-4 w-32" /></TableCell>
+                                    <TableCell><Skeleton className="h-4 w-16" /></TableCell>
+                                    <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+                                    <TableCell><Skeleton className="h-4 w-16" /></TableCell>
+                                </TableRow>
+                                ))
+                            ) : (
+                                driverPerformance.map((driver) => (
+                                    <TableRow key={driver.id}>
+                                        <TableCell className="font-medium">{driver.name}</TableCell>
+                                        <TableCell>{driver.trips}</TableCell>
+                                        <TableCell>{driver.totalHours}</TableCell>
+                                        <TableCell>
+                                            <div className="flex items-center gap-1">
+                                                <Star className="w-4 h-4 text-yellow-400 fill-yellow-400" />
+                                                <span>{driver.averageRating}</span>
+                                            </div>
+                                        </TableCell>
                                     </TableRow>
                                 ))
                             )}
