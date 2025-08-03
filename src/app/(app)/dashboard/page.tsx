@@ -1,7 +1,7 @@
 
 "use client"
 
-import { Car, Users, CalendarCheck, CheckCircle, XCircle, Wrench, ShieldCheck, UserCheck, UserX, Clock, ThumbsUp, Truck, Activity } from "lucide-react";
+import { Car, Users, CalendarCheck, CheckCircle, XCircle, Wrench, ShieldCheck, UserCheck, UserX, Clock, ThumbsUp, Truck, Activity, ChevronLeft, ChevronRight } from "lucide-react";
 import { BookingsChart } from "@/components/dashboard/bookings-chart";
 import { StatsCard } from "@/components/dashboard/stats-card";
 import { useAppContext } from "@/context/app-context";
@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useState, useMemo, useEffect } from "react";
-import { isToday, isThisWeek, isThisMonth, isThisYear, parseISO, getWeek, getYear, getMonth, startOfWeek, endOfWeek, setWeek, parse } from "date-fns";
+import { isToday, isThisWeek, isThisMonth, isThisYear, parseISO, getWeek, getYear, getMonth, startOfWeek, endOfWeek, setWeek, parse, addWeeks, subWeeks } from "date-fns";
 import type { Booking } from "@/lib/types";
 import { DriverFeedbackList } from "@/components/dashboard/driver-feedback-list";
 import { CarStatusChart } from "@/components/dashboard/car-status-chart";
@@ -30,9 +30,11 @@ export default function DashboardPage() {
   const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers } = useAppContext();
   const [carDetailView, setCarDetailView] = useState<View>('Today');
   
-  const currentYear = getYear(new Date());
-  const currentMonth = getMonth(new Date());
-  const currentWeek = getWeek(new Date(), { weekStartsOn: 1 });
+  const [selectedDate, setSelectedDate] = useState(new Date());
+
+  const currentYear = getYear(selectedDate);
+  const currentMonth = getMonth(selectedDate);
+  const currentWeek = getWeek(selectedDate, { weekStartsOn: 1 });
 
   const [selectedYear, setSelectedYear] = useState<number>(currentYear);
   const [selectedMonth, setSelectedMonth] = useState<number>(currentMonth);
@@ -46,33 +48,37 @@ export default function DashboardPage() {
   ], [bookings]);
 
   const availableYears = useMemo(() => {
-    if (loadingDrivers || loadingVehicles) return [currentYear];
+    if (loadingDrivers || loadingVehicles) return [getYear(new Date())];
     const years = new Set(allBookings.map(b => getYear(parseISO(b.startDate))));
-    if (!years.has(currentYear)) {
-      years.add(currentYear);
+    const baseYear = getYear(new Date());
+    if (!years.has(baseYear)) {
+      years.add(baseYear);
     }
     return Array.from(years).sort((a, b) => b - a);
-  }, [allBookings, loadingDrivers, loadingVehicles, currentYear]);
+  }, [allBookings, loadingDrivers, loadingVehicles]);
 
   const weeksInYear = useMemo(() => getWeeksInYear(selectedYear), [selectedYear]);
   const monthNames = ["January", "February", "March", "April", "May", "June", 
                      "July", "August", "September", "October", "November", "December"];
 
   useEffect(() => {
-    setSelectedYear(currentYear);
-    setSelectedMonth(currentMonth);
-    setSelectedWeek(currentWeek);
-  }, [currentYear, currentMonth, currentWeek]);
+    setSelectedYear(getYear(selectedDate));
+    setSelectedMonth(getMonth(selectedDate));
+    setSelectedWeek(getWeek(selectedDate, { weekStartsOn: 1 }));
+  }, [selectedDate]);
 
   const filteredBookings = useMemo(() => {
     if (carDetailView === 'Week') {
-        const yearDate = setWeek(new Date(selectedYear, 0, 1), selectedWeek, { weekStartsOn: 1 });
-        const weekStart = startOfWeek(yearDate, { weekStartsOn: 1 });
-        const weekEnd = endOfWeek(yearDate, { weekStartsOn: 1 });
+        const weekStart = startOfWeek(selectedDate, { weekStartsOn: 1 });
+        const weekEnd = endOfWeek(selectedDate, { weekStartsOn: 1 });
 
         return allBookings.filter(b => {
-            const bookingDate = parseISO(b.startDate);
-            return bookingDate >= weekStart && bookingDate <= weekEnd;
+            try {
+                const bookingDate = parseISO(b.startDate);
+                return bookingDate >= weekStart && bookingDate <= weekEnd;
+            } catch (e) {
+                return false;
+            }
         });
     }
     if (carDetailView === 'Month') {
@@ -86,10 +92,15 @@ export default function DashboardPage() {
     }
     // Default to Today
     return allBookings.filter(b => isToday(parseISO(b.startDate)));
-  }, [allBookings, carDetailView, selectedYear, selectedMonth, selectedWeek]);
+  }, [allBookings, carDetailView, selectedYear, selectedMonth, selectedDate]);
 
   const handleViewChange = (view: View) => {
     setCarDetailView(view);
+    setSelectedDate(new Date()); // Reset date on view change
+  }
+
+  const handleWeekChange = (direction: 'prev' | 'next') => {
+      setSelectedDate(current => direction === 'prev' ? subWeeks(current, 1) : addWeeks(current, 1));
   }
 
   const totalBookings = filteredBookings.length;
@@ -122,6 +133,13 @@ export default function DashboardPage() {
   const weeklyBookings = useMemo(() => {
     return allBookings.filter(b => isThisWeek(parseISO(b.startDate), { weekStartsOn: 1 }));
   }, [allBookings]);
+  
+  const weekLabel = useMemo(() => {
+    const start = startOfWeek(selectedDate, { weekStartsOn: 1 });
+    const end = endOfWeek(selectedDate, { weekStartsOn: 1 });
+    return `${start.toLocaleDateString()} - ${end.toLocaleDateString()}`;
+  }, [selectedDate]);
+
 
   return (
     <div className="space-y-6">
@@ -142,16 +160,15 @@ export default function DashboardPage() {
 
         {carDetailView === 'Week' && (
             <div className="flex items-center gap-2">
-                <Select value={selectedWeek.toString()} onValueChange={(val) => setSelectedWeek(parseInt(val))}>
-                    <SelectTrigger className="w-48">
-                        <SelectValue placeholder="Select Week" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {weeksInYear.map(week => (
-                            <SelectItem key={`${week.weekNumber}-${week.label}`} value={week.weekNumber.toString()}>{week.label}</SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
+                 <Button variant="outline" size="icon" onClick={() => handleWeekChange('prev')}>
+                    <ChevronLeft className="h-4 w-4" />
+                </Button>
+                <div className="text-center font-medium text-sm p-2 rounded-md border w-48">
+                    {weekLabel}
+                </div>
+                 <Button variant="outline" size="icon" onClick={() => handleWeekChange('next')}>
+                    <ChevronRight className="h-4 w-4" />
+                </Button>
             </div>
         )}
 
@@ -164,6 +181,16 @@ export default function DashboardPage() {
                     <SelectContent>
                         {monthNames.map((month, index) => (
                             <SelectItem key={month} value={index.toString()}>{month}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+                 <Select value={selectedYear.toString()} onValueChange={(val) => setSelectedYear(parseInt(val))}>
+                    <SelectTrigger className="w-32">
+                        <SelectValue placeholder="Select Year" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {availableYears.map(year => (
+                            <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
                         ))}
                     </SelectContent>
                 </Select>
