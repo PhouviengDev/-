@@ -41,7 +41,7 @@ import {
 } from "@/components/ui/select"
 import { useState } from "react";
 import { format } from 'date-fns';
-import { Star, MapPin, ArrowRight, UserPlus } from "lucide-react";
+import { Star, MapPin, ArrowRight, UserPlus, Pencil } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 
@@ -80,7 +80,16 @@ export default function ActivityPage() {
                             />
                         </TabsContent>
                         <TabsContent value="approved">
-                            <BookingList bookings={approved} showStart onStart={startBooking} showCancel onCancel={cancelBooking} />
+                            <BookingList 
+                                bookings={approved} 
+                                showStart 
+                                onStart={startBooking} 
+                                showCancel 
+                                onCancel={cancelBooking}
+                                showAssign
+                                onAssign={assignDriver}
+                                availableDrivers={availableDrivers}
+                            />
                         </TabsContent>
                         <TabsContent value="ongoing">
                             <BookingList bookings={ongoing} showFinish onFinish={finishBooking} />
@@ -256,12 +265,12 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                     </AlertDialogContent>
                 </AlertDialog>
             )}
-            {showAssign && booking.status === 'Requesting' && onAssign && (
+            {showAssign && (booking.status === 'Requesting' || booking.status === 'Approved') && onAssign && (
               <Dialog open={isAssignDialogOpen} onOpenChange={setIsAssignDialogOpen}>
                 <DialogTrigger asChild>
                    <Button variant="outline" size="sm">
-                      <UserPlus className="h-4 w-4 mr-2" />
-                      Assign
+                      {booking.status === 'Requesting' ? <UserPlus className="h-4 w-4 mr-2" /> : <Pencil className="h-4 w-4 mr-2" />}
+                      {booking.status === 'Requesting' ? 'Assign' : 'Edit'}
                     </Button>
                 </DialogTrigger>
                 <DialogContent>
@@ -356,3 +365,5 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     </div>
   )
 }
+
+    

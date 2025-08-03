@@ -100,7 +100,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             const activeBookings = sortedBookings.filter(b => b.status === 'Approved' || b.status === 'Ongoing');
             const bookedDriverNames = new Set(activeBookings.map(b => b.driver));
             
-            const availableDriversList = driversWithStatus.filter(d => d.status === 'Available' && !bookedDriverNames.has(d.name));
+            const availableDriversList = driversWithStatus.filter(d => d.status === 'Available');
             setAvailableDrivers(availableDriversList);
 
             setRequestingBookings(sortedBookings.filter(b => b.status === 'Requesting').sort(sortBookings));
@@ -227,11 +227,26 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     };
     
     const assignDriver = async (booking: Booking, newDriver: string) => {
-        if (booking.status !== 'Requesting') return;
+        if (booking.status !== 'Requesting' && booking.status !== 'Approved') return;
+
+        // Conflict check for the new driver
+        const activeDriverBookings = [...approvedBookings, ...ongoingBookings].filter(b => b.driver === newDriver && b.id !== booking.id);
+        const hasConflict = activeDriverBookings.some(b => checkOverlap(b, booking));
+
+        if (hasConflict) {
+            toast({
+                variant: "destructive",
+                title: "Scheduling Conflict",
+                description: `${newDriver} is already scheduled for an overlapping trip.`,
+            });
+            return;
+        }
 
         const updatedBooking = { ...booking, driver: newDriver };
-
-        setRequestingBookings(prev =>
+        
+        const stateSetter = booking.status === 'Requesting' ? setRequestingBookings : setApprovedBookings;
+        
+        stateSetter(prev =>
             prev.map(b => (b.id === booking.id ? updatedBooking : b)).sort(sortBookings)
         );
 
@@ -245,6 +260,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             title: "Driver Reassigned",
             description: `${newDriver} has been assigned to the booking for ${booking.vehicle}.`,
         });
+        
+        refreshDriversAndVehicles(allBookings, drivers);
     };
 
     const cancelBooking = async (bookingToCancel: Booking) => {
@@ -337,3 +354,5 @@ export const useAppContext = () => {
     }
     return context;
 };
+
+    
