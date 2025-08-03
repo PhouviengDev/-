@@ -40,7 +40,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
            {isBooked && (
             <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center p-4 text-center text-white">
                 <p className="font-bold text-lg">Booked</p>
-                {vehicle.attendees && <p className="text-sm truncate">With: {vehicle.attendees}</p>}
+                {vehicle.attendees && <p className="text-sm truncate">{vehicle.attendees}</p>}
                 {vehicle.goingTime && (
                     <div className="mt-2 text-xs flex items-center gap-2">
                         <Clock className="h-3 w-3" />
