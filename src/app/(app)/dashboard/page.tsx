@@ -83,7 +83,7 @@ export default function DashboardPage() {
         <TabsList>
           <TabsTrigger value="carDetail">Car Detail</TabsTrigger>
           <TabsTrigger value="driverDetail">Driver Detail</TabsTrigger>
-          <TabsTrigger value="destinationDetail">Destination Detail</TabsTrigger>
+          <TabsTrigger value="destinationDetail">Graph Statistic</TabsTrigger>
         </TabsList>
         <TabsContent value="carDetail" className="space-y-4">
             <div className="flex items-center gap-2">
