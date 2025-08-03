@@ -71,8 +71,7 @@ export default function DashboardPage() {
 
   const filteredBookings = useMemo(() => {
     if (carDetailView === 'Week') {
-        const yearDate = setYear(new Date(0), selectedYear);
-        const firstDayOfYear = startOfWeek(yearDate, { weekStartsOn: 1 });
+        const firstDayOfYear = startOfWeek(setYear(new Date(0), selectedYear), { weekStartsOn: 1 });
         const weekStart = addWeeks(firstDayOfYear, selectedWeek - 1);
         const weekEnd = endOfWeek(weekStart, { weekStartsOn: 1 });
 
@@ -149,104 +148,6 @@ export default function DashboardPage() {
             </Tabs>
        </div>
 
-        {carDetailView === 'Week' && (
-             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                 <Select value={selectedWeek.toString()} onValueChange={(val) => setSelectedWeek(parseInt(val))}>
-                    <SelectTrigger className="w-full sm:w-48">
-                        <SelectValue placeholder="Select Week" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {weeksInYear.map(week => (
-                            <SelectItem key={`${week.weekNumber}-${week.label}`} value={week.weekNumber.toString()}>{week.label}</SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-                 <Select value={selectedYear.toString()} onValueChange={(val) => setSelectedYear(parseInt(val))}>
-                    <SelectTrigger className="w-full sm:w-32">
-                        <SelectValue placeholder="Select Year" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {availableYears.map(year => (
-                            <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-            </div>
-        )}
-
-        {carDetailView === 'Month' && (
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                <Select value={selectedMonth.toString()} onValueChange={(val) => setSelectedMonth(parseInt(val))}>
-                    <SelectTrigger className="w-full sm:w-48">
-                        <SelectValue placeholder="Select Month" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {monthNames.map((month, index) => (
-                            <SelectItem key={month} value={index.toString()}>{month}</SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-                 <Select value={selectedYear.toString()} onValueChange={(val) => setSelectedYear(parseInt(val))}>
-                    <SelectTrigger className="w-full sm:w-32">
-                        <SelectValue placeholder="Select Year" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {availableYears.map(year => (
-                            <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-            </div>
-        )}
-
-        {carDetailView === 'Year' && (
-             <div className="flex items-center gap-2">
-                <Select value={selectedYear.toString()} onValueChange={(val) => setSelectedYear(parseInt(val))}>
-                    <SelectTrigger className="w-full sm:w-48">
-                        <SelectValue placeholder="Select Year" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {availableYears.map(year => (
-                            <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
-                        ))}
-                    </SelectContent>
-                </Select>
-            </div>
-        )}
-      
-      {isLoading ? (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <Card key={i}>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <Skeleton className="h-4 w-24" />
-                <Skeleton className="h-4 w-4" />
-              </CardHeader>
-              <CardContent>
-                <Skeleton className="h-8 w-12" />
-                <Skeleton className="h-3 w-32 mt-1" />
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-      ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <StatsCard title="Total Bookings" value={totalBookings.toString()} icon={CalendarCheck} description={`Filtered by ${carDetailView}`} />
-          <StatsCard title="Active Bookings" value={(approvedBookings + ongoingBookings).toString()} icon={Activity} details={[
-              { label: 'Approved', value: approvedBookings, icon: ShieldCheck },
-              { label: 'Ongoing', value: ongoingBookings, icon: Clock },
-          ]} />
-          <StatsCard title="Fleet Status" value={totalCars.toString()} icon={Truck} details={[
-              { label: 'Available', value: availableCars, icon: CheckCircle },
-              { label: 'Maintenance', value: maintenanceCars, icon: Wrench },
-          ]} />
-           <StatsCard title="Driver Status" value={totalDrivers.toString()} icon={Users} details={[
-              { label: 'Available', value: availableDrivers, icon: UserCheck },
-              { label: 'On Leave', value: onLeaveDrivers, icon: UserX },
-          ]} />
-        </div>
-      )}
-
        <Tabs defaultValue="overview">
         <TabsList>
           <TabsTrigger value="overview">Overview</TabsTrigger>
@@ -254,6 +155,103 @@ export default function DashboardPage() {
           <TabsTrigger value="drivers">Drivers</TabsTrigger>
         </TabsList>
         <TabsContent value="overview" className="space-y-4 pt-4">
+            {carDetailView === 'Week' && (
+                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                     <Select value={selectedWeek.toString()} onValueChange={(val) => setSelectedWeek(parseInt(val))}>
+                        <SelectTrigger className="w-full sm:w-48">
+                            <SelectValue placeholder="Select Week" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {weeksInYear.map(week => (
+                                <SelectItem key={`${week.weekNumber}-${week.label}`} value={week.weekNumber.toString()}>{week.label}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                     <Select value={selectedYear.toString()} onValueChange={(val) => setSelectedYear(parseInt(val))}>
+                        <SelectTrigger className="w-full sm:w-32">
+                            <SelectValue placeholder="Select Year" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {availableYears.map(year => (
+                                <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </div>
+            )}
+
+            {carDetailView === 'Month' && (
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                    <Select value={selectedMonth.toString()} onValueChange={(val) => setSelectedMonth(parseInt(val))}>
+                        <SelectTrigger className="w-full sm:w-48">
+                            <SelectValue placeholder="Select Month" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {monthNames.map((month, index) => (
+                                <SelectItem key={month} value={index.toString()}>{month}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                     <Select value={selectedYear.toString()} onValueChange={(val) => setSelectedYear(parseInt(val))}>
+                        <SelectTrigger className="w-full sm:w-32">
+                            <SelectValue placeholder="Select Year" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {availableYears.map(year => (
+                                <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </div>
+            )}
+
+            {carDetailView === 'Year' && (
+                 <div className="flex items-center gap-2">
+                    <Select value={selectedYear.toString()} onValueChange={(val) => setSelectedYear(parseInt(val))}>
+                        <SelectTrigger className="w-full sm:w-48">
+                            <SelectValue placeholder="Select Year" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {availableYears.map(year => (
+                                <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </div>
+            )}
+          
+          {isLoading ? (
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <Card key={i}>
+                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                    <Skeleton className="h-4 w-24" />
+                    <Skeleton className="h-4 w-4" />
+                  </CardHeader>
+                  <CardContent>
+                    <Skeleton className="h-8 w-12" />
+                    <Skeleton className="h-3 w-32 mt-1" />
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          ) : (
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+              <StatsCard title="Total Bookings" value={totalBookings.toString()} icon={CalendarCheck} description={`Filtered by ${carDetailView}`} />
+              <StatsCard title="Active Bookings" value={(approvedBookings + ongoingBookings).toString()} icon={Activity} details={[
+                  { label: 'Approved', value: approvedBookings, icon: ShieldCheck },
+                  { label: 'Ongoing', value: ongoingBookings, icon: Clock },
+              ]} />
+              <StatsCard title="Fleet Status" value={totalCars.toString()} icon={Truck} details={[
+                  { label: 'Available', value: availableCars, icon: CheckCircle },
+                  { label: 'Maintenance', value: maintenanceCars, icon: Wrench },
+              ]} />
+               <StatsCard title="Driver Status" value={totalDrivers.toString()} icon={Users} details={[
+                  { label: 'Available', value: availableDrivers, icon: UserCheck },
+                  { label: 'On Leave', value: onLeaveDrivers, icon: UserX },
+              ]} />
+            </div>
+          )}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
                 <Card className="col-span-4">
                     <CardHeader>
