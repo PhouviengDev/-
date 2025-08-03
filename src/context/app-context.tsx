@@ -144,7 +144,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const updateVehicle = async (vehicle: Vehicle) => {
         setVehicles(prev => prev.map(v => v.id === vehicle.id ? vehicle : v));
         const { id, ...vehicleData } = vehicle;
-        await updateVehicleFs(id, vehicleData);
+        
+        // Remove undefined fields before sending to Firestore
+        const cleanVehicleData = Object.fromEntries(
+            Object.entries(vehicleData).filter(([_, v]) => v !== undefined)
+        );
+
+        await updateVehicleFs(id, cleanVehicleData);
     };
 
     const addDriver = async (driver: Omit<Driver, 'id'>) => {
