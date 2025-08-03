@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useState, useMemo } from "react";
-import { isToday, isThisWeek, parseISO } from "date-fns";
+import { isToday, isThisWeek, parseISO, startOfWeek, endOfWeek, eachDayOfInterval, format, isEqual, isSameDay } from "date-fns";
 import type { Booking } from "@/lib/types";
 
 type View = 'Today' | 'Week';
@@ -18,6 +18,12 @@ type View = 'Today' | 'Week';
 export default function DashboardPage() {
   const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers } = useAppContext();
   const [carDetailView, setCarDetailView] = useState<View>('Week');
+  const [selectedDate, setSelectedDate] = useState<Date | 'all'>('all');
+
+  const weekDays = eachDayOfInterval({
+    start: startOfWeek(new Date(), { weekStartsOn: 1 }),
+    end: endOfWeek(new Date(), { weekStartsOn: 1 })
+  });
 
   const allBookings = useMemo(() => [
     ...bookings.requesting,
@@ -28,11 +34,18 @@ export default function DashboardPage() {
 
   const filteredBookings = useMemo(() => {
     if (carDetailView === 'Today') {
-      return allBookings.filter(b => isToday(parseISO(b.startDate)));
+        setSelectedDate('all');
+        return allBookings.filter(b => isToday(parseISO(b.startDate)));
     }
-    // Week view is default
-    return allBookings.filter(b => isThisWeek(parseISO(b.startDate), { weekStartsOn: 1 }));
-  }, [allBookings, carDetailView]);
+    
+    // Week view
+    const weekBookings = allBookings.filter(b => isThisWeek(parseISO(b.startDate), { weekStartsOn: 1 }));
+    if (selectedDate === 'all') {
+        return weekBookings;
+    }
+    return weekBookings.filter(b => isSameDay(parseISO(b.startDate), selectedDate));
+
+  }, [allBookings, carDetailView, selectedDate]);
 
   const totalBookings = filteredBookings.length;
   const completedBookings = filteredBookings.filter(b => b.status === 'Completed').length;
@@ -68,6 +81,23 @@ export default function DashboardPage() {
                 <Button variant={carDetailView === 'Today' ? 'default' : 'outline'} onClick={() => setCarDetailView('Today')}>Today View</Button>
                 <Button variant={carDetailView === 'Week' ? 'default' : 'outline'} onClick={() => setCarDetailView('Week')}>Week View</Button>
             </div>
+
+            {carDetailView === 'Week' && (
+                <div className="flex flex-wrap items-center gap-2">
+                    <Button variant={selectedDate === 'all' ? 'secondary' : 'outline'} size="sm" onClick={() => setSelectedDate('all')}>All Week</Button>
+                    {weekDays.map(day => (
+                        <Button 
+                            key={day.toString()} 
+                            variant={selectedDate !== 'all' && isEqual(day, selectedDate) ? 'secondary' : 'outline'} 
+                            size="sm"
+                            onClick={() => setSelectedDate(day)}
+                        >
+                            {format(day, 'EEE')}
+                        </Button>
+                    ))}
+                </div>
+            )}
+
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {isLoading ? (
                 <>
