@@ -49,7 +49,7 @@ export function BookingsChart({ bookings }: BookingsChartProps) {
   return (
     <Card className="shadow-sm">
       <CardHeader>
-        <CardTitle>Booking Overview</CardTitle>
+        
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig} className="min-h-[200px] w-full">

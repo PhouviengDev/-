@@ -158,7 +158,7 @@ export default function DashboardPage() {
        </div>
 
        <Tabs defaultValue="overview">
-        <TabsList className="grid w-full grid-cols-3 [&>button]:text-base [&>button]:font-bold">
+        <TabsList className="grid w-full grid-cols-3">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="cars">Cars</TabsTrigger>
           <TabsTrigger value="drivers">Drivers</TabsTrigger>

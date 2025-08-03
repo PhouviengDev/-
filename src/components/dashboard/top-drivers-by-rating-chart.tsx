@@ -127,5 +127,3 @@ export function TopDriversByRatingChart({ bookings, drivers }: TopDriversByRatin
     </Card>
   )
 }
-
-    
