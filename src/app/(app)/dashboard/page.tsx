@@ -116,7 +116,7 @@ export default function DashboardPage() {
               ) : (
                 <>
                   <StatsCard 
-                    title="Total Bookings" 
+                    title="Booking Status" 
                     value={totalBookings.toString()} 
                     icon={CalendarCheck}
                     details={[
