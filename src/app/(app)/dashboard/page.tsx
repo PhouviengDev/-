@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useState, useMemo, useEffect } from "react";
-import { isToday, isThisWeek, isThisMonth, isThisYear, parseISO, getWeek, getYear, getMonth, parse, startOfWeek, endOfWeek } from "date-fns";
+import { isToday, isThisWeek, isThisMonth, isThisYear, parseISO, getWeek, getYear, getMonth, startOfWeek, endOfWeek, setWeek, parse } from "date-fns";
 import type { Booking } from "@/lib/types";
 import { DriverFeedbackList } from "@/components/dashboard/driver-feedback-list";
 import { CarStatusChart } from "@/components/dashboard/car-status-chart";
@@ -23,7 +23,6 @@ import { CarUtilizationGauge } from "@/components/dashboard/car-utilization-gaug
 import { TopDriversByRatingChart } from "@/components/dashboard/top-drivers-by-rating-chart";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getWeeksInYear } from "@/lib/utils";
-
 
 type View = 'Today' | 'Week' | 'Month' | 'Year';
 
@@ -39,13 +38,12 @@ export default function DashboardPage() {
   const [selectedMonth, setSelectedMonth] = useState<number>(currentMonth);
   const [selectedWeek, setSelectedWeek] = useState<number>(currentWeek);
 
-
   const allBookings = useMemo(() => [
     ...bookings.requesting,
     ...bookings.approved,
     ...bookings.ongoing,
     ...bookings.completed,
-  ], [bookings, loadingVehicles, loadingDrivers]);
+  ], [bookings]);
 
   const availableYears = useMemo(() => {
     if (loadingDrivers || loadingVehicles) return [currentYear];
@@ -57,8 +55,8 @@ export default function DashboardPage() {
   }, [allBookings, loadingDrivers, loadingVehicles, currentYear]);
 
   const weeksInYear = useMemo(() => getWeeksInYear(selectedYear), [selectedYear]);
-  const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-
+  const monthNames = ["January", "February", "March", "April", "May", "June", 
+                     "July", "August", "September", "October", "November", "December"];
 
   useEffect(() => {
     setSelectedYear(currentYear);
@@ -88,9 +86,8 @@ export default function DashboardPage() {
     }
     // Default to Today
     return allBookings.filter(b => isToday(parseISO(b.startDate)));
-
   }, [allBookings, carDetailView, selectedYear, selectedMonth, selectedWeek]);
-  
+
   const handleViewChange = (view: View) => {
     setCarDetailView(view);
   }
@@ -119,8 +116,7 @@ export default function DashboardPage() {
   const isLoading = loadingVehicles || loadingDrivers;
 
   const feedbackData = useMemo(() => {
-    const completedWithFeedback = bookings.completed.filter(b => b.status === 'Completed' && b.rating);
-    return completedWithFeedback;
+    return bookings.completed.filter(b => b.status === 'Completed' && b.rating);
   }, [bookings.completed]);
 
   const weeklyBookings = useMemo(() => {
@@ -129,209 +125,147 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
-       <div>
-        <h1 className="font-headline text-3xl md:text-4xl">Dashboard</h1>
-        <p className="mt-1 text-muted-foreground">
-          Get a real-time overview of your vehicle booking system.
-        </p>
-      </div>
-
-      <Tabs defaultValue="carDetail" className="space-y-4">
-        <TabsList className="grid w-full grid-cols-2">
-          <TabsTrigger value="carDetail">Car Detail</TabsTrigger>
-          <TabsTrigger value="driverDetail">Driver Detail</TabsTrigger>
-        </TabsList>
-        <TabsContent value="carDetail" className="space-y-4">
-            <div className="flex flex-wrap items-center gap-2">
+       <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+            <div>
+                <h1 className="font-headline text-3xl md:text-4xl">Dashboard</h1>
+                <p className="mt-1 text-muted-foreground">
+                    An overview of your fleet&apos;s performance and booking activity.
+                </p>
+            </div>
+            <div className="flex items-center gap-2">
                 <Button variant={carDetailView === 'Today' ? 'default' : 'outline'} onClick={() => handleViewChange('Today')}>Today</Button>
                 <Button variant={carDetailView === 'Week' ? 'default' : 'outline'} onClick={() => handleViewChange('Week')}>Week</Button>
                 <Button variant={carDetailView === 'Month' ? 'default' : 'outline'} onClick={() => handleViewChange('Month')}>Month</Button>
                 <Button variant={carDetailView === 'Year' ? 'default' : 'outline'} onClick={() => handleViewChange('Year')}>Year</Button>
-                
-                {carDetailView === 'Year' && (
-                    <Select value={selectedYear.toString()} onValueChange={(val) => setSelectedYear(Number(val))}>
-                        <SelectTrigger className="w-auto min-w-[120px]">
-                            <SelectValue placeholder="Select Year" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {availableYears.map(year => (
-                                <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                )}
-
-                {(carDetailView === 'Month' || carDetailView === 'Week') && (
-                     <Select value={selectedYear.toString()} onValueChange={(val) => setSelectedYear(Number(val))}>
-                        <SelectTrigger className="w-auto min-w-[120px]">
-                            <SelectValue placeholder="Select Year" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {availableYears.map(year => (
-                                <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                )}
-
-                {carDetailView === 'Month' && (
-                    <Select value={selectedMonth.toString()} onValueChange={(val) => setSelectedMonth(Number(val))}>
-                        <SelectTrigger className="w-auto min-w-[150px]">
-                            <SelectValue placeholder="Select Month" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {monthNames.map((month, index) => (
-                                <SelectItem key={month} value={index.toString()}>{month}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                )}
-
-                {carDetailView === 'Week' && (
-                    <Select value={selectedWeek.toString()} onValueChange={(val) => setSelectedWeek(Number(val))}>
-                        <SelectTrigger className="w-auto min-w-[200px]">
-                            <SelectValue placeholder="Select Week" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {weeksInYear.map(week => (
-                                <SelectItem key={week.weekNumber} value={week.weekNumber.toString()}>
-                                    Week {week.weekNumber}: {week.label}
-                                </SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                )}
             </div>
+       </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {isLoading ? (
-                <>
-                  <Skeleton className="h-32" />
-                  <Skeleton className="h-32" />
-                  <Skeleton className="h-32" />
-                  <Skeleton className="h-32" />
-                </>
-              ) : (
-                <>
-                  <StatsCard 
-                    title="Booking Status" 
-                    value={totalBookings.toString()} 
-                    icon={CalendarCheck}
-                    details={[
-                      { label: 'Requesting', value: requestingBookings, icon: Clock },
-                      { label: 'Approved', value: approvedBookings, icon: ThumbsUp },
-                      { label: 'Ongoing', value: ongoingBookings, icon: Truck },
-                      { label: 'Completed', value: completedBookings, icon: CheckCircle },
-                      { label: 'Cancelled', value: cancelledBookings, icon: XCircle },
-                    ]}
-                  />
-                  <StatsCard 
-                    title="Vehicle Status" 
-                    value={totalCars.toString()} 
-                    icon={Car} 
-                    details={[
-                      { label: 'Available', value: availableCars, icon: ShieldCheck },
-                      { label: 'Maintenance', value: maintenanceCars, icon: Wrench },
-                    ]}
-                  />
-                  <CarUtilizationGauge vehicles={vehicles} />
-                  <CarStatusChart vehicles={vehicles} bookings={bookings} />
-                </>
-              )}
+        {carDetailView === 'Week' && (
+            <div className="flex items-center gap-2">
+                <Select value={selectedWeek.toString()} onValueChange={(val) => setSelectedWeek(parseInt(val))}>
+                    <SelectTrigger className="w-48">
+                        <SelectValue placeholder="Select Week" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {weeksInYear.map(week => (
+                            <SelectItem key={week.weekNumber} value={week.weekNumber.toString()}>{week.label}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
             </div>
-             <div className="grid grid-cols-1 gap-4 pt-4 lg:grid-cols-2">
-                {isLoading ? (
-                    <>
-                        <Skeleton className="h-80" />
-                        <Skeleton className="h-80" />
-                    </>
-                ) : (
-                    <>
-                        <BookingsChart bookings={allBookings} />
-                        <MostBookedCarsChart bookings={allBookings} />
-                    </>
-                )}
+        )}
+
+        {carDetailView === 'Month' && (
+            <div className="flex items-center gap-2">
+                <Select value={selectedMonth.toString()} onValueChange={(val) => setSelectedMonth(parseInt(val))}>
+                    <SelectTrigger className="w-48">
+                        <SelectValue placeholder="Select Month" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {monthNames.map((month, index) => (
+                            <SelectItem key={month} value={index.toString()}>{month}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
             </div>
-            <div className="pt-4">
-                {isLoading ? (
-                    <Skeleton className="h-80" />
-                ) : (
-                    <FleetStatusByTypeChart vehicles={vehicles} />
-                )}
+        )}
+
+        {carDetailView === 'Year' && (
+             <div className="flex items-center gap-2">
+                <Select value={selectedYear.toString()} onValueChange={(val) => setSelectedYear(parseInt(val))}>
+                    <SelectTrigger className="w-48">
+                        <SelectValue placeholder="Select Year" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {availableYears.map(year => (
+                            <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            </div>
+        )}
+      
+      {isLoading ? (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Card key={i}>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <Skeleton className="h-4 w-24" />
+                <Skeleton className="h-4 w-4" />
+              </CardHeader>
+              <CardContent>
+                <Skeleton className="h-8 w-12" />
+                <Skeleton className="h-3 w-32 mt-1" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <StatsCard title="Total Bookings" value={totalBookings.toString()} icon={CalendarCheck} description={`Filtered by ${carDetailView}`} />
+          <StatsCard title="Active Bookings" value={(approvedBookings + ongoingBookings).toString()} icon={Activity} details={[
+              { label: 'Approved', value: approvedBookings, icon: ShieldCheck },
+              { label: 'Ongoing', value: ongoingBookings, icon: Clock },
+          ]} />
+          <StatsCard title="Fleet Status" value={totalCars.toString()} icon={Truck} details={[
+              { label: 'Available', value: availableCars, icon: CheckCircle },
+              { label: 'Maintenance', value: maintenanceCars, icon: Wrench },
+          ]} />
+           <StatsCard title="Driver Status" value={totalDrivers.toString()} icon={Users} details={[
+              { label: 'Available', value: availableDrivers, icon: UserCheck },
+              { label: 'On Leave', value: onLeaveDrivers, icon: UserX },
+          ]} />
+        </div>
+      )}
+
+       <Tabs defaultValue="overview">
+        <TabsList>
+          <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="cars">Cars</TabsTrigger>
+          <TabsTrigger value="drivers">Drivers</TabsTrigger>
+        </TabsList>
+        <TabsContent value="overview" className="space-y-4 pt-4">
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+                <Card className="col-span-4">
+                    <CardHeader>
+                        <CardTitle>Booking Overview</CardTitle>
+                    </CardHeader>
+                    <CardContent className="pl-2">
+                        <BookingsChart bookings={filteredBookings} />
+                    </CardContent>
+                </Card>
+                <Card className="col-span-3">
+                    <CardHeader>
+                        <CardTitle>Recent Activity</CardTitle>
+                        <CardDescription>
+                            You have {requestingBookings} pending requests.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                       <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
+                    </CardContent>
+                </Card>
+            </div>
+            <CarStatusChart vehicles={vehicles} bookings={bookings} />
+        </TabsContent>
+        <TabsContent value="cars" className="space-y-4 pt-4">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <MostBookedCarsChart bookings={allBookings} />
+                <FleetStatusByTypeChart vehicles={vehicles} />
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                 <CarUtilizationGauge vehicles={vehicles} />
             </div>
         </TabsContent>
-        <TabsContent value="driverDetail" className="space-y-4">
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-                {isLoading ? (
-                    <>
-                        <Skeleton className="h-32" />
-                        <Skeleton className="h-32" />
-                        <Skeleton className="h-32" />
-                    </>
-                ) : (
-                    <>
-                        <StatsCard 
-                            title="Driver Availability" 
-                            value={totalDrivers.toString()} 
-                            icon={Users} 
-                            details={[
-                                { label: 'Available', value: availableDrivers, icon: UserCheck },
-                                { label: 'On Leave', value: onLeaveDrivers, icon: UserX },
-                            ]}
-                        />
-                         <StatsCard 
-                            title="Driver Status" 
-                            value={activeDriverCount.toString()} 
-                            icon={Activity}
-                            details={[
-                                { label: 'Approved', value: driversWithApproved, icon: ThumbsUp },
-                                { label: 'Ongoing', value: driversWithOngoing, icon: Truck },
-                                { label: 'Completed', value: driversWithCompleted, icon: CheckCircle },
-                            ]}
-                        />
-                    </>
-                )}
+         <TabsContent value="drivers" className="space-y-4 pt-4">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                <DriverActivityChart bookings={allBookings} drivers={drivers} />
+                <TopDriversByRatingChart bookings={allBookings} drivers={drivers} />
             </div>
-             <div className="pt-4">
-                {isLoading ? (
-                    <Skeleton className="h-80" />
-                ) : (
-                    <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
-                )}
-            </div>
-            <div className="grid grid-cols-1 gap-4 pt-4 lg:grid-cols-2">
-              {isLoading ? (
-                <>
-                    <Skeleton className="h-80" />
-                    <Skeleton className="h-80" />
-                </>
-              ) : (
-                <>
-                    <TopDriversByRatingChart drivers={drivers} bookings={allBookings} />
-                    <DriverActivityChart drivers={drivers} bookings={allBookings} />
-                </>
-              )}
-            </div>
-             <div className="pt-4">
-                {isLoading ? (
-                    <Skeleton className="h-96" />
-                ) : (
-                    <DriverBookingTrendsChart drivers={drivers} bookings={allBookings} />
-                )}
-            </div>
-             <div className="pt-4">
-              {isLoading ? (
-                <Skeleton className="h-96" />
-              ) : (
-                <DriverLoadMeter drivers={drivers} bookings={weeklyBookings} />
-              )}
-            </div>
+             <DriverLoadMeter drivers={drivers} bookings={weeklyBookings} />
+             <DriverBookingTrendsChart drivers={drivers} bookings={allBookings} />
         </TabsContent>
       </Tabs>
     </div>
   );
 }
-
-
-
-    
