@@ -1,3 +1,4 @@
+
 export type Vehicle = {
   id: string;
   name: string;
@@ -45,4 +46,5 @@ export type Driver = {
     licenseNumber: string;
     licenseExpiry: string;
     imageUrl: string;
+    status: 'Available' | 'Take leave';
 };

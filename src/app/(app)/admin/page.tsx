@@ -70,6 +70,17 @@ export default function AdminPage() {
         }
     }
 
+    const getDriverStatusVariant = (status: Driver['status']) => {
+        switch (status) {
+            case 'Available':
+                return 'default';
+            case 'Take leave':
+                return 'destructive';
+            default:
+                return 'outline';
+        }
+    }
+
     return (
         <div className="space-y-8">
             <div>
@@ -164,6 +175,7 @@ export default function AdminPage() {
                                 <TableHead>Mobile Phone</TableHead>
                                 <TableHead>License Number</TableHead>
                                 <TableHead>License Expiry</TableHead>
+                                <TableHead>Status</TableHead>
                                 <TableHead>Actions</TableHead>
                             </TableRow>
                         </TableHeader>
@@ -176,6 +188,7 @@ export default function AdminPage() {
                                     <TableCell><Skeleton className="h-4 w-24" /></TableCell>
                                     <TableCell><Skeleton className="h-4 w-24" /></TableCell>
                                     <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+                                    <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>
                                     <TableCell><Skeleton className="h-8 w-8 rounded-md" /></TableCell>
                                 </TableRow>
                                 ))
@@ -189,6 +202,9 @@ export default function AdminPage() {
                                         <TableCell>{driver.mobile}</TableCell>
                                         <TableCell>{driver.licenseNumber}</TableCell>
                                         <TableCell>{driver.licenseExpiry}</TableCell>
+                                        <TableCell>
+                                            <Badge variant={getDriverStatusVariant(driver.status)}>{driver.status}</Badge>
+                                        </TableCell>
                                         <TableCell>
                                             <Button variant="ghost" size="icon" onClick={() => openDriverForm(driver)}>
                                                 <Pencil />

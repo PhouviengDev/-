@@ -67,7 +67,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                 getBookings()
             ]);
             
-            setDrivers(driversFromDb);
+            const driversWithStatus = driversFromDb.map(d => ({ ...d, status: d.status || 'Available' }));
+            setDrivers(driversWithStatus);
             setLoadingDrivers(false);
             
             const sortedBookings = bookingsFromDb.sort(sortBookings);
@@ -75,7 +76,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
             const activeBookings = sortedBookings.filter(b => b.status === 'Requesting' || b.status === 'Approved' || b.status === 'Ongoing');
             const bookedDriverNames = new Set(activeBookings.map(b => b.driver));
-            const availableDriversList = driversFromDb.filter(d => !bookedDriverNames.has(d.name));
+            
+            const availableDriversList = driversWithStatus.filter(d => d.status === 'Available' && !bookedDriverNames.has(d.name));
             setAvailableDrivers(availableDriversList);
 
             setRequestingBookings(sortedBookings.filter(b => b.status === 'Requesting'));
@@ -103,7 +105,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const refreshDriversAndVehicles = (updatedBookings: Booking[], allDrivers: Driver[]) => {
         const activeBookings = updatedBookings.filter(b => b.status === 'Requesting' || b.status === 'Approved' || b.status === 'Ongoing');
         const bookedDriverNames = new Set(activeBookings.map(b => b.driver));
-        const availableDriversList = allDrivers.filter(d => !bookedDriverNames.has(d.name));
+        const availableDriversList = allDrivers.filter(d => d.status === 'Available' && !bookedDriverNames.has(d.name));
         setAvailableDrivers(availableDriversList);
 
         const bookedVehicleIds = new Set(activeBookings.map(b => b.vehicleId));
@@ -142,29 +144,31 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     };
     
     const updateVehicle = async (vehicle: Vehicle) => {
-        setVehicles(prev => prev.map(v => v.id === vehicle.id ? vehicle : v));
         const { id, ...vehicleData } = vehicle;
         
         // Remove undefined fields before sending to Firestore
         const cleanVehicleData = Object.fromEntries(
             Object.entries(vehicleData).filter(([_, v]) => v !== undefined)
         );
-
+        
+        setVehicles(prev => prev.map(v => v.id === vehicle.id ? vehicle : v));
         await updateVehicleFs(id, cleanVehicleData);
     };
 
     const addDriver = async (driver: Omit<Driver, 'id'>) => {
         const newDriverId = await addDriverFs(driver);
         const newDriver = { id: newDriverId, ...driver };
-        setDrivers(prev => [...prev, newDriver]);
-        setAvailableDrivers(prev => [...prev, newDriver]);
+        const allDrivers = [...drivers, newDriver];
+        setDrivers(allDrivers);
+        refreshDriversAndVehicles(allBookings, allDrivers);
     };
     
     const updateDriver = async (driver: Driver) => {
-        setDrivers(prev => prev.map(d => d.id === driver.id ? driver : d));
+        const allDrivers = drivers.map(d => d.id === driver.id ? driver : d)
+        setDrivers(allDrivers);
         const { id, ...driverData } = driver;
         await updateDriverFs(id, driverData);
-        refreshDriversAndVehicles(allBookings, drivers.map(d => d.id === driver.id ? driver : d));
+        refreshDriversAndVehicles(allBookings, allDrivers);
     };
 
     const addBooking = async (booking: Omit<Booking, 'id'| 'status'>) => {
@@ -197,7 +201,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             refreshDriversAndVehicles(updatedBookings, drivers);
             
             if (newStatus === 'Completed' || newStatus === 'Cancelled') {
-                await updateVehicleFs(bookingToMove.vehicleId, { status: 'Available', bookedBy: deleteField() });
+                await updateVehicleFs(bookingToMove.vehicleId, { status: 'Available', bookedBy: deleteField(), goingTime: deleteField(), toDestination: deleteField() });
             }
         }
     };
@@ -244,5 +248,3 @@ export const useAppContext = () => {
     }
     return context;
 };
-
-    

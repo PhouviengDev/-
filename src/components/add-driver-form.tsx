@@ -25,6 +25,7 @@ import {
 import { toast } from "@/hooks/use-toast"
 import type { Driver } from "@/lib/types"
 import { Input } from "./ui/input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select"
 import { useEffect } from "react"
 
 const addDriverFormSchema = z.object({
@@ -33,6 +34,7 @@ const addDriverFormSchema = z.object({
   licenseNumber: z.string().min(1, "License number is required."),
   licenseExpiry: z.string().min(1, "License expiry date is required."),
   imageUrl: z.string().url("Please enter a valid image URL."),
+  status: z.enum(['Available', 'Take leave']),
 })
 
 type AddDriverFormValues = z.infer<typeof addDriverFormSchema>
@@ -54,6 +56,7 @@ export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded, onDriverEdi
       licenseNumber: "",
       licenseExpiry: "",
       imageUrl: "https://placehold.co/100x100.png",
+      status: "Available",
     }
   })
 
@@ -70,6 +73,7 @@ export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded, onDriverEdi
                 licenseNumber: "",
                 licenseExpiry: "",
                 imageUrl: "https://placehold.co/100x100.png",
+                status: "Available",
             });
         }
     }
@@ -173,6 +177,27 @@ export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded, onDriverEdi
                 </FormItem>
               )}
             />
+            <FormField
+              control={form.control}
+              name="status"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Status</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select status" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="Available">Available</SelectItem>
+                      <SelectItem value="Take leave">Take leave</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             <DialogFooter className="pt-4">
                 <DialogClose asChild>
                     <Button type="button" variant="outline">Exit</Button>
@@ -188,5 +213,3 @@ export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded, onDriverEdi
     </Dialog>
   )
 }
-
-    
