@@ -336,7 +336,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
             {showStart && booking.status === 'Approved' && onStart && (
                 <AlertDialog open={isStartAlertOpen} onOpenChange={setIsStartAlertOpen}>
                     <AlertDialogTrigger asChild>
-                        <Button variant="default" size="sm">Start Trip</Button>
+                        <Button variant="default" size="xs">Start Trip</Button>
                     </AlertDialogTrigger>
                     <AlertDialogContent>
                         <AlertDialogHeader>
@@ -357,7 +357,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
             {showFinish && booking.status === 'Ongoing' && onFinish && (
                 <AlertDialog open={isFinishAlertOpen} onOpenChange={setIsFinishAlertOpen}>
                     <AlertDialogTrigger asChild>
-                        <Button variant="outline" size="sm">Finish</Button>
+                        <Button variant="outline" size="xs">Finish</Button>
                     </AlertDialogTrigger>
                     <AlertDialogContent>
                         <AlertDialogHeader>
