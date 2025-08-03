@@ -51,7 +51,19 @@ const bookingFormSchema = z.object({
   toDestination: z.string().min(1, "To destination is required."),
   attendees: z.string().optional(),
   driver: z.string().min(1, "Driver selection is required."),
-})
+}).refine(data => {
+    if (!data.date || !data.goingTime) return true;
+    const now = new Date();
+    const bookingDateTime = parse(
+      `${format(data.date, 'yyyy-MM-dd')} ${data.goingTime}`,
+      'yyyy-MM-dd HH:mm',
+      new Date()
+    );
+    return !isBefore(bookingDateTime, now);
+}, {
+    message: "Booking time cannot be in the past.",
+    path: ["goingTime"],
+});
 
 type BookingFormValues = z.infer<typeof bookingFormSchema>
 
@@ -88,23 +100,6 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated, i
   }, [initialTime, isOpen, form]);
 
   function onSubmit(data: BookingFormValues) {
-    const now = new Date();
-    const bookingDateTime = parse(
-      `${format(data.date, 'yyyy-MM-dd')} ${data.goingTime}`,
-      'yyyy-MM-dd HH:mm',
-      new Date()
-    );
-
-    if (isBefore(bookingDateTime, now)) {
-      toast({
-        variant: 'destructive',
-        title: 'Invalid Booking Time',
-        description: 'You cannot book a vehicle for a time that has already passed.',
-      });
-      return;
-    }
-
-
     onBookingCreated({
         vehicle: vehicle,
         startDate: format(data.date, "yyyy-MM-dd"),
