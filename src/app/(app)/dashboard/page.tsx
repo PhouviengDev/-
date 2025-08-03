@@ -174,15 +174,6 @@ export default function DashboardPage() {
                     </>
                 )}
             </div>
-             <Card>
-                <CardHeader>
-                    <CardTitle>Driver Details</CardTitle>
-                    <CardDescription>Overview of driver activity and availability.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <p>Driver details will be displayed here.</p>
-                </CardContent>
-            </Card>
         </TabsContent>
         <TabsContent value="destinationDetail">
              <Card>
