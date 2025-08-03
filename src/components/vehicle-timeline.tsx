@@ -41,9 +41,9 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow }: VehicleTimeli
 
   return (
     <ScrollArea className="w-full whitespace-nowrap rounded-lg border">
-        <div className="relative p-4 min-w-[800px]">
-        <div className="grid" style={{ gridTemplateColumns: '150px repeat(24, 1fr)' }}>
-            <div className="font-semibold text-muted-foreground sticky left-0 z-10 bg-background pr-2">Vehicle</div>
+        <div className="relative p-4 min-w-[700px]">
+        <div className="grid" style={{ gridTemplateColumns: '130px repeat(24, 1fr)' }}>
+            <div className="font-semibold text-muted-foreground sticky left-0 z-10 bg-background pr-1">Vehicle</div>
             {timeSlots.map(slot => (
             <div key={slot} className="text-center text-xs text-muted-foreground">
                 {slot.split(':')[0]}
@@ -52,9 +52,9 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow }: VehicleTimeli
         </div>
         <div className="mt-2">
             {vehicles.map(vehicle => (
-            <div key={vehicle.id} className="grid items-stretch" style={{ gridTemplateColumns: '150px repeat(24, 1fr)' }}>
-                <div className="overflow-hidden text-ellipsis whitespace-nowrap pr-2 sticky left-0 z-10 bg-background h-full flex items-center border-r">
-                    <div>
+            <div key={vehicle.id} className="grid items-stretch" style={{ gridTemplateColumns: '130px repeat(24, 1fr)' }}>
+                <div className="overflow-hidden text-ellipsis whitespace-nowrap pr-1 sticky left-0 z-10 bg-background h-full flex items-center border-r">
+                    <div className="py-2">
                         <div className="font-medium">{vehicle.name}</div>
                         <div className="text-xs text-muted-foreground">{vehicle.licensePlate}</div>
                     </div>
@@ -67,7 +67,7 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow }: VehicleTimeli
                         <TooltipTrigger asChild>
                         <div
                             onClick={() => !booking && onBookNow(vehicle, slot)}
-                            className={cn("h-full border-l border-r border-dashed min-h-8 py-2",
+                            className={cn("h-full border-l border-r border-dashed min-h-8",
                               booking ? 'cursor-not-allowed bg-accent' : 'cursor-pointer bg-green-100 hover:bg-green-200'
                             )}
                         ></div>
