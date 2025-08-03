@@ -67,8 +67,8 @@ export default function DashboardPage() {
   const filteredBookings = useMemo(() => {
     if (carDetailView === 'Week') {
         const weekString = `${selectedYear}-W${selectedWeek.toString().padStart(2, '0')}`;
-        const weekStart = startOfWeek(parse(weekString, "yyyy-'W'II", new Date()), { weekStartsOn: 1 });
-        const weekEnd = endOfWeek(parse(weekString, "yyyy-'W'II", new Date()), { weekStartsOn: 1 });
+        const weekStart = startOfWeek(parse(weekString, "yyyy-'W'ww", new Date()), { weekStartsOn: 1 });
+        const weekEnd = endOfWeek(parse(weekString, "yyyy-'W'ww", new Date()), { weekStartsOn: 1 });
 
         return allBookings.filter(b => {
             const bookingDate = parseISO(b.startDate);
