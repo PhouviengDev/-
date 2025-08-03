@@ -139,9 +139,6 @@ export default function DashboardPage() {
                 </>
               )}
             </div>
-            <div className="grid grid-cols-1 gap-4">
-                {isLoading ? <Skeleton className="h-80" /> : <BookingsChart bookings={allBookings} />}
-            </div>
         </TabsContent>
         <TabsContent value="driverDetail" className="space-y-4">
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -176,15 +173,9 @@ export default function DashboardPage() {
             </div>
         </TabsContent>
         <TabsContent value="destinationDetail">
-             <Card>
-                <CardHeader>
-                    <CardTitle>Destination Details</CardTitle>
-                    <CardDescription>Analysis of booking destinations.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    <p>Destination details will be displayed here.</p>
-                </CardContent>
-            </Card>
+            <div className="grid grid-cols-1 gap-4">
+                {isLoading ? <Skeleton className="h-80" /> : <BookingsChart bookings={allBookings} />}
+            </div>
         </TabsContent>
       </Tabs>
     </div>
