@@ -8,13 +8,35 @@ import { useAppContext } from "@/context/app-context";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { useState, useMemo } from "react";
+import { isToday, isThisWeek, parseISO } from "date-fns";
+import type { Booking } from "@/lib/types";
+
+type View = 'Today' | 'Week';
 
 export default function DashboardPage() {
   const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers } = useAppContext();
+  const [carDetailView, setCarDetailView] = useState<View>('Week');
 
-  const totalBookings = bookings.requesting.length + bookings.approved.length + bookings.ongoing.length + bookings.completed.length;
-  const completedBookings = bookings.completed.filter(b => b.status === 'Completed').length;
-  const cancelledBookings = bookings.completed.filter(b => b.status === 'Cancelled').length;
+  const allBookings = useMemo(() => [
+    ...bookings.requesting,
+    ...bookings.approved,
+    ...bookings.ongoing,
+    ...bookings.completed,
+  ], [bookings]);
+
+  const filteredBookings = useMemo(() => {
+    if (carDetailView === 'Today') {
+      return allBookings.filter(b => isToday(parseISO(b.startDate)));
+    }
+    // Week view is default
+    return allBookings.filter(b => isThisWeek(parseISO(b.startDate), { weekStartsOn: 1 }));
+  }, [allBookings, carDetailView]);
+
+  const totalBookings = filteredBookings.length;
+  const completedBookings = filteredBookings.filter(b => b.status === 'Completed').length;
+  const cancelledBookings = filteredBookings.filter(b => b.status === 'Cancelled').length;
 
   const totalCars = vehicles.length;
   const availableCars = vehicles.filter(v => v.status === 'Available').length;
@@ -23,13 +45,6 @@ export default function DashboardPage() {
   const totalDrivers = drivers.length;
   const availableDrivers = drivers.filter(d => d.status === 'Available').length;
   const onLeaveDrivers = drivers.filter(d => d.status === 'Take leave').length;
-
-  const allBookings = [
-    ...bookings.requesting,
-    ...bookings.approved,
-    ...bookings.ongoing,
-    ...bookings.completed,
-  ];
 
   const isLoading = loadingVehicles || loadingDrivers;
 
@@ -49,6 +64,10 @@ export default function DashboardPage() {
           <TabsTrigger value="destinationDetail">Destination Detail</TabsTrigger>
         </TabsList>
         <TabsContent value="carDetail" className="space-y-4">
+            <div className="flex items-center gap-2">
+                <Button variant={carDetailView === 'Today' ? 'default' : 'outline'} onClick={() => setCarDetailView('Today')}>Today View</Button>
+                <Button variant={carDetailView === 'Week' ? 'default' : 'outline'} onClick={() => setCarDetailView('Week')}>Week View</Button>
+            </div>
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {isLoading ? (
                 <>
