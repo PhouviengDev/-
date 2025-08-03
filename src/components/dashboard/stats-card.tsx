@@ -1,3 +1,4 @@
+
 import {
   Card,
   CardContent,
@@ -17,9 +18,10 @@ type StatsCardProps = {
   value: string;
   icon: LucideIcon;
   details?: StatDetail[];
+  description?: string;
 };
 
-export function StatsCard({ title, value, icon: Icon, details = [] }: StatsCardProps) {
+export function StatsCard({ title, value, icon: Icon, details = [], description }: StatsCardProps) {
   return (
     <Card className="shadow-sm">
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -28,6 +30,9 @@ export function StatsCard({ title, value, icon: Icon, details = [] }: StatsCardP
       </CardHeader>
       <CardContent>
         <div className="text-2xl font-bold">{value}</div>
+        {description && (
+            <p className="text-xs text-muted-foreground">{description}</p>
+        )}
         {details.length > 0 && (
           <div className="mt-2 space-y-1 border-t pt-2">
             {details.map((detail) => (

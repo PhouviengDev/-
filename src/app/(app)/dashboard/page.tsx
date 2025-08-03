@@ -1,7 +1,7 @@
 
 "use client"
 
-import { Car, Users, CalendarCheck, CheckCircle, XCircle, Wrench, ShieldCheck, UserCheck, UserX, Clock, ThumbsUp, Truck } from "lucide-react";
+import { Car, Users, CalendarCheck, CheckCircle, XCircle, Wrench, ShieldCheck, UserCheck, UserX, Clock, ThumbsUp, Truck, Activity } from "lucide-react";
 import { BookingsChart } from "@/components/dashboard/bookings-chart";
 import { StatsCard } from "@/components/dashboard/stats-card";
 import { useAppContext } from "@/context/app-context";
@@ -65,6 +65,8 @@ export default function DashboardPage() {
   const driversWithApproved = new Set(bookings.approved.map(b => b.driver)).size;
   const driversWithOngoing = new Set(bookings.ongoing.map(b => b.driver)).size;
   const driversWithCompleted = new Set(bookings.completed.filter(b => b.status === 'Completed').map(b => b.driver)).size;
+
+  const activeDriverCount = new Set([...bookings.approved, ...bookings.ongoing, ...bookings.completed.filter(b => b.status === 'Completed')].map(b => b.driver)).size;
 
   const isLoading = loadingVehicles || loadingDrivers;
 
@@ -144,20 +146,32 @@ export default function DashboardPage() {
         <TabsContent value="driverDetail" className="space-y-4">
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {isLoading ? (
-                    <Skeleton className="h-32" />
+                    <>
+                        <Skeleton className="h-32" />
+                        <Skeleton className="h-32" />
+                    </>
                 ) : (
-                    <StatsCard 
-                        title="Driver Status" 
-                        value={totalDrivers.toString()} 
-                        icon={Users} 
-                        details={[
-                            { label: 'Available', value: availableDrivers, icon: UserCheck },
-                            { label: 'On Leave', value: onLeaveDrivers, icon: UserX },
-                            { label: 'Approved', value: driversWithApproved, icon: ThumbsUp },
-                            { label: 'Ongoing', value: driversWithOngoing, icon: Truck },
-                            { label: 'Completed', value: driversWithCompleted, icon: CheckCircle },
-                        ]}
-                    />
+                    <>
+                        <StatsCard 
+                            title="Driver Availability" 
+                            value={totalDrivers.toString()} 
+                            icon={Users} 
+                            details={[
+                                { label: 'Available', value: availableDrivers, icon: UserCheck },
+                                { label: 'On Leave', value: onLeaveDrivers, icon: UserX },
+                            ]}
+                        />
+                         <StatsCard 
+                            title="Driver Activity" 
+                            value={activeDriverCount.toString()} 
+                            icon={Activity}
+                            details={[
+                                { label: 'Approved', value: driversWithApproved, icon: ThumbsUp },
+                                { label: 'Ongoing', value: driversWithOngoing, icon: Truck },
+                                { label: 'Completed', value: driversWithCompleted, icon: CheckCircle },
+                            ]}
+                        />
+                    </>
                 )}
             </div>
              <Card>
@@ -185,4 +199,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
