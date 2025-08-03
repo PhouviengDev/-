@@ -44,6 +44,7 @@ import { format } from 'date-fns';
 import { Star, MapPin, ArrowRight, UserPlus, Pencil } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
+import { cn } from "@/lib/utils";
 
 
 export default function ActivityPage() {
@@ -169,6 +170,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
   const [feedback, setFeedback] = useState(booking.feedback || "");
 
   const hasSubmittedFeedback = !!booking.rating;
+  const isHistoryCard = showFeedback;
 
   const getBadgeVariant = (status: Booking['status']) => {
       switch (status) {
@@ -225,11 +227,20 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
 
   return (
     <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
-      <div className="flex flex-col md:flex-row md:gap-4">
-        <div className="relative h-28 w-full md:w-40 flex-shrink-0">
-          <Image src={booking.imageUrl} alt={booking.vehicle} fill className="object-cover" data-ai-hint={booking.dataAiHint} />
+      <div className={cn("flex gap-4", isHistoryCard ? 'flex-row p-4 items-center' : 'flex-col md:flex-row')}>
+        <div className={cn(
+            "relative flex-shrink-0",
+            isHistoryCard ? 'h-20 w-20' : 'h-28 w-full md:w-40'
+        )}>
+          <Image 
+            src={booking.imageUrl} 
+            alt={booking.vehicle} 
+            fill 
+            className={cn("object-cover", isHistoryCard && 'rounded-full')} 
+            data-ai-hint={booking.dataAiHint} 
+          />
         </div>
-        <div className="flex-1 p-4 pr-0">
+        <div className={cn("flex-1", !isHistoryCard && 'p-4 pr-0')}>
           <div className="flex justify-between items-start">
             <div>
               <p className="font-semibold">{booking.vehicle}</p>
