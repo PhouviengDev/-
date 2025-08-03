@@ -288,7 +288,7 @@ export default function DashboardPage() {
                     <CardTitle>Fleet Utilization</CardTitle>
                     <CardDescription>A snapshot of how many cars are currently in use.</CardDescription>
                 </CardHeader>
-                <CardContent className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                <CardContent className="flex justify-center p-4">
                     <CarUtilizationGauge vehicles={vehicles} />
                 </CardContent>
              </Card>
