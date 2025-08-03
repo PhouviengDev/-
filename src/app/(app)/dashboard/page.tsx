@@ -162,7 +162,7 @@ export default function DashboardPage() {
                             ]}
                         />
                          <StatsCard 
-                            title="Driver Activity" 
+                            title="Driver Status" 
                             value={activeDriverCount.toString()} 
                             icon={Activity}
                             details={[
