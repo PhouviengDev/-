@@ -78,14 +78,14 @@ export function DriverBookingTrendsChart({ bookings, drivers }: DriverBookingTre
 
   return (
     <Card className="shadow-sm lg:col-span-2">
-      <CardHeader className="flex flex-row items-center justify-between gap-2">
+      <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
             <CardTitle>Driver Booking Trends</CardTitle>
             <CardDescription>{selectedDriverName} - Last {timeRange === '7d' ? '7' : '30'} Days</CardDescription>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full md:w-auto">
             <Select value={selectedDriverId} onValueChange={setSelectedDriverId}>
-                <SelectTrigger className="w-48">
+                <SelectTrigger className="w-full md:w-48">
                     <SelectValue placeholder="Select Driver" />
                 </SelectTrigger>
                 <SelectContent>
@@ -96,7 +96,7 @@ export function DriverBookingTrendsChart({ bookings, drivers }: DriverBookingTre
                 </SelectContent>
             </Select>
             <Select value={timeRange} onValueChange={(value) => setTimeRange(value as '7d' | '30d')}>
-                 <SelectTrigger className="w-32">
+                 <SelectTrigger className="w-full md:w-32">
                     <SelectValue placeholder="Select Range" />
                 </SelectTrigger>
                 <SelectContent>

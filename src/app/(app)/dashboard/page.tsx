@@ -243,6 +243,13 @@ export default function DashboardPage() {
                 <DriverLoadMeter drivers={drivers} bookings={weeklyBookings} />
               )}
             </div>
+             <div className="pt-4">
+                {isLoading ? (
+                    <Skeleton className="h-96" />
+                ) : (
+                    <DriverBookingTrendsChart drivers={drivers} bookings={allBookings} />
+                )}
+            </div>
         </TabsContent>
         <TabsContent value="destinationDetail" className="space-y-4">
              {isLoading ? (
@@ -251,7 +258,15 @@ export default function DashboardPage() {
                 </div>
             ) : (
                 <div className="space-y-4">
-                    <DriverBookingTrendsChart drivers={drivers} bookings={allBookings} />
+                    {/* All charts have been moved. This tab can be repurposed or removed. */}
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Graph Statistics</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <p>All charts have been moved to the 'Car Detail' and 'Driver Detail' tabs.</p>
+                        </CardContent>
+                    </Card>
                 </div>
             )}
         </TabsContent>
@@ -259,5 +274,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-    
