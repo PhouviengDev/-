@@ -21,6 +21,7 @@ import { DriverLoadMeter } from "@/components/dashboard/driver-load-meter";
 import { DriverBookingTrendsChart } from "@/components/dashboard/driver-booking-trends-chart";
 import { FleetStatusByTypeChart } from "@/components/dashboard/fleet-status-by-type-chart";
 import { CarUtilizationGauge } from "@/components/dashboard/car-utilization-gauge";
+import { TopDriversByRatingChart } from "@/components/dashboard/top-drivers-by-rating-chart";
 
 type View = 'Today' | 'Week';
 
@@ -216,7 +217,7 @@ export default function DashboardPage() {
                         <BookingsChart bookings={allBookings} />
                         <CarStatusChart vehicles={vehicles} bookings={bookings} />
                         <MostBookedCarsChart bookings={allBookings} />
-                        <BookingsOverTimeChart bookings={allBookings} />
+                        <TopDriversByRatingChart drivers={drivers} bookings={allBookings} />
                         <DriverActivityChart drivers={drivers} bookings={allBookings} />
                         <FleetStatusByTypeChart vehicles={vehicles} />
                     </div>
@@ -228,3 +229,5 @@ export default function DashboardPage() {
     </div>
   );
 }
+
+    
