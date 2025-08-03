@@ -4,7 +4,7 @@
 import type { Vehicle, Booking } from "@/lib/types";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { format } from 'date-fns';
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 
 type VehicleTimelineProps = {
   vehicles: Vehicle[];
@@ -87,6 +87,7 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow }: VehicleTimeli
             ))}
         </div>
         </div>
+        <ScrollBar orientation="horizontal" />
     </ScrollArea>
   );
 }
