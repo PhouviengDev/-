@@ -29,6 +29,7 @@ interface AppContextType {
     startBooking: (booking: Booking) => void;
     finishBooking: (booking: Booking) => void;
     cancelBooking: (booking: Booking) => void;
+    assignDriver: (booking: Booking, newDriver: string) => void;
     submitFeedback: (bookingId: string, rating: number, feedback: string) => void;
 }
 
@@ -224,6 +225,27 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             refreshDriversAndVehicles(updatedBookings, drivers);
         }
     };
+    
+    const assignDriver = async (booking: Booking, newDriver: string) => {
+        if (booking.status !== 'Requesting') return;
+
+        const updatedBooking = { ...booking, driver: newDriver };
+
+        setRequestingBookings(prev =>
+            prev.map(b => (b.id === booking.id ? updatedBooking : b)).sort(sortBookings)
+        );
+
+        setAllBookings(prev =>
+            prev.map(b => (b.id === booking.id ? updatedBooking : b)).sort(sortBookings)
+        );
+
+        await updateBooking(booking.id, { driver: newDriver });
+
+        toast({
+            title: "Driver Reassigned",
+            description: `${newDriver} has been assigned to the booking for ${booking.vehicle}.`,
+        });
+    };
 
     const cancelBooking = async (bookingToCancel: Booking) => {
         const fromState = bookingToCancel.status === 'Requesting' ? setRequestingBookings : setApprovedBookings;
@@ -301,6 +323,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         startBooking,
         finishBooking,
         cancelBooking,
+        assignDriver,
         submitFeedback,
     };
 

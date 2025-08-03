@@ -9,7 +9,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs";
-import type { Booking } from "@/lib/types";
+import type { Booking, Driver } from "@/lib/types";
 import Image from "next/image";
 import { useAppContext } from "@/context/app-context";
 import {
@@ -23,15 +23,30 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+  DialogClose,
+} from "@/components/ui/dialog"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { useState } from "react";
 import { format } from 'date-fns';
-import { Star, MapPin, ArrowRight } from "lucide-react";
+import { Star, MapPin, ArrowRight, UserPlus } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 
 
 export default function ActivityPage() {
-    const { bookings, approveBooking, startBooking, finishBooking, cancelBooking, submitFeedback } = useAppContext();
+    const { bookings, approveBooking, startBooking, finishBooking, cancelBooking, submitFeedback, assignDriver, availableDrivers } = useAppContext();
     const { requesting, approved, ongoing, completed } = bookings;
 
     return (
@@ -52,7 +67,16 @@ export default function ActivityPage() {
                     </TabsList>
                     <div className="pt-8">
                         <TabsContent value="requesting">
-                            <BookingList bookings={requesting} showCancel showApprove onApprove={approveBooking} onCancel={cancelBooking}/>
+                            <BookingList 
+                                bookings={requesting} 
+                                showCancel 
+                                showApprove 
+                                showAssign
+                                onApprove={approveBooking} 
+                                onCancel={cancelBooking}
+                                onAssign={assignDriver}
+                                availableDrivers={availableDrivers}
+                            />
                         </TabsContent>
                         <TabsContent value="approved">
                             <BookingList bookings={approved} showStart onStart={startBooking} showCancel onCancel={cancelBooking} />
@@ -77,10 +101,13 @@ type BookingListProps = {
   showStart?: boolean;
   showFinish?: boolean;
   showFeedback?: boolean;
+  showAssign?: boolean;
+  availableDrivers?: Driver[];
   onApprove?: (booking: Booking) => void;
   onStart?: (booking: Booking) => void;
   onFinish?: (booking: Booking) => void;
   onCancel?: (booking: Booking) => void;
+  onAssign?: (booking: Booking, newDriver: string) => void;
   onSubmitFeedback?: (bookingId: string, rating: number, feedback: string) => void;
 };
 
@@ -109,16 +136,22 @@ type BookingCardProps = {
   showStart?: boolean;
   showFinish?: boolean;
   showFeedback?: boolean;
+  showAssign?: boolean;
+  availableDrivers?: Driver[];
   onApprove?: (booking: Booking) => void;
   onStart?: (booking: Booking) => void;
   onFinish?: (booking: Booking) => void;
   onCancel?: (booking: Booking) => void;
+  onAssign?: (booking: Booking, newDriver: string) => void;
   onSubmitFeedback?: (bookingId: string, rating: number, feedback: string) => void;
 };
 
 
-function BookingCard({ booking, showCancel = false, showApprove = false, showStart = false, showFinish = false, showFeedback = false, onApprove, onStart, onFinish, onCancel, onSubmitFeedback }: BookingCardProps) {
+function BookingCard({ booking, showCancel = false, showApprove = false, showStart = false, showFinish = false, showFeedback = false, showAssign = false, onApprove, onStart, onFinish, onCancel, onAssign, onSubmitFeedback, availableDrivers = [] }: BookingCardProps) {
   const [isCancelAlertOpen, setIsCancelAlertOpen] = useState(false);
+  const [isAssignDialogOpen, setIsAssignDialogOpen] = useState(false);
+  const [selectedDriver, setSelectedDriver] = useState<string>("");
+
   const [rating, setRating] = useState(booking.rating || 0);
   const [feedback, setFeedback] = useState(booking.feedback || "");
 
@@ -164,6 +197,19 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     }
   }
 
+  const handleAssignDriver = () => {
+    if (onAssign && selectedDriver) {
+      onAssign(booking, selectedDriver);
+      setIsAssignDialogOpen(false);
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Please select a driver to assign.",
+      });
+    }
+  };
+
   return (
     <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
       <div className="flex flex-col md:flex-row md:gap-4">
@@ -175,6 +221,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
             <div>
               <p className="font-semibold">{booking.vehicle}</p>
               <p className="text-sm text-muted-foreground">{getDisplayDate()}</p>
+              <p className="text-sm text-muted-foreground">Driver: {booking.driver}</p>
                <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
                     <MapPin className="h-4 w-4 flex-shrink-0" />
                     <span className="font-medium">{booking.fromDestination}</span>
@@ -187,6 +234,43 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
           <div className="mt-4 flex gap-2">
             {showApprove && booking.status === 'Requesting' && onApprove && (
                 <Button variant="default" size="sm" onClick={() => onApprove(booking)}>Approve</Button>
+            )}
+            {showAssign && booking.status === 'Requesting' && onAssign && (
+              <Dialog open={isAssignDialogOpen} onOpenChange={setIsAssignDialogOpen}>
+                <DialogTrigger asChild>
+                   <Button variant="outline" size="sm">
+                      <UserPlus className="h-4 w-4 mr-2" />
+                      Assign
+                    </Button>
+                </DialogTrigger>
+                <DialogContent>
+                  <DialogHeader>
+                    <DialogTitle>Assign New Driver</DialogTitle>
+                  </DialogHeader>
+                  <div className="py-4">
+                    <p className="mb-2 text-sm">Booking for: <span className="font-semibold">{booking.vehicle}</span></p>
+                    <p className="mb-4 text-sm">Current Driver: <span className="font-semibold">{booking.driver}</span></p>
+                    <Select onValueChange={setSelectedDriver} value={selectedDriver}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select an available driver" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {availableDrivers.map(driver => (
+                          <SelectItem key={driver.id} value={driver.name}>
+                            {driver.name}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <DialogFooter>
+                    <DialogClose asChild>
+                      <Button type="button" variant="ghost">Cancel</Button>
+                    </DialogClose>
+                    <Button onClick={handleAssignDriver}>Confirm Assignment</Button>
+                  </DialogFooter>
+                </DialogContent>
+              </Dialog>
             )}
             {showCancel && (booking.status === 'Requesting' || booking.status === 'Approved') && onCancel && (
               <AlertDialog open={isCancelAlertOpen} onOpenChange={setIsCancelAlertOpen}>

@@ -51,3 +51,4 @@ export type Driver = {
     imageUrl: string;
     status: 'Available' | 'Take leave' | 'Ongoing';
 };
+
