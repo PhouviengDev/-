@@ -1,5 +1,4 @@
 
-
 "use client"
 
 import { Car, Users, CalendarCheck, CheckCircle, XCircle, Wrench, ShieldCheck, UserCheck, UserX, Clock, ThumbsUp, Truck, Activity, ChevronLeft, ChevronRight } from "lucide-react";
@@ -286,10 +285,8 @@ export default function DashboardPage() {
             </div>
         </TabsContent>
         <TabsContent value="cars" className="space-y-4 pt-4">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <div className="lg:col-span-2">
-                    <MostBookedCarsChart bookings={allBookings} />
-                </div>
+             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <MostBookedCarsChart bookings={allBookings} />
                 <FleetStatusByTypeChart vehicles={vehicles} />
             </div>
              <Card>
