@@ -78,9 +78,6 @@ export default function DashboardPage() {
 
   const filteredBookings = useMemo(() => {
     if (carDetailView === 'Week') {
-        if (selectedDay) {
-            return allBookings.filter(b => isSameDay(parseISO(b.startDate), selectedDay));
-        }
         const weekStart = startOfWeek(currentDate, { weekStartsOn: 1 });
         const weekEnd = endOfWeek(currentDate, { weekStartsOn: 1 });
         return allBookings.filter(b => {
@@ -170,36 +167,6 @@ export default function DashboardPage() {
                 <Button variant={carDetailView === 'Year' ? 'default' : 'outline'} onClick={() => handleViewChange('Year')}>Year</Button>
             </div>
        </div>
-
-        {carDetailView === 'Week' && (
-             <div className="flex items-center justify-between gap-2">
-                 <div className="flex items-center gap-2">
-                    <Button variant="outline" size="icon" onClick={() => setCurrentDate(subWeeks(currentDate, 1))}>
-                        <ChevronLeft className="h-4 w-4" />
-                    </Button>
-                    <div className="text-center font-medium text-sm p-2 rounded-md border w-48">
-                        {weekLabel}
-                    </div>
-                    <Button variant="outline" size="icon" onClick={() => setCurrentDate(addWeeks(currentDate, 1))}>
-                        <ChevronRight className="h-4 w-4" />
-                    </Button>
-                </div>
-                 <div className="flex items-center gap-1 rounded-md border p-1">
-                    {weekDays.map(day => (
-                        <Button 
-                            key={day.toString()} 
-                            variant={selectedDay && isSameDay(day, selectedDay) ? 'default' : 'ghost'} 
-                            size="sm" 
-                            className="h-8 px-2 flex flex-col items-center justify-center leading-none"
-                            onClick={() => handleDaySelect(day)}
-                        >
-                            <span className="text-xs">{format(day, 'EEE')}</span>
-                            <span>{format(day, 'd')}</span>
-                        </Button>
-                    ))}
-                </div>
-            </div>
-        )}
 
         {carDetailView === 'Month' && (
             <div className="flex items-center gap-2">
@@ -325,5 +292,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-    
