@@ -402,53 +402,6 @@ const bookingTrends = useMemo(() => {
               ]} />
             </div>
           )}
-             <div className="grid grid-cols-1 gap-4 lg:grid-cols-1">
-                <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
-            </div>
-            <Card>
-                <CardHeader>
-                    <CardTitle className="font-headline text-2xl">Monthly Booking Report</CardTitle>
-                    <CardDescription>Key performance highlights for the current month.</CardDescription>
-                </CardHeader>
-                <CardContent className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                     <div className="flex items-start gap-4 rounded-lg bg-secondary p-4">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20 text-primary">
-                            <Calendar className="h-6 w-6" />
-                        </div>
-                        <div>
-                            <p className="text-sm font-medium text-muted-foreground">Total Bookings</p>
-                            <p className="text-2xl font-bold">{monthlyReport.totalBookings}</p>
-                        </div>
-                     </div>
-                     <div className="flex items-start gap-4 rounded-lg bg-secondary p-4">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20 text-primary">
-                            <Car className="h-6 w-6" />
-                        </div>
-                        <div>
-                            <p className="text-sm font-medium text-muted-foreground">Most Used Car</p>
-                            <p className="text-2xl font-bold truncate">{monthlyReport.mostUsedCar}</p>
-                        </div>
-                     </div>
-                     <div className="flex items-start gap-4 rounded-lg bg-secondary p-4">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20 text-primary">
-                            <User className="h-6 w-6" />
-                        </div>
-                        <div>
-                            <p className="text-sm font-medium text-muted-foreground">Most Active Driver</p>
-                            <p className="text-2xl font-bold truncate">{monthlyReport.mostActiveDriver}</p>
-                        </div>
-                     </div>
-                      <div className="flex items-start gap-4 rounded-lg bg-secondary p-4">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-destructive/20 text-destructive">
-                            <Wrench className="h-6 w-6" />
-                        </div>
-                        <div>
-                            <p className="text-sm font-medium text-muted-foreground">Maintenance Events</p>
-                            <p className="text-2xl font-bold">{monthlyReport.maintenanceEvents}</p>
-                        </div>
-                     </div>
-                </CardContent>
-            </Card>
 
             <Card>
                 <CardHeader>
@@ -491,6 +444,55 @@ const bookingTrends = useMemo(() => {
                             </Table>
                         </div>
                     </div>
+                </CardContent>
+            </Card>
+
+             <div className="grid grid-cols-1 gap-4 lg:grid-cols-1">
+                <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
+            </div>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle className="font-headline text-2xl">Monthly Booking Report</CardTitle>
+                    <CardDescription>Key performance highlights for the current month.</CardDescription>
+                </CardHeader>
+                <CardContent className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                     <div className="flex items-start gap-4 rounded-lg bg-secondary p-4">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20 text-primary">
+                            <Calendar className="h-6 w-6" />
+                        </div>
+                        <div>
+                            <p className="text-sm font-medium text-muted-foreground">Total Bookings</p>
+                            <p className="text-2xl font-bold">{monthlyReport.totalBookings}</p>
+                        </div>
+                     </div>
+                     <div className="flex items-start gap-4 rounded-lg bg-secondary p-4">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20 text-primary">
+                            <Car className="h-6 w-6" />
+                        </div>
+                        <div>
+                            <p className="text-sm font-medium text-muted-foreground">Most Used Car</p>
+                            <p className="text-2xl font-bold truncate">{monthlyReport.mostUsedCar}</p>
+                        </div>
+                     </div>
+                     <div className="flex items-start gap-4 rounded-lg bg-secondary p-4">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20 text-primary">
+                            <User className="h-6 w-6" />
+                        </div>
+                        <div>
+                            <p className="text-sm font-medium text-muted-foreground">Most Active Driver</p>
+                            <p className="text-2xl font-bold truncate">{monthlyReport.mostActiveDriver}</p>
+                        </div>
+                     </div>
+                      <div className="flex items-start gap-4 rounded-lg bg-secondary p-4">
+                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-destructive/20 text-destructive">
+                            <Wrench className="h-6 w-6" />
+                        </div>
+                        <div>
+                            <p className="text-sm font-medium text-muted-foreground">Maintenance Events</p>
+                            <p className="text-2xl font-bold">{monthlyReport.maintenanceEvents}</p>
+                        </div>
+                     </div>
                 </CardContent>
             </Card>
 
