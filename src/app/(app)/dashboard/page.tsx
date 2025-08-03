@@ -152,7 +152,7 @@ export default function DashboardPage() {
         </TabsList>
         <TabsContent value="overview" className="space-y-4 pt-4">
             <Tabs defaultValue="Today" onValueChange={(value) => handleViewChange(value as View)} className="w-full">
-                <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
+                <TabsList className="grid w-full grid-cols-1 xs:grid-cols-2 sm:grid-cols-4 gap-2">
                     <TabsTrigger value="Today">Today</TabsTrigger>
                     <TabsTrigger value="Week">Week</TabsTrigger>
                     <TabsTrigger value="Month">Month</TabsTrigger>
@@ -302,3 +302,6 @@ export default function DashboardPage() {
   );
 }
 
+
+
+    
