@@ -76,8 +76,12 @@ export default function DashboardPage() {
         const weekEnd = endOfWeek(weekStart, { weekStartsOn: 1 });
 
         return allBookings.filter(b => {
-            const bookingDate = parseISO(b.startDate);
-            return isWithinInterval(bookingDate, { start: weekStart, end: weekEnd });
+            try {
+                const bookingDate = parseISO(b.startDate);
+                return isWithinInterval(bookingDate, { start: weekStart, end: weekEnd });
+            } catch (error) {
+                return false;
+            }
         });
     }
     if (carDetailView === 'Month') {
@@ -141,13 +145,13 @@ export default function DashboardPage() {
        </div>
 
        <Tabs defaultValue="overview">
-        <TabsList>
+        <TabsList className="grid w-full grid-cols-3 [&>button]:text-base [&>button]:font-bold">
           <TabsTrigger value="overview">Overview</TabsTrigger>
           <TabsTrigger value="cars">Cars</TabsTrigger>
           <TabsTrigger value="drivers">Drivers</TabsTrigger>
         </TabsList>
         <TabsContent value="overview" className="space-y-4 pt-4">
-            <Tabs defaultValue="Today" onValueChange={(value) => handleViewChange(value as View)} className="w-full sm:w-auto">
+            <Tabs defaultValue="Today" onValueChange={(value) => handleViewChange(value as View)} className="w-full">
                 <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
                     <TabsTrigger value="Today">Today</TabsTrigger>
                     <TabsTrigger value="Week">Week</TabsTrigger>
@@ -297,3 +301,4 @@ export default function DashboardPage() {
     </div>
   );
 }
+
