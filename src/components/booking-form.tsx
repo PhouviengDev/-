@@ -38,6 +38,7 @@ import { Input } from "./ui/input"
 import { Textarea } from "./ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select"
 import { useAppContext } from "@/context/app-context"
+import { useEffect } from "react"
 
 const bookingFormSchema = z.object({
   dateRange: z.object({
@@ -64,14 +65,15 @@ type BookingFormProps = {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
   onBookingCreated: (booking: Omit<Booking, 'id' | 'status' | 'imageUrl' | 'dataAiHint' | 'vehicleId' | 'user' | 'vehicle'> & { vehicle: Vehicle }) => void;
+  initialTime?: string | null;
 }
 
-export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated }: BookingFormProps) {
+export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated, initialTime = null }: BookingFormProps) {
   const { availableDrivers } = useAppContext();
   const form = useForm<BookingFormValues>({
     resolver: zodResolver(bookingFormSchema),
     defaultValues: {
-        goingTime: '',
+        goingTime: initialTime || '',
         comebackTime: '',
         purpose: '',
         fromDestination: '',
@@ -80,6 +82,15 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated }:
         driver: '',
     }
   })
+
+  useEffect(() => {
+    if (initialTime) {
+      form.setValue('goingTime', initialTime);
+    }
+    if (!isOpen) {
+      form.reset();
+    }
+  }, [initialTime, isOpen, form]);
 
   function onSubmit(data: BookingFormValues) {
     onBookingCreated({

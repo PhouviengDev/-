@@ -1,0 +1,89 @@
+
+"use client"
+
+import type { Vehicle, Booking } from "@/lib/types";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { format } from 'date-fns';
+
+type VehicleTimelineProps = {
+  vehicles: Vehicle[];
+  bookings: Booking[];
+  onBookNow: (vehicle: Vehicle, time: string) => void;
+};
+
+// Generate 24-hour time slots
+const timeSlots = Array.from({ length: 24 }, (_, i) => {
+  const hour = i.toString().padStart(2, '0');
+  return `${hour}:00`;
+});
+
+export function VehicleTimeline({ vehicles, bookings, onBookNow }: VehicleTimelineProps) {
+  
+  const getBookingForSlot = (vehicleId: string, slot: string) => {
+    const slotHour = parseInt(slot.split(':')[0]);
+    const today = new Date();
+    today.setHours(0,0,0,0);
+    const todayString = format(today, 'yyyy-MM-dd');
+
+    return bookings.find(b => {
+      if (b.vehicleId !== vehicleId) return false;
+      
+      const bookingStartHour = parseInt(b.goingTime.split(':')[0]);
+      
+      // Simple check for today's bookings
+      const isToday = b.startDate === todayString;
+
+      return isToday && slotHour === bookingStartHour;
+    });
+  };
+
+  return (
+    <div className="space-y-6 rounded-lg border p-4">
+      <div className="grid" style={{ gridTemplateColumns: '150px repeat(24, 1fr)' }}>
+        <div className="font-semibold text-muted-foreground">Vehicle</div>
+        {timeSlots.map(slot => (
+          <div key={slot} className="text-center text-xs text-muted-foreground">
+            {slot.split(':')[0]}
+          </div>
+        ))}
+      </div>
+      <div className="space-y-2">
+        {vehicles.map(vehicle => (
+          <div key={vehicle.id} className="grid items-center" style={{ gridTemplateColumns: '150px repeat(24, 1fr)' }}>
+            <div className="overflow-hidden text-ellipsis whitespace-nowrap pr-2 font-medium">{vehicle.name}</div>
+            {timeSlots.map(slot => {
+              const booking = getBookingForSlot(vehicle.id, slot);
+              return (
+                <TooltipProvider key={slot} delayDuration={100}>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <div
+                        onClick={() => !booking && onBookNow(vehicle, slot)}
+                        className={`h-10 border-l border-r border-dashed ${
+                          booking
+                            ? 'cursor-not-allowed bg-accent'
+                            : 'cursor-pointer bg-green-100 hover:bg-green-200'
+                        }`}
+                      ></div>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      {booking ? (
+                        <div>
+                          <p className="font-semibold">Booked by {booking.user}</p>
+                          <p>Purpose: {booking.purpose}</p>
+                          <p>Time: {booking.goingTime}</p>
+                        </div>
+                      ) : (
+                        <p>Click to book at {slot}</p>
+                      )}
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              );
+            })}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
