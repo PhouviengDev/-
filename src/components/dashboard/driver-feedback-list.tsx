@@ -77,7 +77,7 @@ export function DriverFeedbackList({ drivers, feedback }: DriverFeedbackListProp
                 <CardDescription>Performance review based on user feedback.</CardDescription>
             </CardHeader>
             <CardContent>
-                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-1">
                     {feedbackByDriver.map(({ driverInfo, feedbacks, averageRating }) => (
                         <Card key={driverInfo.id} className="flex flex-col">
                             <CardHeader className="flex flex-row items-center gap-4">

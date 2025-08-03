@@ -3,7 +3,7 @@
 "use client"
 
 import { Car, Users, CalendarCheck, CheckCircle, XCircle, Wrench, ShieldCheck, UserCheck, UserX, Clock, ThumbsUp, Truck, Activity, ChevronLeft, ChevronRight } from "lucide-react";
-import { BookingsChart } from "@/components/dashboard/bookings-chart";
+import { BookingsOverTimeChart } from "@/components/dashboard/bookings-over-time-chart";
 import { StatsCard } from "@/components/dashboard/stats-card";
 import { useAppContext } from "@/context/app-context";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -277,27 +277,28 @@ export default function DashboardPage() {
           )}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
                 <Card className="col-span-7">
-                    <CardHeader>
-                        <CardTitle>Recent Activity</CardTitle>
-                        <CardDescription>
-                            You have {requestingBookings} pending requests.
-                        </CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                       <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
-                    </CardContent>
+                     <BookingsOverTimeChart bookings={allBookings} />
                 </Card>
             </div>
-            <CarStatusChart vehicles={vehicles} bookings={bookings} />
+             <div className="grid gap-4 md:grid-cols-2">
+                <CarStatusChart vehicles={vehicles} bookings={bookings} />
+                <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
+            </div>
         </TabsContent>
         <TabsContent value="cars" className="space-y-4 pt-4">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 <MostBookedCarsChart bookings={allBookings} />
                 <FleetStatusByTypeChart vehicles={vehicles} />
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                 <CarUtilizationGauge vehicles={vehicles} />
-            </div>
+             <Card>
+                <CardHeader>
+                    <CardTitle>Fleet Utilization</CardTitle>
+                    <CardDescription>A snapshot of how many cars are currently in use.</CardDescription>
+                </CardHeader>
+                <CardContent className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                    <CarUtilizationGauge vehicles={vehicles} />
+                </CardContent>
+             </Card>
         </TabsContent>
          <TabsContent value="drivers" className="space-y-4 pt-4">
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
