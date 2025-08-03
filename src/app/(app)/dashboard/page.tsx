@@ -150,7 +150,7 @@ export default function DashboardPage() {
   const weekLabel = useMemo(() => {
     const start = startOfWeek(currentDate, { weekStartsOn: 1 });
     const end = endOfWeek(currentDate, { weekStartsOn: 1 });
-    return `${start.toLocaleDateString()} - ${end.toLocaleDateString()}`;
+    return `${format(start, 'MMM d')} - ${format(end, 'MMM d, yyyy')}`;
   }, [currentDate]);
 
 
@@ -325,5 +325,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-    
