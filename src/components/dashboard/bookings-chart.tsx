@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Bar, BarChart, XAxis, YAxis } from "recharts"
@@ -8,21 +9,8 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
-
-const chartData = [
-  { month: "Jan", total: Math.floor(Math.random() * 50) + 10 },
-  { month: "Feb", total: Math.floor(Math.random() * 50) + 10 },
-  { month: "Mar", total: Math.floor(Math.random() * 50) + 10 },
-  { month: "Apr", total: Math.floor(Math.random() * 50) + 10 },
-  { month: "May", total: Math.floor(Math.random() * 50) + 10 },
-  { month: "Jun", total: Math.floor(Math.random() * 50) + 10 },
-  { month: "Jul", total: Math.floor(Math.random() * 50) + 10 },
-  { month: "Aug", total: Math.floor(Math.random() * 50) + 10 },
-  { month: "Sep", total: Math.floor(Math.random() * 50) + 10 },
-  { month: "Oct", total: Math.floor(Math.random() * 50) + 10 },
-  { month: "Nov", total: Math.floor(Math.random() * 50) + 10 },
-  { month: "Dec", total: Math.floor(Math.random() * 50) + 10 },
-]
+import type { Booking } from "@/lib/types";
+import { useMemo } from "react";
 
 const chartConfig = {
   total: {
@@ -31,7 +19,33 @@ const chartConfig = {
   },
 }
 
-export function BookingsChart() {
+type BookingsChartProps = {
+  bookings: Booking[];
+}
+
+export function BookingsChart({ bookings }: BookingsChartProps) {
+
+  const chartData = useMemo(() => {
+    const monthlyBookings: { [key: string]: number } = {
+      "Jan": 0, "Feb": 0, "Mar": 0, "Apr": 0, "May": 0, "Jun": 0,
+      "Jul": 0, "Aug": 0, "Sep": 0, "Oct": 0, "Nov": 0, "Dec": 0,
+    };
+
+    bookings.forEach(booking => {
+        try {
+            const date = new Date(booking.startDate);
+            const month = date.toLocaleString('default', { month: 'short' });
+            if (monthlyBookings.hasOwnProperty(month)) {
+                monthlyBookings[month]++;
+            }
+        } catch (e) {
+            console.error("Invalid date for booking", booking);
+        }
+    });
+
+    return Object.entries(monthlyBookings).map(([month, total]) => ({ month, total }));
+  }, [bookings]);
+
   return (
     <Card className="col-span-1 shadow-sm lg:col-span-2">
       <CardHeader>
