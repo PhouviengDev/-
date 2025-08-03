@@ -25,6 +25,7 @@ import { toast } from "@/hooks/use-toast"
 import type { Vehicle } from "@/lib/types"
 import { Input } from "./ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select"
+import { useEffect } from "react"
 
 const addVehicleFormSchema = z.object({
   name: z.string().min(1, "Model is required."),
@@ -41,9 +42,11 @@ type AddVehicleFormProps = {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
   onVehicleAdded: (vehicle: Omit<Vehicle, 'id' | 'dataAiHint'>) => void
+  onVehicleEdited: (vehicle: Vehicle) => void
+  vehicle: Vehicle | null
 }
 
-export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded }: AddVehicleFormProps) {
+export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicleEdited, vehicle }: AddVehicleFormProps) {
   const form = useForm<AddVehicleFormValues>({
     resolver: zodResolver(addVehicleFormSchema),
     defaultValues: {
@@ -56,20 +59,47 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded }: AddVehi
     }
   })
 
+  const isEditMode = !!vehicle;
+
+  useEffect(() => {
+    if (isOpen) {
+        if (isEditMode) {
+            form.reset(vehicle);
+        } else {
+            form.reset({
+                name: "",
+                licensePlate: "",
+                imageUrl: "https://placehold.co/600x400.png",
+                seats: 5,
+                type: "Sedan",
+                status: "Available",
+            });
+        }
+    }
+  }, [isOpen, isEditMode, vehicle, form]);
+
+
   async function onSubmit(data: AddVehicleFormValues) {
     try {
-        onVehicleAdded(data);
-        toast({
-            title: "Vehicle Added",
-            description: `${data.name} has been added to the fleet.`,
-        });
+        if (isEditMode) {
+            onVehicleEdited({ ...vehicle, ...data });
+            toast({
+                title: "Vehicle Updated",
+                description: `${data.name} has been updated.`,
+            });
+        } else {
+            onVehicleAdded(data);
+            toast({
+                title: "Vehicle Added",
+                description: `${data.name} has been added to the fleet.`,
+            });
+        }
         onOpenChange(false);
-        form.reset();
     } catch (error) {
         toast({
             variant: "destructive",
             title: "Error",
-            description: "Failed to add the vehicle. Please try again.",
+            description: `Failed to ${isEditMode ? 'update' : 'add'} the vehicle. Please try again.`,
         });
     }
   }
@@ -78,7 +108,7 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded }: AddVehi
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Add New Vehicle</DialogTitle>
+          <DialogTitle>{isEditMode ? 'Edit Vehicle' : 'Add New Vehicle'}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -187,7 +217,7 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded }: AddVehi
                 <DialogClose asChild>
                     <Button type="button" variant="ghost">Cancel</Button>
                 </DialogClose>
-                <Button type="submit">Add Vehicle</Button>
+                <Button type="submit">{isEditMode ? 'Save Changes' : 'Add Vehicle'}</Button>
             </DialogFooter>
           </form>
         </Form>
@@ -195,3 +225,5 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded }: AddVehi
     </Dialog>
   )
 }
+
+    

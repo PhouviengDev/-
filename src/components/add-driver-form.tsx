@@ -25,6 +25,7 @@ import {
 import { toast } from "@/hooks/use-toast"
 import type { Driver } from "@/lib/types"
 import { Input } from "./ui/input"
+import { useEffect } from "react"
 
 const addDriverFormSchema = z.object({
   name: z.string().min(1, "Driver name is required."),
@@ -40,9 +41,11 @@ type AddDriverFormProps = {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
   onDriverAdded: (driver: Omit<Driver, 'id'>) => void
+  onDriverEdited: (driver: Driver) => void
+  driver: Driver | null
 }
 
-export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded }: AddDriverFormProps) {
+export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded, onDriverEdited, driver }: AddDriverFormProps) {
   const form = useForm<AddDriverFormValues>({
     resolver: zodResolver(addDriverFormSchema),
     defaultValues: {
@@ -54,20 +57,45 @@ export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded }: AddDriver
     }
   })
 
+  const isEditMode = !!driver;
+
+  useEffect(() => {
+    if (isOpen) {
+        if (isEditMode) {
+            form.reset(driver);
+        } else {
+            form.reset({
+                name: "",
+                mobile: "",
+                licenseNumber: "",
+                licenseExpiry: "",
+                imageUrl: "https://placehold.co/100x100.png",
+            });
+        }
+    }
+  }, [isOpen, isEditMode, driver, form]);
+
   async function onSubmit(data: AddDriverFormValues) {
     try {
-        onDriverAdded(data);
-        toast({
-            title: "Driver Added",
-            description: `${data.name} has been added to the team.`,
-        });
+        if (isEditMode) {
+            onDriverEdited({ ...driver, ...data });
+            toast({
+                title: "Driver Updated",
+                description: `${data.name}'s details have been updated.`,
+            });
+        } else {
+            onDriverAdded(data);
+            toast({
+                title: "Driver Added",
+                description: `${data.name} has been added to the team.`,
+            });
+        }
         onOpenChange(false);
-        form.reset();
     } catch (error) {
         toast({
             variant: "destructive",
             title: "Error",
-            description: "Failed to add the driver. Please try again.",
+            description: `Failed to ${isEditMode ? 'update' : 'add'} the driver. Please try again.`,
         });
     }
   }
@@ -76,7 +104,7 @@ export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded }: AddDriver
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Add New Driver</DialogTitle>
+          <DialogTitle>{isEditMode ? 'Edit Driver' : 'Add New Driver'}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -152,7 +180,7 @@ export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded }: AddDriver
                 <DialogClose asChild>
                     <Button type="button" variant="ghost">Cancel</Button>
                 </DialogClose>
-                <Button type="submit">Add Driver</Button>
+                <Button type="submit">{isEditMode ? 'Save Changes' : 'Add Driver'}</Button>
             </DialogFooter>
           </form>
         </Form>
@@ -160,3 +188,5 @@ export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded }: AddDriver
     </Dialog>
   )
 }
+
+    

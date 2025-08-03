@@ -3,7 +3,7 @@
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import type { Vehicle, Booking, Driver } from '@/lib/types';
-import { getVehicles, updateVehicle, getDrivers, getBookings, addBooking as addBookingFs, updateBooking, addVehicle as addVehicleFs, addDriver as addDriverFs } from '@/lib/firestore';
+import { getVehicles, updateVehicle as updateVehicleFs, getDrivers, getBookings, addBooking as addBookingFs, updateBooking, addVehicle as addVehicleFs, addDriver as addDriverFs, updateDriver as updateDriverFs } from '@/lib/firestore';
 import { deleteField } from 'firebase/firestore';
 
 interface AppContextType {
@@ -19,7 +19,9 @@ interface AppContextType {
         completed: Booking[];
     };
     addVehicle: (vehicle: Omit<Vehicle, 'id' | 'dataAiHint'>) => void;
+    updateVehicle: (vehicle: Vehicle) => void;
     addDriver: (driver: Omit<Driver, 'id'>) => void;
+    updateDriver: (driver: Driver) => void;
     addBooking: (booking: Omit<Booking, 'id' | 'status'>) => void;
     approveBooking: (booking: Booking) => void;
     startBooking: (booking: Booking) => void;
@@ -127,7 +129,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             firestoreUpdate.goingTime = deleteField();
             firestoreUpdate.toDestination = deleteField();
         }
-        await updateVehicle(vehicleId, firestoreUpdate);
+        await updateVehicleFs(vehicleId, firestoreUpdate);
     };
 
     const addVehicle = async (vehicle: Omit<Vehicle, 'id' | 'dataAiHint'>) => {
@@ -139,11 +141,24 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         setVehicles(prev => [...prev, { id: newVehicleId, ...newVehicleData }]);
     };
     
+    const updateVehicle = async (vehicle: Vehicle) => {
+        setVehicles(prev => prev.map(v => v.id === vehicle.id ? vehicle : v));
+        const { id, ...vehicleData } = vehicle;
+        await updateVehicleFs(id, vehicleData);
+    };
+
     const addDriver = async (driver: Omit<Driver, 'id'>) => {
         const newDriverId = await addDriverFs(driver);
         const newDriver = { id: newDriverId, ...driver };
         setDrivers(prev => [...prev, newDriver]);
         setAvailableDrivers(prev => [...prev, newDriver]);
+    };
+    
+    const updateDriver = async (driver: Driver) => {
+        setDrivers(prev => prev.map(d => d.id === driver.id ? driver : d));
+        const { id, ...driverData } = driver;
+        await updateDriverFs(id, driverData);
+        refreshDriversAndVehicles(allBookings, drivers.map(d => d.id === driver.id ? driver : d));
     };
 
     const addBooking = async (booking: Omit<Booking, 'id'| 'status'>) => {
@@ -176,7 +191,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             refreshDriversAndVehicles(updatedBookings, drivers);
             
             if (newStatus === 'Completed' || newStatus === 'Cancelled') {
-                await updateVehicle(bookingToMove.vehicleId, { status: 'Available', bookedBy: deleteField() });
+                await updateVehicleFs(bookingToMove.vehicleId, { status: 'Available', bookedBy: deleteField() });
             }
         }
     };
@@ -203,7 +218,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             completed: completedBookings,
         },
         addVehicle,
+        updateVehicle,
         addDriver,
+        updateDriver,
         addBooking,
         approveBooking,
         startBooking,
@@ -221,3 +238,5 @@ export const useAppContext = () => {
     }
     return context;
 };
+
+    

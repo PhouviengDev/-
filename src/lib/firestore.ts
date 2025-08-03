@@ -70,6 +70,18 @@ export const getDrivers = async (): Promise<Driver[]> => {
     }
 };
 
+// Update a driver in Firestore
+export const updateDriver = async (driverId: string, driverData: Partial<Driver>) => {
+    try {
+        const driverRef = doc(db, DRIVERS_COLLECTION, driverId);
+        await updateDoc(driverRef, driverData);
+    } catch (e) {
+        console.error("Error updating document: ", e);
+        throw new Error("Could not update driver");
+    }
+}
+
+
 // Add a new booking to Firestore
 export const addBooking = async (bookingData: Omit<Booking, 'id'>): Promise<string> => {
     try {
@@ -106,3 +118,5 @@ export const updateBooking = async (bookingId: string, bookingData: Partial<Book
         throw new Error("Could not update booking");
     }
 }
+
+    

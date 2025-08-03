@@ -10,23 +10,52 @@ import { Badge } from "@/components/ui/badge";
 import type { Vehicle, Driver } from "@/lib/types";
 import { AddVehicleForm } from "@/components/add-vehicle-form";
 import { AddDriverForm } from "@/components/add-driver-form";
-import { PlusCircle } from "lucide-react";
+import { PlusCircle, Pencil } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import Link from "next/link";
 import { useAppContext } from "@/context/app-context";
 
 export default function AdminPage() {
-    const { vehicles, loadingVehicles, drivers, loadingDrivers, addVehicle: addVehicleToContext, addDriver: addDriverToContext } = useAppContext();
+    const { 
+        vehicles, loadingVehicles, 
+        drivers, loadingDrivers, 
+        addVehicle: addVehicleToContext, 
+        addDriver: addDriverToContext,
+        updateVehicle: updateVehicleInContext,
+        updateDriver: updateDriverInContext,
+    } = useAppContext();
+
     const [isAddVehicleOpen, setIsAddVehicleOpen] = useState(false);
+    const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
+
     const [isAddDriverOpen, setIsAddDriverOpen] = useState(false);
+    const [editingDriver, setEditingDriver] = useState<Driver | null>(null);
 
     const handleVehicleAdded = (newVehicle: Omit<Vehicle, 'id' | 'dataAiHint'>) => {
         addVehicleToContext(newVehicle);
     };
+
+    const handleVehicleEdited = (updatedVehicle: Vehicle) => {
+        updateVehicleInContext(updatedVehicle);
+    }
     
     const handleDriverAdded = (newDriver: Omit<Driver, 'id'>) => {
         addDriverToContext(newDriver);
     };
+    
+    const handleDriverEdited = (updatedDriver: Driver) => {
+        updateDriverInContext(updatedDriver);
+    }
+
+    const openVehicleForm = (vehicle: Vehicle | null = null) => {
+        setEditingVehicle(vehicle);
+        setIsAddVehicleOpen(true);
+    }
+    
+    const openDriverForm = (driver: Driver | null = null) => {
+        setEditingDriver(driver);
+        setIsAddDriverOpen(true);
+    }
 
     const getStatusVariant = (status: Vehicle['status']) => {
         switch (status) {
@@ -57,7 +86,7 @@ export default function AdminPage() {
                         <CardTitle className="font-headline text-2xl">Manage Vehicles</CardTitle>
                         <CardDescription>Add, edit, or remove vehicles from the fleet.</CardDescription>
                     </div>
-                    <Button onClick={() => setIsAddVehicleOpen(true)}>
+                    <Button onClick={() => openVehicleForm()}>
                         <PlusCircle className="mr-2" />
                         Add Vehicle
                     </Button>
@@ -72,6 +101,7 @@ export default function AdminPage() {
                                 <TableHead>Seats</TableHead>
                                 <TableHead>Type</TableHead>
                                 <TableHead>Status</TableHead>
+                                <TableHead>Actions</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -84,6 +114,7 @@ export default function AdminPage() {
                                     <TableCell><Skeleton className="h-4 w-12" /></TableCell>
                                     <TableCell><Skeleton className="h-4 w-20" /></TableCell>
                                     <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>
+                                    <TableCell><Skeleton className="h-8 w-8 rounded-md" /></TableCell>
                                 </TableRow>
                                 ))
                             ) : (
@@ -98,6 +129,11 @@ export default function AdminPage() {
                                         <TableCell>{vehicle.type}</TableCell>
                                         <TableCell>
                                             <Badge variant={getStatusVariant('Available')}>Available</Badge>
+                                        </TableCell>
+                                        <TableCell>
+                                            <Button variant="ghost" size="icon" onClick={() => openVehicleForm(vehicle)}>
+                                                <Pencil />
+                                            </Button>
                                         </TableCell>
                                     </TableRow>
                                 ))
@@ -114,7 +150,7 @@ export default function AdminPage() {
                         <CardTitle className="font-headline text-2xl">Manage Drivers</CardTitle>
                         <CardDescription>Onboard new drivers and manage existing profiles.</CardDescription>
                     </div>
-                    <Button onClick={() => setIsAddDriverOpen(true)}>
+                    <Button onClick={() => openDriverForm()}>
                         <PlusCircle className="mr-2" />
                         Add Driver
                     </Button>
@@ -128,6 +164,7 @@ export default function AdminPage() {
                                 <TableHead>Mobile Phone</TableHead>
                                 <TableHead>License Number</TableHead>
                                 <TableHead>License Expiry</TableHead>
+                                <TableHead>Actions</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -139,6 +176,7 @@ export default function AdminPage() {
                                     <TableCell><Skeleton className="h-4 w-24" /></TableCell>
                                     <TableCell><Skeleton className="h-4 w-24" /></TableCell>
                                     <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+                                    <TableCell><Skeleton className="h-8 w-8 rounded-md" /></TableCell>
                                 </TableRow>
                                 ))
                             ) : (
@@ -151,6 +189,11 @@ export default function AdminPage() {
                                         <TableCell>{driver.mobile}</TableCell>
                                         <TableCell>{driver.licenseNumber}</TableCell>
                                         <TableCell>{driver.licenseExpiry}</TableCell>
+                                        <TableCell>
+                                            <Button variant="ghost" size="icon" onClick={() => openDriverForm(driver)}>
+                                                <Pencil />
+                                            </Button>
+                                        </TableCell>
                                     </TableRow>
                                 ))
                             )}
@@ -175,13 +218,19 @@ export default function AdminPage() {
                 isOpen={isAddVehicleOpen}
                 onOpenChange={setIsAddVehicleOpen}
                 onVehicleAdded={handleVehicleAdded}
+                onVehicleEdited={handleVehicleEdited}
+                vehicle={editingVehicle}
             />
 
             <AddDriverForm
                 isOpen={isAddDriverOpen}
                 onOpenChange={setIsAddDriverOpen}
                 onDriverAdded={handleDriverAdded}
+                onDriverEdited={handleDriverEdited}
+                driver={editingDriver}
             />
         </div>
     );
 }
+
+    
