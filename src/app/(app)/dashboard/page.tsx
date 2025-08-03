@@ -6,6 +6,8 @@ import { BookingsChart } from "@/components/dashboard/bookings-chart";
 import { StatsCard } from "@/components/dashboard/stats-card";
 import { useAppContext } from "@/context/app-context";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 
 export default function DashboardPage() {
   const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers } = useAppContext();
@@ -39,6 +41,7 @@ export default function DashboardPage() {
           Get a real-time overview of your vehicle booking system.
         </p>
       </div>
+
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {isLoading ? (
           <>
@@ -78,10 +81,41 @@ export default function DashboardPage() {
           </>
         )}
       </div>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-         {isLoading ? <Skeleton className="h-80 lg:col-span-2" /> : <BookingsChart bookings={allBookings} />}
-         {/* Other charts can be added here */}
-      </div>
+
+      <Tabs defaultValue="carDetail" className="space-y-4">
+        <TabsList>
+          <TabsTrigger value="carDetail">Car Detail</TabsTrigger>
+          <TabsTrigger value="driverDetail">Driver Detail</TabsTrigger>
+          <TabsTrigger value="destinationDetail">Destination Detail</TabsTrigger>
+        </TabsList>
+        <TabsContent value="carDetail" className="space-y-4">
+            <div className="grid grid-cols-1 gap-4">
+                {isLoading ? <Skeleton className="h-80" /> : <BookingsChart bookings={allBookings} />}
+            </div>
+        </TabsContent>
+        <TabsContent value="driverDetail">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Driver Details</CardTitle>
+                    <CardDescription>Overview of driver activity and availability.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <p>Driver details will be displayed here.</p>
+                </CardContent>
+            </Card>
+        </TabsContent>
+        <TabsContent value="destinationDetail">
+             <Card>
+                <CardHeader>
+                    <CardTitle>Destination Details</CardTitle>
+                    <CardDescription>Analysis of booking destinations.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <p>Destination details will be displayed here.</p>
+                </CardContent>
+            </Card>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
