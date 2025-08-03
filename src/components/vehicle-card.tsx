@@ -1,6 +1,6 @@
 
 import Image from "next/image";
-import { Users, Car, UserCheck } from "lucide-react";
+import { Users, Car, UserCheck, ShieldCheck } from "lucide-react";
 import type { Vehicle } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import {
@@ -45,8 +45,9 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
           )}
         </div>
       </CardHeader>
-      <CardContent className="p-4">
+      <CardContent className="p-4 pb-2">
         <CardTitle className="font-headline text-lg md:text-xl">{vehicle.name}</CardTitle>
+        <p className="text-sm text-muted-foreground">{vehicle.licensePlate}</p>
         <div className="mt-2 flex items-center space-x-4 text-sm text-muted-foreground">
           <div className="flex items-center gap-2">
             <Car className="h-4 w-4 text-accent-foreground" />
@@ -58,7 +59,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
           </div>
         </div>
       </CardContent>
-      <CardFooter className="p-4 pt-0">
+      <CardFooter className="p-4 pt-2">
         <Button 
             size="sm" 
             className="w-full" 
