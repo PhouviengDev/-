@@ -165,7 +165,7 @@ export default function DashboardPage() {
         </TabsList>
         <TabsContent value="overview" className="space-y-4 pt-4">
             <Tabs defaultValue="Today" onValueChange={(value) => handleViewChange(value as View)} className="w-full">
-                <TabsList className="grid w-full grid-cols-1 sm:grid-cols-4 gap-2">
+                <TabsList className="grid w-full grid-cols-1 xs:grid-cols-2 sm:grid-cols-4 gap-2">
                     <TabsTrigger value="Today">Today</TabsTrigger>
                     <TabsTrigger value="Week">Week</TabsTrigger>
                     <TabsTrigger value="Month">Month</TabsTrigger>
@@ -271,15 +271,7 @@ export default function DashboardPage() {
             </div>
           )}
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
-                <Card className="col-span-4">
-                    <CardHeader>
-                        <CardTitle>Booking Overview</CardTitle>
-                    </CardHeader>
-                    <CardContent className="pl-2">
-                        <BookingsChart bookings={filteredBookings} />
-                    </CardContent>
-                </Card>
-                <Card className="col-span-3">
+                <Card className="col-span-7">
                     <CardHeader>
                         <CardTitle>Recent Activity</CardTitle>
                         <CardDescription>
@@ -314,7 +306,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-
-
-    
