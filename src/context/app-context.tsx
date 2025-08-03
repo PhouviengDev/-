@@ -81,7 +81,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             const sortedBookings = bookingsFromDb.sort(sortBookings);
             setAllBookings(sortedBookings);
 
-            const activeBookings = sortedBookings.filter(b => b.status === 'Requesting' || b.status === 'Approved' || b.status === 'Ongoing');
+            const activeBookings = sortedBookings.filter(b => b.status === 'Approved' || b.status === 'Ongoing');
             const bookedDriverNames = new Set(activeBookings.map(b => b.driver));
             
             const availableDriversList = driversWithStatus.filter(d => d.status === 'Available' && !bookedDriverNames.has(d.name));
@@ -92,11 +92,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             setOngoingBookings(sortedBookings.filter(b => b.status === 'Ongoing').sort(sortBookings));
             setCompletedBookings(sortedBookings.filter(b => b.status === 'Completed' || b.status === 'Cancelled').sort(sortBookings));
 
-            const bookedVehicleIds = new Set(activeBookings.map(b => b.vehicleId));
+            const allActiveBookings = sortedBookings.filter(b => b.status === 'Requesting' || b.status === 'Approved' || b.status === 'Ongoing');
+            const bookedVehicleIds = new Set(allActiveBookings.map(b => b.vehicleId));
 
             const updatedVehicles = vehiclesFromDb.map(v => {
                  if (bookedVehicleIds.has(v.id)) {
-                    const booking = activeBookings.find(b => b.vehicleId === v.id);
+                    const booking = allActiveBookings.find(b => b.vehicleId === v.id);
                     return { ...v, status: 'Booked' as const, bookedBy: booking?.user, goingTime: booking?.goingTime, toDestination: booking?.toDestination };
                 }
                 // If not booked, maintain its existing status from DB ('Available' or 'Maintenance')
@@ -111,15 +112,16 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }, []);
 
     const refreshDriversAndVehicles = (updatedBookings: Booking[], allDrivers: Driver[]) => {
-        const activeBookings = updatedBookings.filter(b => b.status === 'Requesting' || b.status === 'Approved' || b.status === 'Ongoing');
+        const activeBookings = updatedBookings.filter(b => b.status === 'Approved' || b.status === 'Ongoing');
         const bookedDriverNames = new Set(activeBookings.map(b => b.driver));
         const availableDriversList = allDrivers.filter(d => d.status === 'Available' && !bookedDriverNames.has(d.name));
         setAvailableDrivers(availableDriversList);
 
-        const bookedVehicleIds = new Set(activeBookings.map(b => b.vehicleId));
+        const allActiveBookings = updatedBookings.filter(b => b.status === 'Requesting' || b.status === 'Approved' || b.status === 'Ongoing');
+        const bookedVehicleIds = new Set(allActiveBookings.map(b => b.vehicleId));
         setVehicles(prevVehicles => prevVehicles.map(v => {
             if (bookedVehicleIds.has(v.id)) {
-                const booking = activeBookings.find(b => b.vehicleId === v.id);
+                const booking = allActiveBookings.find(b => b.vehicleId === v.id);
                 return { ...v, status: 'Booked' as const, bookedBy: booking?.user, goingTime: booking?.goingTime, toDestination: booking?.toDestination };
             }
             // If not booked, return to its base status from DB ('Available' or 'Maintenance')
