@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useState, useMemo, useEffect } from "react";
-import { isToday, isThisWeek, isThisMonth, isThisYear, parseISO, getWeek, getYear, getMonth, startOfWeek, endOfWeek, setWeek, parse, addWeeks, subWeeks, eachDayOfInterval, format, isSameDay } from "date-fns";
+import { isToday, isThisWeek, isThisMonth, isThisYear, parseISO, getWeek, getYear, getMonth, startOfWeek, endOfWeek, setWeek, parse, addWeeks, subWeeks, eachDayOfInterval, format, isSameDay, setYear, setMonth } from "date-fns";
 import type { Booking } from "@/lib/types";
 import { DriverFeedbackList } from "@/components/dashboard/driver-feedback-list";
 import { CarStatusChart } from "@/components/dashboard/car-status-chart";
@@ -33,7 +33,6 @@ export default function DashboardPage() {
   const [carDetailView, setCarDetailView] = useState<View>('Today');
   
   const [currentDate, setCurrentDate] = useState(new Date());
-  const [selectedDay, setSelectedDay] = useState<Date | null>(null);
 
   const currentYear = getYear(currentDate);
   const currentMonth = getMonth(currentDate);
@@ -42,7 +41,7 @@ export default function DashboardPage() {
   const [selectedYear, setSelectedYear] = useState<number>(currentYear);
   const [selectedMonth, setSelectedMonth] = useState<number>(currentMonth);
   const [selectedWeek, setSelectedWeek] = useState<number>(currentWeek);
-
+  
   const allBookings = useMemo(() => [
     ...bookings.requesting,
     ...bookings.approved,
@@ -63,12 +62,6 @@ export default function DashboardPage() {
   const weeksInYear = useMemo(() => getWeeksInYear(selectedYear), [selectedYear]);
   const monthNames = ["January", "February", "March", "April", "May", "June", 
                      "July", "August", "September", "October", "November", "December"];
-  
-  const weekDays = useMemo(() => {
-    const start = startOfWeek(currentDate, { weekStartsOn: 1 });
-    const end = endOfWeek(currentDate, { weekStartsOn: 1 });
-    return eachDayOfInterval({ start, end });
-  }, [currentDate]);
 
   useEffect(() => {
     setSelectedYear(getYear(currentDate));
@@ -78,8 +71,10 @@ export default function DashboardPage() {
 
   const filteredBookings = useMemo(() => {
     if (carDetailView === 'Week') {
-        const weekStart = startOfWeek(currentDate, { weekStartsOn: 1 });
-        const weekEnd = endOfWeek(currentDate, { weekStartsOn: 1 });
+        const dateFromWeek = setWeek(setYear(new Date(), selectedYear), selectedWeek, { weekStartsOn: 1 });
+        const weekStart = startOfWeek(dateFromWeek, { weekStartsOn: 1 });
+        const weekEnd = endOfWeek(dateFromWeek, { weekStartsOn: 1 });
+
         return allBookings.filter(b => {
             const bookingDate = parseISO(b.startDate);
             return bookingDate >= weekStart && bookingDate <= weekEnd;
@@ -96,22 +91,12 @@ export default function DashboardPage() {
     }
     // Default to Today
     return allBookings.filter(b => isToday(parseISO(b.startDate)));
-  }, [allBookings, carDetailView, selectedYear, selectedMonth, currentDate, selectedDay]);
+  }, [allBookings, carDetailView, selectedYear, selectedMonth, selectedWeek, currentDate]);
 
   const handleViewChange = (view: View) => {
     setCarDetailView(view);
     setCurrentDate(new Date()); // Reset date on view change
-    setSelectedDay(null);
   }
-
-  const handleDaySelect = (day: Date) => {
-    if (selectedDay && isSameDay(day, selectedDay)) {
-        setSelectedDay(null); // Deselect if clicking the same day
-    } else {
-        setSelectedDay(day);
-    }
-  }
-
 
   const totalBookings = filteredBookings.length;
   const requestingBookings = filteredBookings.filter(b => b.status === 'Requesting').length;
@@ -143,13 +128,6 @@ export default function DashboardPage() {
   const weeklyBookings = useMemo(() => {
     return allBookings.filter(b => isThisWeek(parseISO(b.startDate), { weekStartsOn: 1 }));
   }, [allBookings]);
-  
-  const weekLabel = useMemo(() => {
-    const start = startOfWeek(currentDate, { weekStartsOn: 1 });
-    const end = endOfWeek(currentDate, { weekStartsOn: 1 });
-    return `${format(start, 'MMM d')} - ${format(end, 'MMM d, yyyy')}`;
-  }, [currentDate]);
-
 
   return (
     <div className="space-y-6">
@@ -160,18 +138,45 @@ export default function DashboardPage() {
                     An overview of your fleet&apos;s performance and booking activity.
                 </p>
             </div>
-            <div className="flex items-center gap-2">
-                <Button variant={carDetailView === 'Today' ? 'default' : 'outline'} onClick={() => handleViewChange('Today')}>Today</Button>
-                <Button variant={carDetailView === 'Week' ? 'default' : 'outline'} onClick={() => handleViewChange('Week')}>Week</Button>
-                <Button variant={carDetailView === 'Month' ? 'default' : 'outline'} onClick={() => handleViewChange('Month')}>Month</Button>
-                <Button variant={carDetailView === 'Year' ? 'default' : 'outline'} onClick={() => handleViewChange('Year')}>Year</Button>
-            </div>
+            <Tabs defaultValue="Today" onValueChange={(value) => handleViewChange(value as View)} className="w-full sm:w-auto">
+                <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
+                    <TabsTrigger value="Today">Today</TabsTrigger>
+                    <TabsTrigger value="Week">Week</TabsTrigger>
+                    <TabsTrigger value="Month">Month</TabsTrigger>
+                    <TabsTrigger value="Year">Year</TabsTrigger>
+                </TabsList>
+            </Tabs>
        </div>
 
+        {carDetailView === 'Week' && (
+             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                 <Select value={selectedWeek.toString()} onValueChange={(val) => setSelectedWeek(parseInt(val))}>
+                    <SelectTrigger className="w-full sm:w-48">
+                        <SelectValue placeholder="Select Week" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {weeksInYear.map(week => (
+                            <SelectItem key={`${week.weekNumber}-${week.label}`} value={week.weekNumber.toString()}>{week.label}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+                 <Select value={selectedYear.toString()} onValueChange={(val) => setSelectedYear(parseInt(val))}>
+                    <SelectTrigger className="w-full sm:w-32">
+                        <SelectValue placeholder="Select Year" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {availableYears.map(year => (
+                            <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
+                        ))}
+                    </SelectContent>
+                </Select>
+            </div>
+        )}
+
         {carDetailView === 'Month' && (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                 <Select value={selectedMonth.toString()} onValueChange={(val) => setSelectedMonth(parseInt(val))}>
-                    <SelectTrigger className="w-48">
+                    <SelectTrigger className="w-full sm:w-48">
                         <SelectValue placeholder="Select Month" />
                     </SelectTrigger>
                     <SelectContent>
@@ -181,7 +186,7 @@ export default function DashboardPage() {
                     </SelectContent>
                 </Select>
                  <Select value={selectedYear.toString()} onValueChange={(val) => setSelectedYear(parseInt(val))}>
-                    <SelectTrigger className="w-32">
+                    <SelectTrigger className="w-full sm:w-32">
                         <SelectValue placeholder="Select Year" />
                     </SelectTrigger>
                     <SelectContent>
@@ -196,7 +201,7 @@ export default function DashboardPage() {
         {carDetailView === 'Year' && (
              <div className="flex items-center gap-2">
                 <Select value={selectedYear.toString()} onValueChange={(val) => setSelectedYear(parseInt(val))}>
-                    <SelectTrigger className="w-48">
+                    <SelectTrigger className="w-full sm:w-48">
                         <SelectValue placeholder="Select Year" />
                     </SelectTrigger>
                     <SelectContent>
