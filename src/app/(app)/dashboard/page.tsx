@@ -160,6 +160,13 @@ export default function DashboardPage() {
                 </>
               )}
             </div>
+             <div className="pt-4">
+                {isLoading ? (
+                    <Skeleton className="h-80" />
+                ) : (
+                    <BookingsChart bookings={allBookings} />
+                )}
+            </div>
         </TabsContent>
         <TabsContent value="driverDetail" className="space-y-4">
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -214,7 +221,6 @@ export default function DashboardPage() {
                 <div className="space-y-4">
                     <DriverBookingTrendsChart drivers={drivers} bookings={allBookings} />
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                        <BookingsChart bookings={allBookings} />
                         <CarStatusChart vehicles={vehicles} bookings={bookings} />
                         <MostBookedCarsChart bookings={allBookings} />
                         <TopDriversByRatingChart drivers={drivers} bookings={allBookings} />
@@ -229,5 +235,3 @@ export default function DashboardPage() {
     </div>
   );
 }
-
-    
