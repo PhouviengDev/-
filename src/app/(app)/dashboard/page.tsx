@@ -187,9 +187,6 @@ export default function DashboardPage() {
                 )}
             </div>
              <div className="pt-4">
-                {isLoading ? <Skeleton className="h-80" /> : <DriverLoadMeter drivers={drivers} bookings={weeklyBookings} /> }
-            </div>
-             <div className="pt-4">
                 {isLoading ? (
                     <Skeleton className="h-80" />
                 ) : (
@@ -216,6 +213,9 @@ export default function DashboardPage() {
                         <DriverActivityChart drivers={drivers} bookings={allBookings} />
                     </>
                 )}
+            </div>
+             <div className="pt-4">
+                {isLoading ? <Skeleton className="h-80" /> : <DriverLoadMeter drivers={drivers} bookings={weeklyBookings} /> }
             </div>
         </TabsContent>
       </Tabs>
