@@ -92,7 +92,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                     const booking = activeBookings.find(b => b.vehicleId === v.id);
                     return { ...v, status: 'Booked' as const, bookedBy: booking?.user, goingTime: booking?.goingTime, toDestination: booking?.toDestination };
                 }
-                return { ...v, status: 'Available' as const, bookedBy: undefined, goingTime: undefined, toDestination: undefined };
+                // If not booked, maintain its existing status from DB ('Available' or 'Maintenance')
+                return { ...v, bookedBy: undefined, goingTime: undefined, toDestination: undefined };
             });
 
             setVehicles(updatedVehicles);
@@ -114,24 +115,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                 const booking = activeBookings.find(b => b.vehicleId === v.id);
                 return { ...v, status: 'Booked' as const, bookedBy: booking?.user, goingTime: booking?.goingTime, toDestination: booking?.toDestination };
             }
-            return { ...v, status: 'Available' as const, bookedBy: undefined, goingTime: undefined, toDestination: undefined };
+            // If not booked, return to its base status from DB ('Available' or 'Maintenance')
+            return { ...v, status: v.status === 'Booked' ? 'Available' : v.status, bookedBy: undefined, goingTime: undefined, toDestination: undefined };
         }));
     };
 
-    const updateVehicleStatus = async (vehicleId: string, status: Vehicle['status'], bookedBy?: string, goingTime?: string, toDestination?: string) => {
+    const updateVehicleStatus = async (vehicleId: string, status: 'Booked', bookedBy?: string, goingTime?: string, toDestination?: string) => {
         setVehicles(prev => prev.map(v => v.id === vehicleId ? { ...v, status, bookedBy, goingTime, toDestination } : v));
-
-        const firestoreUpdate: Partial<Vehicle> & { bookedBy?: any, goingTime?: any, toDestination?: any } = { status };
-        if (bookedBy) {
-            firestoreUpdate.bookedBy = bookedBy;
-            firestoreUpdate.goingTime = goingTime;
-            firestoreUpdate.toDestination = toDestination;
-        } else {
-            firestoreUpdate.bookedBy = deleteField();
-            firestoreUpdate.goingTime = deleteField();
-            firestoreUpdate.toDestination = deleteField();
-        }
-        await updateVehicleFs(vehicleId, firestoreUpdate);
     };
 
     const addVehicle = async (vehicle: Omit<Vehicle, 'id' | 'dataAiHint'>) => {
@@ -144,9 +134,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     };
     
     const updateVehicle = async (vehicle: Vehicle) => {
-        const { id, ...vehicleData } = vehicle;
+        // Prevent 'Booked' from being saved to Firestore
+        const vehicleToUpdate: Partial<Vehicle> = { ...vehicle };
+        if (vehicleToUpdate.status === 'Booked') {
+            vehicleToUpdate.status = 'Available';
+        }
         
-        // Remove undefined fields before sending to Firestore
+        const { id, ...vehicleData } = vehicleToUpdate as Vehicle;
+        
         const cleanVehicleData = Object.fromEntries(
             Object.entries(vehicleData).filter(([_, v]) => v !== undefined)
         );
@@ -198,11 +193,15 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             
             const updatedBookings = allBookings.map(b => b.id === bookingId ? updatedBooking : b).sort(sortBookings);
             setAllBookings(updatedBookings);
-            refreshDriversAndVehicles(updatedBookings, drivers);
             
             if (newStatus === 'Completed' || newStatus === 'Cancelled') {
-                await updateVehicleFs(bookingToMove.vehicleId, { status: 'Available', bookedBy: deleteField(), goingTime: deleteField(), toDestination: deleteField() });
+                const vehicleId = bookingToMove.vehicleId;
+                setVehicles(prev => prev.map(v => 
+                    v.id === vehicleId ? { ...v, status: 'Available', bookedBy: undefined, goingTime: undefined, toDestination: undefined } : v
+                ));
             }
+
+            refreshDriversAndVehicles(updatedBookings, drivers);
         }
     };
 
