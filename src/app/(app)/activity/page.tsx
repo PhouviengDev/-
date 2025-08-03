@@ -25,7 +25,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { useState } from "react";
 import { format } from 'date-fns';
-import { Star } from "lucide-react";
+import { Star, MapPin, ArrowRight } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 
@@ -145,7 +145,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     if (booking.status === 'Cancelled' && booking.updatedAt) {
       return `Cancelled on ${format(new Date(booking.updatedAt), "LLL dd, yyyy 'at' hh:mm a")}`;
     }
-    return booking.startDate;
+    return `${format(new Date(booking.startDate), "LLL dd, yyyy")} at ${booking.goingTime}`;
   }
 
   const handleFeedbackSubmit = () => {
@@ -167,7 +167,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
   return (
     <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
       <div className="flex flex-col md:flex-row md:gap-4">
-        <div className="relative h-28 w-full md:w-28 flex-shrink-0">
+        <div className="relative h-28 w-full md:w-40 flex-shrink-0">
           <Image src={booking.imageUrl} alt={booking.vehicle} fill className="object-cover" data-ai-hint={booking.dataAiHint} />
         </div>
         <div className="flex-1 p-4 pr-0">
@@ -175,11 +175,16 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
             <div>
               <p className="font-semibold">{booking.vehicle}</p>
               <p className="text-sm text-muted-foreground">{getDisplayDate()}</p>
-              <p className="text-xs text-muted-foreground">{booking.goingTime}</p>
+               <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
+                    <MapPin className="h-4 w-4 flex-shrink-0" />
+                    <span className="font-medium">{booking.fromDestination}</span>
+                    <ArrowRight className="h-4 w-4" />
+                    <span className="font-medium">{booking.toDestination}</span>
+               </div>
             </div>
             <Badge variant={getBadgeVariant(booking.status)} className="mr-4">{booking.status}</Badge>
           </div>
-          <div className="mt-2 flex gap-2">
+          <div className="mt-4 flex gap-2">
             {showApprove && booking.status === 'Requesting' && onApprove && (
                 <Button variant="default" size="sm" onClick={() => onApprove(booking)}>Approve</Button>
             )}
