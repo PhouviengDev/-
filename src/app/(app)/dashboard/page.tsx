@@ -61,6 +61,10 @@ export default function DashboardPage() {
   const totalDrivers = drivers.length;
   const availableDrivers = drivers.filter(d => d.status === 'Available').length;
   const onLeaveDrivers = drivers.filter(d => d.status === 'Take leave').length;
+  
+  const driversWithApproved = new Set(bookings.approved.map(b => b.driver)).size;
+  const driversWithOngoing = new Set(bookings.ongoing.map(b => b.driver)).size;
+  const driversWithCompleted = new Set(bookings.completed.filter(b => b.status === 'Completed').map(b => b.driver)).size;
 
   const isLoading = loadingVehicles || loadingDrivers;
 
@@ -149,6 +153,9 @@ export default function DashboardPage() {
                         details={[
                             { label: 'Available', value: availableDrivers, icon: UserCheck },
                             { label: 'On Leave', value: onLeaveDrivers, icon: UserX },
+                            { label: 'Approved', value: driversWithApproved, icon: ThumbsUp },
+                            { label: 'Ongoing', value: driversWithOngoing, icon: Truck },
+                            { label: 'Completed', value: driversWithCompleted, icon: CheckCircle },
                         ]}
                     />
                 )}
@@ -178,3 +185,4 @@ export default function DashboardPage() {
     </div>
   );
 }
+
