@@ -15,7 +15,6 @@ import type { Booking } from "@/lib/types";
 import { DriverFeedbackList } from "@/components/dashboard/driver-feedback-list";
 import { CarStatusChart } from "@/components/dashboard/car-status-chart";
 import { MostBookedCarsChart } from "@/components/dashboard/most-booked-cars-chart";
-import { BookingsOverTimeChart } from "@/components/dashboard/bookings-over-time-chart";
 import { DriverActivityChart } from "@/components/dashboard/driver-activity-chart";
 import { DriverLoadMeter } from "@/components/dashboard/driver-load-meter";
 import { DriverBookingTrendsChart } from "@/components/dashboard/driver-booking-trends-chart";
@@ -99,14 +98,14 @@ export default function DashboardPage() {
       </div>
 
       <Tabs defaultValue="carDetail" className="space-y-4">
-        <TabsList>
+        <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="carDetail">Car Detail</TabsTrigger>
           <TabsTrigger value="driverDetail">Driver Detail</TabsTrigger>
         </TabsList>
         <TabsContent value="carDetail" className="space-y-4">
             <div className="flex items-center gap-2">
-                <Button variant={carDetailView === 'Today' ? 'default' : 'outline'} onClick={() => setCarDetailView('Today')}>Today View</Button>
-                <Button variant={carDetailView === 'Week' ? 'default' : 'outline'} onClick={() => setCarDetailView('Week')}>Week View</Button>
+                <Button variant={carDetailView === 'Today' ? 'default' : 'outline'} onClick={() => setCarDetailView('Today')}>Today</Button>
+                <Button variant={carDetailView === 'Week' ? 'default' : 'outline'} onClick={() => setCarDetailView('Week')}>Week</Button>
             </div>
 
             {carDetailView === 'Week' && (
@@ -125,7 +124,7 @@ export default function DashboardPage() {
                 </div>
             )}
 
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
               {isLoading ? (
                 <>
                   <Skeleton className="h-32" />
@@ -161,18 +160,17 @@ export default function DashboardPage() {
                 </>
               )}
             </div>
-             <div className="pt-4">
+             <div className="grid grid-cols-1 gap-4 pt-4 lg:grid-cols-2">
                 {isLoading ? (
-                    <Skeleton className="h-80" />
+                    <>
+                        <Skeleton className="h-80" />
+                        <Skeleton className="h-80" />
+                    </>
                 ) : (
-                    <BookingsChart bookings={allBookings} />
-                )}
-            </div>
-             <div className="pt-4">
-                {isLoading ? (
-                    <Skeleton className="h-80" />
-                ) : (
-                    <MostBookedCarsChart bookings={allBookings} />
+                    <>
+                        <BookingsChart bookings={allBookings} />
+                        <MostBookedCarsChart bookings={allBookings} />
+                    </>
                 )}
             </div>
             <div className="pt-4">
@@ -184,9 +182,10 @@ export default function DashboardPage() {
             </div>
         </TabsContent>
         <TabsContent value="driverDetail" className="space-y-4">
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {isLoading ? (
                     <>
+                        <Skeleton className="h-32" />
                         <Skeleton className="h-32" />
                         <Skeleton className="h-32" />
                     </>
@@ -221,18 +220,17 @@ export default function DashboardPage() {
                     <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
                 )}
             </div>
-            <div className="pt-4">
+            <div className="grid grid-cols-1 gap-4 pt-4 lg:grid-cols-2">
               {isLoading ? (
-                <Skeleton className="h-80" />
+                <>
+                    <Skeleton className="h-80" />
+                    <Skeleton className="h-80" />
+                </>
               ) : (
-                <TopDriversByRatingChart drivers={drivers} bookings={allBookings} />
-              )}
-            </div>
-            <div className="pt-4">
-              {isLoading ? (
-                <Skeleton className="h-80" />
-              ) : (
-                 <DriverActivityChart drivers={drivers} bookings={allBookings} />
+                <>
+                    <TopDriversByRatingChart drivers={drivers} bookings={allBookings} />
+                    <DriverActivityChart drivers={drivers} bookings={allBookings} />
+                </>
               )}
             </div>
             <div className="pt-4">
