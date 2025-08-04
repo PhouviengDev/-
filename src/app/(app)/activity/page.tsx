@@ -65,23 +65,26 @@ export default function ActivityPage() {
             </div>
             <div className="space-y-4">
                 <div className="border-b">
-                    <div className="flex items-center gap-2 sm:gap-4 overflow-x-auto pb-0">
-                        {tabItems.map((item) => (
-                            <button
-                                key={item.key}
-                                onClick={() => setActiveTab(item.key)}
-                                className={cn(
-                                    "flex items-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors whitespace-nowrap",
-                                    activeTab === item.key
-                                    ? 'border-b-2 border-primary text-primary'
-                                    : 'text-muted-foreground hover:text-foreground'
-                                )}
-                            >
-                                <item.icon className="h-4 w-4" />
-                                {item.label}
-                            </button>
-                        ))}
-                    </div>
+                    <ScrollArea className="w-full whitespace-nowrap">
+                        <div className="flex items-center gap-2 sm:gap-4">
+                            {tabItems.map((item) => (
+                                <button
+                                    key={item.key}
+                                    onClick={() => setActiveTab(item.key)}
+                                    className={cn(
+                                        "flex items-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors whitespace-nowrap",
+                                        activeTab === item.key
+                                        ? 'border-b-2 border-primary text-primary'
+                                        : 'text-muted-foreground hover:text-foreground'
+                                    )}
+                                >
+                                    <item.icon className="h-4 w-4" />
+                                    {item.label}
+                                </button>
+                            ))}
+                        </div>
+                        <ScrollBar orientation="horizontal" className="invisible" />
+                    </ScrollArea>
                 </div>
 
                 <div className="pt-2">
