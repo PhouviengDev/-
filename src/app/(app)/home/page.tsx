@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { VehicleCard } from "@/components/vehicle-card";
 import { BookingForm } from "@/components/booking-form";
 import type { Vehicle, Booking } from "@/lib/types";
@@ -10,7 +10,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { VehicleTimeline } from "@/components/vehicle-timeline";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/components/ui/carousel";
 import { Card, CardContent } from "@/components/ui/card";
 
 export default function HomePage() {
@@ -18,27 +17,7 @@ export default function HomePage() {
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
   const [isBookingFormOpen, setIsBookingFormOpen] = useState(false);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
-
-  const [api, setApi] = useState<CarouselApi>()
-  const [current, setCurrent] = useState(0)
- 
-  useEffect(() => {
-    if (!api) {
-      return
-    }
- 
-    setCurrent(api.selectedScrollSnap())
- 
-    const onSelect = () => {
-      setCurrent(api.selectedScrollSnap())
-    }
- 
-    api.on("select", onSelect)
- 
-    return () => {
-      api.off("select", onSelect)
-    }
-  }, [api])
+  const [activeTab, setActiveTab] = useState<'vehicles' | 'timeline'>('vehicles');
 
   const handleBookNow = (vehicle: Vehicle, time?: string) => {
     if (vehicle.status !== 'Available' && !time) return;
@@ -72,10 +51,6 @@ export default function HomePage() {
     ...bookings.ongoing
   ];
 
-  const handleTabClick = useCallback((index: number) => {
-    api?.scrollTo(index);
-  }, [api]);
-
   return (
     <div className="space-y-6">
       <div>
@@ -88,45 +63,42 @@ export default function HomePage() {
       <div>
         <div className="mb-4 flex justify-center gap-2 rounded-lg bg-muted p-1">
             <Button 
-                onClick={() => handleTabClick(0)}
-                variant={current === 0 ? "default" : "ghost"}
-                className={cn("w-full transition-all", current === 0 && "shadow-md")}
+                onClick={() => setActiveTab('vehicles')}
+                variant={activeTab === 'vehicles' ? "default" : "ghost"}
+                className={cn("w-full transition-all", activeTab === 'vehicles' && "shadow-md")}
             >
                 Available Vehicles
             </Button>
             <Button 
-                onClick={() => handleTabClick(1)}
-                variant={current === 1 ? "default" : "ghost"}
-                 className={cn("w-full transition-all", current === 1 && "shadow-md")}
+                onClick={() => setActiveTab('timeline')}
+                variant={activeTab === 'timeline' ? "default" : "ghost"}
+                 className={cn("w-full transition-all", activeTab === 'timeline' && "shadow-md")}
             >
                 Timeline
             </Button>
         </div>
 
-        <Carousel setApi={setApi} className="w-full">
-          <CarouselContent>
-            <CarouselItem>
-                <div className="pt-2">
-                     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                        {loadingVehicles ? (
-                            Array.from({ length: 8 }).map((_, i) => (
-                                <div key={i} className="space-y-2">
-                                    <Skeleton className="h-48 w-full rounded-lg" />
-                                    <Skeleton className="h-4 w-3/4" />
-                                    <Skeleton className="h-4 w-1/2" />
-                                    <Skeleton className="h-9 w-full rounded-md" />
-                                </div>
-                            ))
-                        ) : (
-                            vehicles.map((vehicle) => (
-                              <VehicleCard key={vehicle.id} vehicle={vehicle} onBookNow={handleBookNow} />
-                            ))
-                        )}
-                      </div>
+        <div className="pt-2">
+            {activeTab === 'vehicles' && (
+                <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    {loadingVehicles ? (
+                        Array.from({ length: 8 }).map((_, i) => (
+                            <div key={i} className="space-y-2">
+                                <Skeleton className="h-48 w-full rounded-lg" />
+                                <Skeleton className="h-4 w-3/4" />
+                                <Skeleton className="h-4 w-1/2" />
+                                <Skeleton className="h-9 w-full rounded-md" />
+                            </div>
+                        ))
+                    ) : (
+                        vehicles.map((vehicle) => (
+                          <VehicleCard key={vehicle.id} vehicle={vehicle} onBookNow={handleBookNow} />
+                        ))
+                    )}
                 </div>
-            </CarouselItem>
-            <CarouselItem>
-                <div className="pt-2">
+            )}
+            {activeTab === 'timeline' && (
+                <div>
                      {loadingVehicles ? (
                          <div className="space-y-4">
                             {Array.from({ length: 4 }).map((_, i) => (
@@ -140,9 +112,8 @@ export default function HomePage() {
                          <VehicleTimeline vehicles={vehicles} bookings={activeBookings} onBookNow={handleBookNow} />
                        )}
                 </div>
-            </CarouselItem>
-          </CarouselContent>
-        </Carousel>
+            )}
+        </div>
       </div>
 
        {selectedVehicle && (
