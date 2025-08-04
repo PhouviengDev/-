@@ -23,7 +23,7 @@ export function SidebarNav() {
       <div className="flex h-full flex-col">
         <div className="flex h-16 items-center border-b px-6">
           <Link href="/home" className="flex items-center gap-2 font-semibold">
-            <Image src="/logo.png" alt="Logo" width={32} height={32} />
+            <Car className="h-8 w-8 text-primary" />
             <span className="font-headline text-xl">VehicleBook</span>
           </Link>
         </div>
