@@ -14,6 +14,11 @@ export type Vehicle = {
   attendees?: string;
 };
 
+export type Coordinates = {
+  lat: number;
+  lng: number;
+};
+
 export type Booking = {
   id: string;
   vehicleId: string;
@@ -35,6 +40,8 @@ export type Booking = {
   rating?: number;
   feedback?: string;
   attendees?: string;
+  startCoordinates?: Coordinates;
+  finishCoordinates?: Coordinates;
 };
 
 export type Notification = {
@@ -54,6 +61,3 @@ export type Driver = {
     imageUrl: string;
     status: 'Available' | 'Take leave' | 'Ongoing';
 };
-
-
-

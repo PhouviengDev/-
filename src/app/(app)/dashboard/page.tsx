@@ -20,7 +20,7 @@ import { FleetStatusByTypeChart } from "@/components/dashboard/fleet-status-by-t
 import { CarUtilizationGauge } from "@/components/dashboard/car-utilization-gauge";
 import { TopDriversByRatingChart } from "@/components/dashboard/top-drivers-by-rating-chart";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { getWeeksInYear } from "@/lib/utils";
+import { getWeeksInYear, haversineDistance } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
@@ -159,6 +159,13 @@ const driverPerformance = useMemo(() => {
             }
         }, 0);
         
+        const totalDistance = driverBookings.reduce((acc, b) => {
+            if (b.startCoordinates && b.finishCoordinates) {
+                return acc + haversineDistance(b.startCoordinates, b.finishCoordinates);
+            }
+            return acc;
+        }, 0);
+
         const ratedBookings = driverBookings.filter(b => b.rating && b.rating > 0);
         const totalRating = ratedBookings.reduce((acc, b) => acc + (b.rating || 0), 0);
         const averageRating = ratedBookings.length > 0 ? (totalRating / ratedBookings.length) : 0;
@@ -167,6 +174,7 @@ const driverPerformance = useMemo(() => {
             ...driver,
             trips: totalTrips,
             totalHours: `${totalHours} hrs`,
+            totalDistance: `${totalDistance.toFixed(2)} km`,
             averageRating: averageRating.toFixed(1)
         }
     }).sort((a,b) => b.trips - a.trips);
@@ -488,6 +496,7 @@ const bookingTrends = useMemo(() => {
                                         <TableHead>Driver Name</TableHead>
                                         <TableHead>Trips</TableHead>
                                         <TableHead>Total Hours</TableHead>
+                                        <TableHead>Total Distance</TableHead>
                                         <TableHead>Avg. Trip Rating</TableHead>
                                     </TableRow>
                                 </TableHeader>
@@ -498,6 +507,7 @@ const bookingTrends = useMemo(() => {
                                             <TableCell><Skeleton className="h-4 w-32" /></TableCell>
                                             <TableCell><Skeleton className="h-4 w-16" /></TableCell>
                                             <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+                                            <TableCell><Skeleton className="h-4 w-20" /></TableCell>
                                             <TableCell><Skeleton className="h-4 w-16" /></TableCell>
                                         </TableRow>
                                         ))
@@ -507,6 +517,7 @@ const bookingTrends = useMemo(() => {
                                                 <TableCell className="font-medium">{driver.name}</TableCell>
                                                 <TableCell>{driver.trips}</TableCell>
                                                 <TableCell>{driver.totalHours}</TableCell>
+                                                <TableCell>{driver.totalDistance}</TableCell>
                                                 <TableCell>
                                                     <div className="flex items-center gap-1">
                                                         <Star className="w-4 h-4 text-yellow-400 fill-yellow-400" />

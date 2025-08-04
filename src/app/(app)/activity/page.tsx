@@ -3,7 +3,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import type { Booking, Driver } from "@/lib/types";
+import type { Booking, Driver, Coordinates } from "@/lib/types";
 import Image from "next/image";
 import { useAppContext } from "@/context/app-context";
 import {
@@ -55,6 +55,41 @@ export default function ActivityPage() {
         { key: "history", label: "History", data: completed, icon: ListVideo },
     ];
 
+    const handleStartTrip = (booking: Booking) => {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const { latitude, longitude } = position.coords;
+                    startBooking(booking, { lat: latitude, lng: longitude });
+                    toast({ title: "Trip Started", description: `Location captured for ${booking.vehicle}.` });
+                },
+                (error) => {
+                    toast({ variant: "destructive", title: "Location Error", description: "Could not get location. Please enable location services." });
+                    console.error("Geolocation error:", error);
+                }
+            );
+        } else {
+            toast({ variant: "destructive", title: "Location Error", description: "Geolocation is not supported by your browser." });
+        }
+    };
+
+    const handleFinishTrip = (booking: Booking) => {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const { latitude, longitude } = position.coords;
+                    finishBooking(booking, { lat: latitude, lng: longitude });
+                    toast({ title: "Trip Finished", description: `Final location captured for ${booking.vehicle}.` });
+                },
+                (error) => {
+                    toast({ variant: "destructive", title: "Location Error", description: "Could not get location. Please enable location services." });
+                }
+            );
+        } else {
+            toast({ variant: "destructive", title: "Location Error", description: "Geolocation is not supported by your browser." });
+        }
+    };
+
     return (
         <div className="space-y-6">
             <div>
@@ -101,7 +136,7 @@ export default function ActivityPage() {
                         <BookingList 
                             bookings={approved} 
                             showStart 
-                            onStart={startBooking} 
+                            onStart={handleStartTrip} 
                             showCancel 
                             onCancel={cancelBooking}
                             showAssign
@@ -110,7 +145,7 @@ export default function ActivityPage() {
                         />
                     )}
                      {activeTab === "ongoing" && (
-                        <BookingList bookings={ongoing} showFinish onFinish={finishBooking} />
+                        <BookingList bookings={ongoing} showFinish onFinish={handleFinishTrip} />
                     )}
                      {activeTab === "history" && (
                          <BookingList bookings={completed} showFeedback onSubmitFeedback={submitFeedback} />
@@ -361,7 +396,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                         <AlertDialogHeader>
                             <AlertDialogTitle>Confirm Start</AlertDialogTitle>
                             <AlertDialogDescription>
-                                Are you sure you want to start this trip? This will move the booking to the "Ongoing" state.
+                                Are you sure you want to start this trip? This will move the booking to the "Ongoing" state and capture your current location.
                             </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
@@ -382,7 +417,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                         <AlertDialogHeader>
                             <AlertDialogTitle>Confirm Finish</AlertDialogTitle>
                             <AlertDialogDescription>
-                                Are you sure you want to finish this trip? This will move the booking to the "History" state and open it up for feedback.
+                                Are you sure you want to finish this trip? This will move the booking to the "History" state and capture your final location.
                             </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>

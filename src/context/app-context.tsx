@@ -2,12 +2,12 @@
 "use client"
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import type { Vehicle, Booking, Driver } from '@/lib/types';
+import type { Vehicle, Booking, Driver, Coordinates } from '@/lib/types';
 import { getVehicles, updateVehicle as updateVehicleFs, getDrivers, getBookings, addBooking as addBookingFs, updateBooking, addVehicle as addVehicleFs, addDriver as addDriverFs, updateDriver as updateDriverFs } from '@/lib/firestore';
 import { deleteField } from 'firebase/firestore';
 import { toast } from '@/hooks/use-toast';
 import { isBefore, parse } from 'date-fns';
-import { checkOverlap } from '@/lib/utils';
+import { checkOverlap, haversineDistance } from '@/lib/utils';
 
 interface AppContextType {
     vehicles: Vehicle[];
@@ -28,8 +28,8 @@ interface AppContextType {
     updateDriver: (driver: Driver) => void;
     addBooking: (booking: Omit<Booking, 'id' | 'status'>) => void;
     approveBooking: (booking: Booking) => void;
-    startBooking: (booking: Booking) => void;
-    finishBooking: (booking: Booking) => void;
+    startBooking: (booking: Booking, coordinates: Coordinates) => void;
+    finishBooking: (booking: Booking, coordinates: Coordinates) => void;
     cancelBooking: (booking: Booking) => void;
     assignDriver: (booking: Booking, newDriver: string) => void;
     submitFeedback: (bookingId: string, rating: number, feedback: string) => void;
@@ -295,11 +295,16 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         await moveBooking(bookingToApprove.id, setRequestingBookings, setApprovedBookings, 'Approved', { driver: assignedDriver });
     };
 
-    const startBooking = (bookingToStart: Booking) => moveBooking(bookingToStart.id, setApprovedBookings, setOngoingBookings, 'Ongoing');
+    const startBooking = (bookingToStart: Booking, coordinates: Coordinates) => {
+        moveBooking(bookingToStart.id, setApprovedBookings, setOngoingBookings, 'Ongoing', { startCoordinates: coordinates });
+    };
     
-    const finishBooking = (bookingToFinish: Booking) => {
+    const finishBooking = (bookingToFinish: Booking, coordinates: Coordinates) => {
         const finishedAt = new Date().toISOString();
-        moveBooking(bookingToFinish.id, setOngoingBookings, setCompletedBookings, 'Completed', { finishedAt });
+        moveBooking(bookingToFinish.id, setOngoingBookings, setCompletedBookings, 'Completed', { 
+            finishedAt, 
+            finishCoordinates: coordinates 
+        });
     };
 
     const submitFeedback = async (bookingId: string, rating: number, feedback: string) => {
