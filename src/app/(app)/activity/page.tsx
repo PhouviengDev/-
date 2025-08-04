@@ -35,7 +35,7 @@ import {
 } from "@/components/ui/select"
 import { useState, useEffect } from "react";
 import { format } from 'date-fns';
-import { Star, MapPin, ArrowRight, UserPlus, Pencil, History, ShieldCheck, Clock, CheckCircle } from "lucide-react";
+import { Star, MapPin, ArrowRight, UserPlus, Pencil, History, ShieldCheck, Clock, CheckCircle, Hourglass, Shield, ListVideo } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -48,11 +48,11 @@ export default function ActivityPage() {
     const { requesting, approved, ongoing, completed } = bookings;
     const [activeTab, setActiveTab] = useState<TabKey>("requesting");
 
-    const tabItems: { key: TabKey, label: string, data: Booking[] }[] = [
-        { key: "requesting", label: "Requesting", data: requesting },
-        { key: "approved", label: "Approved", data: approved },
-        { key: "ongoing", label: "Ongoing", data: ongoing },
-        { key: "history", label: "History", data: completed },
+    const tabItems: { key: TabKey, label: string, data: Booking[], icon: React.ElementType }[] = [
+        { key: "requesting", label: "Requesting", data: requesting, icon: Hourglass },
+        { key: "approved", label: "Approved", data: approved, icon: Shield },
+        { key: "ongoing", label: "Ongoing", data: ongoing, icon: Clock },
+        { key: "history", label: "History", data: completed, icon: ListVideo },
     ];
 
     return (
@@ -77,6 +77,7 @@ export default function ActivityPage() {
                                     : 'text-muted-foreground hover:text-foreground'
                                 )}
                             >
+                                <item.icon className="h-4 w-4" />
                                 {item.label}
                             </button>
                         ))}
