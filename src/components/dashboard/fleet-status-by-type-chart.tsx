@@ -60,7 +60,7 @@ export function FleetStatusByTypeChart({ vehicles }: FleetStatusByTypeChartProps
   }, [vehicles]);
 
   return (
-    <Card className="shadow-sm lg:col-span-2">
+    <Card className="shadow-sm h-full">
       <CardHeader>
         <CardTitle>Fleet Status by Vehicle Type</CardTitle>
         <CardDescription>Availability comparison across different car types.</CardDescription>
