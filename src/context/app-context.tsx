@@ -100,7 +100,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             const activeBookings = sortedBookings.filter(b => b.status === 'Approved' || b.status === 'Ongoing');
             const bookedDriverNames = new Set(activeBookings.map(b => b.driver));
             
-            const availableDriversList = driversWithStatus.filter(d => d.status === 'Available');
+            const availableDriversList = driversWithStatus.filter(d => 
+                d.status === 'Available' && !bookedDriverNames.has(d.name)
+            );
             setAvailableDrivers(availableDriversList);
 
             setRequestingBookings(sortedBookings.filter(b => b.status === 'Requesting').sort(sortBookings));
@@ -130,7 +132,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const refreshDriversAndVehicles = (updatedBookings: Booking[], allDrivers: Driver[]) => {
         const activeBookings = updatedBookings.filter(b => b.status === 'Approved' || b.status === 'Ongoing');
         const bookedDriverNames = new Set(activeBookings.map(b => b.driver));
-        const availableDriversList = allDrivers.filter(d => d.status === 'Available');
+        const availableDriversList = allDrivers.filter(d => 
+            d.status === 'Available' && !bookedDriverNames.has(d.name)
+        );
         setAvailableDrivers(availableDriversList);
 
         const allActiveBookings = updatedBookings.filter(b => b.status === 'Requesting' || b.status === 'Approved' || b.status === 'Ongoing');
