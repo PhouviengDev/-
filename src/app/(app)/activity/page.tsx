@@ -33,46 +33,27 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { format } from 'date-fns';
 import { Star, MapPin, ArrowRight, UserPlus, Pencil } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
-import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/components/ui/carousel";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 
+type TabKey = "requesting" | "approved" | "ongoing" | "history";
 
 export default function ActivityPage() {
     const { bookings, approveBooking, startBooking, finishBooking, cancelBooking, submitFeedback, assignDriver, availableDrivers } = useAppContext();
     const { requesting, approved, ongoing, completed } = bookings;
+    const [activeTab, setActiveTab] = useState<TabKey>("requesting");
 
-    const [api, setApi] = useState<CarouselApi>()
-    const [current, setCurrent] = useState(0)
-   
-    useEffect(() => {
-      if (!api) {
-        return
-      }
-   
-      setCurrent(api.selectedScrollSnap())
-   
-      const onSelect = () => {
-        setCurrent(api.selectedScrollSnap())
-      }
-   
-      api.on("select", onSelect)
-   
-      return () => {
-        api.off("select", onSelect)
-      }
-    }, [api])
-
-    const handleTabClick = useCallback((index: number) => {
-        api?.scrollTo(index);
-    }, [api]);
-
-    const tabItems = ["Requesting", "Approved", "Ongoing", "History"];
+    const tabItems: { key: TabKey, label: string, data: Booking[] }[] = [
+        { key: "requesting", label: "Requesting", data: requesting },
+        { key: "approved", label: "Approved", data: approved },
+        { key: "ongoing", label: "Ongoing", data: ongoing },
+        { key: "history", label: "History", data: completed },
+    ];
 
     return (
         <div className="space-y-6">
@@ -85,62 +66,52 @@ export default function ActivityPage() {
             <div className="space-y-4">
                  <ScrollArea className="w-full whitespace-nowrap rounded-lg">
                     <div className="mb-4 flex w-max justify-start gap-1 rounded-lg bg-muted p-1">
-                        {tabItems.map((item, index) => (
+                        {tabItems.map((item) => (
                             <Button 
-                                key={item}
-                                onClick={() => handleTabClick(index)}
-                                variant={current === index ? "default" : "ghost"}
-                                className={cn("flex-shrink-0 w-1/4 min-w-max transition-all text-xs sm:text-sm", current === index && "shadow-md")}
+                                key={item.key}
+                                onClick={() => setActiveTab(item.key)}
+                                variant={activeTab === item.key ? "default" : "ghost"}
+                                className={cn("flex-shrink-0 w-1/4 min-w-max transition-all text-xs sm:text-sm", activeTab === item.key && "shadow-md")}
                             >
-                                {item}
+                                {item.label}
                             </Button>
                         ))}
                     </div>
                     <ScrollBar orientation="horizontal" className="invisible" />
                  </ScrollArea>
 
-                <Carousel setApi={setApi} className="w-full">
-                  <CarouselContent>
-                    <CarouselItem>
-                         <div className="pt-2">
-                             <BookingList 
-                                bookings={requesting} 
-                                showCancel 
-                                showApprove 
-                                showAssign
-                                onApprove={approveBooking} 
-                                onCancel={cancelBooking}
-                                onAssign={assignDriver}
-                                availableDrivers={availableDrivers}
-                            />
-                        </div>
-                    </CarouselItem>
-                     <CarouselItem>
-                         <div className="pt-2">
-                            <BookingList 
-                                bookings={approved} 
-                                showStart 
-                                onStart={startBooking} 
-                                showCancel 
-                                onCancel={cancelBooking}
-                                showAssign
-                                onAssign={assignDriver}
-                                availableDrivers={availableDrivers}
-                            />
-                        </div>
-                    </CarouselItem>
-                     <CarouselItem>
-                         <div className="pt-2">
-                            <BookingList bookings={ongoing} showFinish onFinish={finishBooking} />
-                        </div>
-                    </CarouselItem>
-                     <CarouselItem>
-                         <div className="pt-2">
-                             <BookingList bookings={completed} showFeedback onSubmitFeedback={submitFeedback} />
-                        </div>
-                    </CarouselItem>
-                  </CarouselContent>
-                </Carousel>
+                <div className="pt-2">
+                    {activeTab === "requesting" && (
+                         <BookingList 
+                            bookings={requesting} 
+                            showCancel 
+                            showApprove 
+                            showAssign
+                            onApprove={approveBooking} 
+                            onCancel={cancelBooking}
+                            onAssign={assignDriver}
+                            availableDrivers={availableDrivers}
+                        />
+                    )}
+                     {activeTab === "approved" && (
+                        <BookingList 
+                            bookings={approved} 
+                            showStart 
+                            onStart={startBooking} 
+                            showCancel 
+                            onCancel={cancelBooking}
+                            showAssign
+                            onAssign={assignDriver}
+                            availableDrivers={availableDrivers}
+                        />
+                    )}
+                     {activeTab === "ongoing" && (
+                        <BookingList bookings={ongoing} showFinish onFinish={finishBooking} />
+                    )}
+                     {activeTab === "history" && (
+                         <BookingList bookings={completed} showFeedback onSubmitFeedback={submitFeedback} />
+                    )}
+                </div>
             </div>
         </div>
     );
