@@ -38,7 +38,8 @@ import { Input } from "./ui/input"
 import { Textarea } from "./ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select"
 import { useAppContext } from "@/context/app-context"
-import { useEffect } from "react"
+import { useEffect, useMemo } from "react"
+import { checkOverlap } from "@/lib/utils"
 
 const createBookingFormSchema = (bookings: Booking[], vehicleId: string) => z.object({
   date: z.date({
@@ -109,7 +110,7 @@ type BookingFormProps = {
 }
 
 export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated, initialTime = null, bookings = [] }: BookingFormProps) {
-  const { availableDrivers } = useAppContext();
+  const { drivers, allBookings } = useAppContext();
   
   const bookingFormSchema = createBookingFormSchema(bookings, vehicle.id);
 
@@ -126,6 +127,31 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated, i
         driver: '',
     }
   })
+
+  const { date, goingTime, comebackTime } = form.watch();
+
+  const filteredAvailableDrivers = useMemo(() => {
+    if (!date || !goingTime || !comebackTime) {
+      return drivers.filter(d => d.status === 'Available');
+    }
+
+    const newBookingRequest: Partial<Booking> = {
+      startDate: format(date, "yyyy-MM-dd"),
+      endDate: format(date, "yyyy-MM-dd"),
+      goingTime,
+      comebackTime,
+    };
+
+    const activeBookings = allBookings.filter(b => b.status === 'Approved' || b.status === 'Ongoing');
+
+    return drivers.filter(driver => {
+      if (driver.status !== 'Available') return false;
+      const driverBookings = activeBookings.filter(b => b.driver === driver.name);
+      return !driverBookings.some(b => checkOverlap(b, newBookingRequest as Booking));
+    });
+
+  }, [date, goingTime, comebackTime, drivers, allBookings]);
+
 
   useEffect(() => {
     if (isOpen) {
@@ -163,7 +189,7 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated, i
     form.reset()
   }
 
-  const driverOptions = [...availableDrivers.map(d => d.name), "Auto-assign"];
+  const driverOptions = [...filteredAvailableDrivers.map(d => d.name), "Auto-assign"];
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
