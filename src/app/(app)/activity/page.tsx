@@ -82,13 +82,13 @@ export default function ActivityPage() {
                 </p>
             </div>
             <div className="space-y-4">
-                 <div className="mb-4 flex justify-center gap-1 rounded-lg bg-muted p-1 flex-wrap sm:flex-nowrap">
+                 <div className="mb-4 flex justify-start gap-1 rounded-lg bg-muted p-1 overflow-x-auto">
                     {tabItems.map((item, index) => (
                          <Button 
                             key={item}
                             onClick={() => handleTabClick(index)}
                             variant={current === index ? "default" : "ghost"}
-                            className={cn("w-full transition-all text-xs sm:text-sm", current === index && "shadow-md")}
+                            className={cn("flex-shrink-0 w-1/4 min-w-max transition-all text-xs sm:text-sm", current === index && "shadow-md")}
                         >
                             {item}
                         </Button>
@@ -450,5 +450,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     </div>
   )
 }
+
+    
 
     
