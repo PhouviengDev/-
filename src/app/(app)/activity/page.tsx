@@ -71,7 +71,7 @@ export default function ActivityPage() {
                                 key={item.key}
                                 onClick={() => setActiveTab(item.key)}
                                 variant={activeTab === item.key ? "default" : "ghost"}
-                                className={cn("flex-shrink-0 w-1/4 min-w-max transition-all text-xs sm:text-sm", activeTab === item.key && "shadow-md")}
+                                className={cn("flex-shrink-0 w-auto min-w-max transition-all text-xs sm:text-sm", activeTab === item.key && "shadow-md")}
                             >
                                 {item.label}
                             </Button>
