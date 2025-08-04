@@ -3,12 +3,6 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs";
 import type { Booking, Driver } from "@/lib/types";
 import Image from "next/image";
 import { useAppContext } from "@/context/app-context";
@@ -39,17 +33,45 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { format } from 'date-fns';
 import { Star, MapPin, ArrowRight, UserPlus, Pencil } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/components/ui/carousel";
 
 
 export default function ActivityPage() {
     const { bookings, approveBooking, startBooking, finishBooking, cancelBooking, submitFeedback, assignDriver, availableDrivers } = useAppContext();
     const { requesting, approved, ongoing, completed } = bookings;
+
+    const [api, setApi] = useState<CarouselApi>()
+    const [current, setCurrent] = useState(0)
+   
+    useEffect(() => {
+      if (!api) {
+        return
+      }
+   
+      setCurrent(api.selectedScrollSnap())
+   
+      const onSelect = () => {
+        setCurrent(api.selectedScrollSnap())
+      }
+   
+      api.on("select", onSelect)
+   
+      return () => {
+        api.off("select", onSelect)
+      }
+    }, [api])
+
+    const handleTabClick = useCallback((index: number) => {
+        api?.scrollTo(index);
+    }, [api]);
+
+    const tabItems = ["Requesting", "Approved", "Ongoing", "History"];
 
     return (
         <div className="space-y-6">
@@ -60,16 +82,24 @@ export default function ActivityPage() {
                 </p>
             </div>
             <div className="space-y-4">
-                <Tabs defaultValue="requesting" className="w-full">
-                    <TabsList className="grid w-full grid-cols-4">
-                        <TabsTrigger value="requesting">Requesting</TabsTrigger>
-                        <TabsTrigger value="approved">Approved</TabsTrigger>
-                        <TabsTrigger value="ongoing">Ongoing</TabsTrigger>
-                        <TabsTrigger value="completed">History</TabsTrigger>
-                    </TabsList>
-                    <div className="pt-8">
-                        <TabsContent value="requesting">
-                            <BookingList 
+                 <div className="mb-4 flex justify-center gap-1 rounded-lg bg-muted p-1 flex-wrap sm:flex-nowrap">
+                    {tabItems.map((item, index) => (
+                         <Button 
+                            key={item}
+                            onClick={() => handleTabClick(index)}
+                            variant={current === index ? "default" : "ghost"}
+                            className={cn("w-full transition-all text-xs sm:text-sm", current === index && "shadow-md")}
+                        >
+                            {item}
+                        </Button>
+                    ))}
+                </div>
+
+                <Carousel setApi={setApi} className="w-full">
+                  <CarouselContent>
+                    <CarouselItem>
+                         <div className="pt-2">
+                             <BookingList 
                                 bookings={requesting} 
                                 showCancel 
                                 showApprove 
@@ -79,8 +109,10 @@ export default function ActivityPage() {
                                 onAssign={assignDriver}
                                 availableDrivers={availableDrivers}
                             />
-                        </TabsContent>
-                        <TabsContent value="approved">
+                        </div>
+                    </CarouselItem>
+                     <CarouselItem>
+                         <div className="pt-2">
                             <BookingList 
                                 bookings={approved} 
                                 showStart 
@@ -91,15 +123,20 @@ export default function ActivityPage() {
                                 onAssign={assignDriver}
                                 availableDrivers={availableDrivers}
                             />
-                        </TabsContent>
-                        <TabsContent value="ongoing">
+                        </div>
+                    </CarouselItem>
+                     <CarouselItem>
+                         <div className="pt-2">
                             <BookingList bookings={ongoing} showFinish onFinish={finishBooking} />
-                        </TabsContent>
-                        <TabsContent value="completed">
-                            <BookingList bookings={completed} showFeedback onSubmitFeedback={submitFeedback} />
-                        </TabsContent>
-                    </div>
-                </Tabs>
+                        </div>
+                    </CarouselItem>
+                     <CarouselItem>
+                         <div className="pt-2">
+                             <BookingList bookings={completed} showFeedback onSubmitFeedback={submitFeedback} />
+                        </div>
+                    </CarouselItem>
+                  </CarouselContent>
+                </Carousel>
             </div>
         </div>
     );
@@ -413,3 +450,5 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     </div>
   )
 }
+
+    

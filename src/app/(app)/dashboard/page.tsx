@@ -5,10 +5,9 @@ import { Car, Users, CalendarCheck, CheckCircle, XCircle, Wrench, ShieldCheck, U
 import { StatsCard } from "@/components/dashboard/stats-card";
 import { useAppContext } from "@/context/app-context";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import { isToday, isThisWeek, isThisMonth, isThisYear, parseISO, getWeek, getYear, getMonth, startOfWeek, endOfWeek, setWeek, parse, addWeeks, subWeeks, eachDayOfInterval, format, isSameDay, setYear, setMonth, isWithinInterval, differenceInHours } from "date-fns";
 import type { Booking } from "@/lib/types";
 import { DriverFeedbackList } from "@/components/dashboard/driver-feedback-list";
@@ -24,6 +23,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { getWeeksInYear } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Carousel, CarouselContent, CarouselItem, type CarouselApi } from "@/components/ui/carousel";
 
 type View = 'Today' | 'Week' | 'Month' | 'Year';
 
@@ -40,7 +40,34 @@ export default function DashboardPage() {
   const [selectedYear, setSelectedYear] = useState<number>(currentYear);
   const [selectedMonth, setSelectedMonth] = useState<number>(currentMonth);
   const [selectedWeek, setSelectedWeek] = useState<number>(currentWeek);
-  
+
+  const [api, setApi] = useState<CarouselApi>()
+  const [current, setCurrent] = useState(0)
+ 
+  useEffect(() => {
+    if (!api) {
+      return
+    }
+ 
+    setCurrent(api.selectedScrollSnap())
+ 
+    const onSelect = () => {
+      setCurrent(api.selectedScrollSnap())
+    }
+ 
+    api.on("select", onSelect)
+ 
+    return () => {
+      api.off("select", onSelect)
+    }
+  }, [api])
+
+  const handleTabClick = useCallback((index: number) => {
+    api?.scrollTo(index);
+  }, [api]);
+
+  const tabItems = ["Overview", "Cars", "Drivers"];
+
   const allBookings = useMemo(() => [
     ...bookings.requesting,
     ...bookings.approved,
@@ -283,333 +310,350 @@ const bookingTrends = useMemo(() => {
                 </p>
             </div>
        </div>
+       
+        <div className="mb-4 flex justify-center gap-2 rounded-lg bg-muted p-1">
+            {tabItems.map((item, index) => (
+                <Button 
+                    key={item}
+                    onClick={() => handleTabClick(index)}
+                    variant={current === index ? "default" : "ghost"}
+                    className={cn("w-full transition-all", current === index && "shadow-md")}
+                >
+                    {item}
+                </Button>
+            ))}
+        </div>
 
-       <Tabs defaultValue="overview">
-        <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="cars">Cars</TabsTrigger>
-          <TabsTrigger value="drivers">Drivers</TabsTrigger>
-        </TabsList>
-        <TabsContent value="overview" className="space-y-4 pt-4">
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <Select value={carDetailView} onValueChange={(value) => handleViewChange(value as View)}>
-                <SelectTrigger className="w-full sm:w-48">
-                    <SelectValue placeholder="Select View" />
-                </SelectTrigger>
-                <SelectContent>
-                    <SelectItem value="Today">Today</SelectItem>
-                    <SelectItem value="Week">Week</SelectItem>
-                    <SelectItem value="Month">Month</SelectItem>
-                    <SelectItem value="Year">Year</SelectItem>
-                </SelectContent>
-            </Select>
-            
-            {carDetailView === 'Week' && (
-                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                     <Select value={selectedWeek.toString()} onValueChange={(val) => setSelectedWeek(parseInt(val))}>
-                        <SelectTrigger className="w-full sm:w-48">
-                            <SelectValue placeholder="Select Week" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {weeksInYear.map(week => (
-                                <SelectItem key={`${week.weekNumber}-${week.label}`} value={week.weekNumber.toString()}>{week.label}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                     <Select value={selectedYear.toString()} onValueChange={(val) => setSelectedYear(parseInt(val))}>
-                        <SelectTrigger className="w-full sm:w-32">
-                            <SelectValue placeholder="Select Year" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {availableYears.map(year => (
-                                <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </div>
-            )}
-
-            {carDetailView === 'Month' && (
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                    <Select value={selectedMonth.toString()} onValueChange={(val) => setSelectedMonth(parseInt(val))}>
-                        <SelectTrigger className="w-full sm:w-48">
-                            <SelectValue placeholder="Select Month" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {monthNames.map((month, index) => (
-                                <SelectItem key={month} value={index.toString()}>{month}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                     <Select value={selectedYear.toString()} onValueChange={(val) => setSelectedYear(parseInt(val))}>
-                        <SelectTrigger className="w-full sm:w-32">
-                            <SelectValue placeholder="Select Year" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {availableYears.map(year => (
-                                <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </div>
-            )}
-
-            {carDetailView === 'Year' && (
-                 <div className="flex items-center gap-2">
-                    <Select value={selectedYear.toString()} onValueChange={(val) => setSelectedYear(parseInt(val))}>
-                        <SelectTrigger className="w-full sm:w-48">
-                            <SelectValue placeholder="Select Year" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {availableYears.map(year => (
-                                <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </div>
-            )}
-          </div>
-          
-          {isLoading ? (
-            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-              {Array.from({ length: 4 }).map((_, i) => (
-                <Card key={i}>
-                  <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <Skeleton className="h-4 w-24" />
-                    <Skeleton className="h-4 w-4" />
-                  </CardHeader>
-                  <CardContent>
-                    <Skeleton className="h-8 w-12" />
-                    <Skeleton className="h-3 w-32 mt-1" />
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              <StatsCard title="Total Bookings" value={totalBookings.toString()} icon={CalendarCheck} description={`Filtered by ${carDetailView}`} />
-              <StatsCard title="Active Bookings" value={(approvedBookings + ongoingBookings).toString()} icon={Activity} details={[
-                  { label: 'Approved', value: approvedBookings, icon: ShieldCheck },
-                  { label: 'Ongoing', value: ongoingBookings, icon: Clock },
-              ]} />
-              <StatsCard title="Fleet Status" value={totalCars.toString()} icon={Truck} details={[
-                  { label: 'Available', value: availableCars, icon: CheckCircle },
-                  { label: 'Maintenance', value: maintenanceCars, icon: Wrench },
-              ]} />
-               <StatsCard title="Driver Status" value={totalDrivers.toString()} icon={Users} details={[
-                  { label: 'Available', value: availableDrivers, icon: UserCheck },
-                  { label: 'On Leave', value: onLeaveDrivers, icon: UserX },
-              ]} />
-            </div>
-          )}
-
-            <Card>
-                <CardHeader>
-                    <CardTitle className="font-headline text-2xl flex items-center gap-2">
-                        <LineChart className="w-6 h-6" />
-                        Booking Trends
-                    </CardTitle>
-                    <CardDescription>A look at booking distribution and weekly patterns.</CardDescription>
-                </CardHeader>
-                <CardContent className="grid gap-6 md:grid-cols-2">
-                    <div>
-                        <h4 className="font-semibold mb-2">Bookings by Status</h4>
-                        <div className="space-y-2 rounded-lg bg-secondary p-4">
-                            {Object.entries(bookingTrends.bookingsByStatus).map(([status, count]) => (
-                                <div key={status} className="flex justify-between items-center text-sm">
-                                    <span className="font-medium text-muted-foreground">{status}</span>
-                                    <span className="font-bold">{count}</span>
+        <Carousel setApi={setApi} className="w-full">
+            <CarouselContent>
+                <CarouselItem>
+                    <div className="space-y-4 pt-2">
+                        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                            <Select value={carDetailView} onValueChange={(value) => handleViewChange(value as View)}>
+                                <SelectTrigger className="w-full sm:w-48">
+                                    <SelectValue placeholder="Select View" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="Today">Today</SelectItem>
+                                    <SelectItem value="Week">Week</SelectItem>
+                                    <SelectItem value="Month">Month</SelectItem>
+                                    <SelectItem value="Year">Year</SelectItem>
+                                </SelectContent>
+                            </Select>
+                            
+                            {carDetailView === 'Week' && (
+                                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                                    <Select value={selectedWeek.toString()} onValueChange={(val) => setSelectedWeek(parseInt(val))}>
+                                        <SelectTrigger className="w-full sm:w-48">
+                                            <SelectValue placeholder="Select Week" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {weeksInYear.map(week => (
+                                                <SelectItem key={`${week.weekNumber}-${week.label}`} value={week.weekNumber.toString()}>{week.label}</SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                    <Select value={selectedYear.toString()} onValueChange={(val) => setSelectedYear(parseInt(val))}>
+                                        <SelectTrigger className="w-full sm:w-32">
+                                            <SelectValue placeholder="Select Year" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {availableYears.map(year => (
+                                                <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
                                 </div>
+                            )}
+
+                            {carDetailView === 'Month' && (
+                                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                                    <Select value={selectedMonth.toString()} onValueChange={(val) => setSelectedMonth(parseInt(val))}>
+                                        <SelectTrigger className="w-full sm:w-48">
+                                            <SelectValue placeholder="Select Month" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {monthNames.map((month, index) => (
+                                                <SelectItem key={month} value={index.toString()}>{month}</SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                    <Select value={selectedYear.toString()} onValueChange={(val) => setSelectedYear(parseInt(val))}>
+                                        <SelectTrigger className="w-full sm:w-32">
+                                            <SelectValue placeholder="Select Year" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {availableYears.map(year => (
+                                                <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            )}
+
+                            {carDetailView === 'Year' && (
+                                <div className="flex items-center gap-2">
+                                    <Select value={selectedYear.toString()} onValueChange={(val) => setSelectedYear(parseInt(val))}>
+                                        <SelectTrigger className="w-full sm:w-48">
+                                            <SelectValue placeholder="Select Year" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {availableYears.map(year => (
+                                                <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            )}
+                        </div>
+          
+                        {isLoading ? (
+                            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                            {Array.from({ length: 4 }).map((_, i) => (
+                                <Card key={i}>
+                                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                                    <Skeleton className="h-4 w-24" />
+                                    <Skeleton className="h-4 w-4" />
+                                </CardHeader>
+                                <CardContent>
+                                    <Skeleton className="h-8 w-12" />
+                                    <Skeleton className="h-3 w-32 mt-1" />
+                                </CardContent>
+                                </Card>
                             ))}
-                        </div>
-                    </div>
-                    <div>
-                         <h4 className="font-semibold mb-2">Bookings by Day of Week</h4>
-                        <div className="rounded-lg bg-secondary p-4">
-                             <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead>Day</TableHead>
-                                        <TableHead className="text-right">Total Bookings</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {bookingTrends.dayOfWeekData.map(({day, total}) => (
-                                        <TableRow key={day}>
-                                            <TableCell className="font-medium">{day}</TableCell>
-                                            <TableCell className="text-right font-bold">{total}</TableCell>
-                                        </TableRow>
-                                    ))}
-                                </TableBody>
-                            </Table>
-                        </div>
-                    </div>
-                </CardContent>
-            </Card>
+                            </div>
+                        ) : (
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                            <StatsCard title="Total Bookings" value={totalBookings.toString()} icon={CalendarCheck} description={`Filtered by ${carDetailView}`} />
+                            <StatsCard title="Active Bookings" value={(approvedBookings + ongoingBookings).toString()} icon={Activity} details={[
+                                { label: 'Approved', value: approvedBookings, icon: ShieldCheck },
+                                { label: 'Ongoing', value: ongoingBookings, icon: Clock },
+                            ]} />
+                            <StatsCard title="Fleet Status" value={totalCars.toString()} icon={Truck} details={[
+                                { label: 'Available', value: availableCars, icon: CheckCircle },
+                                { label: 'Maintenance', value: maintenanceCars, icon: Wrench },
+                            ]} />
+                            <StatsCard title="Driver Status" value={totalDrivers.toString()} icon={Users} details={[
+                                { label: 'Available', value: availableDrivers, icon: UserCheck },
+                                { label: 'On Leave', value: onLeaveDrivers, icon: UserX },
+                            ]} />
+                            </div>
+                        )}
 
-             <div className="grid grid-cols-1 gap-4 lg:grid-cols-1">
-                <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
-            </div>
-
-            <Card>
-                <CardHeader>
-                    <CardTitle className="font-headline text-2xl">Driver Performance</CardTitle>
-                    <CardDescription>An overview of driver activity and user ratings.</CardDescription>
-                </CardHeader>
-                <CardContent className="p-0">
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Driver Name</TableHead>
-                                <TableHead>Trips</TableHead>
-                                <TableHead>Total Hours</TableHead>
-                                <TableHead>Avg. Trip Rating</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {loadingDrivers ? (
-                                Array.from({ length: 2 }).map((_, i) => (
-                                <TableRow key={i}>
-                                    <TableCell><Skeleton className="h-4 w-32" /></TableCell>
-                                    <TableCell><Skeleton className="h-4 w-16" /></TableCell>
-                                    <TableCell><Skeleton className="h-4 w-20" /></TableCell>
-                                    <TableCell><Skeleton className="h-4 w-16" /></TableCell>
-                                </TableRow>
-                                ))
-                            ) : (
-                                driverPerformance.map((driver) => (
-                                    <TableRow key={driver.id}>
-                                        <TableCell className="font-medium">{driver.name}</TableCell>
-                                        <TableCell>{driver.trips}</TableCell>
-                                        <TableCell>{driver.totalHours}</TableCell>
-                                        <TableCell>
-                                            <div className="flex items-center gap-1">
-                                                <Star className="w-4 h-4 text-yellow-400 fill-yellow-400" />
-                                                <span>{driver.averageRating}</span>
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="font-headline text-2xl flex items-center gap-2">
+                                    <LineChart className="w-6 h-6" />
+                                    Booking Trends
+                                </CardTitle>
+                                <CardDescription>A look at booking distribution and weekly patterns.</CardDescription>
+                            </CardHeader>
+                            <CardContent className="grid gap-6 md:grid-cols-2">
+                                <div>
+                                    <h4 className="font-semibold mb-2">Bookings by Status</h4>
+                                    <div className="space-y-2 rounded-lg bg-secondary p-4">
+                                        {Object.entries(bookingTrends.bookingsByStatus).map(([status, count]) => (
+                                            <div key={status} className="flex justify-between items-center text-sm">
+                                                <span className="font-medium text-muted-foreground">{status}</span>
+                                                <span className="font-bold">{count}</span>
                                             </div>
-                                        </TableCell>
-                                    </TableRow>
-                                ))
-                            )}
-                        </TableBody>
-                    </Table>
-                </CardContent>
-            </Card>
+                                        ))}
+                                    </div>
+                                </div>
+                                <div>
+                                    <h4 className="font-semibold mb-2">Bookings by Day of Week</h4>
+                                    <div className="rounded-lg bg-secondary p-4">
+                                        <Table>
+                                            <TableHeader>
+                                                <TableRow>
+                                                    <TableHead>Day</TableHead>
+                                                    <TableHead className="text-right">Total Bookings</TableHead>
+                                                </TableRow>
+                                            </TableHeader>
+                                            <TableBody>
+                                                {bookingTrends.dayOfWeekData.map(({day, total}) => (
+                                                    <TableRow key={day}>
+                                                        <TableCell className="font-medium">{day}</TableCell>
+                                                        <TableCell className="text-right font-bold">{total}</TableCell>
+                                                    </TableRow>
+                                                ))}
+                                            </TableBody>
+                                        </Table>
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
 
-            <Card>
-                <CardHeader>
-                    <CardTitle className="font-headline text-2xl">Monthly Booking Report</CardTitle>
-                    <CardDescription>Key performance highlights for the current month.</CardDescription>
-                </CardHeader>
-                <CardContent className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                     <div className="flex items-start gap-4 rounded-lg bg-secondary p-4">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20 text-primary">
-                            <Calendar className="h-6 w-6" />
+                        <div className="grid grid-cols-1 gap-4 lg:grid-cols-1">
+                            <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
                         </div>
-                        <div>
-                            <p className="text-sm font-medium text-muted-foreground">Total Bookings</p>
-                            <p className="text-2xl font-bold">{monthlyReport.totalBookings}</p>
-                        </div>
-                     </div>
-                     <div className="flex items-start gap-4 rounded-lg bg-secondary p-4">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20 text-primary">
-                            <Car className="h-6 w-6" />
-                        </div>
-                        <div>
-                            <p className="text-sm font-medium text-muted-foreground">Most Used Car</p>
-                            <p className="text-2xl font-bold truncate">{monthlyReport.mostUsedCar}</p>
-                        </div>
-                     </div>
-                     <div className="flex items-start gap-4 rounded-lg bg-secondary p-4">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20 text-primary">
-                            <User className="h-6 w-6" />
-                        </div>
-                        <div>
-                            <p className="text-sm font-medium text-muted-foreground">Most Active Driver</p>
-                            <p className="text-2xl font-bold truncate">{monthlyReport.mostActiveDriver}</p>
-                        </div>
-                     </div>
-                      <div className="flex items-start gap-4 rounded-lg bg-secondary p-4">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-full bg-destructive/20 text-destructive">
-                            <Wrench className="h-6 w-6" />
-                        </div>
-                        <div>
-                            <p className="text-sm font-medium text-muted-foreground">Maintenance Events</p>
-                            <p className="text-2xl font-bold">{monthlyReport.maintenanceEvents}</p>
-                        </div>
-                     </div>
-                </CardContent>
-            </Card>
 
-             <Card>
-                <CardHeader>
-                    <CardTitle className="font-headline text-2xl">Vehicle Utilization Overview</CardTitle>
-                    <CardDescription>A summary of car usage and availability from completed trips.</CardDescription>
-                </CardHeader>
-                <CardContent className="p-0">
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Car Model</TableHead>
-                                <TableHead>Bookings</TableHead>
-                                <TableHead>Hours Used</TableHead>
-                                <TableHead>% Utilization</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {loadingVehicles ? (
-                                Array.from({ length: 4 }).map((_, i) => (
-                                <TableRow key={i}>
-                                    <TableCell><Skeleton className="h-4 w-32" /></TableCell>
-                                    <TableCell><Skeleton className="h-4 w-16" /></TableCell>
-                                    <TableCell><Skeleton className="h-4 w-20" /></TableCell>
-                                    <TableCell><Skeleton className="h-4 w-16" /></TableCell>
-                                </TableRow>
-                                ))
-                            ) : (
-                                vehicleUtilization.map((util) => (
-                                    <TableRow key={util.model}>
-                                        <TableCell className="font-medium">{util.model}</TableCell>
-                                        <TableCell>{util.bookings}</TableCell>
-                                        <TableCell>{util.hoursUsed}</TableCell>
-                                        <TableCell>{util.utilization}</TableCell>
-                                    </TableRow>
-                                ))
-                            )}
-                        </TableBody>
-                    </Table>
-                </CardContent>
-            </Card>
-            
-        </TabsContent>
-        <TabsContent value="cars" className="space-y-4 pt-4">
-            <div className="grid grid-cols-1 gap-4">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Fleet Utilization</CardTitle>
-                        <CardDescription>A snapshot of how many cars are currently in use.</CardDescription>
-                    </CardHeader>
-                    <CardContent className="flex justify-center p-4">
-                        <CarUtilizationGauge vehicles={vehicles} />
-                    </CardContent>
-                </Card>
-            </div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <MostBookedCarsChart bookings={allBookings} />
-                <FleetStatusByTypeChart vehicles={vehicles} />
-            </div>
-        </TabsContent>
-         <TabsContent value="drivers" className="space-y-4 pt-4">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <div className="lg:col-span-2">
-                    <DriverActivityChart bookings={allBookings} drivers={drivers} />
-                </div>
-                <TopDriversByRatingChart bookings={allBookings} drivers={drivers} />
-            </div>
-             <DriverLoadMeter drivers={drivers} bookings={weeklyBookings} />
-             <DriverBookingTrendsChart drivers={drivers} bookings={allBookings} />
-        </TabsContent>
-      </Tabs>
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="font-headline text-2xl">Driver Performance</CardTitle>
+                                <CardDescription>An overview of driver activity and user ratings.</CardDescription>
+                            </CardHeader>
+                            <CardContent className="p-0">
+                                <Table>
+                                    <TableHeader>
+                                        <TableRow>
+                                            <TableHead>Driver Name</TableHead>
+                                            <TableHead>Trips</TableHead>
+                                            <TableHead>Total Hours</TableHead>
+                                            <TableHead>Avg. Trip Rating</TableHead>
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {loadingDrivers ? (
+                                            Array.from({ length: 2 }).map((_, i) => (
+                                            <TableRow key={i}>
+                                                <TableCell><Skeleton className="h-4 w-32" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-16" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-16" /></TableCell>
+                                            </TableRow>
+                                            ))
+                                        ) : (
+                                            driverPerformance.map((driver) => (
+                                                <TableRow key={driver.id}>
+                                                    <TableCell className="font-medium">{driver.name}</TableCell>
+                                                    <TableCell>{driver.trips}</TableCell>
+                                                    <TableCell>{driver.totalHours}</TableCell>
+                                                    <TableCell>
+                                                        <div className="flex items-center gap-1">
+                                                            <Star className="w-4 h-4 text-yellow-400 fill-yellow-400" />
+                                                            <span>{driver.averageRating}</span>
+                                                        </div>
+                                                    </TableCell>
+                                                </TableRow>
+                                            ))
+                                        )}
+                                    </TableBody>
+                                </Table>
+                            </CardContent>
+                        </Card>
+
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="font-headline text-2xl">Monthly Booking Report</CardTitle>
+                                <CardDescription>Key performance highlights for the current month.</CardDescription>
+                            </CardHeader>
+                            <CardContent className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                                <div className="flex items-start gap-4 rounded-lg bg-secondary p-4">
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20 text-primary">
+                                        <Calendar className="h-6 w-6" />
+                                    </div>
+                                    <div>
+                                        <p className="text-sm font-medium text-muted-foreground">Total Bookings</p>
+                                        <p className="text-2xl font-bold">{monthlyReport.totalBookings}</p>
+                                    </div>
+                                </div>
+                                <div className="flex items-start gap-4 rounded-lg bg-secondary p-4">
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20 text-primary">
+                                        <Car className="h-6 w-6" />
+                                    </div>
+                                    <div>
+                                        <p className="text-sm font-medium text-muted-foreground">Most Used Car</p>
+                                        <p className="text-2xl font-bold truncate">{monthlyReport.mostUsedCar}</p>
+                                    </div>
+                                </div>
+                                <div className="flex items-start gap-4 rounded-lg bg-secondary p-4">
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20 text-primary">
+                                        <User className="h-6 w-6" />
+                                    </div>
+                                    <div>
+                                        <p className="text-sm font-medium text-muted-foreground">Most Active Driver</p>
+                                        <p className="text-2xl font-bold truncate">{monthlyReport.mostActiveDriver}</p>
+                                    </div>
+                                </div>
+                                <div className="flex items-start gap-4 rounded-lg bg-secondary p-4">
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-destructive/20 text-destructive">
+                                        <Wrench className="h-6 w-6" />
+                                    </div>
+                                    <div>
+                                        <p className="text-sm font-medium text-muted-foreground">Maintenance Events</p>
+                                        <p className="text-2xl font-bold">{monthlyReport.maintenanceEvents}</p>
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
+
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="font-headline text-2xl">Vehicle Utilization Overview</CardTitle>
+                                <CardDescription>A summary of car usage and availability from completed trips.</CardDescription>
+                            </CardHeader>
+                            <CardContent className="p-0">
+                                <Table>
+                                    <TableHeader>
+                                        <TableRow>
+                                            <TableHead>Car Model</TableHead>
+                                            <TableHead>Bookings</TableHead>
+                                            <TableHead>Hours Used</TableHead>
+                                            <TableHead>% Utilization</TableHead>
+                                        </TableRow>
+                                    </TableHeader>
+                                    <TableBody>
+                                        {loadingVehicles ? (
+                                            Array.from({ length: 4 }).map((_, i) => (
+                                            <TableRow key={i}>
+                                                <TableCell><Skeleton className="h-4 w-32" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-16" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+                                                <TableCell><Skeleton className="h-4 w-16" /></TableCell>
+                                            </TableRow>
+                                            ))
+                                        ) : (
+                                            vehicleUtilization.map((util) => (
+                                                <TableRow key={util.model}>
+                                                    <TableCell className="font-medium">{util.model}</TableCell>
+                                                    <TableCell>{util.bookings}</TableCell>
+                                                    <TableCell>{util.hoursUsed}</TableCell>
+                                                    <TableCell>{util.utilization}</TableCell>
+                                                </TableRow>
+                                            ))
+                                        )}
+                                    </TableBody>
+                                </Table>
+                            </CardContent>
+                        </Card>
+                    </div>
+                </CarouselItem>
+                <CarouselItem>
+                    <div className="space-y-4 pt-2">
+                        <div className="grid grid-cols-1 gap-4">
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle>Fleet Utilization</CardTitle>
+                                    <CardDescription>A snapshot of how many cars are currently in use.</CardDescription>
+                                </CardHeader>
+                                <CardContent className="flex justify-center p-4">
+                                    <CarUtilizationGauge vehicles={vehicles} />
+                                </CardContent>
+                            </Card>
+                        </div>
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                            <MostBookedCarsChart bookings={allBookings} />
+                            <FleetStatusByTypeChart vehicles={vehicles} />
+                        </div>
+                    </div>
+                </CarouselItem>
+                <CarouselItem>
+                    <div className="space-y-4 pt-2">
+                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                            <div className="lg:col-span-2">
+                                <DriverActivityChart bookings={allBookings} drivers={drivers} />
+                            </div>
+                            <TopDriversByRatingChart bookings={allBookings} drivers={drivers} />
+                        </div>
+                        <DriverLoadMeter drivers={drivers} bookings={weeklyBookings} />
+                        <DriverBookingTrendsChart drivers={drivers} bookings={allBookings} />
+                    </div>
+                </CarouselItem>
+            </CarouselContent>
+        </Carousel>
     </div>
   );
 }
+
+    
