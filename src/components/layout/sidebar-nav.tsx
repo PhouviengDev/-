@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import Image from "next/image"
 import { usePathname } from "next/navigation"
 import { Car, Home, Bell, LayoutDashboard, Shield, History } from "lucide-react"
 
@@ -22,7 +23,7 @@ export function SidebarNav() {
       <div className="flex h-full flex-col">
         <div className="flex h-16 items-center border-b px-6">
           <Link href="/home" className="flex items-center gap-2 font-semibold">
-            <Car className="h-6 w-6 text-primary" />
+            <Image src="/logo.png" alt="Logo" width={32} height={32} />
             <span className="font-headline text-xl">VehicleBook</span>
           </Link>
         </div>
