@@ -125,11 +125,11 @@ export default function AdminPage() {
                     </div>
                     <div className="flex items-center gap-2">
                         <Button variant="outline" onClick={handleDownloadPdf}>
-                            <FileDown className="mr-2" />
+                            <FileDown className="mr-2 h-4 w-4" />
                             PDF
                         </Button>
                         <Button onClick={() => openVehicleForm()}>
-                            <PlusCircle className="mr-2" />
+                            <PlusCircle className="mr-2 h-4 w-4" />
                             Add Vehicle
                         </Button>
                     </div>
@@ -195,11 +195,11 @@ export default function AdminPage() {
                     </div>
                     <div className="flex items-center gap-2">
                         <Button variant="outline" onClick={handleDownloadDriverExcel}>
-                            <FileDown className="mr-2" />
+                            <FileDown className="mr-2 h-4 w-4" />
                             Excel
                         </Button>
                         <Button onClick={() => openDriverForm()}>
-                            <PlusCircle className="mr-2" />
+                            <PlusCircle className="mr-2 h-4 w-4" />
                             Add Driver
                         </Button>
                     </div>
