@@ -294,13 +294,13 @@ const bookingTrends = useMemo(() => {
        </div>
        
         <div className="border-b">
-            <div className="flex items-center gap-4">
+            <div className="grid grid-cols-3">
                 {tabItems.map((item) => (
                     <button
                         key={item.key}
                         onClick={() => setActiveTab(item.key)}
                         className={cn(
-                            "flex items-center gap-2 px-4 py-3 text-sm font-medium transition-colors",
+                            "flex items-center justify-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors text-center",
                             activeTab === item.key
                             ? 'border-b-2 border-primary text-primary'
                             : 'text-muted-foreground hover:text-foreground'

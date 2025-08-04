@@ -61,11 +61,11 @@ export default function HomePage() {
 
       <div>
         <div className="border-b">
-          <div className="flex items-center gap-4">
+          <div className="grid grid-cols-2">
             <button
               onClick={() => setActiveTab('vehicles')}
               className={cn(
-                "flex items-center gap-2 px-4 py-3 text-sm font-medium transition-colors",
+                "flex items-center justify-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors text-center",
                 activeTab === 'vehicles'
                   ? 'border-b-2 border-primary text-primary'
                   : 'text-muted-foreground hover:text-foreground'
@@ -77,7 +77,7 @@ export default function HomePage() {
             <button
               onClick={() => setActiveTab('timeline')}
               className={cn(
-                "flex items-center gap-2 px-4 py-3 text-sm font-medium transition-colors",
+                "flex items-center justify-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors text-center",
                 activeTab === 'timeline'
                   ? 'border-b-2 border-primary text-primary'
                   : 'text-muted-foreground hover:text-foreground'
