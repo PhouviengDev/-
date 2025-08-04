@@ -82,7 +82,7 @@ export default function ActivityPage() {
                 </p>
             </div>
             <div className="space-y-4">
-                 <div className="mb-4 flex justify-start gap-1 rounded-lg bg-muted p-1 overflow-x-auto">
+                 <div className="mb-4 flex justify-start gap-1 rounded-lg bg-muted p-1">
                     {tabItems.map((item, index) => (
                          <Button 
                             key={item}
@@ -450,6 +450,8 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     </div>
   )
 }
+
+    
 
     
 
