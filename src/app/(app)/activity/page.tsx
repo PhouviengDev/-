@@ -48,11 +48,11 @@ export default function ActivityPage() {
     const { requesting, approved, ongoing, completed } = bookings;
     const [activeTab, setActiveTab] = useState<TabKey>("requesting");
 
-    const tabItems: { key: TabKey, label: string, icon: React.ElementType, data: Booking[] }[] = [
-        { key: "requesting", label: "Requesting", icon: Clock, data: requesting },
-        { key: "approved", label: "Approved", icon: ShieldCheck, data: approved },
-        { key: "ongoing", label: "Ongoing", icon: CheckCircle, data: ongoing },
-        { key: "history", label: "History", icon: History, data: completed },
+    const tabItems: { key: TabKey, label: string, data: Booking[] }[] = [
+        { key: "requesting", label: "Requesting", data: requesting },
+        { key: "approved", label: "Approved", data: approved },
+        { key: "ongoing", label: "Ongoing", data: ongoing },
+        { key: "history", label: "History", data: completed },
     ];
 
     return (
@@ -78,7 +78,6 @@ export default function ActivityPage() {
                                         : 'text-muted-foreground hover:text-foreground'
                                     )}
                                 >
-                                    <item.icon className="h-4 w-4" />
                                     {item.label}
                                 </button>
                             ))}
