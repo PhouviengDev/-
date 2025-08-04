@@ -64,21 +64,18 @@ export default function ActivityPage() {
                 </p>
             </div>
             <div className="space-y-4">
-                 <ScrollArea className="w-full whitespace-nowrap rounded-lg">
-                    <div className="mb-4 flex w-max justify-start gap-1 rounded-lg bg-muted p-1">
-                        {tabItems.map((item) => (
-                            <Button 
-                                key={item.key}
-                                onClick={() => setActiveTab(item.key)}
-                                variant={activeTab === item.key ? "default" : "ghost"}
-                                className={cn("flex-shrink-0 w-auto min-w-max transition-all text-xs sm:text-sm", activeTab === item.key && "shadow-md")}
-                            >
-                                {item.label}
-                            </Button>
-                        ))}
-                    </div>
-                    <ScrollBar orientation="horizontal" className="invisible" />
-                 </ScrollArea>
+                <div className="mb-4 flex justify-center gap-2 rounded-lg bg-muted p-1">
+                    {tabItems.map((item) => (
+                        <Button 
+                            key={item.key}
+                            onClick={() => setActiveTab(item.key)}
+                            variant={activeTab === item.key ? "default" : "ghost"}
+                            className={cn("w-full transition-all", activeTab === item.key && "shadow-md")}
+                        >
+                            {item.label}
+                        </Button>
+                    ))}
+                </div>
 
                 <div className="pt-2">
                     {activeTab === "requesting" && (
