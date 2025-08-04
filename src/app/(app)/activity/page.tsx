@@ -35,7 +35,7 @@ import {
 } from "@/components/ui/select"
 import { useState, useEffect } from "react";
 import { format } from 'date-fns';
-import { Star, MapPin, ArrowRight, UserPlus, Pencil } from "lucide-react";
+import { Star, MapPin, ArrowRight, UserPlus, Pencil, History, ShieldCheck, Clock, CheckCircle } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -48,11 +48,11 @@ export default function ActivityPage() {
     const { requesting, approved, ongoing, completed } = bookings;
     const [activeTab, setActiveTab] = useState<TabKey>("requesting");
 
-    const tabItems: { key: TabKey, label: string, data: Booking[] }[] = [
-        { key: "requesting", label: "Requesting", data: requesting },
-        { key: "approved", label: "Approved", data: approved },
-        { key: "ongoing", label: "Ongoing", data: ongoing },
-        { key: "history", label: "History", data: completed },
+    const tabItems: { key: TabKey, label: string, icon: React.ElementType, data: Booking[] }[] = [
+        { key: "requesting", label: "Requesting", icon: Clock, data: requesting },
+        { key: "approved", label: "Approved", icon: ShieldCheck, data: approved },
+        { key: "ongoing", label: "Ongoing", icon: CheckCircle, data: ongoing },
+        { key: "history", label: "History", icon: History, data: completed },
     ];
 
     return (
@@ -64,17 +64,24 @@ export default function ActivityPage() {
                 </p>
             </div>
             <div className="space-y-4">
-                <div className="mb-4 flex justify-center gap-2 rounded-lg bg-muted p-1">
-                    {tabItems.map((item) => (
-                        <Button 
-                            key={item.key}
-                            onClick={() => setActiveTab(item.key)}
-                            variant={activeTab === item.key ? "default" : "ghost"}
-                            className={cn("w-full transition-all", activeTab === item.key && "shadow-md")}
-                        >
-                            {item.label}
-                        </Button>
-                    ))}
+                <div className="border-b">
+                    <div className="flex items-center gap-2 sm:gap-4 overflow-x-auto pb-0">
+                        {tabItems.map((item) => (
+                            <button
+                                key={item.key}
+                                onClick={() => setActiveTab(item.key)}
+                                className={cn(
+                                    "flex items-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors whitespace-nowrap",
+                                    activeTab === item.key
+                                    ? 'border-b-2 border-primary text-primary'
+                                    : 'text-muted-foreground hover:text-foreground'
+                                )}
+                            >
+                                <item.icon className="h-4 w-4" />
+                                {item.label}
+                            </button>
+                        ))}
+                    </div>
                 </div>
 
                 <div className="pt-2">
@@ -422,5 +429,3 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     </div>
   )
 }
-
-    

@@ -1,7 +1,7 @@
 
 "use client"
 
-import { Car, Users, CalendarCheck, CheckCircle, XCircle, Wrench, ShieldCheck, UserCheck, UserX, Clock, ThumbsUp, Truck, Activity, ChevronLeft, ChevronRight, Calendar, User, LineChart, Star } from "lucide-react";
+import { Car, Users, CalendarCheck, CheckCircle, XCircle, Wrench, ShieldCheck, UserCheck, UserX, Clock, ThumbsUp, Truck, Activity, ChevronLeft, ChevronRight, Calendar, User, LineChart, Star, BarChart as BarChartIcon } from "lucide-react";
 import { StatsCard } from "@/components/dashboard/stats-card";
 import { useAppContext } from "@/context/app-context";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -44,10 +44,10 @@ export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState<Tab>("overview");
 
 
-  const tabItems: { key: Tab, label: string }[] = [
-    { key: "overview", label: "Overview" },
-    { key: "cars", label: "Cars" },
-    { key: "drivers", label: "Drivers" },
+  const tabItems: { key: Tab, label: string, icon: React.ElementType }[] = [
+    { key: "overview", label: "Overview", icon: BarChartIcon },
+    { key: "cars", label: "Cars", icon: Car },
+    { key: "drivers", label: "Drivers", icon: User },
   ];
 
   const allBookings = useMemo(() => [
@@ -293,17 +293,24 @@ const bookingTrends = useMemo(() => {
             </div>
        </div>
        
-        <div className="mb-4 flex justify-center gap-2 rounded-lg bg-muted p-1">
-            {tabItems.map((item) => (
-                <Button 
-                    key={item.key}
-                    onClick={() => setActiveTab(item.key)}
-                    variant={activeTab === item.key ? "default" : "ghost"}
-                    className={cn("w-full transition-all", activeTab === item.key && "shadow-md")}
-                >
-                    {item.label}
-                </Button>
-            ))}
+        <div className="border-b">
+            <div className="flex items-center gap-4">
+                {tabItems.map((item) => (
+                    <button
+                        key={item.key}
+                        onClick={() => setActiveTab(item.key)}
+                        className={cn(
+                            "flex items-center gap-2 px-4 py-3 text-sm font-medium transition-colors",
+                            activeTab === item.key
+                            ? 'border-b-2 border-primary text-primary'
+                            : 'text-muted-foreground hover:text-foreground'
+                        )}
+                    >
+                        <item.icon className="h-4 w-4" />
+                        {item.label}
+                    </button>
+                ))}
+            </div>
         </div>
         
         <div className="pt-2">
@@ -635,5 +642,3 @@ const bookingTrends = useMemo(() => {
     </div>
   );
 }
-
-    
