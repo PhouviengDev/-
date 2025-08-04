@@ -8,9 +8,8 @@ import type { Vehicle, Booking } from "@/lib/types";
 import { useAppContext } from "@/context/app-context";
 import { Skeleton } from "@/components/ui/skeleton";
 import { VehicleTimeline } from "@/components/vehicle-timeline";
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Card, CardContent } from "@/components/ui/card";
+import { Car, GanttChartSquare } from "lucide-react";
 
 export default function HomePage() {
   const { vehicles, bookings, addBooking, loadingVehicles } = useAppContext();
@@ -61,24 +60,36 @@ export default function HomePage() {
       </div>
 
       <div>
-        <div className="mb-4 flex justify-center gap-2 rounded-lg bg-muted p-1">
-            <Button 
-                onClick={() => setActiveTab('vehicles')}
-                variant={activeTab === 'vehicles' ? "default" : "ghost"}
-                className={cn("w-full transition-all", activeTab === 'vehicles' && "shadow-md")}
+        <div className="border-b">
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => setActiveTab('vehicles')}
+              className={cn(
+                "flex items-center gap-2 px-4 py-3 text-sm font-medium transition-colors",
+                activeTab === 'vehicles'
+                  ? 'border-b-2 border-primary text-primary'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
             >
-                Available Vehicles
-            </Button>
-            <Button 
-                onClick={() => setActiveTab('timeline')}
-                variant={activeTab === 'timeline' ? "default" : "ghost"}
-                 className={cn("w-full transition-all", activeTab === 'timeline' && "shadow-md")}
+              <Car className="h-4 w-4" />
+              Available Vehicles
+            </button>
+            <button
+              onClick={() => setActiveTab('timeline')}
+              className={cn(
+                "flex items-center gap-2 px-4 py-3 text-sm font-medium transition-colors",
+                activeTab === 'timeline'
+                  ? 'border-b-2 border-primary text-primary'
+                  : 'text-muted-foreground hover:text-foreground'
+              )}
             >
-                Timeline
-            </Button>
+              <GanttChartSquare className="h-4 w-4" />
+              Timeline
+            </button>
+          </div>
         </div>
 
-        <div className="pt-2">
+        <div className="pt-6">
             {activeTab === 'vehicles' && (
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                     {loadingVehicles ? (
