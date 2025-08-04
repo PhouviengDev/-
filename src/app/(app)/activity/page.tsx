@@ -192,6 +192,9 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     if (booking.status === 'Cancelled' && booking.updatedAt) {
       return `Cancelled on ${format(new Date(booking.updatedAt), "LLL dd, yyyy 'at' hh:mm a")}`;
     }
+    if (booking.status === 'Completed' && booking.finishedAt) {
+        return `Finished on ${format(new Date(booking.finishedAt), "LLL dd, yyyy 'at' hh:mm a")}`;
+    }
     return `${format(new Date(booking.startDate), "LLL dd, yyyy")} at ${booking.goingTime}`;
   }
 

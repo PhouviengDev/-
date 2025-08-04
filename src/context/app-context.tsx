@@ -310,7 +310,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const startBooking = (bookingToStart: Booking) => moveBooking(bookingToStart.id, setApprovedBookings, setOngoingBookings, 'Ongoing');
-    const finishBooking = (bookingToFinish: Booking) => moveBooking(bookingToFinish.id, setOngoingBookings, setCompletedBookings, 'Completed');
+    
+    const finishBooking = (bookingToFinish: Booking) => {
+        const finishedAt = new Date().toISOString();
+        moveBooking(bookingToFinish.id, setOngoingBookings, setCompletedBookings, 'Completed', { finishedAt });
+    };
 
     const submitFeedback = async (bookingId: string, rating: number, feedback: string) => {
         const feedbackData = { rating, feedback };

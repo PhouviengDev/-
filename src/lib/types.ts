@@ -29,6 +29,7 @@ export type Booking = {
   driver: string;
   purpose: string;
   updatedAt?: string;
+  finishedAt?: string;
   fromDestination: string;
   toDestination: string;
   rating?: number;
@@ -53,5 +54,6 @@ export type Driver = {
     imageUrl: string;
     status: 'Available' | 'Take leave' | 'Ongoing';
 };
+
 
 
