@@ -153,8 +153,19 @@ const bookingTrends = useMemo(() => {
 }, [allBookings, bookings]);
 
 
-  const approvedBookingsCount = bookings.approved.length;
-  const ongoingBookingsCount = bookings.ongoing.length;
+  const approvedBookingsList = useMemo(() => {
+    return bookings.approved.map(b => {
+        const vehicle = vehicles.find(v => v.id === b.vehicleId);
+        return `${b.vehicle} (${vehicle?.licensePlate || 'N/A'}) - ${b.driver}`;
+    });
+  }, [bookings.approved, vehicles]);
+  
+  const ongoingBookingsList = useMemo(() => {
+    return bookings.ongoing.map(b => {
+        const vehicle = vehicles.find(v => v.id === b.vehicleId);
+        return `${b.vehicle} (${vehicle?.licensePlate || 'N/A'}) - ${b.driver}`;
+    });
+  }, [bookings.ongoing, vehicles]);
 
   const totalCars = vehicles.length;
   const availableCarsList = vehicles.filter(v => v.status === 'Available');
@@ -257,16 +268,18 @@ const bookingTrends = useMemo(() => {
                                         <BookingStatusCard
                                             title="Approved"
                                             subtitle="Ready to go"
-                                            count={approvedBookingsCount}
+                                            count={bookings.approved.length}
                                             icon={ShieldCheck}
                                             variant="approved"
+                                            items={approvedBookingsList}
                                         />
                                         <BookingStatusCard
                                             title="Ongoing"
                                             subtitle="In progress"
-                                            count={ongoingBookingsCount}
+                                            count={bookings.ongoing.length}
                                             icon={Clock}
                                             variant="ongoing"
+                                            items={ongoingBookingsList}
                                         />
                                     </CardContent>
                                 </Card>
@@ -447,8 +460,6 @@ const bookingTrends = useMemo(() => {
     </div>
   );
 }
-
-    
 
     
 

@@ -2,6 +2,7 @@
 "use client"
 
 import { Card, CardContent } from "@/components/ui/card"
+import { ScrollArea } from "@/components/ui/scroll-area"
 import { cn } from "@/lib/utils"
 import type { LucideIcon } from "lucide-react"
 
@@ -11,6 +12,7 @@ type BookingStatusCardProps = {
   count: number
   icon: LucideIcon
   variant: "approved" | "ongoing"
+  items: string[]
 }
 
 const variantStyles = {
@@ -36,11 +38,12 @@ export function BookingStatusCard({
   count,
   icon: Icon,
   variant,
+  items,
 }: BookingStatusCardProps) {
   const styles = variantStyles[variant]
 
   return (
-    <Card className={cn("p-4 rounded-lg shadow-sm", styles.bg)}>
+    <Card className={cn("p-4 rounded-lg shadow-sm flex flex-col", styles.bg)}>
       <CardContent className="p-0 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div
@@ -60,6 +63,15 @@ export function BookingStatusCard({
           {count}
         </p>
       </CardContent>
+      {items.length > 0 && (
+        <ScrollArea className="h-20 mt-3 pt-2 border-t">
+          <ul className="list-disc list-inside text-xs text-muted-foreground space-y-1 pr-2">
+            {items.map((item, index) => (
+              <li key={index} className="truncate">{item}</li>
+            ))}
+          </ul>
+        </ScrollArea>
+      )}
     </Card>
   )
 }
