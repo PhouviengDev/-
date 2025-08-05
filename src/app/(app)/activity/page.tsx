@@ -25,6 +25,7 @@ import {
   DialogFooter,
   DialogClose,
   DialogTrigger,
+  DialogDescription,
 } from "@/components/ui/dialog"
 import {
   Select,
@@ -361,6 +362,9 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                 <DialogContent>
                   <DialogHeader>
                     <DialogTitle>Assign New Driver</DialogTitle>
+                    <DialogDescription>
+                      Re-assign this booking to a different available driver.
+                    </DialogDescription>
                   </DialogHeader>
                   <div className="py-4">
                     <p className="mb-2 text-sm">Booking for: <span className="font-semibold">{booking.vehicle}</span></p>
@@ -488,3 +492,4 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
 }
 
     
+
