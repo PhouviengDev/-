@@ -368,10 +368,8 @@ const bookingTrends = useMemo(() => {
                         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                         {Array.from({ length: 4 }).map((_, i) => (
                            <Card key={i}>
-                                <CardContent className="p-4 flex items-start gap-4">
-                                    <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                                        <Skeleton className="h-6 w-6" />
-                                    </div>
+                                <CardContent className="p-4 flex items-center gap-4">
+                                    <Skeleton className="h-12 w-12 rounded-lg" />
                                     <div className="flex-1 space-y-1">
                                         <Skeleton className="h-4 w-24" />
                                         <Skeleton className="h-8 w-12" />
@@ -448,8 +446,8 @@ const bookingTrends = useMemo(() => {
                             <CardDescription>Key performance highlights for the current month.</CardDescription>
                         </CardHeader>
                         <CardContent className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                            <div className="flex items-start gap-4 rounded-lg bg-secondary p-4">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20 text-primary">
+                            <div className="flex items-center gap-4 rounded-lg bg-secondary p-4">
+                                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/20 text-primary">
                                     <Calendar className="h-6 w-6" />
                                 </div>
                                 <div>
@@ -457,8 +455,8 @@ const bookingTrends = useMemo(() => {
                                     <p className="text-2xl font-bold">{monthlyReport.totalBookings}</p>
                                 </div>
                             </div>
-                            <div className="flex items-start gap-4 rounded-lg bg-secondary p-4">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20 text-primary">
+                            <div className="flex items-center gap-4 rounded-lg bg-secondary p-4">
+                                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/20 text-primary">
                                     <Car className="h-6 w-6" />
                                 </div>
                                 <div>
@@ -466,8 +464,8 @@ const bookingTrends = useMemo(() => {
                                     <p className="text-2xl font-bold truncate">{monthlyReport.mostUsedCar}</p>
                                 </div>
                             </div>
-                            <div className="flex items-start gap-4 rounded-lg bg-secondary p-4">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20 text-primary">
+                            <div className="flex items-center gap-4 rounded-lg bg-secondary p-4">
+                                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/20 text-primary">
                                     <User className="h-6 w-6" />
                                 </div>
                                 <div>
@@ -475,8 +473,8 @@ const bookingTrends = useMemo(() => {
                                     <p className="text-2xl font-bold truncate">{monthlyReport.mostActiveDriver}</p>
                                 </div>
                             </div>
-                            <div className="flex items-start gap-4 rounded-lg bg-secondary p-4">
-                                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-destructive/20 text-destructive">
+                            <div className="flex items-center gap-4 rounded-lg bg-secondary p-4">
+                                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-destructive/20 text-destructive">
                                     <Wrench className="h-6 w-6" />
                                 </div>
                                 <div>
