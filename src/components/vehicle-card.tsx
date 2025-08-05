@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
-import { parse, isWithinInterval, format, differenceInMinutes, isBefore } from "date-fns";
+import { parse, isWithinInterval, format, differenceInMinutes, isBefore, isAfter } from "date-fns";
 
 type VehicleCardProps = {
   vehicle: Vehicle;
@@ -33,7 +33,9 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
           const startTime = parse(vehicle.goingTime, 'HH:mm', new Date());
           const endTime = parse(vehicle.comebackTime, 'HH:mm', new Date());
 
-          if (isWithinInterval(now, { start: startTime, end: endTime })) {
+          if (isAfter(now, endTime)) {
+            setApprovedState("none");
+          } else if (isWithinInterval(now, { start: startTime, end: endTime })) {
             setApprovedState("in_use");
           } else if (isBefore(now, startTime)) {
             const diff = differenceInMinutes(startTime, now);
