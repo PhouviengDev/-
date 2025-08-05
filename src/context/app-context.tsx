@@ -244,18 +244,22 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const approveBooking = async (bookingToApprove: Booking) => {
-        const activeDriverBookings = allBookings.filter(b => b.status === 'Approved' || b.status === 'Ongoing');
+        const activeBookings = allBookings.filter(b => b.status === 'Approved' || b.status === 'Ongoing');
         let assignedDriver = bookingToApprove.driver;
 
-        if (assignedDriver === "Auto-assign") {
-            const availableDriversForAutoAssign = drivers.filter(d => {
-                if (d.status !== 'Available') return false;
-                const driverBookings = activeDriverBookings.filter(b => b.driver === d.name);
+        const findAvailableDriver = () => {
+            const availableDriversForSlot = drivers.filter(d => {
+                if (d.status === 'Take leave') return false;
+                const driverBookings = activeBookings.filter(b => b.driver === d.name);
                 return !driverBookings.some(b => checkOverlap(b, bookingToApprove));
             });
+            return availableDriversForSlot.length > 0 ? availableDriversForSlot[0].name : null;
+        }
 
-            if (availableDriversForAutoAssign.length > 0) {
-                assignedDriver = availableDriversForAutoAssign[0].name;
+        if (assignedDriver === "Auto-assign") {
+            const autoAssignedDriver = findAvailableDriver();
+            if (autoAssignedDriver) {
+                assignedDriver = autoAssignedDriver;
             } else {
                 toast({
                     variant: "destructive",
@@ -265,7 +269,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                 return;
             }
         } else {
-            const driverBookings = activeDriverBookings.filter(b => b.driver === assignedDriver);
+            const driverBookings = activeBookings.filter(b => b.driver === assignedDriver);
             const hasConflict = driverBookings.some(b => checkOverlap(b, bookingToApprove));
 
             if (hasConflict) {
