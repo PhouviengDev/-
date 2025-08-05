@@ -449,10 +449,6 @@ const bookingTrends = useMemo(() => {
                         </CardContent>
                     </Card>
 
-                    <div className="grid grid-cols-1 gap-4 lg:grid-cols-1">
-                        <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
-                    </div>
-
                     <Card>
                         <CardHeader>
                             <CardTitle className="font-headline text-2xl">Monthly Booking Report</CardTitle>
@@ -568,9 +564,13 @@ const bookingTrends = useMemo(() => {
                     </div>
                     <DriverLoadMeter drivers={drivers} bookings={weeklyBookings} />
                     <DriverBookingTrendsChart drivers={drivers} bookings={allBookings} />
+                     <div className="grid grid-cols-1 gap-4 lg:grid-cols-1">
+                        <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
+                    </div>
                 </div>
             )}
         </div>
     </div>
   );
 }
+
