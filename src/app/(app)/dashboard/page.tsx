@@ -283,15 +283,29 @@ const bookingTrends = useMemo(() => {
                                         />
                                     </CardContent>
                                 </Card>
-                                <StatsCard 
-                                    title="Fleet Status" 
-                                    value={totalCars.toString()} 
-                                    icon={Truck} 
-                                    details={[
-                                        { label: 'Available', value: availableCars, icon: CheckCircle, subItems: availableCarsList.map(v => `${v.name} (${v.licensePlate})`) },
-                                        { label: 'Maintenance', value: maintenanceCars, icon: Wrench, subItems: maintenanceCarsList.map(v => `${v.name} (${v.licensePlate})`) },
-                                    ]} 
-                                />
+                                <Card>
+                                    <CardHeader>
+                                        <CardTitle className="text-base font-medium">Fleet Status</CardTitle>
+                                    </CardHeader>
+                                    <CardContent className="space-y-4">
+                                        <BookingStatusCard
+                                            title="Available"
+                                            subtitle="Ready for booking"
+                                            count={availableCars}
+                                            icon={CheckCircle}
+                                            variant="available"
+                                            items={availableCarsList.map(v => `${v.name} (${v.licensePlate})`)}
+                                        />
+                                        <BookingStatusCard
+                                            title="Maintenance"
+                                            subtitle="Temporarily unavailable"
+                                            count={maintenanceCars}
+                                            icon={Wrench}
+                                            variant="maintenance"
+                                            items={maintenanceCarsList.map(v => `${v.name} (${v.licensePlate})`)}
+                                        />
+                                    </CardContent>
+                                </Card>
                                 <StatsCard title="Driver Status" value={totalDrivers.toString()} icon={Users} details={[
                                     { label: 'Available', value: availableDrivers, icon: UserCheck, subItems: availableDriversList.map(d => d.name) },
                                     { label: 'On Leave', value: onLeaveDrivers, icon: UserX, subItems: onLeaveDriversList.map(d => d.name) },

@@ -11,7 +11,7 @@ type BookingStatusCardProps = {
   subtitle: string
   count: number
   icon: LucideIcon
-  variant: "approved" | "ongoing"
+  variant: "approved" | "ongoing" | "available" | "maintenance"
   items: string[]
 }
 
@@ -29,6 +29,20 @@ const variantStyles = {
     iconColor: "text-white",
     countColor: "text-orange-600 dark:text-orange-400",
     subtitleColor: "text-orange-700 dark:text-orange-300",
+  },
+  available: {
+    bg: "bg-blue-100 dark:bg-blue-900/30",
+    iconBg: "bg-blue-500",
+    iconColor: "text-white",
+    countColor: "text-blue-600 dark:text-blue-400",
+    subtitleColor: "text-blue-700 dark:text-blue-300",
+  },
+  maintenance: {
+    bg: "bg-red-100 dark:bg-red-900/30",
+    iconBg: "bg-red-500",
+    iconColor: "text-white",
+    countColor: "text-red-600 dark:text-red-400",
+    subtitleColor: "text-red-700 dark:text-red-300",
   },
 }
 
