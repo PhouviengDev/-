@@ -18,9 +18,10 @@ type VehicleCardProps = {
 };
 
 export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
-  const isBooked = vehicle.status === 'Booked';
+  const isOngoing = vehicle.bookingStatus === 'Ongoing';
+  const isApproved = vehicle.bookingStatus === 'Approved';
   const isMaintenance = vehicle.status === 'Maintenance';
-  const isUnavailable = isBooked || isMaintenance;
+  const isUnavailable = isOngoing || isMaintenance;
 
   return (
     <Card className={cn(
@@ -39,9 +40,13 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
             data-ai-hint={vehicle.dataAiHint}
             priority
           />
-           {isBooked && (
-            <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center p-4 text-center text-white">
-                <p className="font-bold text-lg">Booked</p>
+           {(isOngoing || isApproved) && (
+            <div className={cn(
+                "absolute inset-0 flex flex-col items-center justify-center p-4 text-center text-white",
+                isOngoing && "bg-black/50",
+                isApproved && "bg-blue-900/60"
+            )}>
+                <p className="font-bold text-lg">{vehicle.bookingStatus}</p>
                 {vehicle.attendees && <p className="text-sm truncate">{vehicle.attendees}</p>}
                 {vehicle.goingTime && (
                     <div className="mt-2 text-xs flex items-center gap-2">
@@ -86,7 +91,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
             onClick={() => onBookNow(vehicle)}
             disabled={isUnavailable}
         >
-            {isBooked ? 'Booked' : isMaintenance ? 'Maintenance' : 'Book Now'}
+            {isOngoing ? 'Ongoing' : isMaintenance ? 'Maintenance' : 'Book Now'}
         </Button>
       </CardFooter>
     </Card>
