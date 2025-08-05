@@ -42,7 +42,7 @@ export default function DashboardPage() {
 
   const tabItems: { key: Tab, label: string, icon: React.ElementType }[] = [
     { key: "overview", label: "Overview", icon: BarChartIcon },
-    { key: "cd-dashboard", label: "C&D Dashboard", icon: ClipboardList },
+    { key: "cd-dashboard", label: "Active Dashboard", icon: ClipboardList },
   ];
 
   const allBookings = useMemo(() => [
@@ -553,6 +553,8 @@ const bookingTrends = useMemo(() => {
     </div>
   );
 }
+
+    
 
     
 
