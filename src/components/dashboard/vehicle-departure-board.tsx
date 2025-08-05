@@ -77,7 +77,12 @@ export function VehicleDepartureBoard({ bookings, vehicles, drivers }: { booking
             .sort((a, b) => {
                 const timeA = parse(a.goingTime, "HH:mm", new Date()).getTime();
                 const timeB = parse(b.goingTime, "HH:mm", new Date()).getTime();
-                return timeA - timeB;
+                if (timeA !== timeB) {
+                    return timeA - timeB;
+                }
+                const driverA = a.driver?.name || '';
+                const driverB = b.driver?.name || '';
+                return driverA.localeCompare(driverB);
             });
     }, [bookings, vehicles, drivers]);
 
