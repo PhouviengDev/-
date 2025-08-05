@@ -21,7 +21,7 @@ import { ApprovedTrips } from "@/components/dashboard/approved-trips";
 import { OngoingTrips } from "@/components/dashboard/ongoing-trips";
 
 type View = 'Today' | 'Week' | 'Month' | 'Year';
-type Tab = "overview" | "cars" | "drivers" | "cd-dashboard";
+type Tab = "overview" | "cd-dashboard";
 
 export default function DashboardPage() {
   const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers, startBooking, addArrival, finishBooking } = useAppContext();
@@ -42,8 +42,6 @@ export default function DashboardPage() {
 
   const tabItems: { key: Tab, label: string, icon: React.ElementType }[] = [
     { key: "overview", label: "Overview", icon: BarChartIcon },
-    { key: "cars", label: "Cars", icon: Car },
-    { key: "drivers", label: "Drivers", icon: User },
     { key: "cd-dashboard", label: "C&D Dashboard", icon: ClipboardList },
   ];
 
@@ -262,7 +260,7 @@ const bookingTrends = useMemo(() => {
        </div>
        
         <div className="border-b">
-            <div className="grid grid-cols-4">
+            <div className="grid grid-cols-2">
                 {tabItems.map((item) => (
                     <button
                         key={item.key}
@@ -534,22 +532,6 @@ const bookingTrends = useMemo(() => {
                     <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
                 </div>
             )}
-            {activeTab === "cars" && (
-                <div className="space-y-4">
-                   <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center h-96">
-                        <h3 className="text-xl font-medium">Car Details</h3>
-                        <p className="text-sm text-muted-foreground">Select a car to view its detailed information here.</p>
-                    </div>
-                </div>
-            )}
-            {activeTab === "drivers" && (
-                <div className="space-y-4">
-                     <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center h-96">
-                        <h3 className="text-xl font-medium">Driver Details</h3>
-                        <p className="text-sm text-muted-foreground">Select a driver to view their detailed information here.</p>
-                    </div>
-                </div>
-            )}
              {activeTab === "cd-dashboard" && (
                 <div className="space-y-6">
                     <ApprovedTrips 
@@ -571,5 +553,7 @@ const bookingTrends = useMemo(() => {
     </div>
   );
 }
+
+    
 
     
