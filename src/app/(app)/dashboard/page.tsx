@@ -524,6 +524,9 @@ const bookingTrends = useMemo(() => {
                             </Table>
                         </CardContent>
                     </Card>
+                    <div className="grid grid-cols-1 gap-4 lg:grid-cols-1">
+                        <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
+                    </div>
                 </div>
             )}
             {activeTab === "cars" && (
@@ -547,8 +550,9 @@ const bookingTrends = useMemo(() => {
             )}
             {activeTab === "drivers" && (
                 <div className="space-y-4">
-                     <div className="grid grid-cols-1 gap-4 lg:grid-cols-1">
-                        <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
+                     <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center h-96">
+                        <h3 className="text-xl font-medium">Driver Details</h3>
+                        <p className="text-sm text-muted-foreground">Select a driver to view their detailed information here.</p>
                     </div>
                 </div>
             )}
@@ -573,3 +577,5 @@ const bookingTrends = useMemo(() => {
     </div>
   );
 }
+
+    
