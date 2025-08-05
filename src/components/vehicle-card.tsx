@@ -1,6 +1,6 @@
 
 import Image from "next/image";
-import { Users, Car, UserCheck, ShieldCheck, Clock, MapPin, Wrench } from "lucide-react";
+import { Users, Car, UserCheck, ShieldCheck, Clock, MapPin, Wrench, ArrowRight } from "lucide-react";
 import type { Vehicle } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import {
@@ -49,9 +49,11 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                 <p className="font-bold text-lg">{vehicle.bookingStatus}</p>
                 {vehicle.attendees && <p className="text-sm truncate">{vehicle.attendees}</p>}
                 {vehicle.goingTime && (
-                    <div className="mt-2 text-xs flex items-center gap-2">
+                    <div className="mt-2 text-xs flex items-center gap-1">
                         <Clock className="h-3 w-3" />
                         <span>{vehicle.goingTime}</span>
+                        {vehicle.comebackTime && <ArrowRight className="h-3 w-3" />}
+                        {vehicle.comebackTime && <span>{vehicle.comebackTime}</span>}
                     </div>
                 )}
                  {vehicle.toDestination && (

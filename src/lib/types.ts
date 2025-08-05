@@ -11,6 +11,7 @@ export type Vehicle = {
   bookingStatus?: 'Ongoing' | 'Approved';
   bookedBy?: string;
   goingTime?: string;
+  comebackTime?: string;
   toDestination?: string;
   attendees?: string;
 };
