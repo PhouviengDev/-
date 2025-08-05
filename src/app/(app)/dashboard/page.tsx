@@ -306,10 +306,29 @@ const bookingTrends = useMemo(() => {
                                         />
                                     </CardContent>
                                 </Card>
-                                <StatsCard title="Driver Status" value={totalDrivers.toString()} icon={Users} details={[
-                                    { label: 'Available', value: availableDrivers, icon: UserCheck, subItems: availableDriversList.map(d => d.name) },
-                                    { label: 'On Leave', value: onLeaveDrivers, icon: UserX, subItems: onLeaveDriversList.map(d => d.name) },
-                                ]} />
+                                <Card>
+                                    <CardHeader>
+                                        <CardTitle className="text-base font-medium">Driver Status</CardTitle>
+                                    </CardHeader>
+                                    <CardContent className="space-y-4">
+                                        <BookingStatusCard
+                                            title="Available"
+                                            subtitle="Ready for new trips"
+                                            count={availableDrivers}
+                                            icon={UserCheck}
+                                            variant="available"
+                                            items={availableDriversList.map(d => d.name)}
+                                        />
+                                        <BookingStatusCard
+                                            title="On Leave"
+                                            subtitle="Temporarily unavailable"
+                                            count={onLeaveDrivers}
+                                            icon={UserX}
+                                            variant="maintenance"
+                                            items={onLeaveDriversList.map(d => d.name)}
+                                        />
+                                    </CardContent>
+                                </Card>
                             </div>
                         </div>
                     )}

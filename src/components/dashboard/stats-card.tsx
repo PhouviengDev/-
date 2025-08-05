@@ -26,13 +26,15 @@ type StatsCardProps = {
 export function StatsCard({ title, value, icon: Icon, details = [], description }: StatsCardProps) {
   return (
     <Card>
-      <CardContent className="p-4">
+      <CardHeader>
+        <CardTitle className="text-base font-medium">{title}</CardTitle>
+      </CardHeader>
+      <CardContent>
         <div className="flex items-start gap-4">
             <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
                 <Icon className="h-6 w-6" />
             </div>
             <div className="flex-1">
-                <p className="text-sm font-medium text-muted-foreground">{title}</p>
                 <p className="text-3xl font-bold">{value}</p>
                 {description && (
                     <p className="text-xs text-muted-foreground">{description}</p>
