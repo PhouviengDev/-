@@ -36,7 +36,7 @@ export function TimeSlotView({ vehicles, bookings, onBookNow }: TimeSlotViewProp
                         const bookingStartHour = parse(b.goingTime, 'HH:mm', new Date()).getHours();
                         const bookingEndHour = parse(b.comebackTime, 'HH:mm', new Date()).getHours();
                         const slotHour = parseInt(slot.split(':')[0]);
-                        const isBooked = b.status === 'Approved' || b.status === 'Ongoing';
+                        const isBooked = b.status === 'Approved' || b.status === 'Ongoing' || b.status === 'Requesting';
                         return isBooked && slotHour >= bookingStartHour && slotHour < bookingEndHour;
                     } catch {
                         return false;
