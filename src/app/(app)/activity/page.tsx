@@ -319,7 +319,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
               <ol className="list-decimal list-inside text-sm text-muted-foreground space-y-1 mt-1">
                 {arrivalPoints.map((point, index) => (
                   <li key={index} className="flex items-center gap-2">
-                    <Pin className="h-3 w-3 text-primary" /> {point.name}
+                    <Pin className="h-3 w-3 text-primary" /> {point.coordinates.lat.toFixed(4)}, {point.coordinates.lng.toFixed(4)}
                   </li>
                 ))}
               </ol>
