@@ -22,6 +22,7 @@ import { OngoingTrips } from "@/components/dashboard/ongoing-trips";
 import { DriverUtilizationGauge } from "@/components/dashboard/driver-utilization-gauge";
 import { BookingStatusCard } from "@/components/dashboard/booking-status-card";
 import { PeakUtilizationChart } from "@/components/dashboard/peak-utilization-chart";
+import { DriverWorkloadChart } from "@/components/dashboard/driver-workload-chart";
 
 type View = 'Today' | 'Week' | 'Month' | 'Year';
 type Tab = "overview" | "cd-dashboard";
@@ -357,7 +358,10 @@ const vehicleUtilization = useMemo(() => {
                         </CardContent>
                     </Card>
 
-                    <MostBookedCarsChart bookings={allBookings} />
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <MostBookedCarsChart bookings={allBookings} />
+                        <DriverWorkloadChart bookings={allBookings} drivers={drivers} />
+                    </div>
 
                     <Card>
                         <CardHeader>
@@ -423,5 +427,3 @@ const vehicleUtilization = useMemo(() => {
     </div>
   );
 }
-
-    
