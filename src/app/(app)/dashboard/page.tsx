@@ -12,7 +12,6 @@ import { isToday, isThisWeek, isThisMonth, isThisYear, parseISO, getWeek, getYea
 import type { Booking, Driver, ArrivalPoint } from "@/lib/types";
 import { DriverFeedbackList } from "@/components/dashboard/driver-feedback-list";
 import { MostBookedCarsChart } from "@/components/dashboard/most-booked-cars-chart";
-import { FleetStatusByTypeChart } from "@/components/dashboard/fleet-status-by-type-chart";
 import { CarUtilizationGauge } from "@/components/dashboard/car-utilization-gauge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getWeeksInYear, haversineDistance } from "@/lib/utils";
@@ -544,7 +543,6 @@ const bookingTrends = useMemo(() => {
                     </div>
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                         <MostBookedCarsChart bookings={allBookings} />
-                        <FleetStatusByTypeChart vehicles={vehicles} />
                     </div>
                 </div>
             )}
@@ -577,5 +575,7 @@ const bookingTrends = useMemo(() => {
     </div>
   );
 }
+
+    
 
     
