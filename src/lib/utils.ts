@@ -2,7 +2,7 @@
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
 import { getWeek, startOfYear, endOfYear, eachWeekOfInterval, format, parse, isBefore } from "date-fns";
-import type { Booking, Coordinates } from "./types";
+import type { Booking, Coordinates, ArrivalPoint } from "./types";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))

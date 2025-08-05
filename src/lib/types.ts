@@ -19,6 +19,11 @@ export type Coordinates = {
   lng: number;
 };
 
+export type ArrivalPoint = {
+    name: string;
+    coordinates: Coordinates;
+}
+
 export type Booking = {
   id: string;
   vehicleId: string;
@@ -41,7 +46,7 @@ export type Booking = {
   feedback?: string;
   attendees?: string;
   startCoordinates?: Coordinates;
-  arrivalCoordinates?: Coordinates[];
+  arrivalPoints?: ArrivalPoint[];
   finishCoordinates?: Coordinates;
 };
 

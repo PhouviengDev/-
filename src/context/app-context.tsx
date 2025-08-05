@@ -2,7 +2,7 @@
 "use client"
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import type { Vehicle, Booking, Driver, Coordinates } from '@/lib/types';
+import type { Vehicle, Booking, Driver, Coordinates, ArrivalPoint } from '@/lib/types';
 import { getVehicles, updateVehicle as updateVehicleFs, getDrivers, getBookings, addBooking as addBookingFs, updateBooking, addVehicle as addVehicleFs, addDriver as addDriverFs, updateDriver as updateDriverFs } from '@/lib/firestore';
 import { deleteField } from 'firebase/firestore';
 import { toast } from '@/hooks/use-toast';
@@ -29,7 +29,7 @@ interface AppContextType {
     addBooking: (booking: Omit<Booking, 'id' | 'status'>) => void;
     approveBooking: (booking: Booking) => void;
     startBooking: (booking: Booking, coordinates: Coordinates) => void;
-    addArrival: (booking: Booking, coordinates: Coordinates) => void;
+    addArrival: (booking: Booking, arrivalPoint: ArrivalPoint) => void;
     finishBooking: (booking: Booking, coordinates: Coordinates) => void;
     cancelBooking: (booking: Booking) => void;
     assignDriver: (booking: Booking, newDriver: string) => void;
@@ -174,7 +174,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const addBooking = async (booking: Omit<Booking, 'id'| 'status'>) => {
-        const newBookingData = { ...booking, status: 'Requesting' as const, arrivalCoordinates: [] };
+        const newBookingData = { ...booking, status: 'Requesting' as const, arrivalPoints: [] };
         const newBookingId = await addBookingFs(newBookingData);
         const newBooking = { ...newBookingData, id: newBookingId };
         
@@ -300,10 +300,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         moveBooking(bookingToStart.id, setApprovedBookings, setOngoingBookings, 'Ongoing', { startCoordinates: coordinates });
     };
 
-    const addArrival = async (booking: Booking, coordinates: Coordinates) => {
-        const currentArrivals = booking.arrivalCoordinates || [];
-        const newArrivals = [...currentArrivals, coordinates];
-        const updatedBooking = { ...booking, arrivalCoordinates: newArrivals };
+    const addArrival = async (booking: Booking, arrivalPoint: ArrivalPoint) => {
+        const currentArrivals = booking.arrivalPoints || [];
+        const newArrivals = [...currentArrivals, arrivalPoint];
+        const updatedBooking = { ...booking, arrivalPoints: newArrivals };
     
         setOngoingBookings(prev =>
           prev.map(b => (b.id === booking.id ? updatedBooking : b))
@@ -312,11 +312,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         const updatedAllBookings = allBookings.map(b => (b.id === booking.id ? updatedBooking : b));
         setAllBookings(updatedAllBookings);
     
-        await updateBooking(booking.id, { arrivalCoordinates: newArrivals });
+        await updateBooking(booking.id, { arrivalPoints: newArrivals });
     
         toast({
           title: "Arrival Logged",
-          description: `Arrival location #${newArrivals.length} has been saved.`,
+          description: `Arrival at "${arrivalPoint.name}" has been saved.`,
         });
       };
     

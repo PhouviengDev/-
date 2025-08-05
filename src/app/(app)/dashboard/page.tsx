@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { isToday, isThisWeek, isThisMonth, isThisYear, parseISO, getWeek, getYear, getMonth, startOfWeek, endOfWeek, setWeek, parse, addWeeks, subWeeks, eachDayOfInterval, format, isSameDay, setYear, setMonth, isWithinInterval, differenceInHours } from "date-fns";
-import type { Booking, Driver } from "@/lib/types";
+import type { Booking, Driver, ArrivalPoint } from "@/lib/types";
 import { DriverFeedbackList } from "@/components/dashboard/driver-feedback-list";
 import { MostBookedCarsChart } from "@/components/dashboard/most-booked-cars-chart";
 import { DriverActivityChart } from "@/components/dashboard/driver-activity-chart";
@@ -152,10 +152,17 @@ const driverPerformance = useMemo(() => {
 
         const totalDistance = driverBookings.reduce((acc, booking) => {
             let distance = 0;
-            const locations = [booking.startCoordinates, ...(booking.arrivalCoordinates || []), booking.finishCoordinates].filter(Boolean);
-            if (locations.length > 1) {
-                for (let i = 0; i < locations.length - 1; i++) {
-                    distance += haversineDistance(locations[i]!, locations[i+1]!);
+            if (booking.startCoordinates && booking.finishCoordinates) {
+                const locations = [
+                    booking.startCoordinates, 
+                    ...(booking.arrivalPoints?.map(p => p.coordinates) || []), 
+                    booking.finishCoordinates
+                ].filter(Boolean);
+
+                if (locations.length > 1) {
+                    for (let i = 0; i < locations.length - 1; i++) {
+                        distance += haversineDistance(locations[i]!, locations[i+1]!);
+                    }
                 }
             }
             return acc + distance;
@@ -655,4 +662,5 @@ const bookingTrends = useMemo(() => {
   );
 
     
+
 

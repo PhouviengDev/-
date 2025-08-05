@@ -35,7 +35,7 @@ import {
 } from "@/components/ui/select"
 import { useState, useEffect } from "react";
 import { format } from 'date-fns';
-import { Star, MapPin, ArrowRight, UserPlus, Pencil, History, ShieldCheck, Clock, CheckCircle, Hourglass, Shield, ListVideo } from "lucide-react";
+import { Star, MapPin, ArrowRight, UserPlus, Pencil, History, ShieldCheck, Clock, CheckCircle, Hourglass, Shield, ListVideo, Pin } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -278,15 +278,17 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     }
   };
 
+  const arrivalPoints = booking.arrivalPoints || [];
+
   return (
     <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
-      <div className="flex items-center gap-4 p-4">
-        <div className="relative h-20 w-20 flex-shrink-0">
+      <div className="flex flex-col md:flex-row items-start gap-4 p-4">
+        <div className="relative h-24 w-24 flex-shrink-0">
           <Image 
             src={booking.imageUrl} 
             alt={booking.vehicle} 
             fill 
-            className="rounded-full object-cover" 
+            className="rounded-lg object-cover" 
             data-ai-hint={booking.dataAiHint} 
           />
         </div>
@@ -296,15 +298,35 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
               <p className="font-semibold">{booking.vehicle}</p>
               <p className="text-sm text-muted-foreground">{getDisplayDate()}</p>
               <p className="text-sm text-muted-foreground">Driver: {booking.driver}</p>
-               <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground">
+               <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground flex-wrap">
                     <MapPin className="h-4 w-4 flex-shrink-0" />
                     <span className="font-medium">{booking.fromDestination}</span>
                     <ArrowRight className="h-4 w-4" />
+                    {arrivalPoints.map((point, index) => (
+                        <span key={index} className="font-medium flex items-center gap-2">
+                          <span className="font-normal text-muted-foreground italic">({point.name})</span>
+                          <ArrowRight className="h-4 w-4" />
+                        </span>
+                    ))}
                     <span className="font-medium">{booking.toDestination}</span>
                </div>
             </div>
             <Badge variant={getBadgeVariant(booking.status)}>{booking.status}</Badge>
           </div>
+
+          {(arrivalPoints.length > 0 && booking.status === 'Completed') && (
+            <div className="mt-4">
+              <p className="text-sm font-medium">Trip Stops:</p>
+              <ol className="list-decimal list-inside text-sm text-muted-foreground space-y-1 mt-1">
+                {arrivalPoints.map((point, index) => (
+                  <li key={index} className="flex items-center gap-2">
+                    <Pin className="h-3 w-3 text-primary" /> {point.name}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+          
           <div className="mt-4 flex flex-wrap gap-2">
             {showApprove && booking.status === 'Requesting' && onApprove && (
                 <AlertDialog open={isApproveAlertOpen} onOpenChange={setIsApproveAlertOpen}>
