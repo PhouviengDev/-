@@ -12,7 +12,6 @@ import { isToday, isThisWeek, isThisMonth, isThisYear, parseISO, getWeek, getYea
 import type { Booking, Driver, ArrivalPoint } from "@/lib/types";
 import { DriverFeedbackList } from "@/components/dashboard/driver-feedback-list";
 import { MostBookedCarsChart } from "@/components/dashboard/most-booked-cars-chart";
-import { DriverActivityChart } from "@/components/dashboard/driver-activity-chart";
 import { FleetStatusByTypeChart } from "@/components/dashboard/fleet-status-by-type-chart";
 import { CarUtilizationGauge } from "@/components/dashboard/car-utilization-gauge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -141,42 +140,6 @@ const vehicleUtilization = useMemo(() => {
         };
     }).sort((a,b) => b.bookings - a.bookings);
 }, [completedBookings, vehicles]);
-
-const driverPerformance = useMemo(() => {
-    return drivers.map(driver => {
-        const driverBookings = completedBookings.filter(b => b.driver === driver.name);
-        const totalTrips = driverBookings.length;
-
-        const totalDistance = driverBookings.reduce((acc, booking) => {
-            let distance = 0;
-            if (booking.startCoordinates && booking.finishCoordinates) {
-                const locations = [
-                    booking.startCoordinates, 
-                    ...(booking.arrivalPoints?.map(p => p.coordinates) || []), 
-                    booking.finishCoordinates
-                ].filter(Boolean);
-
-                if (locations.length > 1) {
-                    for (let i = 0; i < locations.length - 1; i++) {
-                        distance += haversineDistance(locations[i]!, locations[i+1]!);
-                    }
-                }
-            }
-            return acc + distance;
-        }, 0);
-
-        const averageRating = driverBookings.length > 0
-            ? driverBookings.reduce((acc, b) => acc + (b.rating || 0), 0) / driverBookings.filter(b => b.rating).length
-            : 0;
-
-        return {
-            driver,
-            totalTrips,
-            totalDistance: `${totalDistance.toFixed(2)} km`,
-            averageRating: averageRating.toFixed(1),
-        };
-    }).sort((a, b) => b.totalTrips - a.totalTrips);
-}, [completedBookings, drivers]);
 
 const bookingTrends = useMemo(() => {
     const bookingsByStatus: Record<string, number> = {
@@ -586,51 +549,9 @@ const bookingTrends = useMemo(() => {
             )}
             {activeTab === "drivers" && (
                 <div className="space-y-4">
-                     <div className="grid grid-cols-1 gap-4">
-                        <DriverActivityChart bookings={allBookings} drivers={drivers} />
-                    </div>
                      <div className="grid grid-cols-1 gap-4 lg:grid-cols-1">
                         <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
                     </div>
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="font-headline text-2xl">Driver Performance</CardTitle>
-                            <CardDescription>A summary of driver activity and performance metrics.</CardDescription>
-                        </CardHeader>
-                        <CardContent className="p-0">
-                            <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead>Driver</TableHead>
-                                        <TableHead>Total Trips</TableHead>
-                                        <TableHead>Total Distance</TableHead>
-                                        <TableHead>Avg. Rating</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {loadingDrivers ? (
-                                        Array.from({ length: 4 }).map((_, i) => (
-                                        <TableRow key={i}>
-                                            <TableCell><Skeleton className="h-4 w-32" /></TableCell>
-                                            <TableCell><Skeleton className="h-4 w-16" /></TableCell>
-                                            <TableCell><Skeleton className="h-4 w-20" /></TableCell>
-                                            <TableCell><Skeleton className="h-4 w-16" /></TableCell>
-                                        </TableRow>
-                                        ))
-                                    ) : (
-                                        driverPerformance.map((perf) => (
-                                            <TableRow key={perf.driver.id}>
-                                                <TableCell className="font-medium">{perf.driver.name}</TableCell>
-                                                <TableCell>{perf.totalTrips}</TableCell>
-                                                <TableCell>{perf.totalDistance}</TableCell>
-                                                <TableCell>{perf.averageRating}</TableCell>
-                                            </TableRow>
-                                        ))
-                                    )}
-                                </TableBody>
-                            </Table>
-                        </CardContent>
-                    </Card>
                 </div>
             )}
              {activeTab === "cd-dashboard" && (
