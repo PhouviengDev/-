@@ -314,7 +314,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
             <Badge variant={getBadgeVariant(booking.status)}>{booking.status}</Badge>
           </div>
 
-          {(arrivalPoints.length > 0 && (booking.status === 'Completed' || booking.status === 'Cancelled')) && (
+          {(arrivalPoints.length > 0 && booking.status === 'Completed') && (
             <div className="mt-4">
               <p className="text-sm font-medium">Trip Stops:</p>
               <ol className="list-decimal list-inside text-sm text-muted-foreground space-y-1 mt-1">
