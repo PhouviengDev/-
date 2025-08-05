@@ -151,7 +151,7 @@ export function PeakUtilizationChart({ bookings, vehicles, drivers }: PeakUtiliz
                         tickFormatter={(value: number) => `${value}%`}
                         domain={[0, 100]}
                     />
-                    <Tooltip content={<CustomTooltipContent />} />
+                    <ChartTooltip content={<CustomTooltipContent />} />
                     <ChartLegend content={<ChartLegendContent />} />
                     <Area
                         dataKey="vehicles"
