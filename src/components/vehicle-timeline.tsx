@@ -3,7 +3,7 @@
 
 import type { Vehicle, Booking } from "@/lib/types";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { format } from 'date-fns';
+import { format, parse } from 'date-fns';
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { Edit } from "lucide-react";
@@ -33,13 +33,19 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking }
     return bookings.find(b => {
       if (b.vehicleId !== vehicleId) return false;
       
-      const bookingStartHour = parseInt(b.goingTime.split(':')[0]);
-      const bookingEndHour = parseInt(b.comebackTime.split(':')[0]);
-      
       const isToday = b.startDate === todayString;
-      const isBooked = b.status === 'Approved' || b.status === 'Ongoing';
+      if (!isToday) return false;
 
-      return isBooked && isToday && slotHour >= bookingStartHour && slotHour < bookingEndHour;
+      try {
+        const bookingStartHour = parse(b.goingTime, 'HH:mm', new Date()).getHours();
+        const bookingEndHour = parse(b.comebackTime, 'HH:mm', new Date()).getHours();
+        const isBooked = b.status === 'Approved' || b.status === 'Ongoing';
+
+        return isBooked && slotHour >= bookingStartHour && slotHour < bookingEndHour;
+      } catch (error) {
+        console.error("Error parsing booking time", error);
+        return false;
+      }
     });
   };
 
