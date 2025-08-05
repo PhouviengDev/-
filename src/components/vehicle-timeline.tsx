@@ -6,11 +6,14 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { format } from 'date-fns';
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
+import { Edit } from "lucide-react";
+import { Button } from "./ui/button";
 
 type VehicleTimelineProps = {
   vehicles: Vehicle[];
   bookings: Booking[];
   onBookNow: (vehicle: Vehicle, time: string) => void;
+  onEditBooking: (booking: Booking, vehicle: Vehicle) => void;
 };
 
 // Generate 24-hour time slots
@@ -19,7 +22,7 @@ const timeSlots = Array.from({ length: 24 }, (_, i) => {
   return `${hour}:00`;
 });
 
-export function VehicleTimeline({ vehicles, bookings, onBookNow }: VehicleTimelineProps) {
+export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking }: VehicleTimelineProps) {
   
   const getBookingForSlot = (vehicleId: string, slot: string) => {
     const slotHour = parseInt(slot.split(':')[0]);
@@ -31,11 +34,11 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow }: VehicleTimeli
       if (b.vehicleId !== vehicleId) return false;
       
       const bookingStartHour = parseInt(b.goingTime.split(':')[0]);
+      const bookingEndHour = parseInt(b.comebackTime.split(':')[0]);
       
-      // Simple check for today's bookings
       const isToday = b.startDate === todayString;
 
-      return isToday && slotHour === bookingStartHour;
+      return isToday && slotHour >= bookingStartHour && slotHour < bookingEndHour;
     });
   };
 
@@ -66,18 +69,28 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow }: VehicleTimeli
                     <Tooltip>
                         <TooltipTrigger asChild>
                         <div
-                            onClick={() => !booking && onBookNow(vehicle, slot)}
+                            onClick={() => {
+                              if (booking) {
+                                onEditBooking(booking, vehicle)
+                              } else {
+                                onBookNow(vehicle, slot)
+                              }
+                            }}
                             className={cn("h-full border-l border-r border-dashed min-h-8",
-                              booking ? 'cursor-not-allowed bg-accent' : 'cursor-pointer bg-green-100 hover:bg-green-200'
+                              booking ? 'cursor-pointer bg-accent hover:bg-accent/80' : 'cursor-pointer bg-green-100 hover:bg-green-200'
                             )}
                         ></div>
                         </TooltipTrigger>
                         <TooltipContent>
                         {booking ? (
-                            <div>
-                            <p className="font-semibold">Booked by {booking.user}</p>
-                            <p>Purpose: {booking.purpose}</p>
-                            <p>Time: {booking.goingTime}</p>
+                            <div className="space-y-1">
+                                <p className="font-semibold">Booked by {booking.user}</p>
+                                <p>Purpose: {booking.purpose}</p>
+                                <p>Time: {booking.goingTime} - {booking.comebackTime}</p>
+                                <Button size="xs" variant="outline" className="mt-2 w-full" onClick={() => onEditBooking(booking, vehicle)}>
+                                    <Edit className="h-3 w-3 mr-1" />
+                                    Edit Booking
+                                </Button>
                             </div>
                         ) : (
                             <p>Click to book at {slot}</p>

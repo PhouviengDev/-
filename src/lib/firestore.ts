@@ -118,5 +118,3 @@ export const updateBooking = async (bookingId: string, bookingData: Partial<Book
         throw new Error("Could not update booking");
     }
 }
-
-    

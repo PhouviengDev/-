@@ -3,7 +3,7 @@
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import type { Vehicle, Booking, Driver, Coordinates, ArrivalPoint } from '@/lib/types';
-import { getVehicles, updateVehicle as updateVehicleFs, getDrivers, getBookings, addBooking as addBookingFs, updateBooking, addVehicle as addVehicleFs, addDriver as addDriverFs, updateDriver as updateDriverFs } from '@/lib/firestore';
+import { getVehicles, updateVehicle as updateVehicleFs, getDrivers, getBookings, addBooking as addBookingFs, updateBooking as fbUpdateBooking, addVehicle as addVehicleFs, addDriver as addDriverFs, updateDriver as updateDriverFs } from '@/lib/firestore';
 import { deleteField } from 'firebase/firestore';
 import { toast } from '@/hooks/use-toast';
 import { isBefore, parse } from 'date-fns';
@@ -28,6 +28,7 @@ interface AppContextType {
     addDriver: (driver: Omit<Driver, 'id'>) => void;
     updateDriver: (driver: Driver) => void;
     addBooking: (booking: Omit<Booking, 'id' | 'status'>) => void;
+    updateBooking: (bookingId: string, bookingData: Partial<Booking>) => void;
     approveBooking: (booking: Booking) => void;
     startBooking: (booking: Booking, coordinates: Coordinates) => void;
     addArrival: (booking: Booking, coordinates: Coordinates) => void;
@@ -216,6 +217,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         refreshAppState(updatedBookings, drivers, vehicles);
     };
 
+    const updateBooking = async (bookingId: string, bookingData: Partial<Booking>) => {
+        await fbUpdateBooking(bookingId, bookingData);
+        const updatedBookings = allBookings.map(b => b.id === bookingId ? { ...b, ...bookingData } : b);
+        refreshAppState(updatedBookings, drivers, vehicles);
+    }
+
     const moveBooking = async (bookingId: string, newStatus: Booking['status'], updatedData: Partial<Booking> = {}) => {
         const bookingToMove = allBookings.find(b => b.id === bookingId);
         
@@ -224,7 +231,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             const updatedBooking = { ...bookingToMove, status: newStatus, updatedAt, ...updatedData };
             
             const dataToUpdate: Partial<Booking> & { updatedAt: string } = { status: newStatus, updatedAt, ...updatedData };
-            await updateBooking(bookingId, dataToUpdate);
+            await fbUpdateBooking(bookingId, dataToUpdate);
             
             const updatedAllBookings = allBookings.map(b => b.id === bookingId ? updatedBooking : b);
             refreshAppState(updatedAllBookings, drivers, vehicles);
@@ -249,7 +256,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         const updatedBooking = { ...booking, driver: newDriver };
         const updatedAllBookings = allBookings.map(b => (b.id === booking.id ? updatedBooking : b));
         
-        await updateBooking(booking.id, { driver: newDriver });
+        await fbUpdateBooking(booking.id, { driver: newDriver });
         
         toast({
             title: "Driver Reassigned",
@@ -264,12 +271,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const approveBooking = async (bookingToApprove: Booking) => {
-        const activeBookings = allBookings.filter(b => (b.status === 'Approved' || b.status === 'Ongoing'));
+        const activeBookings = allBookings.filter(b => (b.status === 'Approved' || b.status === 'Ongoing') && b.id !== bookingToApprove.id);
         let assignedDriver = bookingToApprove.driver;
 
         const findAvailableDriver = () => {
             const availableDriversForSlot = drivers.filter(d => {
-                if (d.status === 'Take leave') return false;
+                if (d.status === 'Take leave' || d.status === 'Ongoing') return false;
                 const driverBookings = activeBookings.filter(b => b.driver === d.name);
                 return !driverBookings.some(b => checkOverlap(b, bookingToApprove));
             });
@@ -331,7 +338,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         const updatedAllBookings = allBookings.map(b => (b.id === booking.id ? updatedBooking : b));
         refreshAppState(updatedAllBookings, drivers, vehicles);
     
-        await updateBooking(booking.id, { arrivalPoints: newArrivals });
+        await fbUpdateBooking(booking.id, { arrivalPoints: newArrivals });
     
         toast({
           title: "Arrival Logged",
@@ -350,7 +357,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const submitFeedback = async (bookingId: string, rating: number, feedback: string) => {
         const feedbackData = { rating, feedback };
         
-        await updateBooking(bookingId, feedbackData);
+        await fbUpdateBooking(bookingId, feedbackData);
         
         const updatedBookings = allBookings.map(b => b.id === bookingId ? { ...b, ...feedbackData } : b)
         refreshAppState(updatedBookings, drivers, vehicles);
@@ -374,6 +381,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         addDriver,
         updateDriver,
         addBooking,
+        updateBooking,
         approveBooking,
         startBooking,
         addArrival,

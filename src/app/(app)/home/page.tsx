@@ -14,6 +14,7 @@ import { Car, GanttChartSquare } from "lucide-react";
 export default function HomePage() {
   const { vehicles, bookings, addBooking, loadingVehicles } = useAppContext();
   const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
+  const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
   const [isBookingFormOpen, setIsBookingFormOpen] = useState(false);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'vehicles' | 'timeline'>('vehicles');
@@ -21,7 +22,14 @@ export default function HomePage() {
   const handleBookNow = (vehicle: Vehicle, time?: string) => {
     if (vehicle.status !== 'Available' && !time) return;
     setSelectedVehicle(vehicle);
+    setSelectedBooking(null);
     setSelectedTime(time || null);
+    setIsBookingFormOpen(true);
+  };
+
+  const handleEditBooking = (booking: Booking, vehicle: Vehicle) => {
+    setSelectedBooking(booking);
+    setSelectedVehicle(vehicle);
     setIsBookingFormOpen(true);
   };
   
@@ -120,7 +128,7 @@ export default function HomePage() {
                             ))}
                          </div>
                        ) : (
-                         <VehicleTimeline vehicles={vehicles} bookings={activeBookings} onBookNow={handleBookNow} />
+                         <VehicleTimeline vehicles={vehicles} bookings={activeBookings} onBookNow={handleBookNow} onEditBooking={handleEditBooking} />
                        )}
                 </div>
             )}
@@ -130,6 +138,7 @@ export default function HomePage() {
        {selectedVehicle && (
         <BookingForm
           vehicle={selectedVehicle}
+          booking={selectedBooking}
           isOpen={isBookingFormOpen}
           onOpenChange={setIsBookingFormOpen}
           onBookingCreated={handleBookingCreated}

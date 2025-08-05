@@ -41,7 +41,7 @@ import { useAppContext } from "@/context/app-context"
 import { useEffect, useMemo } from "react"
 import { checkOverlap } from "@/lib/utils"
 
-const createBookingFormSchema = (bookings: Booking[], vehicleId: string) => z.object({
+const createBookingFormSchema = (bookings: Booking[], vehicleId: string, bookingId: string | undefined) => z.object({
   date: z.date({
     required_error: "A booking date is required.",
   }),
@@ -78,6 +78,7 @@ const createBookingFormSchema = (bookings: Booking[], vehicleId: string) => z.ob
 
     const vehicleBookingsOnDate = bookings.filter(b => 
         b.vehicleId === vehicleId && 
+        b.id !== bookingId &&
         format(parseISO(b.startDate), 'yyyy-MM-dd') === format(data.date, 'yyyy-MM-dd') &&
         (b.status === 'Approved' || b.status === 'Ongoing')
     );
@@ -103,6 +104,7 @@ type BookingFormValues = z.infer<ReturnType<typeof createBookingFormSchema>>
 
 type BookingFormProps = {
   vehicle: Vehicle
+  booking: Booking | null
   isOpen: boolean
   onOpenChange: (open: boolean) => void
   onBookingCreated: (booking: Omit<Booking, 'id' | 'status' | 'imageUrl' | 'dataAiHint' | 'vehicleId' | 'user' | 'vehicle'> & { vehicle: Vehicle }) => void;
@@ -110,14 +112,24 @@ type BookingFormProps = {
   bookings: Booking[];
 }
 
-export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated, initialTime = null, bookings = [] }: BookingFormProps) {
-  const { drivers, allBookings } = useAppContext();
+export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingCreated, initialTime = null, bookings = [] }: BookingFormProps) {
+  const { drivers, allBookings, updateBooking } = useAppContext();
   
-  const bookingFormSchema = createBookingFormSchema(bookings, vehicle.id);
+  const isEditMode = !!booking;
+  const bookingFormSchema = createBookingFormSchema(bookings, vehicle.id, booking?.id);
 
   const form = useForm<BookingFormValues>({
     resolver: zodResolver(bookingFormSchema),
-    defaultValues: {
+    defaultValues: isEditMode && booking ? {
+        date: parseISO(booking.startDate),
+        goingTime: booking.goingTime,
+        comebackTime: booking.comebackTime,
+        purpose: booking.purpose,
+        fromDestination: booking.fromDestination,
+        toDestination: booking.toDestination,
+        attendees: booking.attendees,
+        driver: booking.driver,
+    } : {
         date: new Date(),
         goingTime: initialTime || format(new Date(), 'HH:mm'),
         comebackTime: '',
@@ -129,6 +141,34 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated, i
     }
   })
 
+  useEffect(() => {
+    if (isOpen) {
+        if (isEditMode && booking) {
+            form.reset({
+                date: parseISO(booking.startDate),
+                goingTime: booking.goingTime,
+                comebackTime: booking.comebackTime,
+                purpose: booking.purpose,
+                fromDestination: booking.fromDestination,
+                toDestination: booking.toDestination,
+                attendees: booking.attendees,
+                driver: booking.driver,
+            })
+        } else {
+            form.reset({
+                date: new Date(),
+                goingTime: initialTime || format(new Date(), 'HH:mm'),
+                comebackTime: '',
+                purpose: '',
+                fromDestination: '',
+                toDestination: '',
+                attendees: '',
+                driver: '',
+            });
+        }
+    }
+  }, [isOpen, isEditMode, booking, initialTime, form]);
+
   const { date, goingTime, comebackTime } = form.watch();
 
   const filteredAvailableDrivers = useMemo(() => {
@@ -137,68 +177,69 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated, i
     }
 
     const newBookingRequest: Partial<Booking> = {
+      id: booking?.id,
       startDate: format(date, "yyyy-MM-dd"),
       endDate: format(date, "yyyy-MM-dd"),
       goingTime,
       comebackTime,
     };
 
-    const activeBookings = allBookings.filter(b => b.status === 'Approved' || b.status === 'Ongoing');
+    const activeBookings = allBookings.filter(b => (b.status === 'Approved' || b.status === 'Ongoing') && b.id !== booking?.id);
 
     return drivers.filter(driver => {
-      if (driver.status === 'Take leave' || driver.status === 'Ongoing') return false;
+      if (driver.status === 'Ongoing' || driver.status === 'Take leave') return false;
       const driverBookings = activeBookings.filter(b => b.driver === driver.name);
       return !driverBookings.some(b => checkOverlap(b, newBookingRequest as Booking));
     });
 
-  }, [date, goingTime, comebackTime, drivers, allBookings]);
-
-
-  useEffect(() => {
-    if (isOpen) {
-        form.reset({
-            date: new Date(),
-            goingTime: initialTime || format(new Date(), 'HH:mm'),
-            comebackTime: '',
-            purpose: '',
-            fromDestination: '',
-            toDestination: '',
-            attendees: '',
-            driver: '',
-        });
-    }
-  }, [isOpen, initialTime, form]);
+  }, [date, goingTime, comebackTime, drivers, allBookings, booking]);
 
   function onSubmit(data: BookingFormValues) {
-    onBookingCreated({
-        vehicle: vehicle,
-        startDate: format(data.date, "yyyy-MM-dd"),
-        endDate: format(data.date, "yyyy-MM-dd"),
-        goingTime: data.goingTime,
-        comebackTime: data.comebackTime,
-        purpose: data.purpose,
-        driver: data.driver,
-        fromDestination: data.fromDestination,
-        toDestination: data.toDestination,
-        attendees: data.attendees,
-    });
-    toast({
-      title: "Booking Requested",
-      description: `Your request for ${vehicle.name} has been submitted.`,
-    })
+    if (isEditMode && booking) {
+        updateBooking(booking.id, {
+            ...booking,
+            startDate: format(data.date, "yyyy-MM-dd"),
+            endDate: format(data.date, "yyyy-MM-dd"),
+            ...data
+        })
+        toast({
+            title: "Booking Updated",
+            description: `Your booking for ${vehicle.name} has been updated.`,
+          })
+    } else {
+        onBookingCreated({
+            vehicle: vehicle,
+            startDate: format(data.date, "yyyy-MM-dd"),
+            endDate: format(data.date, "yyyy-MM-dd"),
+            goingTime: data.goingTime,
+            comebackTime: data.comebackTime,
+            purpose: data.purpose,
+            driver: data.driver,
+            fromDestination: data.fromDestination,
+            toDestination: data.toDestination,
+            attendees: data.attendees,
+        });
+        toast({
+          title: "Booking Requested",
+          description: `Your request for ${vehicle.name} has been submitted.`,
+        })
+    }
     onOpenChange(false)
     form.reset()
   }
 
   const driverOptions = [...filteredAvailableDrivers.map(d => d.name), "Auto-assign"];
+  if(isEditMode && booking && !driverOptions.includes(booking.driver)) {
+    driverOptions.unshift(booking.driver)
+  }
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg max-h-[90vh] flex flex-col">
         <DialogHeader>
-          <DialogTitle>Book {vehicle.name}</DialogTitle>
+          <DialogTitle>{isEditMode ? 'Edit Booking' : `Book ${vehicle.name}`}</DialogTitle>
           <DialogDescription>
-            Please fill out the form below to request a booking for this vehicle.
+            {isEditMode ? 'Update the details for this booking.' : 'Please fill out the form below to request a booking for this vehicle.'}
           </DialogDescription>
         </DialogHeader>
         <div className="flex-1 overflow-y-auto pr-6 -mr-6">
@@ -338,7 +379,7 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated, i
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Driver</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <Select onValueChange={field.onChange} value={field.value} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select a driver" />
@@ -361,7 +402,7 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated, i
             <DialogClose asChild>
                 <Button type="button" variant="ghost">Cancel</Button>
             </DialogClose>
-            <Button type="submit" onClick={form.handleSubmit(onSubmit)}>Submit Request</Button>
+            <Button type="submit" onClick={form.handleSubmit(onSubmit)}>{isEditMode ? 'Save Changes' : 'Submit Request'}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
