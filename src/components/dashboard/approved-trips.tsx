@@ -13,7 +13,7 @@ import type { Booking, Vehicle, Coordinates } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Car, User, MapPin, Clock, Calendar, ShieldCheck, Flag, AlertTriangle } from "lucide-react"
-import { format, parse, differenceInMilliseconds, intervalToDuration } from "date-fns"
+import { format, parse, differenceInMilliseconds, intervalToDuration, parseISO } from "date-fns"
 import { toast } from "@/hooks/use-toast"
 import {
     AlertDialog,
@@ -26,7 +26,7 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
   } from "@/components/ui/alert-dialog"
-import { useEffect, useState } from "react"
+import { useEffect, useState, useMemo } from "react"
 import { cn } from "@/lib/utils"
 
 type ApprovedTripsProps = {
@@ -98,6 +98,23 @@ function TripCountdown({ startDate, goingTime }: { startDate: string, goingTime:
 
 
 export function ApprovedTrips({ approvedBookings, vehicles, onStartTrip }: ApprovedTripsProps) {
+
+  const groupedBookings = useMemo(() => {
+    return approvedBookings.reduce((acc, booking) => {
+        const date = booking.startDate;
+        if (!acc[date]) {
+            acc[date] = [];
+        }
+        acc[date].push(booking);
+        return acc;
+    }, {} as Record<string, Booking[]>);
+  }, [approvedBookings]);
+
+  const sortedDates = useMemo(() => {
+    return Object.keys(groupedBookings).sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
+  }, [groupedBookings]);
+
+
   if (approvedBookings.length === 0) {
     return (
         <Card>
@@ -154,71 +171,78 @@ export function ApprovedTrips({ approvedBookings, vehicles, onStartTrip }: Appro
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {approvedBookings.map((booking) => {
-            const vehicle = getVehicleInfo(booking.vehicleId)
-            return (
-              <Card key={booking.id} className="bg-white dark:bg-card shadow-lg rounded-xl overflow-hidden animate-fade-in flex flex-col">
-                <CardHeader className="bg-secondary/50 p-4 border-b">
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                            <Car className="h-5 w-5 text-primary" />
-                            <CardTitle className="text-lg font-semibold">{booking.vehicle}</CardTitle>
-                        </div>
-                        <Badge variant="outline">{vehicle?.licensePlate || "N/A"}</Badge>
-                    </div>
-                </CardHeader>
-                <CardContent className="p-4 space-y-3 text-sm flex-grow">
-                   <div className="flex items-center gap-2">
-                        <User className="h-4 w-4 text-muted-foreground" />
-                        <span className="font-medium">Driver:</span> {booking.driver}
-                    </div>
-                     <div className="flex items-center gap-2">
-                        <MapPin className="h-4 w-4 text-muted-foreground" />
-                        <span className="font-medium">Destination:</span> {booking.toDestination}
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Calendar className="h-4 w-4 text-muted-foreground" />
-                         <span className="font-medium">Time:</span> 
-                         {format(new Date(booking.startDate), "MMM d")}, {booking.goingTime} – {booking.comebackTime}
-                    </div>
-                    <div className="flex items-start gap-2">
-                        <Flag className="h-4 w-4 text-muted-foreground mt-0.5" />
-                        <div>
-                            <span className="font-medium">Purpose: </span> 
-                            {booking.purpose}
-                        </div>
-                    </div>
-                </CardContent>
-                <CardFooter className="p-4 pt-0 border-t mt-auto">
-                  <div className="flex items-center justify-between w-full">
-                    <TripCountdown startDate={booking.startDate} goingTime={booking.goingTime} />
-                    <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                            <Button size="sm">
-                                Start Trip
-                            </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                            <AlertDialogHeader>
-                                <AlertDialogTitle>Confirm Start</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                    Are you sure you want to start this trip? This will move the booking to the "Ongoing" state and capture your current location.
-                                </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                                <AlertDialogCancel>Close</AlertDialogCancel>
-                                <AlertDialogAction onClick={() => handleStartTrip(booking)}>
-                                    Confirm Start
-                                </AlertDialogAction>
-                            </AlertDialogFooter>
-                        </AlertDialogContent>
-                    </AlertDialog>
-                  </div>
-                </CardFooter>
-              </Card>
-            )
-          })}
+        <div className="space-y-6">
+          {sortedDates.map((date) => (
+            <div key={date}>
+                <h3 className="mb-2 text-lg font-semibold">{format(parseISO(date), "EEEE, LLL dd, yyyy")}</h3>
+                <div className="grid gap-4 grid-cols-1">
+                    {groupedBookings[date].map((booking) => {
+                        const vehicle = getVehicleInfo(booking.vehicleId)
+                        return (
+                        <Card key={booking.id} className="bg-white dark:bg-card shadow-lg rounded-xl overflow-hidden animate-fade-in flex flex-col">
+                            <CardHeader className="bg-secondary/50 p-4 border-b">
+                                <div className="flex items-center justify-between">
+                                    <div className="flex items-center gap-2">
+                                        <Car className="h-5 w-5 text-primary" />
+                                        <CardTitle className="text-lg font-semibold">{booking.vehicle}</CardTitle>
+                                    </div>
+                                    <Badge variant="outline">{vehicle?.licensePlate || "N/A"}</Badge>
+                                </div>
+                            </CardHeader>
+                            <CardContent className="p-4 space-y-3 text-sm flex-grow">
+                            <div className="flex items-center gap-2">
+                                    <User className="h-4 w-4 text-muted-foreground" />
+                                    <span className="font-medium">Driver:</span> {booking.driver}
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <MapPin className="h-4 w-4 text-muted-foreground" />
+                                    <span className="font-medium">Destination:</span> {booking.toDestination}
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <Calendar className="h-4 w-4 text-muted-foreground" />
+                                    <span className="font-medium">Time:</span> 
+                                    {format(new Date(booking.startDate), "MMM d")}, {booking.goingTime} – {booking.comebackTime}
+                                </div>
+                                <div className="flex items-start gap-2">
+                                    <Flag className="h-4 w-4 text-muted-foreground mt-0.5" />
+                                    <div>
+                                        <span className="font-medium">Purpose: </span> 
+                                        {booking.purpose}
+                                    </div>
+                                </div>
+                            </CardContent>
+                            <CardFooter className="p-4 pt-0 border-t mt-auto">
+                            <div className="flex items-center justify-between w-full">
+                                <TripCountdown startDate={booking.startDate} goingTime={booking.goingTime} />
+                                <AlertDialog>
+                                    <AlertDialogTrigger asChild>
+                                        <Button size="sm">
+                                            Start Trip
+                                        </Button>
+                                    </AlertDialogTrigger>
+                                    <AlertDialogContent>
+                                        <AlertDialogHeader>
+                                            <AlertDialogTitle>Confirm Start</AlertDialogTitle>
+                                            <AlertDialogDescription>
+                                                Are you sure you want to start this trip? This will move the booking to the "Ongoing" state and capture your current location.
+                                            </AlertDialogDescription>
+                                        </AlertDialogHeader>
+                                        <AlertDialogFooter>
+                                            <AlertDialogCancel>Close</AlertDialogCancel>
+                                            <AlertDialogAction onClick={() => handleStartTrip(booking)}>
+                                                Confirm Start
+                                            </AlertDialogAction>
+                                        </AlertDialogFooter>
+                                    </AlertDialogContent>
+                                </AlertDialog>
+                            </div>
+                            </CardFooter>
+                        </Card>
+                        )
+                    })}
+                </div>
+            </div>
+          ))}
         </div>
       </CardContent>
     </Card>
