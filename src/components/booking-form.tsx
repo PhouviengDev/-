@@ -17,11 +17,11 @@ import {
   DialogTitle,
   DialogFooter,
   DialogClose,
+  DialogDescription,
 } from "@/components/ui/dialog"
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -196,6 +196,9 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated, i
       <DialogContent className="sm:max-w-lg max-h-[90vh] flex flex-col">
         <DialogHeader>
           <DialogTitle>Book {vehicle.name}</DialogTitle>
+          <DialogDescription>
+            Please fill out the form below to request a booking for this vehicle.
+          </DialogDescription>
         </DialogHeader>
         <div className="flex-1 overflow-y-auto pr-6 -mr-6">
         <Form {...form}>
