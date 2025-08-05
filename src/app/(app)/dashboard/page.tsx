@@ -19,6 +19,7 @@ import { cn } from "@/lib/utils";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ApprovedTrips } from "@/components/dashboard/approved-trips";
 import { OngoingTrips } from "@/components/dashboard/ongoing-trips";
+import { DriverUtilizationGauge } from "@/components/dashboard/driver-utilization-gauge";
 
 type View = 'Today' | 'Week' | 'Month' | 'Year';
 type Tab = "overview" | "cd-dashboard";
@@ -239,7 +240,10 @@ const bookingTrends = useMemo(() => {
                             <div className="lg:col-span-1">
                                 <CarUtilizationGauge vehicles={vehicles} />
                             </div>
-                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:col-span-3">
+                            <div className="lg:col-span-1">
+                                <DriverUtilizationGauge drivers={drivers} />
+                            </div>
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-2">
                                 <StatsCard title="Total Bookings" value={totalBookings.toString()} icon={CalendarCheck} description="All-time bookings" />
                                 <StatsCard title="Active Bookings" value={(approvedBookingsCount + ongoingBookings).toString()} icon={Activity} details={[
                                     { label: 'Approved', value: approvedBookingsCount, icon: ShieldCheck },
@@ -423,4 +427,3 @@ const bookingTrends = useMemo(() => {
     
 
     
-
