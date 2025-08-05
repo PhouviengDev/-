@@ -153,7 +153,7 @@ const bookingTrends = useMemo(() => {
 
 
   const approvedBookingsCount = bookings.approved.length;
-  const ongoingBookings = bookings.ongoing.length;
+  const ongoingBookingsCount = bookings.ongoing.length;
 
   const totalCars = vehicles.length;
   const availableCarsList = vehicles.filter(v => v.status === 'Available');
@@ -244,9 +244,9 @@ const bookingTrends = useMemo(() => {
                                 <DriverUtilizationGauge drivers={drivers} />
                             </div>
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-2">
-                                <StatsCard title="Active Bookings" value={(approvedBookingsCount + ongoingBookings).toString()} icon={Activity} details={[
-                                    { label: 'Approved', value: approvedBookingsCount, icon: ShieldCheck },
-                                    { label: 'Ongoing', value: ongoingBookings, icon: Clock },
+                                <StatsCard title="Active Bookings" value={(approvedBookingsCount + ongoingBookingsCount).toString()} icon={Activity} details={[
+                                    { label: 'Approved', value: approvedBookingsCount, icon: ShieldCheck, subItems: bookings.approved.map(b => `${b.vehicle} (${b.driver})`) },
+                                    { label: 'Ongoing', value: ongoingBookingsCount, icon: Clock, subItems: bookings.ongoing.map(b => `${b.vehicle} (${b.driver})`) },
                                 ]} />
                                 <StatsCard 
                                     title="Fleet Status" 
