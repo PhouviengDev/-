@@ -1,3 +1,4 @@
+
 "use client"
 
 import {
@@ -8,9 +9,10 @@ import {
   CardTitle,
   CardFooter
 } from "@/components/ui/card"
-import type { Booking, Vehicle, Coordinates } from "@/lib/types"
+import type { Booking, Vehicle, Coordinates, Driver } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Car, User, MapPin, Clock, Calendar, Flag } from "lucide-react"
 import { format, parseISO, differenceInMinutes } from "date-fns"
 import { toast } from "@/hooks/use-toast"
@@ -30,6 +32,7 @@ import { useEffect, useState } from "react"
 type OngoingTripsProps = {
   ongoingBookings: Booking[]
   vehicles: Vehicle[]
+  drivers: Driver[]
   onFinishTrip: (booking: Booking, coordinates: Coordinates) => void
 }
 
@@ -72,7 +75,7 @@ function TripDuration({ updatedAt }: { updatedAt?: string }) {
 }
 
 
-export function OngoingTrips({ ongoingBookings, vehicles, onFinishTrip }: OngoingTripsProps) {
+export function OngoingTrips({ ongoingBookings, vehicles, drivers, onFinishTrip }: OngoingTripsProps) {
   if (ongoingBookings.length === 0) {
     return (
         <Card>
@@ -116,6 +119,10 @@ export function OngoingTrips({ ongoingBookings, vehicles, onFinishTrip }: Ongoin
     return vehicles.find(v => v.id === vehicleId)
   }
 
+  const getDriverInfo = (driverName: string) => {
+    return drivers.find(d => d.name === driverName);
+  }
+
   return (
     <Card>
       <CardHeader>
@@ -130,7 +137,8 @@ export function OngoingTrips({ ongoingBookings, vehicles, onFinishTrip }: Ongoin
       <CardContent>
         <div className="grid gap-4 grid-cols-1">
           {ongoingBookings.map((booking) => {
-            const vehicle = getVehicleInfo(booking.vehicleId)
+            const vehicle = getVehicleInfo(booking.vehicleId);
+            const driver = getDriverInfo(booking.driver);
             return (
               <Card key={booking.id} className="bg-card shadow-lg rounded-xl overflow-hidden animate-fade-in flex flex-col">
                 <CardHeader className="bg-secondary/50 p-4 border-b">
@@ -143,9 +151,15 @@ export function OngoingTrips({ ongoingBookings, vehicles, onFinishTrip }: Ongoin
                     </div>
                 </CardHeader>
                 <CardContent className="p-4 space-y-3 text-sm flex-grow">
-                   <div className="flex items-center gap-2">
-                        <User className="h-4 w-4 text-muted-foreground" />
-                        <span className="font-medium">Driver:</span> {booking.driver}
+                   <div className="flex items-center gap-3">
+                        <Avatar className="h-10 w-10">
+                            <AvatarImage src={driver?.imageUrl} alt={driver?.name} />
+                            <AvatarFallback>{driver?.name.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        <div>
+                            <p className="font-semibold">{driver?.name}</p>
+                            <p className="text-xs text-muted-foreground">Assigned Driver</p>
+                        </div>
                     </div>
                      <div className="flex items-center gap-2">
                         <MapPin className="h-4 w-4 text-muted-foreground" />

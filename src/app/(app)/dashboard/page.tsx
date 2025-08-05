@@ -634,11 +634,13 @@ const bookingTrends = useMemo(() => {
                     <ApprovedTrips 
                         approvedBookings={bookings.approved}
                         vehicles={vehicles}
+                        drivers={drivers}
                         onStartTrip={startBooking}
                     />
                     <OngoingTrips 
                         ongoingBookings={bookings.ongoing}
                         vehicles={vehicles}
+                        drivers={drivers}
                         onFinishTrip={finishBooking}
                     />
                 </div>
