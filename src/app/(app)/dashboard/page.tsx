@@ -367,34 +367,34 @@ const bookingTrends = useMemo(() => {
                     {isLoading ? (
                         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                         {Array.from({ length: 4 }).map((_, i) => (
-                            <Card key={i}>
-                                <CardContent className="p-4">
-                                    <div className="flex items-center gap-4">
-                                        <Skeleton className="h-12 w-12 rounded-full" />
-                                        <div className="flex-1 space-y-2">
-                                            <Skeleton className="h-4 w-24" />
-                                            <Skeleton className="h-6 w-12" />
-                                        </div>
+                           <Card key={i}>
+                                <CardContent className="p-4 flex items-start gap-4">
+                                    <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+                                        <Skeleton className="h-6 w-6" />
+                                    </div>
+                                    <div className="flex-1 space-y-1">
+                                        <Skeleton className="h-4 w-24" />
+                                        <Skeleton className="h-8 w-12" />
                                     </div>
                                 </CardContent>
-                            </Card>
+                           </Card>
                         ))}
                         </div>
                     ) : (
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                        <StatsCard title="Total Bookings" value={totalBookings.toString()} icon={CalendarCheck} description={`Filtered by ${carDetailView}`} />
-                        <StatsCard title="Active Bookings" value={(approvedBookingsCount + ongoingBookings).toString()} icon={Activity} details={[
-                            { label: 'Approved', value: approvedBookingsCount, icon: ShieldCheck },
-                            { label: 'Ongoing', value: ongoingBookings, icon: Clock },
-                        ]} />
-                        <StatsCard title="Fleet Status" value={totalCars.toString()} icon={Truck} details={[
-                            { label: 'Available', value: availableCars, icon: CheckCircle },
-                            { label: 'Maintenance', value: maintenanceCars, icon: Wrench },
-                        ]} />
-                        <StatsCard title="Driver Status" value={totalDrivers.toString()} icon={Users} details={[
-                            { label: 'Available', value: availableDrivers, icon: UserCheck },
-                            { label: 'On Leave', value: onLeaveDrivers, icon: UserX },
-                        ]} />
+                            <StatsCard title="Total Bookings" value={totalBookings.toString()} icon={CalendarCheck} description={`Filtered by ${carDetailView}`} />
+                            <StatsCard title="Active Bookings" value={(approvedBookingsCount + ongoingBookings).toString()} icon={Activity} details={[
+                                { label: 'Approved', value: approvedBookingsCount, icon: ShieldCheck },
+                                { label: 'Ongoing', value: ongoingBookings, icon: Clock },
+                            ]} />
+                            <StatsCard title="Fleet Status" value={totalCars.toString()} icon={Truck} details={[
+                                { label: 'Available', value: availableCars, icon: CheckCircle },
+                                { label: 'Maintenance', value: maintenanceCars, icon: Wrench },
+                            ]} />
+                            <StatsCard title="Driver Status" value={totalDrivers.toString()} icon={Users} details={[
+                                { label: 'Available', value: availableDrivers, icon: UserCheck },
+                                { label: 'On Leave', value: onLeaveDrivers, icon: UserX },
+                            ]} />
                         </div>
                     )}
                     
@@ -575,3 +575,5 @@ const bookingTrends = useMemo(() => {
     </div>
   );
 }
+
+    
