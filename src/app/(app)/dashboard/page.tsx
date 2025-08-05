@@ -158,7 +158,9 @@ const bookingTrends = useMemo(() => {
   const totalCars = vehicles.length;
   const availableCarsList = vehicles.filter(v => v.status === 'Available');
   const availableCars = availableCarsList.length;
-  const maintenanceCars = vehicles.filter(v => v.status === 'Maintenance').length;
+  const maintenanceCarsList = vehicles.filter(v => v.status === 'Maintenance');
+  const maintenanceCars = maintenanceCarsList.length;
+
 
   const totalDrivers = drivers.length;
   const availableDrivers = drivers.filter(d => d.status === 'Available').length;
@@ -254,7 +256,7 @@ const bookingTrends = useMemo(() => {
                                     icon={Truck} 
                                     details={[
                                         { label: 'Available', value: availableCars, icon: CheckCircle, subItems: availableCarsList.map(v => `${v.name} (${v.licensePlate})`) },
-                                        { label: 'Maintenance', value: maintenanceCars, icon: Wrench },
+                                        { label: 'Maintenance', value: maintenanceCars, icon: Wrench, subItems: maintenanceCarsList.map(v => `${v.name} (${v.licensePlate})`) },
                                     ]} 
                                 />
                                 <StatsCard title="Driver Status" value={totalDrivers.toString()} icon={Users} details={[
