@@ -38,14 +38,14 @@ export function StatsCard({ title, value, icon: Icon, details = [], description 
             </div>
         </div>
         {details.length > 0 && (
-          <div className="mt-4 space-y-1 border-t pt-2">
+          <div className="mt-4 space-y-2 border-t pt-2">
             {details.map((detail) => (
-               <div key={detail.label} className="flex items-center justify-between text-xs text-muted-foreground">
+               <div key={detail.label} className="flex items-center justify-between text-sm text-muted-foreground">
                 <div className="flex items-center gap-1.5">
-                    <detail.icon className="h-3 w-3" />
+                    <detail.icon className="h-3.5 w-3.5" />
                     <span>{detail.label}</span>
                 </div>
-                <span className="font-medium">{detail.value}</span>
+                <span className="font-semibold text-base">{detail.value}</span>
               </div>
             ))}
           </div>
