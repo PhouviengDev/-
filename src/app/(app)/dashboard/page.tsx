@@ -1,7 +1,6 @@
-
 "use client"
 
-import { Car, Users, CalendarCheck, CheckCircle, XCircle, Wrench, ShieldCheck, UserCheck, UserX, Clock, ThumbsUp, Truck, Activity, ChevronLeft, ChevronRight, Calendar, User, LineChart, Star, BarChart as BarChartIcon } from "lucide-react";
+import { Car, Users, CalendarCheck, CheckCircle, XCircle, Wrench, ShieldCheck, UserCheck, UserX, Clock, ThumbsUp, Truck, Activity, ChevronLeft, ChevronRight, Calendar, User, LineChart, Star, BarChart as BarChartIcon, ClipboardList } from "lucide-react";
 import { StatsCard } from "@/components/dashboard/stats-card";
 import { useAppContext } from "@/context/app-context";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -9,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { isToday, isThisWeek, isThisMonth, isThisYear, parseISO, getWeek, getYear, getMonth, startOfWeek, endOfWeek, setWeek, parse, addWeeks, subWeeks, eachDayOfInterval, format, isSameDay, setYear, setMonth, isWithinInterval, differenceInHours } from "date-fns";
-import type { Booking } from "@/lib/types";
+import type { Booking, Driver } from "@/lib/types";
 import { DriverFeedbackList } from "@/components/dashboard/driver-feedback-list";
 import { MostBookedCarsChart } from "@/components/dashboard/most-booked-cars-chart";
 import { DriverActivityChart } from "@/components/dashboard/driver-activity-chart";
@@ -25,7 +24,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ApprovedTrips } from "@/components/dashboard/approved-trips";
 
 type View = 'Today' | 'Week' | 'Month' | 'Year';
-type Tab = "overview" | "cars" | "drivers";
+type Tab = "overview" | "cars" | "drivers" | "cd-dashboard";
 
 export default function DashboardPage() {
   const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers, startBooking } = useAppContext();
@@ -48,6 +47,7 @@ export default function DashboardPage() {
     { key: "overview", label: "Overview", icon: BarChartIcon },
     { key: "cars", label: "Cars", icon: Car },
     { key: "drivers", label: "Drivers", icon: User },
+    { key: "cd-dashboard", label: "C&D Dashboard", icon: ClipboardList },
   ];
 
   const allBookings = useMemo(() => [
@@ -142,6 +142,31 @@ const vehicleUtilization = useMemo(() => {
         };
     }).sort((a,b) => b.bookings - a.bookings);
 }, [completedBookings, vehicles]);
+
+const driverPerformance = useMemo(() => {
+    return drivers.map(driver => {
+        const driverBookings = completedBookings.filter(b => b.driver === driver.name);
+        const totalTrips = driverBookings.length;
+
+        const totalDistance = driverBookings.reduce((acc, booking) => {
+            if (booking.startCoordinates && booking.finishCoordinates) {
+                return acc + haversineDistance(booking.startCoordinates, booking.finishCoordinates);
+            }
+            return acc;
+        }, 0);
+
+        const averageRating = driverBookings.length > 0
+            ? driverBookings.reduce((acc, b) => acc + (b.rating || 0), 0) / driverBookings.filter(b => b.rating).length
+            : 0;
+
+        return {
+            driver,
+            totalTrips,
+            totalDistance: `${totalDistance.toFixed(2)} km`,
+            averageRating: averageRating.toFixed(1),
+        };
+    }).sort((a, b) => b.totalTrips - a.totalTrips);
+}, [completedBookings, drivers]);
 
 const bookingTrends = useMemo(() => {
     const bookingsByStatus: Record<string, number> = {
@@ -265,7 +290,7 @@ const bookingTrends = useMemo(() => {
        </div>
        
         <div className="border-b">
-            <div className="grid grid-cols-3">
+            <div className="grid grid-cols-4">
                 {tabItems.map((item) => (
                     <button
                         key={item.key}
@@ -399,12 +424,6 @@ const bookingTrends = useMemo(() => {
                         </div>
                     )}
                     
-                    <ApprovedTrips 
-                        approvedBookings={bookings.approved}
-                        vehicles={vehicles}
-                        onStartTrip={startBooking}
-                    />
-
                     <Card>
                         <CardHeader>
                             <CardTitle className="font-headline text-2xl flex items-center gap-2">
@@ -567,10 +586,54 @@ const bookingTrends = useMemo(() => {
                      <div className="grid grid-cols-1 gap-4 lg:grid-cols-1">
                         <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
                     </div>
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="font-headline text-2xl">Driver Performance</CardTitle>
+                            <CardDescription>A summary of driver activity and performance metrics.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="p-0">
+                            <Table>
+                                <TableHeader>
+                                    <TableRow>
+                                        <TableHead>Driver</TableHead>
+                                        <TableHead>Total Trips</TableHead>
+                                        <TableHead>Total Distance</TableHead>
+                                        <TableHead>Avg. Rating</TableHead>
+                                    </TableRow>
+                                </TableHeader>
+                                <TableBody>
+                                    {loadingDrivers ? (
+                                        Array.from({ length: 4 }).map((_, i) => (
+                                        <TableRow key={i}>
+                                            <TableCell><Skeleton className="h-4 w-32" /></TableCell>
+                                            <TableCell><Skeleton className="h-4 w-16" /></TableCell>
+                                            <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+                                            <TableCell><Skeleton className="h-4 w-16" /></TableCell>
+                                        </TableRow>
+                                        ))
+                                    ) : (
+                                        driverPerformance.map((perf) => (
+                                            <TableRow key={perf.driver.id}>
+                                                <TableCell className="font-medium">{perf.driver.name}</TableCell>
+                                                <TableCell>{perf.totalTrips}</TableCell>
+                                                <TableCell>{perf.totalDistance}</TableCell>
+                                                <TableCell>{perf.averageRating}</TableCell>
+                                            </TableRow>
+                                        ))
+                                    )}
+                                </TableBody>
+                            </Table>
+                        </CardContent>
+                    </Card>
                 </div>
+            )}
+             {activeTab === "cd-dashboard" && (
+                <ApprovedTrips 
+                    approvedBookings={bookings.approved}
+                    vehicles={vehicles}
+                    onStartTrip={startBooking}
+                />
             )}
         </div>
     </div>
   );
-}
-
