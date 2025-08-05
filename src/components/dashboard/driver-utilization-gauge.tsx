@@ -2,7 +2,7 @@
 "use client"
 
 import { useMemo } from "react";
-import { Pie, PieChart, Cell } from "recharts"
+import { Pie, PieChart, Cell, Tooltip, TooltipProps } from "recharts"
 import {
   Card,
   CardContent,
@@ -17,15 +17,34 @@ type DriverUtilizationGaugeProps = {
   drivers: Driver[];
 };
 
+const CustomTooltip = ({ active, payload }: TooltipProps<number, string>) => {
+    if (active && payload && payload.length) {
+      if (payload[0].name === 'In Use') {
+        const inUseDrivers = payload[0].payload.drivers;
+        return (
+          <div className="rounded-lg border bg-background p-2 shadow-sm">
+            <p className="font-bold text-foreground">Active Drivers:</p>
+            <ul className="list-disc list-inside text-muted-foreground">
+              {inUseDrivers.map((d: Driver) => <li key={d.id}>{d.name}</li>)}
+            </ul>
+          </div>
+        );
+      }
+    }
+  
+    return null;
+  };
+
 export function DriverUtilizationGauge({ drivers }: DriverUtilizationGaugeProps) {
-  const { totalDrivers, inUseDrivers, utilizationPercentage } = useMemo(() => {
+  const { totalDrivers, inUseDrivers, utilizationPercentage, inUseDriversList } = useMemo(() => {
     const total = drivers.length;
     if (total === 0) {
-        return { totalDrivers: 0, inUseDrivers: 0, utilizationPercentage: 0 };
+        return { totalDrivers: 0, inUseDrivers: 0, utilizationPercentage: 0, inUseDriversList: [] };
     }
-    const inUse = drivers.filter(d => d.status === 'Ongoing' || d.status === 'Approved').length;
+    const inUseList = drivers.filter(d => d.status === 'Ongoing' || d.status === 'Approved');
+    const inUse = inUseList.length;
     const percentage = (inUse / total) * 100;
-    return { totalDrivers: total, inUseDrivers: inUse, utilizationPercentage: percentage };
+    return { totalDrivers: total, inUseDrivers: inUse, utilizationPercentage: percentage, inUseDriversList: inUseList };
   }, [drivers]);
 
   if (totalDrivers === 0) {
@@ -33,7 +52,7 @@ export function DriverUtilizationGauge({ drivers }: DriverUtilizationGaugeProps)
   }
 
   const chartData = [
-      { name: 'In Use', value: utilizationPercentage },
+      { name: 'In Use', value: utilizationPercentage, drivers: inUseDriversList },
       { name: 'Available', value: 100 - utilizationPercentage },
   ];
 
@@ -45,6 +64,7 @@ export function DriverUtilizationGauge({ drivers }: DriverUtilizationGaugeProps)
         <CardContent className="flex flex-col items-center justify-center flex-grow">
              <div className="relative h-28 w-28">
               <PieChart width={112} height={112}>
+                <Tooltip content={<CustomTooltip />} />
                 <Pie
                   data={chartData}
                   dataKey="value"
