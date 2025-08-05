@@ -249,22 +249,27 @@ const bookingTrends = useMemo(() => {
                                 <DriverUtilizationGauge drivers={drivers} />
                             </div>
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-2">
-                                <div className="col-span-1 space-y-4">
-                                    <BookingStatusCard
-                                        title="Approved"
-                                        subtitle="Ready to go"
-                                        count={approvedBookingsCount}
-                                        icon={ShieldCheck}
-                                        variant="approved"
-                                    />
-                                    <BookingStatusCard
-                                        title="Ongoing"
-                                        subtitle="In progress"
-                                        count={ongoingBookingsCount}
-                                        icon={Clock}
-                                        variant="ongoing"
-                                    />
-                                </div>
+                                <Card>
+                                    <CardHeader>
+                                        <CardTitle className="text-base font-medium">Active Bookings</CardTitle>
+                                    </CardHeader>
+                                    <CardContent className="space-y-4">
+                                        <BookingStatusCard
+                                            title="Approved"
+                                            subtitle="Ready to go"
+                                            count={approvedBookingsCount}
+                                            icon={ShieldCheck}
+                                            variant="approved"
+                                        />
+                                        <BookingStatusCard
+                                            title="Ongoing"
+                                            subtitle="In progress"
+                                            count={ongoingBookingsCount}
+                                            icon={Clock}
+                                            variant="ongoing"
+                                        />
+                                    </CardContent>
+                                </Card>
                                 <StatsCard 
                                     title="Fleet Status" 
                                     value={totalCars.toString()} 
@@ -442,6 +447,8 @@ const bookingTrends = useMemo(() => {
     </div>
   );
 }
+
+    
 
     
 
