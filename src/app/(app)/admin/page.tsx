@@ -166,7 +166,7 @@ export default function AdminPage() {
                                 vehicles.map((vehicle) => (
                                     <TableRow key={vehicle.id}>
                                         <TableCell>
-                                            <Image src={vehicle.imageUrl} alt={vehicle.name} width={64} height={64} className="rounded-md object-cover" style={{ width: 'auto', height: 'auto' }} />
+                                            <Image src={vehicle.imageUrl} alt={vehicle.name} width={64} height={64} className="rounded-md object-cover" style={{ width: '64px', height: '64px' }} />
                                         </TableCell>
                                         <TableCell className="font-medium">{vehicle.name}</TableCell>
                                         <TableCell>{vehicle.licensePlate}</TableCell>
@@ -236,7 +236,7 @@ export default function AdminPage() {
                                 drivers.map((driver) => (
                                     <TableRow key={driver.id}>
                                         <TableCell>
-                                            <Image src={driver.imageUrl} alt={driver.name} width={40} height={40} className="rounded-full object-cover" style={{ width: 'auto', height: 'auto' }} />
+                                            <Image src={driver.imageUrl} alt={driver.name} width={40} height={40} className="rounded-full object-cover" style={{ width: '40px', height: '40px' }} />
                                         </TableCell>
                                         <TableCell className="font-medium">{driver.name}</TableCell>
                                         <TableCell>{driver.mobile}</TableCell>
@@ -275,4 +275,5 @@ export default function AdminPage() {
             />
         </div>
     );
-}
+
+    
