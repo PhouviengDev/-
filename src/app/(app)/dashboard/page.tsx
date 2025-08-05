@@ -1,7 +1,7 @@
 
 "use client"
 
-import { Car, Users, CalendarCheck, CheckCircle, XCircle, Wrench, ShieldCheck, UserCheck, UserX, Clock, ThumbsUp, Truck, Activity, ChevronLeft, ChevronRight, Calendar, User, LineChart, Star, BarChart as BarChartIcon, ClipboardList } from "lucide-react";
+import { Car, Users, CalendarCheck, CheckCircle, XCircle, Wrench, ShieldCheck, UserCheck, UserX, Clock, ThumbsUp, Truck, Activity, ChevronLeft, ChevronRight, Calendar, User, LineChart, Star, BarChart as BarChartIcon, ClipboardList, PlaneTakeoff } from "lucide-react";
 import { StatsCard } from "@/components/dashboard/stats-card";
 import { useAppContext } from "@/context/app-context";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -23,9 +23,10 @@ import { DriverUtilizationGauge } from "@/components/dashboard/driver-utilizatio
 import { BookingStatusCard } from "@/components/dashboard/booking-status-card";
 import { PeakUtilizationChart } from "@/components/dashboard/peak-utilization-chart";
 import { DriverWorkloadChart } from "@/components/dashboard/driver-workload-chart";
+import { VehicleDepartureBoard } from "@/components/dashboard/vehicle-departure-board";
 
 type View = 'Today' | 'Week' | 'Month' | 'Year';
-type Tab = "overview" | "cd-dashboard";
+type Tab = "overview" | "trip-management" | "departure-board";
 
 export default function DashboardPage() {
   const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers, startBooking, addArrival, finishBooking, cancelBooking } = useAppContext();
@@ -35,7 +36,8 @@ export default function DashboardPage() {
 
   const tabItems: { key: Tab, label: string, icon: React.ElementType }[] = [
     { key: "overview", label: "Overview", icon: BarChartIcon },
-    { key: "cd-dashboard", label: "Active Dashboard", icon: ClipboardList },
+    { key: "departure-board", label: "Departure Board", icon: PlaneTakeoff },
+    { key: "trip-management", label: "Trip Management", icon: ClipboardList },
   ];
 
   const allBookings = useMemo(() => [
@@ -189,7 +191,7 @@ const vehicleUtilization = useMemo(() => {
        </div>
        
         <div className="border-b">
-            <div className="grid grid-cols-2">
+            <div className="grid grid-cols-3">
                 {tabItems.map((item) => (
                     <button
                         key={item.key}
@@ -406,7 +408,7 @@ const vehicleUtilization = useMemo(() => {
                     <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
                 </div>
             )}
-             {activeTab === "cd-dashboard" && (
+             {activeTab === "trip-management" && (
                 <div className="space-y-6">
                     <ApprovedTrips 
                         approvedBookings={bookings.approved}
@@ -424,6 +426,15 @@ const vehicleUtilization = useMemo(() => {
                     />
                 </div>
             )}
+             {activeTab === "departure-board" && (
+                <div className="space-y-6">
+                    <VehicleDepartureBoard
+                        bookings={[...bookings.approved, ...bookings.ongoing]}
+                        vehicles={vehicles}
+                        drivers={drivers}
+                    />
+                </div>
+             )}
         </div>
     </div>
   );
