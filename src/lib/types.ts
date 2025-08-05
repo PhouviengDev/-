@@ -14,6 +14,7 @@ export type Vehicle = {
   comebackTime?: string;
   toDestination?: string;
   attendees?: string;
+  startDate?: string;
 };
 
 export type Coordinates = {

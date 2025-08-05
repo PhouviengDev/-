@@ -11,6 +11,8 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import { useEffect, useState } from "react";
+import { parse, isWithinInterval, format } from "date-fns";
 
 type VehicleCardProps = {
   vehicle: Vehicle;
@@ -18,10 +20,46 @@ type VehicleCardProps = {
 };
 
 export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
+  const [isCurrentlyApproved, setIsCurrentlyApproved] = useState(false);
+
+  useEffect(() => {
+    if (vehicle.bookingStatus === 'Approved' && vehicle.goingTime && vehicle.comebackTime && vehicle.startDate) {
+      const now = new Date();
+      try {
+        const todayString = format(now, 'yyyy-MM-dd');
+        if(vehicle.startDate === todayString) {
+          const startTime = parse(vehicle.goingTime, 'HH:mm', now);
+          const endTime = parse(vehicle.comebackTime, 'HH:mm', now);
+          
+          // Ensure we are comparing times on the same day for accuracy.
+          // This requires setting the date part of start/end times to today.
+          const startInterval = new Date(now);
+          startInterval.setHours(startTime.getHours(), startTime.getMinutes(), 0, 0);
+          
+          const endInterval = new Date(now);
+          endInterval.setHours(endTime.getHours(), endTime.getMinutes(), 0, 0);
+
+          if (isWithinInterval(now, { start: startInterval, end: endInterval })) {
+            setIsCurrentlyApproved(true);
+          } else {
+            setIsCurrentlyApproved(false);
+          }
+        } else {
+            setIsCurrentlyApproved(false);
+        }
+      } catch (error) {
+        console.error("Error parsing date/time for interval check", error);
+        setIsCurrentlyApproved(false);
+      }
+    } else {
+      setIsCurrentlyApproved(false);
+    }
+  }, [vehicle.bookingStatus, vehicle.goingTime, vehicle.comebackTime, vehicle.startDate]);
+
   const isOngoing = vehicle.bookingStatus === 'Ongoing';
   const isApproved = vehicle.bookingStatus === 'Approved';
   const isMaintenance = vehicle.status === 'Maintenance';
-  const isUnavailable = isOngoing || isMaintenance;
+  const isUnavailable = isOngoing || isMaintenance || isCurrentlyApproved;
 
   return (
     <Card className={cn(
@@ -40,13 +78,13 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
             data-ai-hint={vehicle.dataAiHint}
             priority
           />
-           {(isOngoing || isApproved) && (
+           {(isOngoing || (isApproved && !isCurrentlyApproved)) && (
             <div className={cn(
                 "absolute inset-0 flex flex-col items-center justify-center p-4 text-center text-white",
                 isOngoing && "bg-black/50",
                 isApproved && "bg-blue-900/60"
             )}>
-                <p className="font-bold text-lg">{vehicle.bookingStatus}</p>
+                <p className="font-bold text-lg">{isOngoing ? 'Ongoing' : 'Approved'}</p>
                 {vehicle.attendees && <p className="text-sm truncate">{vehicle.attendees}</p>}
                 {vehicle.goingTime && (
                     <div className="mt-2 text-xs flex items-center gap-1">
@@ -68,6 +106,13 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
              <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center p-4 text-center text-white">
                 <Wrench className="h-8 w-8 mb-2" />
                 <p className="font-bold text-lg">Under Maintenance</p>
+            </div>
+          )}
+           {isCurrentlyApproved && (
+             <div className="absolute inset-0 bg-orange-700/60 flex flex-col items-center justify-center p-4 text-center text-white">
+                <Clock className="h-8 w-8 mb-2" />
+                <p className="font-bold text-lg">In Use Soon</p>
+                <p className="text-sm">({vehicle.goingTime} - {vehicle.comebackTime})</p>
             </div>
           )}
         </div>
@@ -93,7 +138,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
             onClick={() => onBookNow(vehicle)}
             disabled={isUnavailable}
         >
-            {isOngoing ? 'Ongoing' : isMaintenance ? 'Maintenance' : 'Book Now'}
+          {isOngoing ? 'Ongoing' : isMaintenance ? 'Maintenance' : isCurrentlyApproved ? 'Booked' : 'Book Now'}
         </Button>
       </CardFooter>
     </Card>

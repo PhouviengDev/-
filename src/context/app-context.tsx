@@ -70,12 +70,32 @@ const updateAppState = (
     const bookedVehicleIds = new Set(activeBookings.map(b => b.vehicleId));
 
     const updatedVehicles = allVehicles.map(v => {
-        if (bookedVehicleIds.has(v.id)) {
-            const booking = activeBookings.find(b => b.vehicleId === v.id);
-            return { ...v, status: 'Booked' as const, bookingStatus: booking?.status, bookedBy: booking?.user, goingTime: booking?.goingTime, comebackTime: booking?.comebackTime, toDestination: booking?.toDestination, attendees: booking?.attendees };
+        const booking = activeBookings.find(b => b.vehicleId === v.id);
+        if (booking) {
+            return { 
+                ...v, 
+                status: 'Booked' as const, 
+                bookingStatus: booking.status, 
+                bookedBy: booking.user, 
+                goingTime: booking.goingTime, 
+                comebackTime: booking.comebackTime, 
+                toDestination: booking.toDestination, 
+                attendees: booking.attendees,
+                startDate: booking.startDate // Pass start date
+            };
         }
         // Use the status from the DB if not booked
-        return { ...v, status: v.status, bookingStatus: undefined, bookedBy: undefined, goingTime: undefined, comebackTime: undefined, toDestination: undefined, attendees: undefined };
+        return { 
+            ...v, 
+            status: v.status, 
+            bookingStatus: undefined, 
+            bookedBy: undefined, 
+            goingTime: undefined, 
+            comebackTime: undefined, 
+            toDestination: undefined, 
+            attendees: undefined,
+            startDate: undefined
+        };
     });
     setVehicles(updatedVehicles);
 
