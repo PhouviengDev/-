@@ -48,7 +48,7 @@ const sortBookings = (a: Booking, b: Booking) => {
         return dateA.getTime() - dateB.getTime();
     }
     // For completed/cancelled, sort by updatedAt if available, otherwise by start date desc
-    if (a.status === 'Completed' || a.status === 'Cancelled' || b.status === 'Completed' || b.status === 'Cancelled') {
+    if ((a.status === 'Completed' || a.status === 'Cancelled' || a.status === "Don't Approve") || (b.status === 'Completed' || b.status === 'Cancelled' || b.status === "Don't Approve")) {
         const dateA = a.updatedAt ? new Date(a.updatedAt) : new Date(`${a.startDate}T${a.goingTime}`);
         const dateB = b.updatedAt ? new Date(b.updatedAt) : new Date(`${b.startDate}T${b.goingTime}`);
         return dateB.getTime() - dateA.getTime();
@@ -142,14 +142,33 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                 getDrivers(),
                 getBookings()
             ]);
+
+            const now = new Date();
+            const updatedBookingsPromises = bookingsFromDb.map(booking => {
+                if (booking.status === 'Requesting') {
+                    try {
+                        const comebackTime = parse(`${booking.startDate} ${booking.comebackTime}`, 'yyyy-MM-dd HH:mm', new Date());
+                        if (isBefore(comebackTime, now)) {
+                            const updatedData = { status: "Don't Approve" as const, updatedAt: now.toISOString() };
+                            fbUpdateBooking(booking.id, updatedData);
+                            return { ...booking, ...updatedData };
+                        }
+                    } catch (error) {
+                        console.error("Error parsing date for booking", booking.id, error);
+                    }
+                }
+                return booking;
+            });
+
+            const bookingsWithUpdates = await Promise.all(updatedBookingsPromises.map(p => p instanceof Promise ? p : Promise.resolve(p)));
             
-            setAllBookings(bookingsFromDb.sort(sortBookings));
-            setRequestingBookings(bookingsFromDb.filter(b => b.status === 'Requesting').sort(sortBookings));
-            setApprovedBookings(bookingsFromDb.filter(b => b.status === 'Approved').sort(sortBookings));
-            setOngoingBookings(bookingsFromDb.filter(b => b.status === 'Ongoing').sort(sortBookings));
-            setCompletedBookings(bookingsFromDb.filter(b => b.status === 'Completed' || b.status === 'Cancelled').sort(sortBookings));
+            setAllBookings(bookingsWithUpdates.sort(sortBookings));
+            setRequestingBookings(bookingsWithUpdates.filter(b => b.status === 'Requesting').sort(sortBookings));
+            setApprovedBookings(bookingsWithUpdates.filter(b => b.status === 'Approved').sort(sortBookings));
+            setOngoingBookings(bookingsWithUpdates.filter(b => b.status === 'Ongoing').sort(sortBookings));
+            setCompletedBookings(bookingsWithUpdates.filter(b => b.status === 'Completed' || b.status === 'Cancelled' || b.status === "Don't Approve").sort(sortBookings));
             
-            updateAppState(bookingsFromDb, vehiclesFromDb, driversFromDb, setVehicles, setDrivers, setAvailableDrivers);
+            updateAppState(bookingsWithUpdates, vehiclesFromDb, driversFromDb, setVehicles, setDrivers, setAvailableDrivers);
 
             setLoadingVehicles(false);
             setLoadingDrivers(false);
@@ -163,7 +182,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         setRequestingBookings(updatedBookings.filter(b => b.status === 'Requesting').sort(sortBookings));
         setApprovedBookings(updatedBookings.filter(b => b.status === 'Approved').sort(sortBookings));
         setOngoingBookings(updatedBookings.filter(b => b.status === 'Ongoing').sort(sortBookings));
-        setCompletedBookings(updatedBookings.filter(b => b.status === 'Completed' || b.status === 'Cancelled').sort(sortBookings));
+        setCompletedBookings(updatedBookings.filter(b => b.status === 'Completed' || b.status === 'Cancelled' || b.status === "Don't Approve").sort(sortBookings));
         
         updateAppState(updatedBookings, updatedVehicles, updatedDrivers, setVehicles, setDrivers, setAvailableDrivers);
     };
@@ -276,6 +295,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
     const cancelBooking = async (bookingToCancel: Booking) => {
         await moveBooking(bookingToCancel.id, 'Cancelled');
+        await updateVehicleFs(bookingToCancel.vehicleId, {status: 'Available'});
     };
 
     const approveBooking = async (bookingToApprove: Booking) => {
@@ -354,12 +374,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         });
       };
     
-    const finishBooking = (bookingToFinish: Booking, coordinates: Coordinates) => {
+    const finishBooking = async (bookingToFinish: Booking, coordinates: Coordinates) => {
         const finishedAt = new Date().toISOString();
-        moveBooking(bookingToFinish.id, 'Completed', { 
+        await moveBooking(bookingToFinish.id, 'Completed', { 
             finishedAt, 
             finishCoordinates: coordinates 
         });
+        await updateVehicleFs(bookingToFinish.vehicleId, {status: 'Available'});
     };
 
     const submitFeedback = async (bookingId: string, rating: number, feedback: string) => {

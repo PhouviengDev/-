@@ -35,7 +35,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { useState, useEffect } from "react";
-import { format } from 'date-fns';
+import { format, parseISO } from 'date-fns';
 import { Star, MapPin, ArrowRight, UserPlus, Pencil, History, ShieldCheck, Clock, CheckCircle, Hourglass, Shield, ListVideo, Pin } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
@@ -178,13 +178,17 @@ export default function ActivityPage() {
                     )}
                 </div>
             </div>
-            {selectedVehicle && (
+            {selectedVehicle && selectedBooking && (
                 <BookingForm
                   vehicle={selectedVehicle}
                   booking={selectedBooking}
                   isOpen={isBookingFormOpen}
                   onOpenChange={setIsBookingFormOpen}
-                  onBookingCreated={() => {}} // Not used here as we only edit
+                  onBookingCreated={(bookingData) => {
+                    if (selectedBooking) {
+                        handleUpdateBooking({ ...selectedBooking, ...bookingData, startDate: format(bookingData.date, 'yyyy-MM-dd'), endDate: format(bookingData.date, 'yyyy-MM-dd') });
+                    }
+                  }}
                   bookings={bookings.requesting.concat(bookings.approved, bookings.ongoing)}
                 />
             )}
@@ -272,6 +276,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
           case 'Requesting':
               return 'outline';
           case 'Cancelled':
+          case "Don't Approve":
               return 'destructive';
           default:
               return 'default';
@@ -279,13 +284,17 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
   }
 
   const getDisplayDate = () => {
-    if (booking.status === 'Cancelled' && booking.updatedAt) {
-      return `Cancelled on ${format(new Date(booking.updatedAt), "LLL dd, yyyy 'at' hh:mm a")}`;
+    if ((booking.status === 'Cancelled' || booking.status === "Don't Approve") && booking.updatedAt) {
+      return `${booking.status} on ${format(new Date(booking.updatedAt), "LLL dd, yyyy 'at' hh:mm a")}`;
     }
     if (booking.status === 'Completed' && booking.finishedAt) {
         return `Finished on ${format(new Date(booking.finishedAt), "LLL dd, yyyy 'at' hh:mm a")}`;
     }
-    return `${format(new Date(booking.startDate), "LLL dd, yyyy")} at ${booking.goingTime}`;
+    try {
+        return `${format(parseISO(booking.startDate), "LLL dd, yyyy")} at ${booking.goingTime}`;
+    } catch {
+        return "Invalid date"
+    }
   }
 
   const handleFeedbackSubmit = () => {

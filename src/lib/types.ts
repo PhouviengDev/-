@@ -36,7 +36,7 @@ export type Booking = {
   endDate: string;
   goingTime: string;
   comebackTime: string;
-  status: 'Ongoing' | 'Completed' | 'Requesting' | 'Approved' | 'Cancelled';
+  status: 'Ongoing' | 'Completed' | 'Requesting' | 'Approved' | 'Cancelled' | "Don't Approve";
   imageUrl: string;
   dataAiHint: string;
   driver: string;
