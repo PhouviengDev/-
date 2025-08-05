@@ -35,7 +35,7 @@ type OngoingTripsProps = {
   ongoingBookings: Booking[]
   vehicles: Vehicle[]
   drivers: Driver[]
-  onAddArrival: (booking: Booking, arrivalPoint: ArrivalPoint) => void
+  onAddArrival: (booking: Booking, coordinates: Coordinates) => void
   onFinishTrip: (booking: Booking, coordinates: Coordinates) => void
 }
 
@@ -81,19 +81,17 @@ function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip 
     booking: Booking;
     vehicle?: Vehicle;
     driver?: Driver;
-    onAddArrival: (booking: Booking, arrivalPoint: ArrivalPoint) => void;
+    onAddArrival: (booking: Booking, coordinates: Coordinates) => void;
     onFinishTrip: (booking: Booking, coordinates: Coordinates) => void;
 }) {
     const [isArrivalAlertOpen, setIsArrivalAlertOpen] = useState(false);
 
     const handleAddArrival = () => {
-        const arrivalName = `Arrival Point ${ (booking.arrivalPoints?.length || 0) + 1 }`;
-
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
                 (position) => {
                     const { latitude, longitude } = position.coords;
-                    onAddArrival(booking, { name: arrivalName, coordinates: { lat: latitude, lng: longitude } });
+                    onAddArrival(booking, { lat: latitude, lng: longitude });
                     setIsArrivalAlertOpen(false);
                 },
                 (error) => {
@@ -257,7 +255,7 @@ export function OngoingTrips({ ongoingBookings, vehicles, drivers, onAddArrival,
         <CardTitle className="font-headline text-2xl flex items-center gap-2">
             <Clock className="w-6 h-6" />
             Ongoing Trips
-        </CardTitle>
+        </Title>
         <CardDescription>
           A real-time list of all trips currently in progress.
         </CardDescription>

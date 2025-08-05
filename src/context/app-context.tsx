@@ -8,6 +8,7 @@ import { deleteField } from 'firebase/firestore';
 import { toast } from '@/hooks/use-toast';
 import { isBefore, parse } from 'date-fns';
 import { checkOverlap, haversineDistance } from '@/lib/utils';
+import { reverseGeocode } from '@/ai/flows/reverse-geocode-flow';
 
 interface AppContextType {
     vehicles: Vehicle[];
@@ -29,7 +30,7 @@ interface AppContextType {
     addBooking: (booking: Omit<Booking, 'id' | 'status'>) => void;
     approveBooking: (booking: Booking) => void;
     startBooking: (booking: Booking, coordinates: Coordinates) => void;
-    addArrival: (booking: Booking, arrivalPoint: ArrivalPoint) => void;
+    addArrival: (booking: Booking, coordinates: Coordinates) => void;
     finishBooking: (booking: Booking, coordinates: Coordinates) => void;
     cancelBooking: (booking: Booking) => void;
     assignDriver: (booking: Booking, newDriver: string) => void;
@@ -284,7 +285,21 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         moveBooking(bookingToStart.id, 'Ongoing', { startCoordinates: coordinates });
     };
 
-    const addArrival = async (booking: Booking, arrivalPoint: ArrivalPoint) => {
+    const addArrival = async (booking: Booking, coordinates: Coordinates) => {
+        let arrivalName = `Arrival Point ${(booking.arrivalPoints?.length || 0) + 1}`;
+        try {
+            const geocodeResult = await reverseGeocode(coordinates);
+            arrivalName = geocodeResult.locationName;
+        } catch (error) {
+            console.error("Reverse geocoding failed, falling back to default name", error);
+            toast({
+                variant: "destructive",
+                title: "Location Name Error",
+                description: "Could not fetch location name. Using a default name.",
+            });
+        }
+
+        const arrivalPoint: ArrivalPoint = { name: arrivalName, coordinates };
         const currentArrivals = booking.arrivalPoints || [];
         const newArrivals = [...currentArrivals, arrivalPoint];
         const updatedBooking = { ...booking, arrivalPoints: newArrivals };
