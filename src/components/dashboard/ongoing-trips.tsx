@@ -84,26 +84,17 @@ function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip 
     onAddArrival: (booking: Booking, arrivalPoint: ArrivalPoint) => void;
     onFinishTrip: (booking: Booking, coordinates: Coordinates) => void;
 }) {
-    const [isArrivalDialogOpen, setIsArrivalDialogOpen] = useState(false);
-    const [arrivalName, setArrivalName] = useState("");
+    const [isArrivalAlertOpen, setIsArrivalAlertOpen] = useState(false);
 
     const handleAddArrival = () => {
-        if (!arrivalName) {
-            toast({
-                variant: "destructive",
-                title: "Location Name Required",
-                description: "Please enter a name for the arrival location.",
-            });
-            return;
-        }
+        const arrivalName = `Arrival Point ${ (booking.arrivalPoints?.length || 0) + 1 }`;
 
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
                 (position) => {
                     const { latitude, longitude } = position.coords;
                     onAddArrival(booking, { name: arrivalName, coordinates: { lat: latitude, lng: longitude } });
-                    setArrivalName("");
-                    setIsArrivalDialogOpen(false);
+                    setIsArrivalAlertOpen(false);
                 },
                 (error) => {
                     toast({ variant: "destructive", title: "Location Error", description: "Could not get location. Please enable location services." });
@@ -177,7 +168,7 @@ function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip 
                 <div className="flex items-center justify-between w-full">
                     <TripDuration updatedAt={booking.updatedAt} />
                     <div className="flex items-center gap-2">
-                        <AlertDialog open={isArrivalDialogOpen} onOpenChange={setIsArrivalDialogOpen}>
+                        <AlertDialog open={isArrivalAlertOpen} onOpenChange={setIsArrivalAlertOpen}>
                             <AlertDialogTrigger asChild>
                                 <Button size="sm" variant="secondary">
                                     <Pin className="h-4 w-4 mr-2" />
@@ -188,19 +179,9 @@ function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip 
                                 <AlertDialogHeader>
                                     <AlertDialogTitle>Log Arrival</AlertDialogTitle>
                                     <AlertDialogDescription>
-                                        Enter a name for this arrival point. Your current location will be saved.
+                                        Are you sure you want to log an arrival at your current location? A new arrival point will be saved.
                                     </AlertDialogDescription>
                                 </AlertDialogHeader>
-                                <div className="py-2">
-                                    <Label htmlFor="arrival-name" className="text-sm font-medium">Location Name</Label>
-                                    <Input
-                                        id="arrival-name"
-                                        value={arrivalName}
-                                        onChange={(e) => setArrivalName(e.target.value)}
-                                        placeholder="e.g., Client Office, Warehouse B"
-                                        className="mt-1"
-                                    />
-                                </div>
                                 <AlertDialogFooter>
                                     <AlertDialogCancel>Cancel</AlertDialogCancel>
                                     <AlertDialogAction onClick={handleAddArrival}>
