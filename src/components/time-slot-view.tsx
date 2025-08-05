@@ -85,7 +85,7 @@ export function TimeSlotView({ vehicles, bookings, onBookNow }: TimeSlotViewProp
                                                 <button
                                                     onClick={() => !isDisabled && onBookNow(vehicle, slot)}
                                                     disabled={isDisabled}
-                                                    className={cn("h-full border-l min-h-12 w-full transition-colors",
+                                                    className={cn("h-full border-l min-h-10 w-full transition-colors",
                                                         booking && "bg-accent/80 hover:bg-accent",
                                                         isPastSlot && !booking && "bg-muted/30",
                                                         !isDisabled && "bg-green-100/60 hover:bg-green-200/80 cursor-pointer",
