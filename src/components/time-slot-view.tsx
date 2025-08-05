@@ -67,8 +67,8 @@ export function TimeSlotView({ vehicles, bookings, onBookNow }: TimeSlotViewProp
                     {vehicles.map(vehicle => (
                         <div key={vehicle.id} className="grid items-center" style={{ gridTemplateColumns: 'minmax(120px, 1.5fr) repeat(24, minmax(60px, 1fr))' }}>
                             <div className="overflow-hidden text-ellipsis whitespace-nowrap sticky left-0 z-10 bg-background h-full flex items-center border-r pr-2">
-                                <div className="py-1">
-                                    <div className="font-medium">{vehicle.name}</div>
+                                <div className="py-0">
+                                    <div className="font-medium text-sm">{vehicle.name}</div>
                                     <div className="text-xs text-muted-foreground">{vehicle.licensePlate}</div>
                                 </div>
                             </div>
@@ -85,7 +85,7 @@ export function TimeSlotView({ vehicles, bookings, onBookNow }: TimeSlotViewProp
                                                 <button
                                                     onClick={() => !isDisabled && onBookNow(vehicle, slot)}
                                                     disabled={isDisabled}
-                                                    className={cn("h-full border-l min-h-10 w-full transition-colors",
+                                                    className={cn("h-8 border-l w-full transition-colors",
                                                         booking && "bg-accent/80 hover:bg-accent",
                                                         isPastSlot && !booking && "bg-muted/30",
                                                         !isDisabled && "bg-green-100/60 hover:bg-green-200/80 cursor-pointer",
