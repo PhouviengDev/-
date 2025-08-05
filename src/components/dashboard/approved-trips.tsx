@@ -187,23 +187,17 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
                         const vehicle = getVehicleInfo(booking.vehicleId);
                         const driver = getDriverInfo(booking.driver);
                         return (
-                        <Card key={booking.id} className="bg-card shadow-lg rounded-xl overflow-hidden animate-fade-in flex flex-col md:flex-row">
-                             {vehicle && (
-                                <div className="relative h-48 md:h-auto md:w-1/3 flex-shrink-0">
-                                <Image
-                                    src={vehicle.imageUrl}
-                                    alt={vehicle.name}
-                                    fill
-                                    className="object-cover"
-                                    data-ai-hint={vehicle.dataAiHint}
-                                />
-                                </div>
-                            )}
+                        <Card key={booking.id} className="bg-card shadow-lg rounded-xl overflow-hidden animate-fade-in flex flex-col">
                             <div className="flex flex-col flex-grow">
                                 <CardHeader className="bg-secondary/50 p-4 border-b">
                                     <div className="flex items-center justify-between">
-                                        <div className="flex items-center gap-2">
-                                            <Car className="h-5 w-5 text-primary" />
+                                        <div className="flex items-center gap-3">
+                                            {vehicle && (
+                                                <Avatar className="h-10 w-10">
+                                                    <AvatarImage src={vehicle.imageUrl} alt={vehicle.name} />
+                                                    <AvatarFallback>{vehicle.name.charAt(0)}</AvatarFallback>
+                                                </Avatar>
+                                            )}
                                             <CardTitle className="text-lg font-semibold">{booking.vehicle}</CardTitle>
                                         </div>
                                         <Badge variant="outline">{vehicle?.licensePlate || "N/A"}</Badge>
