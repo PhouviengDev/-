@@ -218,9 +218,10 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
   const [selectedDriver, setSelectedDriver] = useState<string>("");
 
   const [rating, setRating] = useState(booking.rating || 0);
-  const [feedback, setFeedback] = useState(booking.feedback || "");
+  const [feedbackText, setFeedbackText] = useState(booking.feedback || "");
 
   const hasSubmittedFeedback = !!booking.rating;
+  const arrivalPoints = booking.arrivalPoints || [];
 
   const getBadgeVariant = (status: Booking['status']) => {
       switch (status) {
@@ -251,7 +252,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
 
   const handleFeedbackSubmit = () => {
     if (onSubmitFeedback && rating > 0) {
-        onSubmitFeedback(booking.id, rating, feedback);
+        onSubmitFeedback(booking.id, rating, feedbackText);
         toast({
             title: "Feedback Submitted",
             description: "Thank you for your feedback!",
@@ -277,8 +278,6 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
       });
     }
   };
-
-  const arrivalPoints = booking.arrivalPoints || [];
 
   return (
     <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
@@ -472,8 +471,8 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                     <>
                         <Textarea 
                             placeholder="Leave a comment..."
-                            value={feedback}
-                            onChange={(e) => setFeedback(e.target.value)}
+                            value={feedbackText}
+                            onChange={(e) => setFeedbackText(e.target.value)}
                             className="text-sm"
                         />
                         <Button size="sm" onClick={handleFeedbackSubmit}>Submit Feedback</Button>
