@@ -235,25 +235,30 @@ const bookingTrends = useMemo(() => {
                         ))}
                         </div>
                     ) : (
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                            <StatsCard title="Total Bookings" value={totalBookings.toString()} icon={CalendarCheck} description="All-time bookings" />
-                            <StatsCard title="Active Bookings" value={(approvedBookingsCount + ongoingBookings).toString()} icon={Activity} details={[
-                                { label: 'Approved', value: approvedBookingsCount, icon: ShieldCheck },
-                                { label: 'Ongoing', value: ongoingBookings, icon: Clock },
-                            ]} />
-                            <StatsCard title="Fleet Status" value={totalCars.toString()} icon={Truck} details={[
-                                { label: 'Available', value: availableCars, icon: CheckCircle },
-                                { label: 'Maintenance', value: maintenanceCars, icon: Wrench },
-                            ]} />
-                            <StatsCard title="Driver Status" value={totalDrivers.toString()} icon={Users} details={[
-                                { label: 'Available', value: availableDrivers, icon: UserCheck },
-                                { label: 'On Leave', value: onLeaveDrivers, icon: UserX },
-                            ]} />
+                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+                            <div className="lg:col-span-1">
+                                <CarUtilizationGauge vehicles={vehicles} />
+                            </div>
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:col-span-3">
+                                <StatsCard title="Total Bookings" value={totalBookings.toString()} icon={CalendarCheck} description="All-time bookings" />
+                                <StatsCard title="Active Bookings" value={(approvedBookingsCount + ongoingBookings).toString()} icon={Activity} details={[
+                                    { label: 'Approved', value: approvedBookingsCount, icon: ShieldCheck },
+                                    { label: 'Ongoing', value: ongoingBookings, icon: Clock },
+                                ]} />
+                                <StatsCard title="Fleet Status" value={totalCars.toString()} icon={Truck} details={[
+                                    { label: 'Available', value: availableCars, icon: CheckCircle },
+                                    { label: 'Maintenance', value: maintenanceCars, icon: Wrench },
+                                ]} />
+                                <StatsCard title="Driver Status" value={totalDrivers.toString()} icon={Users} details={[
+                                    { label: 'Available', value: availableDrivers, icon: UserCheck },
+                                    { label: 'On Leave', value: onLeaveDrivers, icon: UserX },
+                                ]} />
+                            </div>
                         </div>
                     )}
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div className="md:col-span-2">
+                        <div className="md:col-span-3">
                             <Card>
                                 <CardHeader>
                                     <CardTitle className="font-headline text-2xl flex items-center gap-2">
@@ -298,7 +303,6 @@ const bookingTrends = useMemo(() => {
                                 </CardContent>
                             </Card>
                         </div>
-                         <CarUtilizationGauge vehicles={vehicles} />
                     </div>
 
                     
@@ -419,3 +423,4 @@ const bookingTrends = useMemo(() => {
     
 
     
+
