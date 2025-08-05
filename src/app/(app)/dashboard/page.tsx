@@ -29,7 +29,7 @@ type View = 'Today' | 'Week' | 'Month' | 'Year';
 type Tab = "overview" | "cars" | "drivers" | "cd-dashboard";
 
 export default function DashboardPage() {
-  const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers, startBooking, finishBooking } = useAppContext();
+  const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers, startBooking, addArrival, finishBooking } = useAppContext();
   const [carDetailView, setCarDetailView] = useState<View>('Today');
   
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -151,10 +151,14 @@ const driverPerformance = useMemo(() => {
         const totalTrips = driverBookings.length;
 
         const totalDistance = driverBookings.reduce((acc, booking) => {
-            if (booking.startCoordinates && booking.finishCoordinates) {
-                return acc + haversineDistance(booking.startCoordinates, booking.finishCoordinates);
+            let distance = 0;
+            const locations = [booking.startCoordinates, ...(booking.arrivalCoordinates || []), booking.finishCoordinates].filter(Boolean);
+            if (locations.length > 1) {
+                for (let i = 0; i < locations.length - 1; i++) {
+                    distance += haversineDistance(locations[i]!, locations[i+1]!);
+                }
             }
-            return acc;
+            return acc + distance;
         }, 0);
 
         const averageRating = driverBookings.length > 0
@@ -641,6 +645,7 @@ const bookingTrends = useMemo(() => {
                         ongoingBookings={bookings.ongoing}
                         vehicles={vehicles}
                         drivers={drivers}
+                        onAddArrival={addArrival}
                         onFinishTrip={finishBooking}
                     />
                 </div>
@@ -650,3 +655,4 @@ const bookingTrends = useMemo(() => {
   );
 
     
+

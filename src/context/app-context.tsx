@@ -29,6 +29,7 @@ interface AppContextType {
     addBooking: (booking: Omit<Booking, 'id' | 'status'>) => void;
     approveBooking: (booking: Booking) => void;
     startBooking: (booking: Booking, coordinates: Coordinates) => void;
+    addArrival: (booking: Booking, coordinates: Coordinates) => void;
     finishBooking: (booking: Booking, coordinates: Coordinates) => void;
     cancelBooking: (booking: Booking) => void;
     assignDriver: (booking: Booking, newDriver: string) => void;
@@ -173,7 +174,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const addBooking = async (booking: Omit<Booking, 'id'| 'status'>) => {
-        const newBookingData = { ...booking, status: 'Requesting' as const };
+        const newBookingData = { ...booking, status: 'Requesting' as const, arrivalCoordinates: [] };
         const newBookingId = await addBookingFs(newBookingData);
         const newBooking = { ...newBookingData, id: newBookingId };
         
@@ -298,6 +299,26 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const startBooking = (bookingToStart: Booking, coordinates: Coordinates) => {
         moveBooking(bookingToStart.id, setApprovedBookings, setOngoingBookings, 'Ongoing', { startCoordinates: coordinates });
     };
+
+    const addArrival = async (booking: Booking, coordinates: Coordinates) => {
+        const currentArrivals = booking.arrivalCoordinates || [];
+        const newArrivals = [...currentArrivals, coordinates];
+        const updatedBooking = { ...booking, arrivalCoordinates: newArrivals };
+    
+        setOngoingBookings(prev =>
+          prev.map(b => (b.id === booking.id ? updatedBooking : b))
+        );
+    
+        const updatedAllBookings = allBookings.map(b => (b.id === booking.id ? updatedBooking : b));
+        setAllBookings(updatedAllBookings);
+    
+        await updateBooking(booking.id, { arrivalCoordinates: newArrivals });
+    
+        toast({
+          title: "Arrival Logged",
+          description: `Arrival location #${newArrivals.length} has been saved.`,
+        });
+      };
     
     const finishBooking = (bookingToFinish: Booking, coordinates: Coordinates) => {
         const finishedAt = new Date().toISOString();
@@ -334,6 +355,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         addBooking,
         approveBooking,
         startBooking,
+        addArrival,
         finishBooking,
         cancelBooking,
         assignDriver,

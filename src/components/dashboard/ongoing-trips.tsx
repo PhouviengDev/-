@@ -13,7 +13,7 @@ import type { Booking, Vehicle, Coordinates, Driver } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Car, User, MapPin, Clock, Calendar, Flag } from "lucide-react"
+import { Car, User, MapPin, Clock, Calendar, Flag, Pin } from "lucide-react"
 import { format, parseISO, differenceInMinutes } from "date-fns"
 import { toast } from "@/hooks/use-toast"
 import {
@@ -34,6 +34,7 @@ type OngoingTripsProps = {
   ongoingBookings: Booking[]
   vehicles: Vehicle[]
   drivers: Driver[]
+  onAddArrival: (booking: Booking, coordinates: Coordinates) => void
   onFinishTrip: (booking: Booking, coordinates: Coordinates) => void
 }
 
@@ -76,7 +77,7 @@ function TripDuration({ updatedAt }: { updatedAt?: string }) {
 }
 
 
-export function OngoingTrips({ ongoingBookings, vehicles, drivers, onFinishTrip }: OngoingTripsProps) {
+export function OngoingTrips({ ongoingBookings, vehicles, drivers, onAddArrival, onFinishTrip }: OngoingTripsProps) {
   if (ongoingBookings.length === 0) {
     return (
         <Card>
@@ -99,13 +100,18 @@ export function OngoingTrips({ ongoingBookings, vehicles, drivers, onFinishTrip 
     )
   }
 
-  const handleFinishTrip = (booking: Booking) => {
+  const handleActionWithLocation = (
+    action: (booking: Booking, coords: Coordinates) => void, 
+    booking: Booking,
+    successTitle: string,
+    successDescription: string
+  ) => {
     if (navigator.geolocation) {
         navigator.geolocation.getCurrentPosition(
             (position) => {
                 const { latitude, longitude } = position.coords;
-                onFinishTrip(booking, { lat: latitude, lng: longitude });
-                toast({ title: "Trip Finished", description: `Final location captured for ${booking.vehicle}.` });
+                action(booking, { lat: latitude, lng: longitude });
+                toast({ title: successTitle, description: successDescription });
             },
             (error) => {
                 toast({ variant: "destructive", title: "Location Error", description: "Could not get location. Please enable location services." });
@@ -115,6 +121,7 @@ export function OngoingTrips({ ongoingBookings, vehicles, drivers, onFinishTrip 
         toast({ variant: "destructive", title: "Location Error", description: "Geolocation is not supported by your browser." });
     }
   };
+
 
   const getVehicleInfo = (vehicleId: string) => {
     return vehicles.find(v => v.id === vehicleId)
@@ -188,27 +195,62 @@ export function OngoingTrips({ ongoingBookings, vehicles, drivers, onFinishTrip 
                     <CardFooter className="p-4 pt-0 border-t mt-auto">
                     <div className="flex items-center justify-between w-full">
                         <TripDuration updatedAt={booking.updatedAt} />
-                        <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                                <Button size="sm" variant="outline">
-                                    Finish Trip
-                                </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                                <AlertDialogHeader>
-                                    <AlertDialogTitle>Confirm Finish</AlertDialogTitle>
-                                    <AlertDialogDescription>
-                                        Are you sure you want to finish this trip? This will move the booking to the "History" state and capture your final location.
-                                    </AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                    <AlertDialogCancel>Close</AlertDialogCancel>
-                                    <AlertDialogAction onClick={() => handleFinishTrip(booking)}>
-                                        Confirm Finish
-                                    </AlertDialogAction>
-                                </AlertDialogFooter>
-                            </AlertDialogContent>
-                        </AlertDialog>
+                        <div className="flex items-center gap-2">
+                            <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                    <Button size="sm" variant="secondary">
+                                        <Pin className="h-4 w-4 mr-2" />
+                                        Arrive
+                                    </Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                        <AlertDialogTitle>Confirm Arrival</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            This will log the current location as an arrival point for this trip. Are you sure?
+                                        </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                        <AlertDialogAction onClick={() => handleActionWithLocation(
+                                            onAddArrival,
+                                            booking,
+                                            'Arrival Logged',
+                                            'A new arrival location has been saved.'
+                                        )}>
+                                            Confirm Arrival
+                                        </AlertDialogAction>
+                                    </AlertDialogFooter>
+                                </AlertDialogContent>
+                            </AlertDialog>
+
+                            <AlertDialog>
+                                <AlertDialogTrigger asChild>
+                                    <Button size="sm" variant="outline">
+                                        Finish Trip
+                                    </Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                        <AlertDialogTitle>Confirm Finish</AlertDialogTitle>
+                                        <AlertDialogDescription>
+                                            Are you sure you want to finish this trip? This will move the booking to the "History" state and capture your final location.
+                                        </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                        <AlertDialogCancel>Close</AlertDialogCancel>
+                                        <AlertDialogAction onClick={() => handleActionWithLocation(
+                                            onFinishTrip,
+                                            booking,
+                                            'Trip Finished',
+                                            `Final location captured for ${booking.vehicle}.`
+                                        )}>
+                                            Confirm Finish
+                                        </AlertDialogAction>
+                                    </AlertDialogFooter>
+                                </AlertDialogContent>
+                            </AlertDialog>
+                        </div>
                     </div>
                     </CardFooter>
                 </div>
