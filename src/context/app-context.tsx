@@ -70,7 +70,16 @@ const updateAppState = (
     const activeBookings = allBookings.filter(b => b.status === 'Approved' || b.status === 'Ongoing' || b.status === 'Requesting');
 
     const updatedVehicles = allVehicles.map(v => {
-        const booking = activeBookings.find(b => b.vehicleId === v.id);
+        const vehicleBookings = activeBookings
+            .filter(b => b.vehicleId === v.id)
+            .sort((a, b) => {
+                const dateA = new Date(`${a.startDate}T${a.goingTime}`);
+                const dateB = new Date(`${b.startDate}T${b.goingTime}`);
+                return dateA.getTime() - dateB.getTime();
+            });
+
+        const booking = vehicleBookings[0];
+
         if (booking) {
             return { 
                 ...v, 
