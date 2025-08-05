@@ -16,7 +16,6 @@ import { DriverActivityChart } from "@/components/dashboard/driver-activity-char
 import { DriverLoadMeter } from "@/components/dashboard/driver-load-meter";
 import { FleetStatusByTypeChart } from "@/components/dashboard/fleet-status-by-type-chart";
 import { CarUtilizationGauge } from "@/components/dashboard/car-utilization-gauge";
-import { TopDriversByRatingChart } from "@/components/dashboard/top-drivers-by-rating-chart";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getWeeksInYear, haversineDistance } from "@/lib/utils";
 import { cn } from "@/lib/utils";
@@ -588,11 +587,8 @@ const bookingTrends = useMemo(() => {
             )}
             {activeTab === "drivers" && (
                 <div className="space-y-4">
-                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                        <div className="lg:col-span-2">
-                            <DriverActivityChart bookings={allBookings} drivers={drivers} />
-                        </div>
-                        <TopDriversByRatingChart bookings={allBookings} drivers={drivers} />
+                     <div className="grid grid-cols-1 gap-4">
+                        <DriverActivityChart bookings={allBookings} drivers={drivers} />
                     </div>
                     <DriverLoadMeter drivers={drivers} bookings={weeklyBookings} />
                      <div className="grid grid-cols-1 gap-4 lg:grid-cols-1">
