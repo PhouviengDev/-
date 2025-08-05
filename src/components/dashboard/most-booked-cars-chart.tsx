@@ -49,44 +49,42 @@ export function MostBookedCarsChart({ bookings }: MostBookedCarsChartProps) {
       </CardHeader>
       <CardContent>
          <ChartContainer config={chartConfig} className="min-h-[300px] w-full">
-            <ResponsiveContainer width="100%" height={300}>
-              <BarChart
-                data={chartData}
-                margin={{
-                  top: 5,
-                  right: 20,
-                  left: -10,
-                  bottom: 5,
-                }}
-              >
-                <defs>
-                    <linearGradient id="colorBookings" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="hsl(var(--chart-1))" stopOpacity={0.8}/>
-                        <stop offset="95%" stopColor="hsl(var(--chart-1))" stopOpacity={0.4}/>
-                    </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                <XAxis 
-                    dataKey="name"
-                    stroke="#888888" 
-                    fontSize={12} 
-                    tickLine={false}
-                    axisLine={false}
-                />
-                <YAxis
-                  stroke="#888888"
-                  fontSize={12}
+            <BarChart
+              data={chartData}
+              margin={{
+                top: 5,
+                right: 20,
+                left: -10,
+                bottom: 5,
+              }}
+            >
+              <defs>
+                  <linearGradient id="colorBookings" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="hsl(var(--chart-1))" stopOpacity={0.8}/>
+                      <stop offset="95%" stopColor="hsl(var(--chart-1))" stopOpacity={0.4}/>
+                  </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} />
+              <XAxis 
+                  dataKey="name"
+                  stroke="#888888" 
+                  fontSize={12} 
                   tickLine={false}
                   axisLine={false}
-                  allowDecimals={false}
-                />
-                <ChartTooltip
-                  cursor={{ fill: 'hsla(var(--accent) / 0.2)' }}
-                  content={<ChartTooltipContent />}
-                />
-                <Bar dataKey="bookings" radius={[4, 4, 0, 0]} fill="url(#colorBookings)" />
-              </BarChart>
-            </ResponsiveContainer>
+              />
+              <YAxis
+                stroke="#888888"
+                fontSize={12}
+                tickLine={false}
+                axisLine={false}
+                allowDecimals={false}
+              />
+              <ChartTooltip
+                cursor={{ fill: 'hsla(var(--accent) / 0.2)' }}
+                content={<ChartTooltipContent />}
+              />
+              <Bar dataKey="bookings" radius={[4, 4, 0, 0]} fill="url(#colorBookings)" />
+            </BarChart>
          </ChartContainer>
       </CardContent>
     </Card>

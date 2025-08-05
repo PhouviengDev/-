@@ -287,6 +287,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
             src={booking.imageUrl} 
             alt={booking.vehicle} 
             fill 
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             className="rounded-lg object-cover" 
             data-ai-hint={booking.dataAiHint} 
           />

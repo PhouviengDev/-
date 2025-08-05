@@ -124,7 +124,6 @@ export function PeakUtilizationChart({ bookings, vehicles, drivers }: PeakUtiliz
         </CardHeader>
         <CardContent className="pb-2">
             <ChartContainer config={chartConfig} className="min-h-[250px] w-full">
-                <ResponsiveContainer width="100%" height={250}>
                 <AreaChart data={chartData} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
                     <defs>
                         <linearGradient id="fillVehicles" x1="0" y1="0" x2="0" y2="1">
@@ -170,7 +169,6 @@ export function PeakUtilizationChart({ bookings, vehicles, drivers }: PeakUtiliz
                         stackId="b"
                     />
                 </AreaChart>
-                </ResponsiveContainer>
             </ChartContainer>
         </CardContent>
         <CardFooter className="flex justify-center gap-8 pt-4">
