@@ -25,17 +25,6 @@ type Tab = "overview" | "cd-dashboard";
 
 export default function DashboardPage() {
   const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers, startBooking, addArrival, finishBooking } = useAppContext();
-  const [carDetailView, setCarDetailView] = useState<View>('Today');
-  
-  const [currentDate, setCurrentDate] = useState(new Date());
-
-  const currentYear = getYear(currentDate);
-  const currentMonth = getMonth(currentDate);
-  const currentWeek = getWeek(currentDate, { weekStartsOn: 1 });
-
-  const [selectedYear, setSelectedYear] = useState<number>(currentYear);
-  const [selectedMonth, setSelectedMonth] = useState<number>(currentMonth);
-  const [selectedWeek, setSelectedWeek] = useState<number>(currentWeek);
   
   const [activeTab, setActiveTab] = useState<Tab>("overview");
 
@@ -64,15 +53,6 @@ export default function DashboardPage() {
     return Array.from(years).sort((a, b) => b - a);
   }, [allBookings, loadingDrivers, loadingVehicles]);
 
-  const weeksInYear = useMemo(() => getWeeksInYear(selectedYear), [selectedYear]);
-  const monthNames = ["January", "February", "March", "April", "May", "June", 
-                     "July", "August", "September", "October", "November", "December"];
-
-  useEffect(() => {
-    setSelectedYear(getYear(currentDate));
-    setSelectedMonth(getMonth(currentDate));
-    setSelectedWeek(getWeek(currentDate, { weekStartsOn: 1 }));
-  }, [currentDate]);
   
 const monthlyReport = useMemo(() => {
     const monthlyBookings = allBookings.filter(b => {
@@ -171,51 +151,9 @@ const bookingTrends = useMemo(() => {
 }, [allBookings, bookings]);
 
 
-  const filteredBookings = useMemo(() => {
-    if (carDetailView === 'Week') {
-      const firstDayOfYear = startOfWeek(setYear(new Date(0), selectedYear), { weekStartsOn: 1 });
-      const weekStart = addWeeks(firstDayOfYear, selectedWeek - 1);
-      const weekEnd = endOfWeek(weekStart, { weekStartsOn: 1 });
-      return allBookings.filter(b => {
-        try {
-          const bookingDate = parseISO(b.startDate);
-          return isWithinInterval(bookingDate, { start: weekStart, end: weekEnd });
-        } catch (error) {
-          return false;
-        }
-      });
-    }
-    if (carDetailView === 'Month') {
-      return allBookings.filter(b => {
-        const bookingDate = parseISO(b.startDate);
-        return getYear(bookingDate) === selectedYear && getMonth(bookingDate) === selectedMonth;
-      });
-    }
-    if (carDetailView === 'Year') {
-      return allBookings.filter(b => getYear(parseISO(b.startDate)) === selectedYear);
-    }
-    // Default to Today
-    return allBookings.filter(b => {
-      try {
-        return isToday(parseISO(b.startDate));
-      } catch (error) {
-        return false;
-      }
-    });
-  }, [allBookings, carDetailView, selectedYear, selectedMonth, selectedWeek]);
-
-
-  const handleViewChange = (view: View) => {
-    setCarDetailView(view);
-    setCurrentDate(new Date()); // Reset date on view change
-  }
-
-  const totalBookings = filteredBookings.length;
-  const requestingBookings = filteredBookings.filter(b => b.status === 'Requesting').length;
-  const approvedBookingsCount = filteredBookings.filter(b => b.status === 'Approved').length;
-  const ongoingBookings = filteredBookings.filter(b => b.status === 'Ongoing').length;
-  const completedBookingsCount = filteredBookings.filter(b => b.status === 'Completed').length;
-  const cancelledBookings = filteredBookings.filter(b => b.status === 'Cancelled').length;
+  const totalBookings = allBookings.length;
+  const approvedBookingsCount = bookings.approved.length;
+  const ongoingBookings = bookings.ongoing.length;
 
   const totalCars = vehicles.length;
   const availableCars = vehicles.filter(v => v.status === 'Available').length;
@@ -282,85 +220,6 @@ const bookingTrends = useMemo(() => {
         <div className="pt-2">
             {activeTab === "overview" && (
                 <div className="space-y-4">
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                        <Select value={carDetailView} onValueChange={(value) => handleViewChange(value as View)}>
-                            <SelectTrigger className="w-full sm:w-48">
-                                <SelectValue placeholder="Select View" />
-                            </SelectTrigger>
-                            <SelectContent>
-                                <SelectItem value="Today">Today</SelectItem>
-                                <SelectItem value="Week">Week</SelectItem>
-                                <SelectItem value="Month">Month</SelectItem>
-                                <SelectItem value="Year">Year</SelectItem>
-                            </SelectContent>
-                        </Select>
-                        
-                        {carDetailView === 'Week' && (
-                            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                                <Select value={selectedWeek.toString()} onValueChange={(val) => setSelectedWeek(parseInt(val))}>
-                                    <SelectTrigger className="w-full sm:w-48">
-                                        <SelectValue placeholder="Select Week" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {weeksInYear.map(week => (
-                                            <SelectItem key={`${week.weekNumber}-${week.label}`} value={week.weekNumber.toString()}>{week.label}</SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                                <Select value={selectedYear.toString()} onValueChange={(val) => setSelectedYear(parseInt(val))}>
-                                    <SelectTrigger className="w-full sm:w-32">
-                                        <SelectValue placeholder="Select Year" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {availableYears.map(year => (
-                                            <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                        )}
-
-                        {carDetailView === 'Month' && (
-                            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                                <Select value={selectedMonth.toString()} onValueChange={(val) => setSelectedMonth(parseInt(val))}>
-                                    <SelectTrigger className="w-full sm:w-48">
-                                        <SelectValue placeholder="Select Month" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {monthNames.map((month, index) => (
-                                            <SelectItem key={month} value={index.toString()}>{month}</SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                                <Select value={selectedYear.toString()} onValueChange={(val) => setSelectedYear(parseInt(val))}>
-                                    <SelectTrigger className="w-full sm:w-32">
-                                        <SelectValue placeholder="Select Year" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {availableYears.map(year => (
-                                            <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                        )}
-
-                        {carDetailView === 'Year' && (
-                            <div className="flex items-center gap-2">
-                                <Select value={selectedYear.toString()} onValueChange={(val) => setSelectedYear(parseInt(val))}>
-                                    <SelectTrigger className="w-full sm:w-48">
-                                        <SelectValue placeholder="Select Year" />
-                                    </SelectTrigger>
-                                    <SelectContent>
-                                        {availableYears.map(year => (
-                                            <SelectItem key={year} value={year.toString()}>{year}</SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            </div>
-                        )}
-                    </div>
-      
                     {isLoading ? (
                         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                         {Array.from({ length: 4 }).map((_, i) => (
@@ -377,7 +236,7 @@ const bookingTrends = useMemo(() => {
                         </div>
                     ) : (
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                            <StatsCard title="Total Bookings" value={totalBookings.toString()} icon={CalendarCheck} description={`Filtered by ${carDetailView}`} />
+                            <StatsCard title="Total Bookings" value={totalBookings.toString()} icon={CalendarCheck} description="All-time bookings" />
                             <StatsCard title="Active Bookings" value={(approvedBookingsCount + ongoingBookings).toString()} icon={Activity} details={[
                                 { label: 'Approved', value: approvedBookingsCount, icon: ShieldCheck },
                                 { label: 'Ongoing', value: ongoingBookings, icon: Clock },
