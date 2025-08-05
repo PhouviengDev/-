@@ -152,7 +152,6 @@ const bookingTrends = useMemo(() => {
 }, [allBookings, bookings]);
 
 
-  const totalBookings = allBookings.length;
   const approvedBookingsCount = bookings.approved.length;
   const ongoingBookings = bookings.ongoing.length;
 
@@ -244,7 +243,6 @@ const bookingTrends = useMemo(() => {
                                 <DriverUtilizationGauge drivers={drivers} />
                             </div>
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-2">
-                                <StatsCard title="Total Bookings" value={totalBookings.toString()} icon={CalendarCheck} description="All-time bookings" />
                                 <StatsCard title="Active Bookings" value={(approvedBookingsCount + ongoingBookings).toString()} icon={Activity} details={[
                                     { label: 'Approved', value: approvedBookingsCount, icon: ShieldCheck },
                                     { label: 'Ongoing', value: ongoingBookings, icon: Clock },
