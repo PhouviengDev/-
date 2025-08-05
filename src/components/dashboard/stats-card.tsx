@@ -5,12 +5,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import type { LucideIcon } from "lucide-react";
 
 type StatDetail = {
   label: string;
   value: number;
   icon: LucideIcon;
+  subItems?: string[];
 };
 
 type StatsCardProps = {
@@ -40,12 +42,23 @@ export function StatsCard({ title, value, icon: Icon, details = [], description 
         {details.length > 0 && (
           <div className="mt-4 space-y-2 border-t pt-2">
             {details.map((detail) => (
-               <div key={detail.label} className="flex items-center justify-between text-sm text-muted-foreground">
-                <div className="flex items-center gap-1.5">
-                    <detail.icon className="h-3.5 w-3.5" />
-                    <span>{detail.label}</span>
+              <div key={detail.label}>
+                <div className="flex items-center justify-between text-sm text-muted-foreground">
+                    <div className="flex items-center gap-1.5">
+                        <detail.icon className="h-3.5 w-3.5" />
+                        <span>{detail.label}</span>
+                    </div>
+                    <span className="font-semibold text-base">{detail.value}</span>
                 </div>
-                <span className="font-semibold text-base">{detail.value}</span>
+                {detail.subItems && detail.subItems.length > 0 && (
+                  <ScrollArea className="h-20 mt-1 pl-5">
+                    <ul className="list-disc list-inside text-xs text-muted-foreground space-y-1">
+                        {detail.subItems.map((item, index) => (
+                            <li key={index}>{item}</li>
+                        ))}
+                    </ul>
+                  </ScrollArea>
+                )}
               </div>
             ))}
           </div>
@@ -54,3 +67,5 @@ export function StatsCard({ title, value, icon: Icon, details = [], description 
     </Card>
   );
 }
+
+    

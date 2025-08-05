@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { useState, useMemo, useEffect, useCallback } from "react";
 import { isToday, isThisWeek, isThisMonth, isThisYear, parseISO, getWeek, getYear, getMonth, startOfWeek, endOfWeek, setWeek, parse, addWeeks, subWeeks, eachDayOfInterval, format, isSameDay, setYear, setMonth, isWithinInterval, differenceInHours } from "date-fns";
-import type { Booking, Driver, ArrivalPoint } from "@/lib/types";
+import type { Booking, Driver, ArrivalPoint, Vehicle } from "@/lib/types";
 import { DriverFeedbackList } from "@/components/dashboard/driver-feedback-list";
 import { MostBookedCarsChart } from "@/components/dashboard/most-booked-cars-chart";
 import { CarUtilizationGauge } from "@/components/dashboard/car-utilization-gauge";
@@ -156,7 +156,8 @@ const bookingTrends = useMemo(() => {
   const ongoingBookings = bookings.ongoing.length;
 
   const totalCars = vehicles.length;
-  const availableCars = vehicles.filter(v => v.status === 'Available').length;
+  const availableCarsList = vehicles.filter(v => v.status === 'Available');
+  const availableCars = availableCarsList.length;
   const maintenanceCars = vehicles.filter(v => v.status === 'Maintenance').length;
 
   const totalDrivers = drivers.length;
@@ -247,10 +248,15 @@ const bookingTrends = useMemo(() => {
                                     { label: 'Approved', value: approvedBookingsCount, icon: ShieldCheck },
                                     { label: 'Ongoing', value: ongoingBookings, icon: Clock },
                                 ]} />
-                                <StatsCard title="Fleet Status" value={totalCars.toString()} icon={Truck} details={[
-                                    { label: 'Available', value: availableCars, icon: CheckCircle },
-                                    { label: 'Maintenance', value: maintenanceCars, icon: Wrench },
-                                ]} />
+                                <StatsCard 
+                                    title="Fleet Status" 
+                                    value={totalCars.toString()} 
+                                    icon={Truck} 
+                                    details={[
+                                        { label: 'Available', value: availableCars, icon: CheckCircle, subItems: availableCarsList.map(v => `${v.name} (${v.licensePlate})`) },
+                                        { label: 'Maintenance', value: maintenanceCars, icon: Wrench },
+                                    ]} 
+                                />
                                 <StatsCard title="Driver Status" value={totalDrivers.toString()} icon={Users} details={[
                                     { label: 'Available', value: availableDrivers, icon: UserCheck },
                                     { label: 'On Leave', value: onLeaveDrivers, icon: UserX },
@@ -419,6 +425,8 @@ const bookingTrends = useMemo(() => {
     </div>
   );
 }
+
+    
 
     
 
