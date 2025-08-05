@@ -55,7 +55,7 @@ export function TimeSlotView({ vehicles, bookings, onBookNow }: TimeSlotViewProp
     return (
         <ScrollArea className="w-full whitespace-nowrap rounded-lg border">
             <div className="relative p-4 min-w-[700px]">
-                <div className="grid" style={{ gridTemplateColumns: 'minmax(120px, 1.5fr) repeat(24, minmax(60px, 1fr))' }}>
+                <div className="grid" style={{ gridTemplateColumns: 'minmax(120px, 1.5fr) repeat(24, minmax(40px, 1fr))' }}>
                     <div className="font-semibold text-muted-foreground sticky left-0 z-10 bg-background">Vehicle</div>
                     {timeSlots.map(slot => (
                         <div key={slot} className="text-center text-xs text-muted-foreground border-l">
@@ -65,7 +65,7 @@ export function TimeSlotView({ vehicles, bookings, onBookNow }: TimeSlotViewProp
                 </div>
                 <div className="mt-2 space-y-2">
                     {vehicles.map(vehicle => (
-                        <div key={vehicle.id} className="grid items-center" style={{ gridTemplateColumns: 'minmax(120px, 1.5fr) repeat(24, minmax(60px, 1fr))' }}>
+                        <div key={vehicle.id} className="grid items-center" style={{ gridTemplateColumns: 'minmax(120px, 1.5fr) repeat(24, minmax(40px, 1fr))' }}>
                             <div className="overflow-hidden text-ellipsis whitespace-nowrap sticky left-0 z-10 bg-background h-full flex items-center border-r pr-2">
                                 <div className="py-0">
                                     <div className="font-medium text-sm">{vehicle.name}</div>
