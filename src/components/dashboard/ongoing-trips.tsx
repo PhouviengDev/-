@@ -1,4 +1,3 @@
-
 "use client"
 
 import {
@@ -12,7 +11,7 @@ import {
 import type { Booking, Vehicle, Coordinates } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Car, User, MapPin, Clock, Calendar, ShieldCheck, Flag, AlertTriangle } from "lucide-react"
+import { Car, User, MapPin, Clock, Calendar, Flag } from "lucide-react"
 import { format, parseISO, differenceInMinutes } from "date-fns"
 import { toast } from "@/hooks/use-toast"
 import {
@@ -27,7 +26,6 @@ import {
     AlertDialogTrigger,
   } from "@/components/ui/alert-dialog"
 import { useEffect, useState } from "react"
-import { cn } from "@/lib/utils"
 
 type OngoingTripsProps = {
   ongoingBookings: Booking[]
@@ -200,5 +198,3 @@ export function OngoingTrips({ ongoingBookings, vehicles, onFinishTrip }: Ongoin
     </Card>
   )
 }
-
-    

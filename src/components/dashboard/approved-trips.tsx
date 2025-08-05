@@ -1,4 +1,3 @@
-
 "use client"
 
 import {
@@ -179,7 +178,7 @@ export function ApprovedTrips({ approvedBookings, vehicles, onStartTrip }: Appro
                     {groupedBookings[date].map((booking) => {
                         const vehicle = getVehicleInfo(booking.vehicleId)
                         return (
-                        <Card key={booking.id} className="bg-white dark:bg-card shadow-lg rounded-xl overflow-hidden animate-fade-in flex flex-col">
+                        <Card key={booking.id} className="bg-card shadow-lg rounded-xl overflow-hidden animate-fade-in flex flex-col">
                             <CardHeader className="bg-secondary/50 p-4 border-b">
                                 <div className="flex items-center justify-between">
                                     <div className="flex items-center gap-2">
