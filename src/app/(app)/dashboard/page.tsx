@@ -14,7 +14,6 @@ import { DriverFeedbackList } from "@/components/dashboard/driver-feedback-list"
 import { MostBookedCarsChart } from "@/components/dashboard/most-booked-cars-chart";
 import { DriverActivityChart } from "@/components/dashboard/driver-activity-chart";
 import { DriverLoadMeter } from "@/components/dashboard/driver-load-meter";
-import { DriverBookingTrendsChart } from "@/components/dashboard/driver-booking-trends-chart";
 import { FleetStatusByTypeChart } from "@/components/dashboard/fleet-status-by-type-chart";
 import { CarUtilizationGauge } from "@/components/dashboard/car-utilization-gauge";
 import { TopDriversByRatingChart } from "@/components/dashboard/top-drivers-by-rating-chart";
@@ -596,7 +595,6 @@ const bookingTrends = useMemo(() => {
                         <TopDriversByRatingChart bookings={allBookings} drivers={drivers} />
                     </div>
                     <DriverLoadMeter drivers={drivers} bookings={weeklyBookings} />
-                    <DriverBookingTrendsChart drivers={drivers} bookings={allBookings} />
                      <div className="grid grid-cols-1 gap-4 lg:grid-cols-1">
                         <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
                     </div>
@@ -666,3 +664,6 @@ const bookingTrends = useMemo(() => {
 
 
 
+
+
+    
