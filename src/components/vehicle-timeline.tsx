@@ -37,8 +37,9 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking }
       const bookingEndHour = parseInt(b.comebackTime.split(':')[0]);
       
       const isToday = b.startDate === todayString;
+      const isBooked = b.status === 'Approved' || b.status === 'Ongoing';
 
-      return isToday && slotHour >= bookingStartHour && slotHour < bookingEndHour;
+      return isBooked && isToday && slotHour >= bookingStartHour && slotHour < bookingEndHour;
     });
   };
 
