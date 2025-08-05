@@ -133,7 +133,7 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated, i
 
   const filteredAvailableDrivers = useMemo(() => {
     if (!date || !goingTime || !comebackTime) {
-      return drivers.filter(d => d.status !== 'Take leave');
+      return drivers.filter(d => d.status !== 'Take leave' && d.status !== 'Ongoing');
     }
 
     const newBookingRequest: Partial<Booking> = {
@@ -146,7 +146,7 @@ export function BookingForm({ vehicle, isOpen, onOpenChange, onBookingCreated, i
     const activeBookings = allBookings.filter(b => b.status === 'Approved' || b.status === 'Ongoing');
 
     return drivers.filter(driver => {
-      if (driver.status === 'Take leave') return false;
+      if (driver.status === 'Take leave' || driver.status === 'Ongoing') return false;
       const driverBookings = activeBookings.filter(b => b.driver === driver.name);
       return !driverBookings.some(b => checkOverlap(b, newBookingRequest as Booking));
     });
