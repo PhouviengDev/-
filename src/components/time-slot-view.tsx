@@ -3,7 +3,7 @@
 
 import type { Vehicle, Booking } from "@/lib/types";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { format, parse, isAfter } from 'date-fns';
+import { format, parse, isAfter, set } from 'date-fns';
 import { useMemo } from "react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
