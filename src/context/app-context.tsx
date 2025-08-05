@@ -68,7 +68,6 @@ const updateAppState = (
     setAvailableDrivers: React.Dispatch<React.SetStateAction<Driver[]>>
 ) => {
     const activeBookings = allBookings.filter(b => b.status === 'Approved' || b.status === 'Ongoing');
-    const bookedVehicleIds = new Set(activeBookings.map(b => b.vehicleId));
 
     const updatedVehicles = allVehicles.map(v => {
         const booking = activeBookings.find(b => b.vehicleId === v.id);
@@ -234,7 +233,16 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             await fbUpdateBooking(bookingId, dataToUpdate);
             
             const updatedAllBookings = allBookings.map(b => b.id === bookingId ? updatedBooking : b);
-            refreshAppState(updatedAllBookings, drivers, vehicles);
+            
+            const vehicleToUpdate = vehicles.find(v => v.id === bookingToMove.vehicleId);
+            let updatedVehicles = vehicles;
+            if (vehicleToUpdate && (newStatus === 'Completed' || newStatus === 'Cancelled')) {
+                const updatedVehicle = {...vehicleToUpdate, status: 'Available' as const};
+                updatedVehicles = vehicles.map(v => v.id === vehicleToUpdate.id ? updatedVehicle : v);
+                await updateVehicleFs(vehicleToUpdate.id, {status: 'Available'});
+            }
+
+            refreshAppState(updatedAllBookings, drivers, updatedVehicles);
         }
     };
     
