@@ -65,5 +65,5 @@ export type Driver = {
     licenseNumber: string;
     licenseExpiry: string;
     imageUrl: string;
-    status: 'Available' | 'Take leave' | 'Ongoing';
+    status: 'Available' | 'Take leave' | 'Ongoing' | 'Approved';
 };

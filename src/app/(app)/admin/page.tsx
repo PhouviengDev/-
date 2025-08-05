@@ -78,6 +78,8 @@ export default function AdminPage() {
                 return 'destructive';
             case 'Ongoing':
                 return 'secondary';
+            case 'Approved':
+                return 'secondary';
             default:
                 return 'outline';
         }
