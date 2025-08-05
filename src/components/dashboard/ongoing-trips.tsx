@@ -133,19 +133,17 @@ function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip 
     return (
         <Card key={booking.id} className="bg-card shadow-lg rounded-xl overflow-hidden animate-fade-in flex flex-col">
             <div className="flex flex-col flex-grow">
-                <CardHeader className="bg-secondary/50 p-4 border-b">
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                            {vehicle && (
-                                <Avatar className="h-10 w-10">
-                                    <AvatarImage src={vehicle.imageUrl} alt={vehicle.name} />
-                                    <AvatarFallback>{vehicle.name.charAt(0)}</AvatarFallback>
-                                </Avatar>
-                            )}
-                            <CardTitle className="text-lg font-semibold">{booking.vehicle}</CardTitle>
-                        </div>
-                        <Badge variant="default">Ongoing</Badge>
+                <CardHeader className="bg-secondary/50 p-4 border-b flex-row items-center justify-between">
+                    <div className="flex items-center gap-3">
+                        {vehicle && (
+                            <Avatar className="h-10 w-10">
+                                <AvatarImage src={vehicle.imageUrl} alt={vehicle.name} />
+                                <AvatarFallback>{vehicle.name.charAt(0)}</AvatarFallback>
+                            </Avatar>
+                        )}
+                        <CardTitle className="text-lg font-semibold">{booking.vehicle}</CardTitle>
                     </div>
+                    <Badge variant="default">Ongoing</Badge>
                 </CardHeader>
                 <CardContent className="p-4 space-y-3 text-sm flex-grow">
                 <div className="flex items-center gap-3">
