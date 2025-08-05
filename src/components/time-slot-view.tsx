@@ -5,8 +5,11 @@ import type { Vehicle, Booking } from "@/lib/types";
 import { format, parse, set } from 'date-fns';
 import { useMemo } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Car } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Car, Users, ArrowRight, Clock } from "lucide-react";
+import { Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious } from "@/components/ui/carousel";
+import Image from "next/image";
+import { cn } from "@/lib/utils";
 
 type TimeSlotViewProps = {
   vehicles: Vehicle[];
@@ -24,7 +27,13 @@ export function TimeSlotView({ vehicles, bookings, onBookNow }: TimeSlotViewProp
         const slots: Record<string, Vehicle[]> = {};
         const todayString = format(new Date(), 'yyyy-MM-dd');
 
+        const now = new Date();
+        const currentHour = now.getHours();
+
         timeSlots.forEach(slot => {
+            const slotHour = parseInt(slot.split(':')[0]);
+            if (slotHour < currentHour) return;
+
             const availableVehiclesForSlot: Vehicle[] = [];
 
             vehicles.forEach(vehicle => {
@@ -35,7 +44,6 @@ export function TimeSlotView({ vehicles, bookings, onBookNow }: TimeSlotViewProp
                     try {
                         const bookingStartHour = parse(b.goingTime, 'HH:mm', new Date()).getHours();
                         const bookingEndHour = parse(b.comebackTime, 'HH:mm', new Date()).getHours();
-                        const slotHour = parseInt(slot.split(':')[0]);
                         const isBooked = b.status === 'Approved' || b.status === 'Ongoing' || b.status === 'Requesting';
                         return isBooked && slotHour >= bookingStartHour && slotHour < bookingEndHour;
                     } catch {
@@ -43,7 +51,7 @@ export function TimeSlotView({ vehicles, bookings, onBookNow }: TimeSlotViewProp
                     }
                 });
                 
-                if (!isVehicleBookedInSlot) {
+                if (!isVehicleBookedInSlot && vehicle.status !== 'Maintenance') {
                     availableVehiclesForSlot.push(vehicle);
                 }
             });
@@ -56,36 +64,72 @@ export function TimeSlotView({ vehicles, bookings, onBookNow }: TimeSlotViewProp
     }, [vehicles, bookings]);
   
     return (
-        <div className="space-y-4">
+        <div className="space-y-6">
             {Object.keys(availableSlots).length > 0 ? (
                 Object.entries(availableSlots).map(([time, availableVehicles]) => (
-                    <Card key={time}>
-                        <CardHeader>
-                            <CardTitle className="text-lg font-semibold">{format(parse(time, 'HH:mm', new Date()), 'h:mm a')}</CardTitle>
-                        </CardHeader>
-                        <CardContent className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                            {availableVehicles.map(vehicle => (
-                                <Button 
-                                    key={vehicle.id} 
-                                    variant="outline" 
-                                    className="h-auto flex flex-col items-start p-3 space-y-1"
-                                    onClick={() => onBookNow(vehicle, time)}
-                                >
-                                    <div className="flex items-center gap-2">
-                                        <Car className="h-4 w-4" />
-                                        <p className="font-semibold">{vehicle.name}</p>
-                                    </div>
-                                    <p className="text-sm text-muted-foreground">{vehicle.licensePlate}</p>
-                                    <p className="text-xs text-muted-foreground">{vehicle.type} - {vehicle.seats} seats</p>
-                                </Button>
-                            ))}
-                        </CardContent>
-                    </Card>
+                    <div key={time}>
+                        <h2 className="text-xl font-semibold mb-3 flex items-center gap-2">
+                           <Clock className="w-5 h-5 text-primary" /> 
+                           {format(parse(time, 'HH:mm', new Date()), 'h:mm a')}
+                        </h2>
+                        <Carousel
+                            opts={{
+                                align: "start",
+                                dragFree: true,
+                            }}
+                            className="w-full"
+                        >
+                            <CarouselContent>
+                                {availableVehicles.map((vehicle) => (
+                                <CarouselItem key={vehicle.id} className="basis-full sm:basis-1/2 md:basis-1/3 lg:basis-1/4 xl:basis-1/5">
+                                   <Card className="overflow-hidden shadow-sm h-full flex flex-col">
+                                        <CardHeader className="p-0">
+                                            <div className="relative h-32 w-full">
+                                                <Image
+                                                    src={vehicle.imageUrl}
+                                                    alt={vehicle.name}
+                                                    fill
+                                                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                                                    className="object-cover"
+                                                />
+                                            </div>
+                                        </CardHeader>
+                                        <CardContent className="p-3 flex-grow">
+                                            <p className="font-semibold text-base truncate">{vehicle.name}</p>
+                                            <p className="text-xs text-muted-foreground">{vehicle.licensePlate}</p>
+                                            <div className="mt-2 flex items-center space-x-3 text-xs text-muted-foreground">
+                                                <div className="flex items-center gap-1">
+                                                    <Car className="h-3 w-3" />
+                                                    <span>{vehicle.type}</span>
+                                                </div>
+                                                <div className="flex items-center gap-1">
+                                                    <Users className="h-3 w-3" />
+                                                    <span>{vehicle.seats} Seats</span>
+                                                </div>
+                                            </div>
+                                        </CardContent>
+                                        <CardFooter className="p-3 pt-0">
+                                            <Button 
+                                                size="sm" 
+                                                className="w-full"
+                                                onClick={() => onBookNow(vehicle, time)}
+                                            >
+                                                Book Now <ArrowRight className="h-4 w-4 ml-2" />
+                                            </Button>
+                                        </CardFooter>
+                                    </Card>
+                                </CarouselItem>
+                                ))}
+                            </CarouselContent>
+                            <CarouselPrevious className="absolute left-2 top-1/2 -translate-y-1/2" />
+                            <CarouselNext className="absolute right-2 top-1/2 -translate-y-1/2" />
+                        </Carousel>
+                    </div>
                 ))
             ) : (
-                <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
-                    <h3 className="text-xl font-medium">No Available Slots</h3>
-                    <p className="text-sm text-muted-foreground">There are no available time slots for today.</p>
+                <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center mt-8">
+                    <h3 className="text-xl font-medium">No Available Slots Today</h3>
+                    <p className="text-sm text-muted-foreground">All vehicles are booked for the remainder of the day, or there are no upcoming slots.</p>
                 </div>
             )}
         </div>
