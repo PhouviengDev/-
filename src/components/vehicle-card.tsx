@@ -37,6 +37,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             className="object-cover"
             data-ai-hint={vehicle.dataAiHint}
+            priority
           />
            {isBooked && (
             <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center p-4 text-center text-white">
