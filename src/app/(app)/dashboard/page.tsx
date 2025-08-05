@@ -21,6 +21,7 @@ import { ApprovedTrips } from "@/components/dashboard/approved-trips";
 import { OngoingTrips } from "@/components/dashboard/ongoing-trips";
 import { DriverUtilizationGauge } from "@/components/dashboard/driver-utilization-gauge";
 import { BookingStatusCard } from "@/components/dashboard/booking-status-card";
+import { PeakUtilizationChart } from "@/components/dashboard/peak-utilization-chart";
 
 type View = 'Today' | 'Week' | 'Month' | 'Year';
 type Tab = "overview" | "cd-dashboard";
@@ -202,6 +203,10 @@ const bookingTrends = useMemo(() => {
     });
   }, [allBookings]);
 
+  const activeBookingsForChart = useMemo(() => {
+    return allBookings.filter(b => b.status === 'Approved' || b.status === 'Ongoing');
+  }, [allBookings]);
+
 
   return (
     <div className="space-y-6">
@@ -332,6 +337,12 @@ const bookingTrends = useMemo(() => {
                             </div>
                         </div>
                     )}
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div className="md:col-span-3">
+                           <PeakUtilizationChart bookings={activeBookingsForChart} />
+                        </div>
+                    </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div className="md:col-span-3">
