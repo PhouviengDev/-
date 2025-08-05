@@ -121,38 +121,6 @@ const vehicleUtilization = useMemo(() => {
     }).sort((a,b) => b.bookings - a.bookings);
 }, [completedBookings, vehicles]);
 
-const bookingTrends = useMemo(() => {
-    const bookingsByStatus: Record<string, number> = {
-        Requesting: bookings.requesting.length,
-        Approved: bookings.approved.length,
-        Ongoing: bookings.ongoing.length,
-        Completed: allBookings.filter(b => b.status === 'Completed').length,
-        Cancelled: allBookings.filter(b => b.status === 'Cancelled').length,
-    };
-
-    const bookingsByDay: { [key: string]: number } = {
-        'Monday': 0, 'Tuesday': 0, 'Wednesday': 0, 'Thursday': 0, 'Friday': 0, 'Saturday': 0, 'Sunday': 0
-    };
-    const dayCounts: { [key: string]: number } = {};
-
-    allBookings.forEach(b => {
-        try {
-            const dayOfWeek = format(parseISO(b.startDate), 'EEEE');
-            bookingsByDay[dayOfWeek]++;
-        } catch {}
-    });
-    
-    const dayOfWeekData = Object.entries(bookingsByDay).map(([day, total]) => ({
-        day,
-        total,
-    }));
-    
-    return {
-        bookingsByStatus,
-        dayOfWeekData
-    }
-}, [allBookings, bookings]);
-
 
   const approvedBookingsList = useMemo(() => {
     return bookings.approved.map(b => {
@@ -344,55 +312,6 @@ const bookingTrends = useMemo(() => {
                         </div>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div className="md:col-span-3">
-                            <Card>
-                                <CardHeader>
-                                    <CardTitle className="font-headline text-2xl flex items-center gap-2">
-                                        <LineChart className="w-6 h-6" />
-                                        Booking Trends
-                                    </CardTitle>
-                                    <CardDescription>A look at booking distribution and weekly patterns.</CardDescription>
-                                </CardHeader>
-                                <CardContent className="grid gap-6 md:grid-cols-2">
-                                    <div>
-                                        <h4 className="font-semibold mb-2">Bookings by Status</h4>
-                                        <div className="space-y-2 rounded-lg bg-secondary p-4">
-                                            {Object.entries(bookingTrends.bookingsByStatus).map(([status, count]) => (
-                                                <div key={status} className="flex justify-between items-center text-sm">
-                                                    <span className="font-medium text-muted-foreground">{status}</span>
-                                                    <span className="font-bold">{count}</span>
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <h4 className="font-semibold mb-2">Bookings by Day of Week</h4>
-                                        <div className="rounded-lg bg-secondary p-4">
-                                            <Table>
-                                                <TableHeader>
-                                                    <TableRow>
-                                                        <TableHead>Day</TableHead>
-                                                        <TableHead className="text-right">Total Bookings</TableHead>
-                                                    </TableRow>
-                                                </TableHeader>
-                                                <TableBody>
-                                                    {bookingTrends.dayOfWeekData.map(({day, total}) => (
-                                                        <TableRow key={day}>
-                                                            <TableCell className="font-medium">{day}</TableCell>
-                                                            <TableCell className="text-right font-bold">{total}</TableCell>
-                                                        </TableRow>
-                                                    ))}
-                                                </TableBody>
-                                            </Table>
-                                        </div>
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        </div>
-                    </div>
-
-                    
                     <Card>
                         <CardHeader>
                             <CardTitle className="font-headline text-2xl">Monthly Booking Report</CardTitle>
@@ -504,3 +423,5 @@ const bookingTrends = useMemo(() => {
     </div>
   );
 }
+
+    
