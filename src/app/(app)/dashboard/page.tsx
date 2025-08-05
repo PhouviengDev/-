@@ -13,7 +13,6 @@ import type { Booking, Driver, ArrivalPoint } from "@/lib/types";
 import { DriverFeedbackList } from "@/components/dashboard/driver-feedback-list";
 import { MostBookedCarsChart } from "@/components/dashboard/most-booked-cars-chart";
 import { DriverActivityChart } from "@/components/dashboard/driver-activity-chart";
-import { DriverLoadMeter } from "@/components/dashboard/driver-load-meter";
 import { FleetStatusByTypeChart } from "@/components/dashboard/fleet-status-by-type-chart";
 import { CarUtilizationGauge } from "@/components/dashboard/car-utilization-gauge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -590,7 +589,6 @@ const bookingTrends = useMemo(() => {
                      <div className="grid grid-cols-1 gap-4">
                         <DriverActivityChart bookings={allBookings} drivers={drivers} />
                     </div>
-                    <DriverLoadMeter drivers={drivers} bookings={weeklyBookings} />
                      <div className="grid grid-cols-1 gap-4 lg:grid-cols-1">
                         <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
                     </div>
@@ -655,11 +653,4 @@ const bookingTrends = useMemo(() => {
         </div>
     </div>
   );
-
-    
-
-
-
-
-
-    
+}
