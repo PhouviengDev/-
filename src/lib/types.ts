@@ -9,7 +9,7 @@ export type Vehicle = {
   licensePlate: string;
   status: 'Available' | 'Maintenance' | 'Booked';
   firestoreStatus: 'Available' | 'Maintenance'; // The status stored in Firestore
-  bookingStatus?: 'Ongoing' | 'Approved';
+  bookingStatus?: 'Ongoing' | 'Approved' | 'Requesting';
   bookedBy?: string;
   goingTime?: string;
   comebackTime?: string;
@@ -71,3 +71,5 @@ export type Driver = {
     imageUrl: string;
     status: 'Available' | 'Take leave' | 'Ongoing' | 'Approved';
 };
+
+    

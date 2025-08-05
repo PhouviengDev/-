@@ -1,6 +1,6 @@
 
 import Image from "next/image";
-import { Users, Car, UserCheck, ShieldCheck, Clock, MapPin, Wrench, ArrowRight, AlertTriangle } from "lucide-react";
+import { Users, Car, UserCheck, ShieldCheck, Clock, MapPin, Wrench, ArrowRight, AlertTriangle, HelpCircle } from "lucide-react";
 import type { Vehicle } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import {
@@ -60,8 +60,9 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
   }, [vehicle.bookingStatus, vehicle.goingTime, vehicle.comebackTime, vehicle.startDate]);
 
   const isOngoing = vehicle.bookingStatus === 'Ongoing';
+  const isRequesting = vehicle.bookingStatus === 'Requesting';
   const isMaintenance = vehicle.status === 'Maintenance';
-  const isUnavailable = isOngoing || isMaintenance || approvedState === 'in_use' || approvedState === 'departing_soon';
+  const isUnavailable = isOngoing || isMaintenance || approvedState === 'in_use' || approvedState === 'departing_soon' || isRequesting;
 
   return (
     <Card className={cn(
@@ -80,13 +81,14 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
             data-ai-hint={vehicle.dataAiHint}
             priority
           />
-           {(isOngoing || (vehicle.bookingStatus === 'Approved' && approvedState === 'none')) && (
+           {(isOngoing || (vehicle.bookingStatus === 'Approved' && approvedState === 'none') || isRequesting) && (
             <div className={cn(
                 "absolute inset-0 flex flex-col items-center justify-center p-4 text-center text-white",
                 isOngoing && "bg-black/50",
+                isRequesting && "bg-gray-500/60",
                 vehicle.bookingStatus === 'Approved' && "bg-blue-900/60"
             )}>
-                <p className="font-bold text-lg">{isOngoing ? 'Ongoing' : 'Approved'}</p>
+                <p className="font-bold text-lg">{isOngoing ? 'Ongoing' : isRequesting ? 'Requesting' : 'Approved'}</p>
                 {vehicle.attendees && <p className="text-sm truncate">{vehicle.attendees}</p>}
                 {vehicle.goingTime && (
                     <div className="mt-2 text-xs flex items-center gap-1">
@@ -154,9 +156,11 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
             onClick={() => onBookNow(vehicle)}
             disabled={isUnavailable}
         >
-          {isOngoing ? 'Ongoing' : isMaintenance ? 'Maintenance' : (approvedState === 'in_use' || approvedState === 'departing_soon') ? 'Booked' : 'Book Now'}
+          {isOngoing ? 'Ongoing' : isMaintenance ? 'Maintenance' : isRequesting ? 'Requesting' : (approvedState === 'in_use' || approvedState === 'departing_soon') ? 'Booked' : 'Book Now'}
         </Button>
       </CardFooter>
     </Card>
   );
 }
+
+    

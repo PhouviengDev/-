@@ -67,7 +67,7 @@ const updateAppState = (
     setDrivers: React.Dispatch<React.SetStateAction<Driver[]>>,
     setAvailableDrivers: React.Dispatch<React.SetStateAction<Driver[]>>
 ) => {
-    const activeBookings = allBookings.filter(b => b.status === 'Approved' || b.status === 'Ongoing');
+    const activeBookings = allBookings.filter(b => b.status === 'Approved' || b.status === 'Ongoing' || b.status === 'Requesting');
 
     const updatedVehicles = allVehicles.map(v => {
         const booking = activeBookings.find(b => b.vehicleId === v.id);
@@ -434,3 +434,5 @@ export const useAppContext = () => {
     }
     return context;
 };
+
+    
