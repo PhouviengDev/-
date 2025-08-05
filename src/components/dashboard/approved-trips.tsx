@@ -12,8 +12,8 @@ import {
 import type { Booking, Vehicle, Coordinates } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Car, User, MapPin, Clock, Calendar, ShieldCheck, Flag } from "lucide-react"
-import { format } from "date-fns"
+import { Car, User, MapPin, Clock, Calendar, ShieldCheck, Flag, AlertTriangle } from "lucide-react"
+import { format, parse, differenceInMilliseconds, intervalToDuration } from "date-fns"
 import { toast } from "@/hooks/use-toast"
 import {
     AlertDialog,
@@ -26,12 +26,76 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
   } from "@/components/ui/alert-dialog"
+import { useEffect, useState } from "react"
+import { cn } from "@/lib/utils"
 
 type ApprovedTripsProps = {
   approvedBookings: Booking[]
   vehicles: Vehicle[]
   onStartTrip: (booking: Booking, coordinates: Coordinates) => void
 }
+
+function TripCountdown({ startDate, goingTime }: { startDate: string, goingTime: string }) {
+    const [countdown, setCountdown] = useState("");
+    const [urgency, setUrgency] = useState<"low" | "medium" | "high">("low");
+
+    useEffect(() => {
+        const calculateCountdown = () => {
+            try {
+                const now = new Date();
+                const departureTime = parse(`${startDate} ${goingTime}`, 'yyyy-MM-dd HH:mm', new Date());
+
+                if (now >= departureTime) {
+                    setCountdown("Departing now");
+                    setUrgency("high");
+                    return;
+                }
+
+                const diff = differenceInMilliseconds(departureTime, now);
+                
+                if (diff < 15 * 60 * 1000) { // Less than 15 minutes
+                    setUrgency("high");
+                } else if (diff < 60 * 60 * 1000) { // Less than 1 hour
+                    setUrgency("medium");
+                } else {
+                    setUrgency("low");
+                }
+
+                const duration = intervalToDuration({ start: 0, end: diff });
+                
+                let parts = [];
+                if (duration.days) parts.push(`${duration.days}d`);
+                if (duration.hours) parts.push(`${duration.hours}h`);
+                if (duration.minutes) parts.push(`${duration.minutes}m`);
+                if (parts.length === 0 && duration.seconds) parts.push(`${duration.seconds}s`);
+
+                setCountdown(`in ${parts.join(' ')}`);
+
+            } catch (error) {
+                setCountdown("Invalid time");
+            }
+        };
+
+        calculateCountdown();
+        const intervalId = setInterval(calculateCountdown, 1000); // Update every second
+
+        return () => clearInterval(intervalId);
+    }, [startDate, goingTime]);
+
+    const urgencyStyles = {
+        low: "text-muted-foreground",
+        medium: "text-yellow-600 font-semibold",
+        high: "text-red-600 font-bold animate-pulse",
+    };
+
+    return (
+        <div className={cn("flex items-center gap-2", urgencyStyles[urgency])}>
+             <AlertTriangle className={cn("h-4 w-4", urgency === 'low' && 'text-muted-foreground')} />
+            <span className="text-sm">{countdown}</span>
+        </div>
+    );
+}
+
 
 export function ApprovedTrips({ approvedBookings, vehicles, onStartTrip }: ApprovedTripsProps) {
   if (approvedBookings.length === 0) {
@@ -128,7 +192,7 @@ export function ApprovedTrips({ approvedBookings, vehicles, onStartTrip }: Appro
                 </CardContent>
                 <CardFooter className="p-4 pt-0 border-t mt-auto">
                   <div className="flex items-center justify-between w-full">
-                    <Badge variant="default" className="text-xs">Approved</Badge>
+                    <TripCountdown startDate={booking.startDate} goingTime={booking.goingTime} />
                     <AlertDialog>
                         <AlertDialogTrigger asChild>
                             <Button size="sm">
