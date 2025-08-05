@@ -198,7 +198,7 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Status</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isEditMode && vehicle?.status === 'Booked'}>
+                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isEditMode && vehicle?.status === 'Booked' && vehicle?.bookingStatus !== undefined}>
                         <FormControl>
                         <SelectTrigger>
                             <SelectValue placeholder="Select status" />
@@ -207,7 +207,7 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
                         <SelectContent>
                             <SelectItem value="Available">Available</SelectItem>
                             <SelectItem value="Maintenance">Maintenance</SelectItem>
-                            {isEditMode && vehicle?.status === 'Booked' && <SelectItem value="Booked">Booked</SelectItem>}
+                            <SelectItem value="Booked">Booked</SelectItem>
                         </SelectContent>
                     </Select>
                     <FormMessage />
