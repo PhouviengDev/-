@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
-import { parse, isWithinInterval, format, differenceInMinutes } from "date-fns";
+import { parse, isWithinInterval, format, differenceInMinutes, isBefore } from "date-fns";
 
 type VehicleCardProps = {
   vehicle: Vehicle;
