@@ -34,6 +34,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
             src={vehicle.imageUrl}
             alt={vehicle.name}
             fill
+            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             className="object-cover"
             data-ai-hint={vehicle.dataAiHint}
           />
