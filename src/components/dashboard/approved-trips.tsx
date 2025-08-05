@@ -36,6 +36,7 @@ type ApprovedTripsProps = {
   vehicles: Vehicle[]
   drivers: Driver[]
   onStartTrip: (booking: Booking, coordinates: Coordinates) => void
+  onCancelTrip: (booking: Booking) => void
 }
 
 function TripCountdown({ startDate, goingTime }: { startDate: string, goingTime: string }) {
@@ -100,7 +101,7 @@ function TripCountdown({ startDate, goingTime }: { startDate: string, goingTime:
 }
 
 
-export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip }: ApprovedTripsProps) {
+export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip, onCancelTrip }: ApprovedTripsProps) {
 
   const groupedBookings = useMemo(() => {
     return approvedBookings.reduce((acc, booking) => {
@@ -157,6 +158,14 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
         toast({ variant: "destructive", title: "Location Error", description: "Geolocation is not supported by your browser." });
     }
   };
+  
+  const handleCancelTrip = (booking: Booking) => {
+    onCancelTrip(booking);
+    toast({
+        title: "Booking Cancelled",
+        description: `The booking for ${booking.vehicle} has been cancelled.`
+    })
+  }
 
   const getVehicleInfo = (vehicleId: string) => {
     return vehicles.find(v => v.id === vehicleId)
@@ -232,27 +241,50 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
                                 <CardFooter className="p-4 pt-0 border-t mt-auto">
                                 <div className="flex items-center justify-between w-full">
                                     <TripCountdown startDate={booking.startDate} goingTime={booking.goingTime} />
-                                    <AlertDialog>
-                                        <AlertDialogTrigger asChild>
-                                            <Button size="sm">
-                                                Start Trip
-                                            </Button>
-                                        </AlertDialogTrigger>
-                                        <AlertDialogContent>
-                                            <AlertDialogHeader>
-                                                <AlertDialogTitle>Confirm Start</AlertDialogTitle>
-                                                <AlertDialogDescription>
-                                                    Are you sure you want to start this trip? This will move the booking to the "Ongoing" state and capture your current location.
-                                                </AlertDialogDescription>
-                                            </AlertDialogHeader>
-                                            <AlertDialogFooter>
-                                                <AlertDialogCancel>Close</AlertDialogCancel>
-                                                <AlertDialogAction onClick={() => handleStartTrip(booking)}>
-                                                    Confirm Start
-                                                </AlertDialogAction>
-                                            </AlertDialogFooter>
-                                        </AlertDialogContent>
-                                    </AlertDialog>
+                                    <div className="flex items-center gap-2">
+                                        <AlertDialog>
+                                            <AlertDialogTrigger asChild>
+                                                <Button size="sm" variant="destructive">
+                                                    Cancel
+                                                </Button>
+                                            </AlertDialogTrigger>
+                                            <AlertDialogContent>
+                                                <AlertDialogHeader>
+                                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                    <AlertDialogDescription>
+                                                        This action cannot be undone. This will permanently cancel the booking and release the vehicle and driver.
+                                                    </AlertDialogDescription>
+                                                </AlertDialogHeader>
+                                                <AlertDialogFooter>
+                                                    <AlertDialogCancel>Close</AlertDialogCancel>
+                                                    <AlertDialogAction onClick={() => handleCancelTrip(booking)}>
+                                                        Confirm Cancel
+                                                    </AlertDialogAction>
+                                                </AlertDialogFooter>
+                                            </AlertDialogContent>
+                                        </AlertDialog>
+                                        <AlertDialog>
+                                            <AlertDialogTrigger asChild>
+                                                <Button size="sm">
+                                                    Start Trip
+                                                </Button>
+                                            </AlertDialogTrigger>
+                                            <AlertDialogContent>
+                                                <AlertDialogHeader>
+                                                    <AlertDialogTitle>Confirm Start</AlertDialogTitle>
+                                                    <AlertDialogDescription>
+                                                        Are you sure you want to start this trip? This will move the booking to the "Ongoing" state and capture your current location.
+                                                    </AlertDialogDescription>
+                                                </AlertDialogHeader>
+                                                <AlertDialogFooter>
+                                                    <AlertDialogCancel>Close</AlertDialogCancel>
+                                                    <AlertDialogAction onClick={() => handleStartTrip(booking)}>
+                                                        Confirm Start
+                                                    </AlertDialogAction>
+                                                </AlertDialogFooter>
+                                            </AlertDialogContent>
+                                        </AlertDialog>
+                                    </div>
                                 </div>
                                 </CardFooter>
                             </div>

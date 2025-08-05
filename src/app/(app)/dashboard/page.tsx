@@ -28,7 +28,7 @@ type View = 'Today' | 'Week' | 'Month' | 'Year';
 type Tab = "overview" | "cd-dashboard";
 
 export default function DashboardPage() {
-  const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers, startBooking, addArrival, finishBooking } = useAppContext();
+  const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers, startBooking, addArrival, finishBooking, cancelBooking } = useAppContext();
   
   const [activeTab, setActiveTab] = useState<Tab>("overview");
 
@@ -413,6 +413,7 @@ const vehicleUtilization = useMemo(() => {
                         vehicles={vehicles}
                         drivers={drivers}
                         onStartTrip={startBooking}
+                        onCancelTrip={cancelBooking}
                     />
                     <OngoingTrips 
                         ongoingBookings={bookings.ongoing}
