@@ -262,7 +262,7 @@ const bookingTrends = useMemo(() => {
                             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-2">
                                 <Card>
                                     <CardHeader>
-                                        <CardTitle className="text-base font-medium">Active Bookings</CardTitle>
+                                        <CardTitle className="text-base font-semibold">Active Bookings</CardTitle>
                                     </CardHeader>
                                     <CardContent className="space-y-4">
                                         <BookingStatusCard
@@ -285,7 +285,7 @@ const bookingTrends = useMemo(() => {
                                 </Card>
                                 <Card>
                                     <CardHeader>
-                                        <CardTitle className="text-base font-medium">Fleet Status</CardTitle>
+                                        <CardTitle className="text-base font-semibold">Fleet Status</CardTitle>
                                     </CardHeader>
                                     <CardContent className="space-y-4">
                                         <BookingStatusCard
@@ -308,7 +308,7 @@ const bookingTrends = useMemo(() => {
                                 </Card>
                                 <Card>
                                     <CardHeader>
-                                        <CardTitle className="text-base font-medium">Driver Status</CardTitle>
+                                        <CardTitle className="text-base font-semibold">Driver Status</CardTitle>
                                     </CardHeader>
                                     <CardContent className="space-y-4">
                                         <BookingStatusCard
@@ -493,13 +493,3 @@ const bookingTrends = useMemo(() => {
     </div>
   );
 }
-
-    
-
-    
-
-    
-
-    
-
-    
