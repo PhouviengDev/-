@@ -1,4 +1,3 @@
-
 "use client"
 
 import {
@@ -255,7 +254,7 @@ export function OngoingTrips({ ongoingBookings, vehicles, drivers, onAddArrival,
         <CardTitle className="font-headline text-2xl flex items-center gap-2">
             <Clock className="w-6 h-6" />
             Ongoing Trips
-        </Title>
+        </CardTitle>
         <CardDescription>
           A real-time list of all trips currently in progress.
         </CardDescription>
