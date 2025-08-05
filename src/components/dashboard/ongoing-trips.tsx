@@ -28,6 +28,7 @@ import {
     AlertDialogTrigger,
   } from "@/components/ui/alert-dialog"
 import { useEffect, useState } from "react"
+import Image from "next/image"
 
 type OngoingTripsProps = {
   ongoingBookings: Booking[]
@@ -140,70 +141,83 @@ export function OngoingTrips({ ongoingBookings, vehicles, drivers, onFinishTrip 
             const vehicle = getVehicleInfo(booking.vehicleId);
             const driver = getDriverInfo(booking.driver);
             return (
-              <Card key={booking.id} className="bg-card shadow-lg rounded-xl overflow-hidden animate-fade-in flex flex-col">
-                <CardHeader className="bg-secondary/50 p-4 border-b">
-                    <div className="flex items-center justify-between">
+              <Card key={booking.id} className="bg-card shadow-lg rounded-xl overflow-hidden animate-fade-in flex flex-col md:flex-row">
+                 {vehicle && (
+                    <div className="relative h-48 md:h-auto md:w-1/3 flex-shrink-0">
+                    <Image
+                        src={vehicle.imageUrl}
+                        alt={vehicle.name}
+                        fill
+                        className="object-cover"
+                        data-ai-hint={vehicle.dataAiHint}
+                    />
+                    </div>
+                )}
+                <div className="flex flex-col flex-grow">
+                    <CardHeader className="bg-secondary/50 p-4 border-b">
+                        <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                                <Car className="h-5 w-5 text-primary" />
+                                <CardTitle className="text-lg font-semibold">{booking.vehicle}</CardTitle>
+                            </div>
+                            <Badge variant="default">Ongoing</Badge>
+                        </div>
+                    </CardHeader>
+                    <CardContent className="p-4 space-y-3 text-sm flex-grow">
+                    <div className="flex items-center gap-3">
+                            <Avatar className="h-10 w-10">
+                                <AvatarImage src={driver?.imageUrl} alt={driver?.name} />
+                                <AvatarFallback>{driver?.name.charAt(0)}</AvatarFallback>
+                            </Avatar>
+                            <div>
+                                <p className="font-semibold">{driver?.name}</p>
+                                <p className="text-xs text-muted-foreground">Assigned Driver</p>
+                            </div>
+                        </div>
                         <div className="flex items-center gap-2">
-                            <Car className="h-5 w-5 text-primary" />
-                            <CardTitle className="text-lg font-semibold">{booking.vehicle}</CardTitle>
+                            <MapPin className="h-4 w-4 text-muted-foreground" />
+                            <span className="font-medium">Destination:</span> {booking.toDestination}
                         </div>
-                        <Badge variant="default">Ongoing</Badge>
-                    </div>
-                </CardHeader>
-                <CardContent className="p-4 space-y-3 text-sm flex-grow">
-                   <div className="flex items-center gap-3">
-                        <Avatar className="h-10 w-10">
-                            <AvatarImage src={driver?.imageUrl} alt={driver?.name} />
-                            <AvatarFallback>{driver?.name.charAt(0)}</AvatarFallback>
-                        </Avatar>
-                        <div>
-                            <p className="font-semibold">{driver?.name}</p>
-                            <p className="text-xs text-muted-foreground">Assigned Driver</p>
+                        <div className="flex items-center gap-2">
+                            <Calendar className="h-4 w-4 text-muted-foreground" />
+                            <span className="font-medium">Time:</span> 
+                            {format(new Date(booking.startDate), "MMM d")}, {booking.goingTime} – {booking.comebackTime}
                         </div>
-                    </div>
-                     <div className="flex items-center gap-2">
-                        <MapPin className="h-4 w-4 text-muted-foreground" />
-                        <span className="font-medium">Destination:</span> {booking.toDestination}
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Calendar className="h-4 w-4 text-muted-foreground" />
-                         <span className="font-medium">Time:</span> 
-                         {format(new Date(booking.startDate), "MMM d")}, {booking.goingTime} – {booking.comebackTime}
-                    </div>
-                    <div className="flex items-start gap-2">
-                        <Flag className="h-4 w-4 text-muted-foreground mt-0.5" />
-                        <div>
-                            <span className="font-medium">Purpose: </span> 
-                            {booking.purpose}
+                        <div className="flex items-start gap-2">
+                            <Flag className="h-4 w-4 text-muted-foreground mt-0.5" />
+                            <div>
+                                <span className="font-medium">Purpose: </span> 
+                                {booking.purpose}
+                            </div>
                         </div>
+                    </CardContent>
+                    <CardFooter className="p-4 pt-0 border-t mt-auto">
+                    <div className="flex items-center justify-between w-full">
+                        <TripDuration updatedAt={booking.updatedAt} />
+                        <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                                <Button size="sm" variant="outline">
+                                    Finish Trip
+                                </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                                <AlertDialogHeader>
+                                    <AlertDialogTitle>Confirm Finish</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                        Are you sure you want to finish this trip? This will move the booking to the "History" state and capture your final location.
+                                    </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                    <AlertDialogCancel>Close</AlertDialogCancel>
+                                    <AlertDialogAction onClick={() => handleFinishTrip(booking)}>
+                                        Confirm Finish
+                                    </AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                        </AlertDialog>
                     </div>
-                </CardContent>
-                <CardFooter className="p-4 pt-0 border-t mt-auto">
-                  <div className="flex items-center justify-between w-full">
-                    <TripDuration updatedAt={booking.updatedAt} />
-                    <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                            <Button size="sm" variant="outline">
-                                Finish Trip
-                            </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                            <AlertDialogHeader>
-                                <AlertDialogTitle>Confirm Finish</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                    Are you sure you want to finish this trip? This will move the booking to the "History" state and capture your final location.
-                                </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                                <AlertDialogCancel>Close</AlertDialogCancel>
-                                <AlertDialogAction onClick={() => handleFinishTrip(booking)}>
-                                    Confirm Finish
-                                </AlertDialogAction>
-                            </AlertDialogFooter>
-                        </AlertDialogContent>
-                    </AlertDialog>
-                  </div>
-                </CardFooter>
+                    </CardFooter>
+                </div>
               </Card>
             )
           })}
