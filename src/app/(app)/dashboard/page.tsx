@@ -484,6 +484,13 @@ const bookingTrends = useMemo(() => {
                         </CardContent>
                     </Card>
 
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div className="lg:col-span-2">
+                           <MostBookedCarsChart bookings={allBookings} />
+                        </div>
+                        <CarUtilizationGauge vehicles={vehicles} />
+                    </div>
+
                     <Card>
                         <CardHeader>
                             <CardTitle className="font-headline text-2xl">Vehicle Utilization Overview</CardTitle>
@@ -523,26 +530,15 @@ const bookingTrends = useMemo(() => {
                             </Table>
                         </CardContent>
                     </Card>
-                    <div className="grid grid-cols-1 gap-4 lg:grid-cols-1">
-                        <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
-                    </div>
+
+                    <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
                 </div>
             )}
             {activeTab === "cars" && (
                 <div className="space-y-4">
-                    <div className="grid grid-cols-1 gap-4">
-                        <Card>
-                            <CardHeader>
-                                <CardTitle>Fleet Utilization</CardTitle>
-                                <CardDescription>A snapshot of how many cars are currently in use.</CardDescription>
-                            </CardHeader>
-                            <CardContent className="flex justify-center p-4">
-                                <CarUtilizationGauge vehicles={vehicles} />
-                            </CardContent>
-                        </Card>
-                    </div>
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                        <MostBookedCarsChart bookings={allBookings} />
+                   <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center h-96">
+                        <h3 className="text-xl font-medium">Car Details</h3>
+                        <p className="text-sm text-muted-foreground">Select a car to view its detailed information here.</p>
                     </div>
                 </div>
             )}
@@ -575,7 +571,5 @@ const bookingTrends = useMemo(() => {
     </div>
   );
 }
-
-    
 
     
