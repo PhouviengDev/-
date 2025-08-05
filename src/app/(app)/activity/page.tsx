@@ -41,13 +41,18 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
+import { BookingForm } from "@/components/booking-form";
 
 type TabKey = "requesting" | "approved" | "ongoing" | "history";
 
 export default function ActivityPage() {
-    const { bookings, approveBooking, startBooking, finishBooking, cancelBooking, submitFeedback, assignDriver, availableDrivers } = useAppContext();
+    const { vehicles, bookings, approveBooking, startBooking, finishBooking, cancelBooking, submitFeedback, assignDriver, availableDrivers, updateBooking: contextUpdateBooking } = useAppContext();
     const { requesting, approved, ongoing, completed } = bookings;
     const [activeTab, setActiveTab] = useState<TabKey>("requesting");
+    
+    const [isBookingFormOpen, setIsBookingFormOpen] = useState(false);
+    const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
+    const [selectedVehicle, setSelectedVehicle] = useState<Booking['vehicle'] | null>(null);
 
     const tabItems: { key: TabKey, label: string, data: Booking[], icon: React.ElementType }[] = [
         { key: "requesting", label: "Requesting", data: requesting, icon: Hourglass },
@@ -55,6 +60,25 @@ export default function ActivityPage() {
         { key: "ongoing", label: "Ongoing", data: ongoing, icon: Clock },
         { key: "history", label: "History", data: completed, icon: ListVideo },
     ];
+
+    const handleEditBooking = (booking: Booking) => {
+      const vehicle = vehicles.find(v => v.id === booking.vehicleId);
+      if(vehicle) {
+        setSelectedBooking(booking);
+        setSelectedVehicle(vehicle);
+        setIsBookingFormOpen(true);
+      } else {
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: "Could not find the associated vehicle for this booking.",
+        });
+      }
+    };
+    
+    const handleUpdateBooking = (updatedBooking: Booking) => {
+        contextUpdateBooking(updatedBooking.id, updatedBooking);
+    };
 
     const handleStartTrip = (booking: Booking) => {
         if (navigator.geolocation) {
@@ -130,6 +154,7 @@ export default function ActivityPage() {
                             onApprove={approveBooking} 
                             onCancel={cancelBooking}
                             onAssign={assignDriver}
+                            onEdit={handleEditBooking}
                             availableDrivers={availableDrivers}
                         />
                     )}
@@ -153,6 +178,16 @@ export default function ActivityPage() {
                     )}
                 </div>
             </div>
+            {selectedVehicle && (
+                <BookingForm
+                  vehicle={selectedVehicle}
+                  booking={selectedBooking}
+                  isOpen={isBookingFormOpen}
+                  onOpenChange={setIsBookingFormOpen}
+                  onBookingCreated={() => {}} // Not used here as we only edit
+                  bookings={bookings.requesting.concat(bookings.approved, bookings.ongoing)}
+                />
+            )}
         </div>
     );
 }
@@ -171,6 +206,7 @@ type BookingListProps = {
   onFinish?: (booking: Booking) => void;
   onCancel?: (booking: Booking) => void;
   onAssign?: (booking: Booking, newDriver: string) => void;
+  onEdit?: (booking: Booking) => void;
   onSubmitFeedback?: (bookingId: string, rating: number, feedback: string) => void;
 };
 
@@ -206,11 +242,12 @@ type BookingCardProps = {
   onFinish?: (booking: Booking) => void;
   onCancel?: (booking: Booking) => void;
   onAssign?: (booking: Booking, newDriver: string) => void;
+  onEdit?: (booking: Booking) => void;
   onSubmitFeedback?: (bookingId: string, rating: number, feedback: string) => void;
 };
 
 
-function BookingCard({ booking, showCancel = false, showApprove = false, showStart = false, showFinish = false, showFeedback = false, showAssign = false, onApprove, onStart, onFinish, onCancel, onAssign, onSubmitFeedback, availableDrivers = [] }: BookingCardProps) {
+function BookingCard({ booking, showCancel = false, showApprove = false, showStart = false, showFinish = false, showFeedback = false, showAssign = false, onApprove, onStart, onFinish, onCancel, onAssign, onEdit, onSubmitFeedback, availableDrivers = [] }: BookingCardProps) {
   const [isCancelAlertOpen, setIsCancelAlertOpen] = useState(false);
   const [isApproveAlertOpen, setIsApproveAlertOpen] = useState(false);
   const [isStartAlertOpen, setIsStartAlertOpen] = useState(false);
@@ -351,12 +388,18 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                     </AlertDialogContent>
                 </AlertDialog>
             )}
-            {showAssign && (booking.status === 'Requesting' || booking.status === 'Approved') && onAssign && (
+             {showAssign && booking.status === 'Requesting' && onEdit && (
+                 <Button variant="outline" size="xs" onClick={() => onEdit(booking)}>
+                    <Pencil className="h-3 w-3 mr-1" />
+                    Edit
+                </Button>
+            )}
+            {showAssign && (booking.status === 'Approved') && onAssign && (
               <Dialog open={isAssignDialogOpen} onOpenChange={setIsAssignDialogOpen}>
                 <DialogTrigger asChild>
                    <Button variant="outline" size="xs">
-                      {booking.status === 'Requesting' ? <UserPlus className="h-3 w-3 mr-1" /> : <Pencil className="h-3 w-3 mr-1" />}
-                      {booking.status === 'Requesting' ? 'Assign' : 'Edit'}
+                      <Pencil className="h-3 w-3 mr-1" />
+                      Edit
                     </Button>
                 </DialogTrigger>
                 <DialogContent>
@@ -490,6 +533,3 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     </div>
   )
 }
-
-    
-
