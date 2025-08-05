@@ -75,14 +75,14 @@ export function VehicleDepartureBoard({ bookings, vehicles, drivers }: { booking
                 };
             })
             .sort((a, b) => {
-                const timeA = parse(a.goingTime, "HH:mm", new Date()).getTime();
-                const timeB = parse(b.goingTime, "HH:mm", new Date()).getTime();
-                if (timeA !== timeB) {
-                    return timeA - timeB;
-                }
                 const driverA = a.driver?.name || '';
                 const driverB = b.driver?.name || '';
-                return driverA.localeCompare(driverB);
+                if (driverA !== driverB) {
+                    return driverA.localeCompare(driverB);
+                }
+                const timeA = parse(a.goingTime, "HH:mm", new Date()).getTime();
+                const timeB = parse(b.goingTime, "HH:mm", new Date()).getTime();
+                return timeA - timeB;
             });
     }, [bookings, vehicles, drivers]);
 
@@ -113,8 +113,8 @@ export function VehicleDepartureBoard({ bookings, vehicles, drivers }: { booking
                 <Table>
                     <TableHeader>
                         <TableRow>
-                            <TableHead><Clock className="h-4 w-4 inline-block mr-1" />Time</TableHead>
                             <TableHead><User className="h-4 w-4 inline-block mr-1" />Driver</TableHead>
+                            <TableHead><Clock className="h-4 w-4 inline-block mr-1" />Time</TableHead>
                             <TableHead><Car className="h-4 w-4 inline-block mr-1" />Model</TableHead>
                             <TableHead>License Plate</TableHead>
                             <TableHead>From → To</TableHead>
@@ -124,8 +124,8 @@ export function VehicleDepartureBoard({ bookings, vehicles, drivers }: { booking
                     <TableBody>
                         {departureData.map(item => (
                             <TableRow key={item.id} className="font-mono">
-                                <TableCell className="font-semibold">{item.goingTime}</TableCell>
                                 <TableCell>{item.driver?.name || 'N/A'}</TableCell>
+                                <TableCell className="font-semibold">{item.goingTime}</TableCell>
                                 <TableCell>{item.vehicle?.name || 'N/A'}</TableCell>
                                 <TableCell>{item.vehicle?.licensePlate || 'N/A'}</TableCell>
                                 <TableCell className="flex items-center gap-1">
