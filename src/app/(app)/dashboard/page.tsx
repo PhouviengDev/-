@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Car, Users, CalendarCheck, CheckCircle, XCircle, Wrench, ShieldCheck, UserCheck, UserX, Clock, ThumbsUp, Truck, Activity, ChevronLeft, ChevronRight, Calendar, User, LineChart, Star, BarChart as BarChartIcon, ClipboardList } from "lucide-react";
@@ -22,12 +23,13 @@ import { getWeeksInYear, haversineDistance } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ApprovedTrips } from "@/components/dashboard/approved-trips";
+import { OngoingTrips } from "@/components/dashboard/ongoing-trips";
 
 type View = 'Today' | 'Week' | 'Month' | 'Year';
 type Tab = "overview" | "cars" | "drivers" | "cd-dashboard";
 
 export default function DashboardPage() {
-  const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers, startBooking } = useAppContext();
+  const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers, startBooking, finishBooking } = useAppContext();
   const [carDetailView, setCarDetailView] = useState<View>('Today');
   
   const [currentDate, setCurrentDate] = useState(new Date());
@@ -628,12 +630,21 @@ const bookingTrends = useMemo(() => {
                 </div>
             )}
              {activeTab === "cd-dashboard" && (
-                <ApprovedTrips 
-                    approvedBookings={bookings.approved}
-                    vehicles={vehicles}
-                    onStartTrip={startBooking}
-                />
+                <div className="space-y-6">
+                    <ApprovedTrips 
+                        approvedBookings={bookings.approved}
+                        vehicles={vehicles}
+                        onStartTrip={startBooking}
+                    />
+                    <OngoingTrips 
+                        ongoingBookings={bookings.ongoing}
+                        vehicles={vehicles}
+                        onFinishTrip={finishBooking}
+                    />
+                </div>
             )}
         </div>
     </div>
   );
+
+    
