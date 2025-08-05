@@ -304,7 +304,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                     <ArrowRight className="h-4 w-4" />
                     {arrivalPoints.map((point, index) => (
                         <span key={index} className="font-medium flex items-center gap-2">
-                          <span className="font-normal text-muted-foreground italic">({point.name})</span>
+                           {point.name}
                           <ArrowRight className="h-4 w-4" />
                         </span>
                     ))}
@@ -314,7 +314,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
             <Badge variant={getBadgeVariant(booking.status)}>{booking.status}</Badge>
           </div>
 
-          {(arrivalPoints.length > 0 && booking.status === 'Completed') && (
+          {(arrivalPoints.length > 0 && (booking.status === 'Completed' || booking.status === 'Cancelled')) && (
             <div className="mt-4">
               <p className="text-sm font-medium">Trip Stops:</p>
               <ol className="list-decimal list-inside text-sm text-muted-foreground space-y-1 mt-1">
