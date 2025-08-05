@@ -8,6 +8,7 @@ export type Vehicle = {
   dataAiHint: string;
   licensePlate: string;
   status: 'Available' | 'Maintenance' | 'Booked';
+  firestoreStatus: 'Available' | 'Maintenance'; // The status stored in Firestore
   bookingStatus?: 'Ongoing' | 'Approved';
   bookedBy?: string;
   goingTime?: string;

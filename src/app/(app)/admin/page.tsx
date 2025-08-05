@@ -65,6 +65,8 @@ export default function AdminPage() {
                 return 'default';
             case 'Maintenance':
                 return 'destructive';
+            case 'Booked':
+                return 'secondary';
             default:
                 return 'outline';
         }
@@ -275,5 +277,4 @@ export default function AdminPage() {
             />
         </div>
     );
-
     

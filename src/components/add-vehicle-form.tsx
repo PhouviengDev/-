@@ -34,7 +34,7 @@ const addVehicleFormSchema = z.object({
   imageUrl: z.string().url("Please enter a valid image URL."),
   seats: z.coerce.number().int().min(1, "Seating capacity must be at least 1."),
   type: z.enum(['Sedan', 'SUV', 'Hatchback']),
-  status: z.enum(['Available', 'Maintenance']),
+  status: z.enum(['Available', 'Maintenance', 'Booked']),
 })
 
 type AddVehicleFormValues = z.infer<typeof addVehicleFormSchema>
@@ -42,7 +42,7 @@ type AddVehicleFormValues = z.infer<typeof addVehicleFormSchema>
 type AddVehicleFormProps = {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
-  onVehicleAdded: (vehicle: Omit<Vehicle, 'id' | 'dataAiHint' | 'status'> & { status: 'Available' | 'Maintenance' }) => void
+  onVehicleAdded: (vehicle: Omit<Vehicle, 'id' | 'dataAiHint' | 'status' | 'firestoreStatus'> & { status: 'Available' | 'Maintenance' | 'Booked' }) => void
   onVehicleEdited: (vehicle: Vehicle) => void
   vehicle: Vehicle | null
 }
@@ -67,7 +67,7 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
         if (isEditMode) {
             form.reset({
                 ...vehicle,
-                status: vehicle.status === 'Booked' ? 'Available' : vehicle.status,
+                status: vehicle.status,
             });
         } else {
             form.reset({
@@ -198,7 +198,7 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Status</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <Select onValueChange={field.onChange} defaultValue={field.value} disabled={isEditMode && vehicle?.status === 'Booked'}>
                         <FormControl>
                         <SelectTrigger>
                             <SelectValue placeholder="Select status" />
@@ -207,6 +207,7 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
                         <SelectContent>
                             <SelectItem value="Available">Available</SelectItem>
                             <SelectItem value="Maintenance">Maintenance</SelectItem>
+                            {isEditMode && vehicle?.status === 'Booked' && <SelectItem value="Booked">Booked</SelectItem>}
                         </SelectContent>
                     </Select>
                     <FormMessage />

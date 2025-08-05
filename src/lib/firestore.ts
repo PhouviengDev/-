@@ -24,7 +24,12 @@ export const getVehicles = async (): Promise<Vehicle[]> => {
         const querySnapshot = await getDocs(collection(db, VEHICLES_COLLECTION));
         const vehicles: Vehicle[] = [];
         querySnapshot.forEach((doc) => {
-            vehicles.push({ id: doc.id, ...doc.data() } as Vehicle);
+            const data = doc.data();
+            vehicles.push({ 
+                id: doc.id, 
+                ...data,
+                firestoreStatus: data.status, // Store original status
+            } as Vehicle);
         });
         return vehicles;
     } catch (e) {

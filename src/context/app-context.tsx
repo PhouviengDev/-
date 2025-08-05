@@ -87,7 +87,7 @@ const updateAppState = (
         // Use the status from the DB if not booked
         return { 
             ...v, 
-            status: v.status, 
+            status: v.firestoreStatus, // Use the original firestore status
             bookingStatus: undefined, 
             bookedBy: undefined, 
             goingTime: undefined, 
@@ -194,7 +194,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             dataAiHint: `${vehicle.type.toLowerCase()} car`,
         }
         const newVehicleId = await addVehicleFs(newVehicleData);
-        const newVehicles = [...vehicles, { id: newVehicleId, ...newVehicleData }];
+        const newVehicles = [...vehicles, { id: newVehicleId, ...newVehicleData, firestoreStatus: newVehicleData.status }];
         setVehicles(newVehicles);
     };
     
@@ -204,11 +204,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         const { id, ...vehicleData } = vehicle as Vehicle;
         
         const cleanVehicleData = Object.fromEntries(
-            Object.entries(vehicleData).filter(([_, v]) => v !== undefined)
+            Object.entries(vehicleData).filter(([key, v]) => v !== undefined && !['bookingStatus', 'bookedBy', 'goingTime', 'comebackTime', 'toDestination', 'attendees', 'startDate', 'firestoreStatus'].includes(key))
         );
         
         await updateVehicleFs(id, cleanVehicleData);
-        refreshAppState(allBookings, drivers, newVehicles);
+        const updatedVehiclesFromDb = await getVehicles();
+        refreshAppState(allBookings, drivers, updatedVehiclesFromDb);
     };
 
     const addDriver = async (driver: Omit<Driver, 'id'>) => {
@@ -261,7 +262,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                 await updateVehicleFs(vehicleToUpdate.id, {status: 'Available'});
             }
 
-            refreshAppState(updatedAllBookings, drivers, updatedVehicles);
+            const updatedVehiclesFromDb = await getVehicles();
+            refreshAppState(updatedAllBookings, drivers, updatedVehiclesFromDb);
         }
     };
     
@@ -364,7 +366,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         const updatedBooking = { ...booking, arrivalPoints: newArrivals };
     
         const updatedAllBookings = allBookings.map(b => (b.id === booking.id ? updatedBooking : b));
-        refreshAppState(updatedAllBookings, drivers, vehicles);
+        const updatedVehiclesFromDb = await getVehicles();
+        refreshAppState(updatedAllBookings, drivers, updatedVehiclesFromDb);
     
         await fbUpdateBooking(booking.id, { arrivalPoints: newArrivals });
     
@@ -389,7 +392,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         await fbUpdateBooking(bookingId, feedbackData);
         
         const updatedBookings = allBookings.map(b => b.id === bookingId ? { ...b, ...feedbackData } : b)
-        refreshAppState(updatedBookings, drivers, vehicles);
+        const updatedVehiclesFromDb = await getVehicles();
+        refreshAppState(updatedBookings, drivers, updatedVehiclesFromDb);
     };
 
     const value = {
