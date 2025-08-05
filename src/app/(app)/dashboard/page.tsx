@@ -163,8 +163,10 @@ const bookingTrends = useMemo(() => {
 
 
   const totalDrivers = drivers.length;
-  const availableDrivers = drivers.filter(d => d.status === 'Available').length;
-  const onLeaveDrivers = drivers.filter(d => d.status === 'Take leave').length;
+  const availableDriversList = drivers.filter(d => d.status === 'Available');
+  const availableDrivers = availableDriversList.length;
+  const onLeaveDriversList = drivers.filter(d => d.status === 'Take leave');
+  const onLeaveDrivers = onLeaveDriversList.length;
   
   const driversWithApproved = new Set(bookings.approved.map(b => b.driver)).size;
   const driversWithOngoing = new Set(bookings.ongoing.map(b => b.driver)).size;
@@ -260,8 +262,8 @@ const bookingTrends = useMemo(() => {
                                     ]} 
                                 />
                                 <StatsCard title="Driver Status" value={totalDrivers.toString()} icon={Users} details={[
-                                    { label: 'Available', value: availableDrivers, icon: UserCheck },
-                                    { label: 'On Leave', value: onLeaveDrivers, icon: UserX },
+                                    { label: 'Available', value: availableDrivers, icon: UserCheck, subItems: availableDriversList.map(d => d.name) },
+                                    { label: 'On Leave', value: onLeaveDrivers, icon: UserX, subItems: onLeaveDriversList.map(d => d.name) },
                                 ]} />
                             </div>
                         </div>
@@ -427,6 +429,8 @@ const bookingTrends = useMemo(() => {
     </div>
   );
 }
+
+    
 
     
 
