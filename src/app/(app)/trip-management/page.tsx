@@ -19,7 +19,7 @@ export default function TripManagementPage() {
         cancelBooking 
     } = useAppContext();
 
-    const [activeTab, setActiveTab] = useState<'view1' | 'view2'>('view1');
+    const [activeTab, setActiveTab] = useState<'view1' | 'view2' | 'drivingList'>('view1');
     
     return (
         <div className="space-y-6">
@@ -31,7 +31,7 @@ export default function TripManagementPage() {
             </div>
 
             <div className="border-b">
-                <div className="grid grid-cols-2">
+                <div className="grid grid-cols-3">
                     <button
                         onClick={() => setActiveTab('view1')}
                         className={cn(
@@ -53,6 +53,17 @@ export default function TripManagementPage() {
                         )}
                     >
                         View 02
+                    </button>
+                    <button
+                        onClick={() => setActiveTab('drivingList')}
+                        className={cn(
+                            "flex items-center justify-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors text-center",
+                            activeTab === 'drivingList'
+                            ? 'border-b-2 border-primary text-primary'
+                            : 'text-muted-foreground hover:text-foreground'
+                        )}
+                    >
+                        Driving List
                     </button>
                 </div>
             </div>
@@ -78,6 +89,12 @@ export default function TripManagementPage() {
                 )}
                  {activeTab === 'view2' && (
                     <DrivingBoard drivers={drivers} bookings={bookings.approved.concat(bookings.ongoing)} />
+                )}
+                 {activeTab === 'drivingList' && (
+                     <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
+                        <h3 className="text-xl font-medium">Driving List</h3>
+                        <p className="text-sm text-muted-foreground">Content for the driving list will be added here.</p>
+                    </div>
                 )}
             </div>
         </div>
