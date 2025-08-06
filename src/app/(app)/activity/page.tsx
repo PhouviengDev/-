@@ -162,7 +162,7 @@ export default function ActivityPage() {
                         />
                     )}
                      {activeTab === "ongoing" && (
-                        <BookingList bookings={ongoing} showFinish onFinish={handleFinishTrip} />
+                        <BookingList bookings={ongoing} />
                     )}
                      {activeTab === "history" && (
                          <BookingList bookings={completed} showFeedback onSubmitFeedback={submitFeedback} />
