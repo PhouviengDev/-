@@ -291,10 +291,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             const updatedAllBookings = allBookings.map(b => b.id === bookingId ? updatedBooking : b);
             
             const vehicleToUpdate = vehicles.find(v => v.id === bookingToMove.vehicleId);
-            let updatedVehicles = vehicles;
-            if (vehicleToUpdate && (newStatus === 'Completed' || newStatus === 'Cancelled')) {
-                const updatedVehicle = {...vehicleToUpdate, status: 'Available' as const};
-                updatedVehicles = vehicles.map(v => v.id === vehicleToUpdate.id ? updatedVehicle : v);
+
+            if (vehicleToUpdate && (newStatus === 'Completed' || newStatus === 'Cancelled' || newStatus === "Don't Approve")) {
                 await updateVehicleFs(vehicleToUpdate.id, {status: 'Available'});
             }
 
@@ -474,5 +472,3 @@ export const useAppContext = () => {
     }
     return context;
 };
-
-    
