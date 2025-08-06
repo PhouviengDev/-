@@ -25,7 +25,7 @@ import { useAppContext } from "@/context/app-context"
 import { toast } from "@/hooks/use-toast"
 import { format, parseISO } from 'date-fns';
 import Image from "next/image"
-import { MapPin, ArrowRight, UserPlus, Pencil, ShieldCheck, Clock, CheckCircle, Hourglass, Shield, ListVideo, Pin } from "lucide-react";
+import { MapPin, ArrowRight, UserPlus, Pencil, ShieldCheck, Clock, CheckCircle, Hourglass, Shield, ListVideo, Pin, Users } from "lucide-react";
 
 type ApproveRequestListProps = {
     onEdit: (booking: Booking) => void;
@@ -78,6 +78,12 @@ export function ApproveRequestList({ onEdit }: ApproveRequestListProps) {
                                         <ArrowRight className="h-4 w-4" />
                                         <span className="font-medium">{booking.toDestination}</span>
                                    </div>
+                                   {booking.attendees && booking.attendees.length > 0 && (
+                                    <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground flex-wrap">
+                                        <Users className="h-4 w-4 flex-shrink-0" />
+                                        <span className="font-medium">{booking.attendees.join(', ')}</span>
+                                    </div>
+                                   )}
                                 </div>
                             </div>
                             <div className="flex items-center gap-2">
