@@ -1,16 +1,17 @@
+
 "use client"
 
 import Link from "next/link"
 import Image from "next/image"
 import { usePathname } from "next/navigation"
-import { Car, Home, Bell, LayoutDashboard, Shield, History } from "lucide-react"
+import { Car, Home, ClipboardList, LayoutDashboard, Shield, History } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
 const navItems = [
   { href: "/home", label: "Home", icon: Home },
   { href: "/activity", label: "Activity", icon: History },
-  { href: "/notifications", label: "Notifications", icon: Bell },
+  { href: "/trip-management", label: "Trip Management", icon: ClipboardList },
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin", label: "Admin", icon: Shield },
 ]

@@ -25,18 +25,9 @@ import { PeakUtilizationChart } from "@/components/dashboard/peak-utilization-ch
 import { DriverWorkloadChart } from "@/components/dashboard/driver-workload-chart";
 
 type View = 'Today' | 'Week' | 'Month' | 'Year';
-type Tab = "overview" | "trip-management";
 
 export default function DashboardPage() {
   const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers, startBooking, addArrival, finishBooking, cancelBooking } = useAppContext();
-  
-  const [activeTab, setActiveTab] = useState<Tab>("overview");
-
-
-  const tabItems: { key: Tab, label: string, icon: React.ElementType }[] = [
-    { key: "overview", label: "Overview", icon: BarChartIcon },
-    { key: "trip-management", label: "Trip Management", icon: ClipboardList },
-  ];
 
   const allBookings = useMemo(() => [
     ...bookings.requesting,
@@ -123,157 +114,115 @@ export default function DashboardPage() {
             </div>
        </div>
        
-        <div className="border-b">
-            <div className="grid grid-cols-2">
-                {tabItems.map((item) => (
-                    <button
-                        key={item.key}
-                        onClick={() => setActiveTab(item.key)}
-                        className={cn(
-                            "flex items-center justify-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors text-center",
-                            activeTab === item.key
-                            ? 'border-b-2 border-primary text-primary'
-                            : 'text-muted-foreground hover:text-foreground'
-                        )}
-                    >
-                        <item.icon className="h-4 w-4" />
-                        {item.label}
-                    </button>
+        <div className="space-y-4">
+            {isLoading ? (
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                {Array.from({ length: 4 }).map((_, i) => (
+                   <Card key={i}>
+                        <CardContent className="p-4 flex items-center gap-4">
+                            <Skeleton className="h-12 w-12 rounded-lg" />
+                            <div className="flex-1 space-y-1">
+                                <Skeleton className="h-4 w-24" />
+                                <Skeleton className="h-8 w-12" />
+                            </div>
+                        </CardContent>
+                   </Card>
                 ))}
+                </div>
+            ) : (
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+                    <div className="lg:col-span-1">
+                        <CarUtilizationGauge vehicles={vehicles} />
+                    </div>
+                    <div className="lg:col-span-1">
+                        <DriverUtilizationGauge drivers={drivers} />
+                    </div>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-2">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="text-base font-semibold">Active Bookings</CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-4">
+                                <BookingStatusCard
+                                    title="Approved"
+                                    subtitle="Ready to go"
+                                    count={bookings.approved.length}
+                                    icon={ShieldCheck}
+                                    variant="approved"
+                                    items={approvedBookingsList}
+                                />
+                                <BookingStatusCard
+                                    title="Ongoing"
+                                    subtitle="In progress"
+                                    count={bookings.ongoing.length}
+                                    icon={Clock}
+                                    variant="ongoing"
+                                    items={ongoingBookingsList}
+                                />
+                            </CardContent>
+                        </Card>
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="text-base font-semibold">Fleet Status</CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-4">
+                                <BookingStatusCard
+                                    title="Available"
+                                    subtitle="Ready for booking"
+                                    count={availableCars}
+                                    icon={CheckCircle}
+                                    variant="available"
+                                    items={availableCarsList.map(v => `${v.name} (${v.licensePlate})`)}
+                                />
+                                <BookingStatusCard
+                                    title="Maintenance"
+                                    subtitle="Temporarily unavailable"
+                                    count={maintenanceCars}
+                                    icon={Wrench}
+                                    variant="maintenance"
+                                    items={maintenanceCarsList.map(v => `${v.name} (${v.licensePlate})`)}
+                                />
+                            </CardContent>
+                        </Card>
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="text-base font-semibold">Driver Status</CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-4">
+                                <BookingStatusCard
+                                    title="Available"
+                                    subtitle="Ready for new trips"
+                                    count={availableDrivers}
+                                    icon={UserCheck}
+                                    variant="available"
+                                    items={availableDriversList.map(d => d.name)}
+                                />
+                                <BookingStatusCard
+                                    title="On Leave"
+                                    subtitle="Temporarily unavailable"
+                                    count={onLeaveDrivers}
+                                    icon={UserX}
+                                    variant="maintenance"
+                                    items={onLeaveDriversList.map(d => d.name)}
+                                />
+                            </CardContent>
+                        </Card>
+                    </div>
+                </div>
+            )}
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="md:col-span-3">
+                   <PeakUtilizationChart bookings={activeBookingsForChart} vehicles={vehicles} drivers={drivers} />
+                </div>
             </div>
-        </div>
-        
-        <div className="pt-2">
-            {activeTab === "overview" && (
-                <div className="space-y-4">
-                    {isLoading ? (
-                        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                        {Array.from({ length: 4 }).map((_, i) => (
-                           <Card key={i}>
-                                <CardContent className="p-4 flex items-center gap-4">
-                                    <Skeleton className="h-12 w-12 rounded-lg" />
-                                    <div className="flex-1 space-y-1">
-                                        <Skeleton className="h-4 w-24" />
-                                        <Skeleton className="h-8 w-12" />
-                                    </div>
-                                </CardContent>
-                           </Card>
-                        ))}
-                        </div>
-                    ) : (
-                        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-                            <div className="lg:col-span-1">
-                                <CarUtilizationGauge vehicles={vehicles} />
-                            </div>
-                            <div className="lg:col-span-1">
-                                <DriverUtilizationGauge drivers={drivers} />
-                            </div>
-                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-2">
-                                <Card>
-                                    <CardHeader>
-                                        <CardTitle className="text-base font-semibold">Active Bookings</CardTitle>
-                                    </CardHeader>
-                                    <CardContent className="space-y-4">
-                                        <BookingStatusCard
-                                            title="Approved"
-                                            subtitle="Ready to go"
-                                            count={bookings.approved.length}
-                                            icon={ShieldCheck}
-                                            variant="approved"
-                                            items={approvedBookingsList}
-                                        />
-                                        <BookingStatusCard
-                                            title="Ongoing"
-                                            subtitle="In progress"
-                                            count={bookings.ongoing.length}
-                                            icon={Clock}
-                                            variant="ongoing"
-                                            items={ongoingBookingsList}
-                                        />
-                                    </CardContent>
-                                </Card>
-                                <Card>
-                                    <CardHeader>
-                                        <CardTitle className="text-base font-semibold">Fleet Status</CardTitle>
-                                    </CardHeader>
-                                    <CardContent className="space-y-4">
-                                        <BookingStatusCard
-                                            title="Available"
-                                            subtitle="Ready for booking"
-                                            count={availableCars}
-                                            icon={CheckCircle}
-                                            variant="available"
-                                            items={availableCarsList.map(v => `${v.name} (${v.licensePlate})`)}
-                                        />
-                                        <BookingStatusCard
-                                            title="Maintenance"
-                                            subtitle="Temporarily unavailable"
-                                            count={maintenanceCars}
-                                            icon={Wrench}
-                                            variant="maintenance"
-                                            items={maintenanceCarsList.map(v => `${v.name} (${v.licensePlate})`)}
-                                        />
-                                    </CardContent>
-                                </Card>
-                                <Card>
-                                    <CardHeader>
-                                        <CardTitle className="text-base font-semibold">Driver Status</CardTitle>
-                                    </CardHeader>
-                                    <CardContent className="space-y-4">
-                                        <BookingStatusCard
-                                            title="Available"
-                                            subtitle="Ready for new trips"
-                                            count={availableDrivers}
-                                            icon={UserCheck}
-                                            variant="available"
-                                            items={availableDriversList.map(d => d.name)}
-                                        />
-                                        <BookingStatusCard
-                                            title="On Leave"
-                                            subtitle="Temporarily unavailable"
-                                            count={onLeaveDrivers}
-                                            icon={UserX}
-                                            variant="maintenance"
-                                            items={onLeaveDriversList.map(d => d.name)}
-                                        />
-                                    </CardContent>
-                                </Card>
-                            </div>
-                        </div>
-                    )}
 
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                        <div className="md:col-span-3">
-                           <PeakUtilizationChart bookings={activeBookingsForChart} vehicles={vehicles} drivers={drivers} />
-                        </div>
-                    </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <CarWorkloadChart bookings={completedBookings} />
+                <DriverWorkloadChart bookings={allBookings} drivers={drivers} />
+            </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <CarWorkloadChart bookings={completedBookings} />
-                        <DriverWorkloadChart bookings={allBookings} drivers={drivers} />
-                    </div>
-
-                    <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
-                </div>
-            )}
-             {activeTab === "trip-management" && (
-                <div className="space-y-6">
-                    <ApprovedTrips 
-                        approvedBookings={bookings.approved}
-                        vehicles={vehicles}
-                        drivers={drivers}
-                        onStartTrip={startBooking}
-                        onCancelTrip={cancelBooking}
-                    />
-                    <OngoingTrips 
-                        ongoingBookings={bookings.ongoing}
-                        vehicles={vehicles}
-                        drivers={drivers}
-                        onAddArrival={addArrival}
-                        onFinishTrip={finishBooking}
-                    />
-                </div>
-            )}
+            <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
         </div>
     </div>
   );
