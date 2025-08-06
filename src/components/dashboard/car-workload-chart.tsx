@@ -20,11 +20,11 @@ const chartConfig = {
   },
 }
 
-type MostBookedCarsChartProps = {
+type CarWorkloadChartProps = {
   bookings: Booking[];
 }
 
-export function MostBookedCarsChart({ bookings }: MostBookedCarsChartProps) {
+export function CarWorkloadChart({ bookings }: CarWorkloadChartProps) {
 
   const chartData = useMemo(() => {
     const carBookingCounts: { [key: string]: number } = {};
@@ -44,7 +44,7 @@ export function MostBookedCarsChart({ bookings }: MostBookedCarsChartProps) {
   return (
     <Card className="shadow-sm h-full">
       <CardHeader>
-        <CardTitle>Most Frequently Booked Cars</CardTitle>
+        <CardTitle>Car Workload</CardTitle>
         <CardDescription>Top 10 most popular cars from completed trips.</CardDescription>
       </CardHeader>
       <CardContent>
@@ -90,5 +90,3 @@ export function MostBookedCarsChart({ bookings }: MostBookedCarsChartProps) {
     </Card>
   )
 }
-
-    

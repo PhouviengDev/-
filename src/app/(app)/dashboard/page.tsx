@@ -11,7 +11,7 @@ import { useState, useMemo, useEffect, useCallback } from "react";
 import { isToday, isThisWeek, isThisMonth, isThisYear, parseISO, getWeek, getYear, getMonth, startOfWeek, endOfWeek, setWeek, parse, addWeeks, subWeeks, eachDayOfInterval, format, isSameDay, setYear, setMonth, isWithinInterval, differenceInHours } from "date-fns";
 import type { Booking, Driver, ArrivalPoint, Vehicle } from "@/lib/types";
 import { DriverFeedbackList } from "@/components/dashboard/driver-feedback-list";
-import { MostBookedCarsChart } from "@/components/dashboard/most-booked-cars-chart";
+import { CarWorkloadChart } from "@/components/dashboard/car-workload-chart";
 import { CarUtilizationGauge } from "@/components/dashboard/car-utilization-gauge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getWeeksInYear, haversineDistance } from "@/lib/utils";
@@ -332,7 +332,7 @@ const monthlyReport = useMemo(() => {
                     </Card>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <MostBookedCarsChart bookings={completedBookings} />
+                        <CarWorkloadChart bookings={completedBookings} />
                         <DriverWorkloadChart bookings={allBookings} drivers={drivers} />
                     </div>
 
