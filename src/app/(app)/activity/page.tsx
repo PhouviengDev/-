@@ -133,7 +133,7 @@ export default function ActivityPage() {
                                 className={cn(
                                     "flex items-center justify-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors text-center",
                                     activeTab === item.key
-                                    ? 'border-b-2 border-primary text-primary'
+                                    ? 'border-b-2 border-primary text-primary font-bold'
                                     : 'text-muted-foreground hover:text-foreground'
                                 )}
                             >
