@@ -88,13 +88,13 @@ export default function TripManagementPage() {
                     </div>
                 )}
                  {activeTab === 'view2' && (
-                    <DrivingBoard drivers={drivers} bookings={bookings.approved.concat(bookings.ongoing)} />
+                     <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
+                        <h3 className="text-xl font-medium">View 02</h3>
+                        <p className="text-sm text-muted-foreground">Content for View 02 will be added here.</p>
+                    </div>
                 )}
                  {activeTab === 'drivingList' && (
-                     <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
-                        <h3 className="text-xl font-medium">Driving List</h3>
-                        <p className="text-sm text-muted-foreground">Content for the driving list will be added here.</p>
-                    </div>
+                     <DrivingBoard drivers={drivers} bookings={bookings.approved.concat(bookings.ongoing)} />
                 )}
             </div>
         </div>
