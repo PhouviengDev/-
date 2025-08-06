@@ -126,6 +126,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
   const [driverComboboxOpen, setDriverComboboxOpen] = useState(false);
   
   const isEditMode = !!booking;
+  const isRequestingEdit = isEditMode && booking.status === 'Requesting';
   const bookingFormSchema = createBookingFormSchema(bookings, vehicle.id, booking?.id);
 
   const form = useForm<BookingFormValues>({
@@ -273,6 +274,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
                             "w-full justify-start text-left font-normal",
                             !field.value && "text-muted-foreground"
                           )}
+                          disabled={isRequestingEdit}
                         >
                           <CalendarIcon className="mr-2 h-4 w-4" />
                           {field.value ? (
@@ -308,7 +310,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
                         <FormItem>
                         <FormLabel>Going Time</FormLabel>
                         <FormControl>
-                            <Input type="time" {...field} />
+                            <Input type="time" {...field} disabled={isRequestingEdit} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
@@ -321,7 +323,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
                         <FormItem>
                         <FormLabel>Come Back Time</FormLabel>
                         <FormControl>
-                            <Input type="time" {...field} />
+                            <Input type="time" {...field} disabled={isRequestingEdit} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
@@ -336,7 +338,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
                     <FormItem>
                     <FormLabel>Purpose</FormLabel>
                     <FormControl>
-                        <Textarea placeholder="e.g. Client meeting" {...field} />
+                        <Textarea placeholder="e.g. Client meeting" {...field} disabled={isRequestingEdit} />
                     </FormControl>
                     <FormMessage />
                     </FormItem>
@@ -351,7 +353,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
                         <FormItem>
                         <FormLabel>From</FormLabel>
                         <FormControl>
-                            <Input placeholder="e.g. Office" {...field} />
+                            <Input placeholder="e.g. Office" {...field} disabled={isRequestingEdit} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
@@ -364,7 +366,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
                         <FormItem>
                         <FormLabel>To</FormLabel>
                         <FormControl>
-                            <Input placeholder="e.g. Client's Location" {...field} />
+                            <Input placeholder="e.g. Client's Location" {...field} disabled={isRequestingEdit} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
