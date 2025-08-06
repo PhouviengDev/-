@@ -6,7 +6,7 @@ import { useAppContext } from "@/context/app-context";
 import { ApprovedTrips } from "@/components/dashboard/approved-trips";
 import { OngoingTrips } from "@/components/dashboard/ongoing-trips";
 import { cn } from "@/lib/utils";
-import { DriverMonitoringBoard } from "@/components/dashboard/driver-monitoring-board";
+import { DrivingBoard } from "@/components/dashboard/driving-board";
 
 export default function TripManagementPage() {
     const { 
@@ -77,7 +77,7 @@ export default function TripManagementPage() {
                     </div>
                 )}
                  {activeTab === 'view2' && (
-                    <DriverMonitoringBoard drivers={drivers} bookings={bookings.approved.concat(bookings.ongoing)} />
+                    <DrivingBoard drivers={drivers} bookings={bookings.approved.concat(bookings.ongoing)} />
                 )}
             </div>
         </div>

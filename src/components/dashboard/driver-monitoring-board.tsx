@@ -23,12 +23,12 @@ import { Badge } from "@/components/ui/badge"
 import { PlaneTakeoff, Car, Moon, CheckCircle } from "lucide-react"
 import { cn } from "@/lib/utils"
 
-type DriverMonitoringBoardProps = {
+type DrivingBoardProps = {
   drivers: Driver[]
   bookings: Booking[]
 }
 
-export function DriverMonitoringBoard({ drivers, bookings }: DriverMonitoringBoardProps) {
+export function DrivingBoard({ drivers, bookings }: DrivingBoardProps) {
   const driverData = useMemo(() => {
     return drivers.map((driver) => {
       const activeBooking = bookings.find(
@@ -71,7 +71,7 @@ export function DriverMonitoringBoard({ drivers, bookings }: DriverMonitoringBoa
     <Card>
       <CardHeader>
         <CardTitle className="font-headline text-2xl">
-          Driver Monitoring Board
+          Driving Board
         </CardTitle>
         <CardDescription>
           Real-time status of all drivers and their assignments.
