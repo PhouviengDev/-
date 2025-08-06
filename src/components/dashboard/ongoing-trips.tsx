@@ -13,7 +13,7 @@ import type { Booking, Vehicle, Coordinates, Driver, ArrivalPoint } from "@/lib/
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Car, User, MapPin, Clock, Calendar, Flag, Pin, ArrowRight } from "lucide-react"
+import { Car, User, MapPin, Clock, Calendar, Flag, Pin, ArrowRight, Users } from "lucide-react"
 import { format, parseISO, differenceInMinutes, parse } from "date-fns"
 import { toast } from "@/hooks/use-toast"
 import {
@@ -149,6 +149,16 @@ function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip 
                         <Badge variant="default">Ongoing</Badge>
                     </div>
                     
+                     {booking.attendees && booking.attendees.length > 0 && (
+                        <div className="flex items-start gap-2 pt-2 border-t">
+                            <Users className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+                            <div>
+                                <p className="font-semibold">Attendees</p>
+                                <p className="text-muted-foreground">{booking.attendees.join(', ')}</p>
+                            </div>
+                        </div>
+                    )}
+
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-x-4 gap-y-2 text-sm mt-4">
                         <div className="flex items-start gap-2">
                             <Calendar className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
