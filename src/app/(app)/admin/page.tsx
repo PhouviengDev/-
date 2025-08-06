@@ -214,7 +214,7 @@ export default function AdminPage() {
                     className={cn(
                         "flex items-center justify-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors text-center",
                         activeTab === 'approve'
-                        ? 'border-b-2 border-primary text-primary'
+                        ? 'border-b-2 border-primary text-primary font-bold'
                         : 'text-muted-foreground hover:text-foreground'
                     )}
                     >
@@ -226,7 +226,7 @@ export default function AdminPage() {
                     className={cn(
                         "flex items-center justify-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors text-center",
                         activeTab === 'manage'
-                        ? 'border-b-2 border-primary text-primary'
+                        ? 'border-b-2 border-primary text-primary font-bold'
                         : 'text-muted-foreground hover:text-foreground'
                     )}
                     >
@@ -238,7 +238,7 @@ export default function AdminPage() {
                     className={cn(
                         "flex items-center justify-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors text-center",
                         activeTab === 'report'
-                        ? 'border-b-2 border-primary text-primary'
+                        ? 'border-b-2 border-primary text-primary font-bold'
                         : 'text-muted-foreground hover:text-foreground'
                     )}
                     >
@@ -557,6 +557,8 @@ export default function AdminPage() {
         </div>
     );
 } 
+    
+
     
 
     
