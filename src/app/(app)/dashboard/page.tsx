@@ -95,35 +95,6 @@ const monthlyReport = useMemo(() => {
     }
 }, [allBookings, vehicles]);
 
-const vehicleUtilization = useMemo(() => {
-    return vehicles.map(vehicle => {
-        const vehicleBookings = completedBookings.filter(b => b.vehicleId === vehicle.id);
-        const totalBookings = vehicleBookings.length;
-
-        const hoursUsed = vehicleBookings.reduce((acc, booking) => {
-            try {
-                const startDate = parseISO(`${booking.startDate}T${booking.goingTime}`);
-                const endDate = parseISO(`${booking.endDate}T${booking.comebackTime}`);
-                const duration = differenceInHours(endDate, startDate);
-                return acc + (duration > 0 ? duration : 0);
-            } catch {
-                return acc;
-            }
-        }, 0);
-
-        // Assuming 30 days in a month, 8 hours a day for utilization calculation
-        const totalPossibleHours = 30 * 8; 
-        const utilization = totalPossibleHours > 0 ? (hoursUsed / totalPossibleHours) * 100 : 0;
-
-        return {
-            model: vehicle.name,
-            bookings: totalBookings,
-            hoursUsed: `${hoursUsed} hrs`,
-            utilization: `${utilization.toFixed(0)}%`,
-        };
-    }).sort((a,b) => b.bookings - a.bookings);
-}, [completedBookings, vehicles]);
-
 
   const approvedBookingsList = useMemo(() => {
     return bookings.approved.map(b => {
@@ -365,46 +336,6 @@ const vehicleUtilization = useMemo(() => {
                         <DriverWorkloadChart bookings={allBookings} drivers={drivers} />
                     </div>
 
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="font-headline text-2xl">Vehicle Utilization Overview</CardTitle>
-                            <CardDescription>A summary of car usage and availability from completed trips.</CardDescription>
-                        </CardHeader>
-                        <CardContent className="p-0">
-                            <Table>
-                                <TableHeader>
-                                    <TableRow>
-                                        <TableHead>Car Model</TableHead>
-                                        <TableHead>Bookings</TableHead>
-                                        <TableHead>Hours Used</TableHead>
-                                        <TableHead>% Utilization</TableHead>
-                                    </TableRow>
-                                </TableHeader>
-                                <TableBody>
-                                    {loadingVehicles ? (
-                                        Array.from({ length: 4 }).map((_, i) => (
-                                        <TableRow key={i}>
-                                            <TableCell><Skeleton className="h-4 w-32" /></TableCell>
-                                            <TableCell><Skeleton className="h-4 w-16" /></TableCell>
-                                            <TableCell><Skeleton className="h-4 w-20" /></TableCell>
-                                            <TableCell><Skeleton className="h-4 w-16" /></TableCell>
-                                        </TableRow>
-                                        ))
-                                    ) : (
-                                        vehicleUtilization.map((util) => (
-                                            <TableRow key={util.model}>
-                                                <TableCell className="font-medium">{util.model}</TableCell>
-                                                <TableCell>{util.bookings}</TableCell>
-                                                <TableCell>{util.hoursUsed}</TableCell>
-                                                <TableCell>{util.utilization}</TableCell>
-                                            </TableRow>
-                                        ))
-                                    )}
-                                </TableBody>
-                            </Table>
-                        </CardContent>
-                    </Card>
-
                     <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
                 </div>
             )}
@@ -439,5 +370,3 @@ const vehicleUtilization = useMemo(() => {
     </div>
   );
 }
-
-    
