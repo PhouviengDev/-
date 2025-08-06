@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
 const navItems = [
   { href: "/home", label: "Home", icon: Home },
   { href: "/activity", label: "Activity", icon: History },
-  { href: "/trip-management", label: "Trips", icon: ClipboardList },
+  { href: "/trip-management", label: "Driving", icon: ClipboardList },
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin", label: "Admin", icon: Shield },
 ]

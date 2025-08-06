@@ -19,7 +19,7 @@ export default function TripManagementPage() {
     return (
         <div className="space-y-6">
             <div>
-                <h1 className="font-headline text-3xl md:text-4xl">Trip Management</h1>
+                <h1 className="font-headline text-3xl md:text-4xl">Driving</h1>
                 <p className="mt-1 text-muted-foreground">
                     Manage all approved and ongoing trips.
                 </p>
