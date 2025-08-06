@@ -7,10 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import type { Vehicle, Driver, Attendee } from "@/lib/types";
+import type { Vehicle, Driver, Attendee, Approver } from "@/lib/types";
 import { AddVehicleForm } from "@/components/add-vehicle-form";
 import { AddDriverForm } from "@/components/add-driver-form";
 import { AddAttendeeForm } from "@/components/add-attendee-form";
+import { AddApproverForm } from "@/components/add-approver-form";
 import { PlusCircle, Pencil, FileDown } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAppContext } from "@/context/app-context";
@@ -23,12 +24,15 @@ export default function AdminPage() {
         vehicles, loadingVehicles, 
         drivers, loadingDrivers, 
         attendees, loadingAttendees,
+        approvers, loadingApprovers,
         addVehicle: addVehicleToContext, 
         addDriver: addDriverToContext,
         addAttendee: addAttendeeToContext,
+        addApprover: addApproverToContext,
         updateVehicle: updateVehicleInContext,
         updateDriver: updateDriverInContext,
         updateAttendee: updateAttendeeInContext,
+        updateApprover: updateApproverInContext,
     } = useAppContext();
 
     const [isAddVehicleOpen, setIsAddVehicleOpen] = useState(false);
@@ -40,6 +44,9 @@ export default function AdminPage() {
     const [isAddAttendeeOpen, setIsAddAttendeeOpen] = useState(false);
     const [editingAttendee, setEditingAttendee] = useState<Attendee | null>(null);
     
+    const [isAddApproverOpen, setIsAddApproverOpen] = useState(false);
+    const [editingApprover, setEditingApprover] = useState<Approver | null>(null);
+
     const handleVehicleAdded = (newVehicle: Omit<Vehicle, 'id' | 'dataAiHint'>) => {
         addVehicleToContext(newVehicle);
     };
@@ -63,6 +70,14 @@ export default function AdminPage() {
     const handleAttendeeEdited = (updatedAttendee: Attendee) => {
         updateAttendeeInContext(updatedAttendee);
     }
+    
+    const handleApproverAdded = (newApprover: Omit<Approver, 'id'>) => {
+        addApproverToContext(newApprover);
+    };
+
+    const handleApproverEdited = (updatedApprover: Approver) => {
+        updateApproverInContext(updatedApprover);
+    }
 
     const openVehicleForm = (vehicle: Vehicle | null = null) => {
         setEditingVehicle(vehicle);
@@ -77,6 +92,11 @@ export default function AdminPage() {
     const openAttendeeForm = (attendee: Attendee | null = null) => {
         setEditingAttendee(attendee);
         setIsAddAttendeeOpen(true);
+    }
+
+    const openApproverForm = (approver: Approver | null = null) => {
+        setEditingApprover(approver);
+        setIsAddApproverOpen(true);
     }
 
     const getStatusVariant = (status: Vehicle['status'] | Vehicle['bookingStatus']) => {
@@ -284,6 +304,57 @@ export default function AdminPage() {
                 </CardContent>
             </Card>
 
+             {/* Manage Approvers Section */}
+             <Card>
+                <CardHeader className="flex-row items-center justify-between">
+                     <div>
+                        <CardTitle className="font-headline text-2xl">Manage Approvers</CardTitle>
+                        <CardDescription>Add or edit approver details.</CardDescription>
+                    </div>
+                    <Button onClick={() => openApproverForm()}>
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        Add Approver
+                    </Button>
+                </CardHeader>
+                <CardContent className="p-0">
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Name</TableHead>
+                                <TableHead>Mobile Phone</TableHead>
+                                <TableHead>Email</TableHead>
+                                <TableHead>Actions</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {loadingApprovers ? (
+                                Array.from({ length: 2 }).map((_, i) => (
+                                <TableRow key={i}>
+                                    <TableCell><Skeleton className="h-4 w-32" /></TableCell>
+                                    <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+                                    <TableCell><Skeleton className="h-4 w-40" /></TableCell>
+                                    <TableCell><Skeleton className="h-8 w-8 rounded-md" /></TableCell>
+                                </TableRow>
+                                ))
+                            ) : (
+                                approvers.map((approver) => (
+                                    <TableRow key={approver.id}>
+                                        <TableCell className="font-medium">{approver.name}</TableCell>
+                                        <TableCell>{approver.mobile}</TableCell>
+                                        <TableCell>{approver.email}</TableCell>
+                                        <TableCell>
+                                            <Button variant="ghost" size="icon" onClick={() => openApproverForm(approver)}>
+                                                <Pencil className="h-4 w-4" />
+                                            </Button>
+                                        </TableCell>
+                                    </TableRow>
+                                ))
+                            )}
+                        </TableBody>
+                    </Table>
+                </CardContent>
+            </Card>
+
             {/* Manage Attendees Section */}
             <Card>
                 <CardHeader className="flex-row items-center justify-between">
@@ -348,6 +419,14 @@ export default function AdminPage() {
                 onDriverEdited={handleDriverEdited}
                 driver={editingDriver}
             />
+            
+            <AddApproverForm
+                isOpen={isAddApproverOpen}
+                onOpenChange={setIsAddApproverOpen}
+                onApproverAdded={handleApproverAdded}
+                onApproverEdited={handleApproverEdited}
+                approver={editingApprover}
+            />
 
             <AddAttendeeForm
                 isOpen={isAddAttendeeOpen}
@@ -359,5 +438,4 @@ export default function AdminPage() {
         </div>
     );
 } 
-
     

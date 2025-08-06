@@ -78,4 +78,11 @@ export type Attendee = {
     name: string;
     mobile: string;
 };
+
+export type Approver = {
+    id: string;
+    name: string;
+    mobile: string;
+    email: string;
+};
     

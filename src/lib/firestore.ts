@@ -2,12 +2,13 @@
 
 import { db } from './firebase';
 import { collection, addDoc, getDocs, doc, setDoc, updateDoc, deleteField } from 'firebase/firestore';
-import type { Vehicle, Driver, Booking, Attendee } from './types';
+import type { Vehicle, Driver, Booking, Attendee, Approver } from './types';
 
 const VEHICLES_COLLECTION = 'vehicles';
 const DRIVERS_COLLECTION = 'drivers';
 const BOOKINGS_COLLECTION = 'bookings';
 const ATTENDEES_COLLECTION = 'attendees';
+const APPROVERS_COLLECTION = 'approvers';
 
 // Add a new vehicle to Firestore
 export const addVehicle = async (vehicleData: Omit<Vehicle, 'id'>): Promise<string> => {
@@ -160,5 +161,42 @@ export const updateAttendee = async (attendeeId: string, attendeeData: Partial<A
     } catch (e) {
         console.error("Error updating document: ", e);
         throw new Error("Could not update attendee");
+    }
+};
+
+// Get all approvers from Firestore
+export const getApprovers = async (): Promise<Approver[]> => {
+    try {
+        const querySnapshot = await getDocs(collection(db, APPROVERS_COLLECTION));
+        const approvers: Approver[] = [];
+        querySnapshot.forEach((doc) => {
+            approvers.push({ id: doc.id, ...doc.data() } as Approver);
+        });
+        return approvers;
+    } catch (e) {
+        console.error("Error getting documents: ", e);
+        return [];
+    }
+};
+
+// Add a new approver to Firestore
+export const addApprover = async (approverData: Omit<Approver, 'id'>): Promise<string> => {
+    try {
+        const docRef = await addDoc(collection(db, APPROVERS_COLLECTION), approverData);
+        return docRef.id;
+    } catch (e) {
+        console.error("Error adding document: ", e);
+        throw new Error("Could not add approver");
+    }
+};
+
+// Update an approver in Firestore
+export const updateApprover = async (approverId: string, approverData: Partial<Approver>) => {
+    try {
+        const approverRef = doc(db, APPROVERS_COLLECTION, approverId);
+        await updateDoc(approverRef, approverData);
+    } catch (e) {
+        console.error("Error updating document: ", e);
+        throw new Error("Could not update approver");
     }
 };
