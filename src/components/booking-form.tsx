@@ -128,19 +128,21 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
   const isEditMode = !!booking;
   const isRequestingEdit = isEditMode && booking.status === 'Requesting';
   const bookingFormSchema = createBookingFormSchema(bookings, vehicle.id, booking?.id);
-
-  const form = useForm<BookingFormValues>({
-    resolver: zodResolver(bookingFormSchema),
-    defaultValues: isEditMode && booking ? {
-        date: parseISO(booking.startDate),
-        goingTime: booking.goingTime,
-        comebackTime: booking.comebackTime,
-        purpose: booking.purpose,
-        fromDestination: booking.fromDestination,
-        toDestination: booking.toDestination,
-        attendees: booking.attendees || [],
-        driver: booking.driver,
-    } : {
+  
+  const defaultValues = useMemo(() => {
+    if (isEditMode && booking) {
+        return {
+            date: parseISO(booking.startDate),
+            goingTime: booking.goingTime,
+            comebackTime: booking.comebackTime,
+            purpose: booking.purpose,
+            fromDestination: booking.fromDestination,
+            toDestination: booking.toDestination,
+            attendees: booking.attendees || [],
+            driver: booking.driver,
+        };
+    }
+    return {
         date: new Date(),
         goingTime: initialTime || format(new Date(), 'HH:mm'),
         comebackTime: '',
@@ -149,36 +151,19 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
         toDestination: '',
         attendees: [],
         driver: '',
-    }
-  })
+    };
+  }, [isEditMode, booking, initialTime]);
+
+  const form = useForm<BookingFormValues>({
+    resolver: zodResolver(bookingFormSchema),
+    defaultValues,
+  });
 
   useEffect(() => {
     if (isOpen) {
-        if (isEditMode && booking) {
-            form.reset({
-                date: parseISO(booking.startDate),
-                goingTime: booking.goingTime,
-                comebackTime: booking.comebackTime,
-                purpose: booking.purpose,
-                fromDestination: booking.fromDestination,
-                toDestination: booking.toDestination,
-                attendees: booking.attendees || [],
-                driver: booking.driver,
-            })
-        } else {
-            form.reset({
-                date: new Date(),
-                goingTime: initialTime || format(new Date(), 'HH:mm'),
-                comebackTime: '',
-                purpose: '',
-                fromDestination: '',
-                toDestination: '',
-                attendees: [],
-                driver: '',
-            });
-        }
+        form.reset(defaultValues);
     }
-  }, [isOpen, isEditMode, booking, initialTime, form]);
+  }, [isOpen, defaultValues, form]);
 
   const { date, goingTime, comebackTime } = form.watch();
 
@@ -510,3 +495,5 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
     </Dialog>
   )
 }
+
+    
