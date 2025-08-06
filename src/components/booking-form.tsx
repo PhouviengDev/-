@@ -269,7 +269,6 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
                               "w-full justify-start text-left font-normal",
                               !field.value && "text-muted-foreground"
                           )}
-                          disabled={isRequestingEdit}
                           >
                           <CalendarIcon className="mr-2 h-4 w-4" />
                           {field.value ? (
@@ -305,7 +304,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
                         <FormItem>
                         <FormLabel>Going Time</FormLabel>
                         <FormControl>
-                            <Input type="time" {...field} disabled={isRequestingEdit} />
+                            <Input type="time" {...field} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
@@ -333,7 +332,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
                     <FormItem>
                     <FormLabel>Purpose</FormLabel>
                     <FormControl>
-                        <Textarea placeholder="e.g. Client meeting" {...field} disabled={isRequestingEdit} />
+                        <Textarea placeholder="e.g. Client meeting" {...field} />
                     </FormControl>
                     <FormMessage />
                     </FormItem>
@@ -348,7 +347,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
                         <FormItem>
                         <FormLabel>From</FormLabel>
                         <FormControl>
-                            <Input placeholder="e.g. Office" {...field} disabled={isRequestingEdit}/>
+                            <Input placeholder="e.g. Office" {...field} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
