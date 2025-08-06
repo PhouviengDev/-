@@ -149,9 +149,7 @@ export default function ActivityPage() {
                          <BookingList 
                             bookings={requesting} 
                             showCancel 
-                            showApprove 
                             showAssign
-                            onApprove={approveBooking} 
                             onCancel={cancelBooking}
                             onAssign={assignDriver}
                             onEdit={handleEditBooking}
@@ -161,8 +159,6 @@ export default function ActivityPage() {
                      {activeTab === "approved" && (
                         <BookingList 
                             bookings={approved}
-                            onCancel={cancelBooking}
-                            onStart={handleStartTrip}
                         />
                     )}
                      {activeTab === "ongoing" && (
