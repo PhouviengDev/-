@@ -373,19 +373,34 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
              )}
              
             {isRequestingEdit && (
-                 <FormField
-                    control={form.control}
-                    name="comebackTime"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>Come Back Time</FormLabel>
-                        <FormControl>
-                            <Input type="time" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                />
+                <div className="space-y-4">
+                     <FormField
+                        control={form.control}
+                        name="comebackTime"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>Come Back Time</FormLabel>
+                            <FormControl>
+                                <Input type="time" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                     <FormField
+                        control={form.control}
+                        name="toDestination"
+                        render={({ field }) => (
+                            <FormItem>
+                            <FormLabel>To</FormLabel>
+                            <FormControl>
+                                <Input placeholder="e.g. Client's Location" {...field} />
+                            </FormControl>
+                            <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                </div>
             )}
 
             <FormField
@@ -524,3 +539,5 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
     </Dialog>
   )
 }
+
+    
