@@ -41,7 +41,7 @@ export function DrivingBoard({ drivers, bookings }: DrivingBoardProps) {
         ...driver,
         booking: activeBooking,
       }
-    })
+    }).filter(d => d.booking); // Filter to only include drivers with a booking
   }, [drivers, bookings])
 
   const getStatusInfo = (driver: (typeof driverData)[0]) => {
@@ -61,6 +61,7 @@ export function DrivingBoard({ drivers, bookings }: DrivingBoardProps) {
         className: "bg-blue-500 text-white",
       }
     }
+    // Fallback statuses, though they won't be shown due to the filter
     if (driver.status === "Take leave") {
       return { text: "On Leave", variant: "destructive", icon: Moon }
     }
