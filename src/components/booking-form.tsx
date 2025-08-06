@@ -122,7 +122,8 @@ type BookingFormProps = {
 
 export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingCreated, initialTime = null, bookings = [] }: BookingFormProps) {
   const { drivers, attendees, allBookings, updateBooking } = useAppContext();
-  const [openCombobox, setOpenCombobox] = useState(false);
+  const [attendeeComboboxOpen, setAttendeeComboboxOpen] = useState(false);
+  const [driverComboboxOpen, setDriverComboboxOpen] = useState(false);
   
   const isEditMode = !!booking;
   const bookingFormSchema = createBookingFormSchema(bookings, vehicle.id, booking?.id);
@@ -237,9 +238,12 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
     form.reset()
   }
 
-  const driverOptions = [...filteredAvailableDrivers.map(d => d.name), "Auto-assign"];
-  if(isEditMode && booking && !driverOptions.includes(booking.driver)) {
-    driverOptions.unshift(booking.driver)
+  const driverOptions = [...filteredAvailableDrivers, { id: 'auto', name: 'Auto-assign', mobile: '', licenseNumber: '', licenseExpiry: '', imageUrl: '', status: 'Available' as const }];
+  if(isEditMode && booking && !driverOptions.some(d => d.name === booking.driver)) {
+    const existingDriver = drivers.find(d => d.name === booking.driver);
+    if(existingDriver) {
+        driverOptions.unshift(existingDriver);
+    }
   }
 
   return (
@@ -373,8 +377,8 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
               name="attendees"
               render={({ field }) => (
                 <FormItem className="flex flex-col">
-                  <FormLabel>Attendees</FormLabel>
-                  <Popover open={openCombobox} onOpenChange={setOpenCombobox}>
+                  <FormLabel>Attendee</FormLabel>
+                  <Popover open={attendeeComboboxOpen} onOpenChange={setAttendeeComboboxOpen}>
                     <PopoverTrigger asChild>
                       <FormControl>
                         <Button
@@ -436,20 +440,57 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
               control={form.control}
               name="driver"
               render={({ field }) => (
-                <FormItem>
+                <FormItem className="flex flex-col">
                   <FormLabel>Driver</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select a driver" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {driverOptions.map((driver) => (
-                        <SelectItem key={driver} value={driver}>{driver}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Popover open={driverComboboxOpen} onOpenChange={setDriverComboboxOpen}>
+                    <PopoverTrigger asChild>
+                      <FormControl>
+                        <Button
+                          variant="outline"
+                          role="combobox"
+                          className={cn(
+                            "w-full justify-between",
+                            !field.value && "text-muted-foreground"
+                          )}
+                        >
+                          {field.value
+                            ? driverOptions.find(
+                                (driver) => driver.name === field.value
+                              )?.name
+                            : "Select a driver"}
+                          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                        </Button>
+                      </FormControl>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                      <Command>
+                        <CommandInput placeholder="Search drivers..." />
+                        <CommandEmpty>No drivers found.</CommandEmpty>
+                        <CommandGroup>
+                          {driverOptions.map((driver) => (
+                            <CommandItem
+                              value={driver.name}
+                              key={driver.id}
+                              onSelect={() => {
+                                form.setValue("driver", driver.name);
+                                setDriverComboboxOpen(false);
+                              }}
+                            >
+                              <Check
+                                className={cn(
+                                  "mr-2 h-4 w-4",
+                                  driver.name === field.value
+                                    ? "opacity-100"
+                                    : "opacity-0"
+                                )}
+                              />
+                              {driver.name}
+                            </CommandItem>
+                          ))}
+                        </CommandGroup>
+                      </Command>
+                    </PopoverContent>
+                  </Popover>
                   <FormMessage />
                 </FormItem>
               )}
