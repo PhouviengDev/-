@@ -30,7 +30,7 @@ export function MostBookedCarsChart({ bookings }: MostBookedCarsChartProps) {
     const carBookingCounts: { [key: string]: number } = {};
 
     bookings.forEach(booking => {
-      if (booking.vehicle) {
+      if (booking.vehicle && booking.status === 'Completed') {
         carBookingCounts[booking.vehicle] = (carBookingCounts[booking.vehicle] || 0) + 1;
       }
     });
@@ -45,7 +45,7 @@ export function MostBookedCarsChart({ bookings }: MostBookedCarsChartProps) {
     <Card className="shadow-sm h-full">
       <CardHeader>
         <CardTitle>Most Frequently Booked Cars</CardTitle>
-        <CardDescription>Top 10 most popular cars in the fleet.</CardDescription>
+        <CardDescription>Top 10 most popular cars from completed trips.</CardDescription>
       </CardHeader>
       <CardContent>
          <ChartContainer config={chartConfig} className="min-h-[300px] w-full">
@@ -90,3 +90,5 @@ export function MostBookedCarsChart({ bookings }: MostBookedCarsChartProps) {
     </Card>
   )
 }
+
+    
