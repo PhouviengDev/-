@@ -23,10 +23,9 @@ import { DriverUtilizationGauge } from "@/components/dashboard/driver-utilizatio
 import { BookingStatusCard } from "@/components/dashboard/booking-status-card";
 import { PeakUtilizationChart } from "@/components/dashboard/peak-utilization-chart";
 import { DriverWorkloadChart } from "@/components/dashboard/driver-workload-chart";
-import { VehicleDepartureBoard } from "@/components/dashboard/vehicle-departure-board";
 
 type View = 'Today' | 'Week' | 'Month' | 'Year';
-type Tab = "overview" | "trip-management" | "departure-board";
+type Tab = "overview" | "trip-management";
 
 export default function DashboardPage() {
   const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers, startBooking, addArrival, finishBooking, cancelBooking } = useAppContext();
@@ -36,7 +35,6 @@ export default function DashboardPage() {
 
   const tabItems: { key: Tab, label: string, icon: React.ElementType }[] = [
     { key: "overview", label: "Overview", icon: BarChartIcon },
-    { key: "departure-board", label: "Departure Board", icon: PlaneTakeoff },
     { key: "trip-management", label: "Trip Management", icon: ClipboardList },
   ];
 
@@ -126,7 +124,7 @@ export default function DashboardPage() {
        </div>
        
         <div className="border-b">
-            <div className="grid grid-cols-3">
+            <div className="grid grid-cols-2">
                 {tabItems.map((item) => (
                     <button
                         key={item.key}
@@ -276,15 +274,6 @@ export default function DashboardPage() {
                     />
                 </div>
             )}
-             {activeTab === "departure-board" && (
-                <div className="space-y-6">
-                    <VehicleDepartureBoard
-                        bookings={[...bookings.approved, ...bookings.ongoing]}
-                        vehicles={vehicles}
-                        drivers={drivers}
-                    />
-                </div>
-             )}
         </div>
     </div>
   );
