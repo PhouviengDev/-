@@ -1,3 +1,4 @@
+
 "use client"
 
 import {
@@ -12,8 +13,8 @@ import type { Booking, Vehicle, Coordinates, Driver, ArrivalPoint } from "@/lib/
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Car, User, MapPin, Clock, Calendar, Flag, Pin } from "lucide-react"
-import { format, parseISO, differenceInMinutes } from "date-fns"
+import { Car, User, MapPin, Clock, Calendar, Flag, Pin, ArrowRight } from "lucide-react"
+import { format, parseISO, differenceInMinutes, parse } from "date-fns"
 import { toast } from "@/hooks/use-toast"
 import {
     AlertDialog,
@@ -26,7 +27,7 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
   } from "@/components/ui/alert-dialog"
-import { useEffect, useState } from "react"
+import { useEffect, useState, useMemo } from "react"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 
@@ -121,43 +122,58 @@ function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip 
     return (
         <Card key={booking.id} className="bg-card shadow-lg rounded-xl overflow-hidden animate-fade-in flex flex-col">
             <div className="flex flex-col flex-grow">
-                <CardHeader className="bg-secondary/50 p-4 border-b flex-row items-center justify-between">
+                <CardHeader className="bg-secondary/50 p-3 border-b flex-row items-center justify-between">
                     <div className="flex items-center gap-3">
                         {vehicle && (
-                            <Avatar className="h-10 w-10">
+                             <Avatar className="h-8 w-8">
                                 <AvatarImage src={vehicle.imageUrl} alt={vehicle.name} />
                                 <AvatarFallback>{vehicle.name.charAt(0)}</AvatarFallback>
                             </Avatar>
                         )}
-                        <CardTitle className="text-lg font-semibold">{booking.vehicle}</CardTitle>
+                        <CardTitle className="text-base font-semibold">{booking.vehicle}</CardTitle>
                     </div>
-                    <Badge variant="default">Ongoing</Badge>
+                    <Badge variant="outline">{vehicle?.licensePlate || 'N/A'}</Badge>
                 </CardHeader>
                 <CardContent className="p-4 space-y-3 text-sm flex-grow">
-                <div className="flex items-center gap-3">
-                        <Avatar className="h-10 w-10">
-                            <AvatarImage src={driver?.imageUrl} alt={driver?.name} />
-                            <AvatarFallback>{driver?.name.charAt(0)}</AvatarFallback>
-                        </Avatar>
-                        <div>
-                            <p className="font-semibold">{driver?.name}</p>
-                            <p className="text-xs text-muted-foreground">Assigned Driver</p>
+                     <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-3">
+                            <Avatar className="h-10 w-10">
+                                <AvatarImage src={driver?.imageUrl} alt={driver?.name} />
+                                <AvatarFallback>{driver?.name.charAt(0)}</AvatarFallback>
+                            </Avatar>
+                            <div>
+                                <p className="font-semibold">{driver?.name}</p>
+                                <p className="text-xs text-muted-foreground">Assigned Driver</p>
+                            </div>
                         </div>
+                        <Badge variant="default">Ongoing</Badge>
                     </div>
-                    <div className="flex items-center gap-2">
-                        <MapPin className="h-4 w-4 text-muted-foreground" />
-                        <span className="font-medium">Destination:</span> {booking.toDestination}
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Calendar className="h-4 w-4 text-muted-foreground" />
-                        <span className="font-medium">Time:</span> 
-                        {format(new Date(booking.startDate), "MMM d")}, {booking.goingTime} – {booking.comebackTime}
-                    </div>
-                    <div className="flex items-start gap-2">
-                        <Flag className="h-4 w-4 text-muted-foreground mt-0.5" />
-                        <div>
-                            <span className="font-medium">Purpose: </span> 
-                            {booking.purpose}
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-x-4 gap-y-2 text-sm mt-4">
+                        <div className="flex items-start gap-2">
+                            <Calendar className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+                            <div>
+                                <p className="font-semibold">Time</p>
+                                <p className="text-muted-foreground">{booking.goingTime} - {booking.comebackTime}</p>
+                            </div>
+                        </div>
+                        <div className="flex items-start gap-2">
+                            <MapPin className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+                            <div>
+                                <p className="font-semibold">Route</p>
+                                <div className="flex items-center gap-1 text-muted-foreground">
+                                    <span>{booking.fromDestination}</span>
+                                    <ArrowRight className="h-3 w-3"/>
+                                    <span>{booking.toDestination}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div className="flex items-start gap-2">
+                            <Flag className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+                            <div>
+                                <p className="font-semibold">Purpose</p>
+                                <p className="text-muted-foreground">{booking.purpose}</p>
+                            </div>
                         </div>
                     </div>
                 </CardContent>
@@ -218,6 +234,21 @@ function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip 
 }
 
 export function OngoingTrips({ ongoingBookings, vehicles, drivers, onAddArrival, onFinishTrip }: OngoingTripsProps) {
+  const groupedBookings = useMemo(() => {
+    return ongoingBookings.reduce((acc, booking) => {
+        const date = booking.startDate;
+        if (!acc[date]) {
+            acc[date] = [];
+        }
+        acc[date].push(booking);
+        return acc;
+    }, {} as Record<string, Booking[]>);
+  }, [ongoingBookings]);
+
+  const sortedDates = useMemo(() => {
+    return Object.keys(groupedBookings).sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
+  }, [groupedBookings]);
+    
   if (ongoingBookings.length === 0) {
     return (
         <Card>
@@ -260,17 +291,24 @@ export function OngoingTrips({ ongoingBookings, vehicles, drivers, onAddArrival,
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="grid gap-4 grid-cols-1">
-          {ongoingBookings.map((booking) => (
-            <OngoingTripCard 
-                key={booking.id}
-                booking={booking}
-                vehicle={getVehicleInfo(booking.vehicleId)}
-                driver={getDriverInfo(booking.driver)}
-                onAddArrival={onAddArrival}
-                onFinishTrip={onFinishTrip}
-            />
-          ))}
+         <div className="space-y-6">
+          {sortedDates.map((date) => (
+            <div key={date}>
+                <h3 className="mb-2 text-lg font-semibold">{format(parseISO(date), "EEEE, LLL dd, yyyy")}</h3>
+                <div className="grid gap-4 grid-cols-1">
+                {groupedBookings[date].map((booking) => (
+                    <OngoingTripCard 
+                        key={booking.id}
+                        booking={booking}
+                        vehicle={getVehicleInfo(booking.vehicleId)}
+                        driver={getDriverInfo(booking.driver)}
+                        onAddArrival={onAddArrival}
+                        onFinishTrip={onFinishTrip}
+                    />
+                ))}
+                </div>
+            </div>
+           ))}
         </div>
       </CardContent>
     </Card>
