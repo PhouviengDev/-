@@ -26,7 +26,7 @@ export default function HomePage() {
 
   const [searchTerm, setSearchTerm] = useState("");
   const [seatFilter, setSeatFilter] = useState<string>("");
-  const [statusFilter, setStatusFilter] = useState<string>("");
+  const [statusFilter, setStatusFilter] = useState<string>("all");
 
   const filteredVehicles = useMemo(() => {
     return vehicles.filter(vehicle => {
@@ -37,7 +37,7 @@ export default function HomePage() {
         const matchesSeats = seatFilter === "" || vehicle.seats >= parseInt(seatFilter);
 
         const currentStatus = vehicle.bookingStatus || vehicle.status;
-        const matchesStatus = statusFilter === "" || currentStatus === statusFilter;
+        const matchesStatus = statusFilter === "all" || currentStatus === statusFilter;
         
         return matchesSearch && matchesSeats && matchesStatus;
     });
@@ -149,7 +149,7 @@ export default function HomePage() {
                                     <SelectValue placeholder="All Statuses" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="">All Statuses</SelectItem>
+                                    <SelectItem value="all">All Statuses</SelectItem>
                                     <SelectItem value="Available">Available</SelectItem>
                                     <SelectItem value="Requesting">Requesting</SelectItem>
                                     <SelectItem value="Approved">Approved</SelectItem>
