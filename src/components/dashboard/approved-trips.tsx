@@ -13,7 +13,7 @@ import type { Booking, Vehicle, Coordinates, Driver } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Car, User, MapPin, Clock, Calendar, ShieldCheck, Flag, AlertTriangle } from "lucide-react"
+import { Car, User, MapPin, Clock, Calendar, ShieldCheck, Flag, AlertTriangle, ArrowRight } from "lucide-react"
 import { format, parse, differenceInMilliseconds, intervalToDuration, parseISO } from "date-fns"
 import { toast } from "@/hooks/use-toast"
 import {
@@ -221,19 +221,23 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
                                             <p className="text-xs text-muted-foreground">Assigned Driver</p>
                                         </div>
                                     </div>
-                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-x-4 gap-y-2 text-sm mt-4">
+                                    <div className="grid grid-cols-1 md:grid-cols-1 gap-x-4 gap-y-2 text-sm mt-4">
                                         <div className="flex items-start gap-2">
                                             <Calendar className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
                                             <div>
                                                 <p className="font-semibold">Time</p>
-                                                <p className="text-muted-foreground">{booking.goingTime}</p>
+                                                <p className="text-muted-foreground">{booking.goingTime} - {booking.comebackTime}</p>
                                             </div>
                                         </div>
                                         <div className="flex items-start gap-2">
                                             <MapPin className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
                                             <div>
-                                                <p className="font-semibold">Destination</p>
-                                                <p className="text-muted-foreground">{booking.toDestination}</p>
+                                                <p className="font-semibold">Route</p>
+                                                <div className="flex items-center gap-1 text-muted-foreground">
+                                                    <span>{booking.fromDestination}</span>
+                                                    <ArrowRight className="h-3 w-3" />
+                                                    <span>{booking.toDestination}</span>
+                                                </div>
                                             </div>
                                         </div>
                                         <div className="flex items-start gap-2">
@@ -306,5 +310,7 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
     </Card>
   )
 }
+
+    
 
     
