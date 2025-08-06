@@ -165,6 +165,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
         if(isEditMode && booking){
             form.reset({
                 ...defaultValues,
+                date: parseISO(booking.startDate),
                 driver: booking.driver, // explicitly set driver
                 attendees: booking.attendees || []
             });
@@ -370,6 +371,22 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
                     </div>
                 </>
              )}
+             
+            {isRequestingEdit && (
+                 <FormField
+                    control={form.control}
+                    name="comebackTime"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Come Back Time</FormLabel>
+                        <FormControl>
+                            <Input type="time" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+            )}
 
             <FormField
               control={form.control}
@@ -507,5 +524,3 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
     </Dialog>
   )
 }
-
-    
