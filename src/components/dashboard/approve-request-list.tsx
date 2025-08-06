@@ -27,7 +27,11 @@ import { format, parseISO } from 'date-fns';
 import Image from "next/image"
 import { MapPin, ArrowRight, UserPlus, Pencil, ShieldCheck, Clock, CheckCircle, Hourglass, Shield, ListVideo, Pin } from "lucide-react";
 
-export function ApproveRequestList() {
+type ApproveRequestListProps = {
+    onEdit: (booking: Booking) => void;
+}
+
+export function ApproveRequestList({ onEdit }: ApproveRequestListProps) {
     const { bookings, approveBooking, cancelBooking, assignDriver, availableDrivers } = useAppContext();
     const { requesting } = bookings;
 
@@ -77,6 +81,10 @@ export function ApproveRequestList() {
                                 </div>
                             </div>
                             <div className="flex items-center gap-2">
+                                <Button variant="outline" size="sm" onClick={() => onEdit(booking)}>
+                                    <Pencil className="h-3 w-3 mr-1" />
+                                    Edit
+                                </Button>
                                 <AlertDialog>
                                     <AlertDialogTrigger asChild>
                                         <Button size="sm" variant="destructive">Cancel</Button>

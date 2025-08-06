@@ -7,11 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import type { Vehicle, Driver, Attendee, Approver } from "@/lib/types";
+import type { Vehicle, Driver, Attendee, Approver, Booking } from "@/lib/types";
 import { AddVehicleForm } from "@/components/add-vehicle-form";
 import { AddDriverForm } from "@/components/add-driver-form";
 import { AddAttendeeForm } from "@/components/add-attendee-form";
 import { AddApproverForm } from "@/components/add-approver-form";
+import { BookingForm } from "@/components/booking-form";
 import { PlusCircle, Pencil, FileDown } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAppContext } from "@/context/app-context";
@@ -19,6 +20,8 @@ import jsPDF from "jspdf";
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 import { ApproveRequestList } from "@/components/dashboard/approve-request-list";
+import { toast } from "@/hooks/use-toast";
+import { format } from "date-fns";
 
 export default function AdminPage() {
     const { 
@@ -34,6 +37,8 @@ export default function AdminPage() {
         updateDriver: updateDriverInContext,
         updateAttendee: updateAttendeeInContext,
         updateApprover: updateApproverInContext,
+        updateBooking: contextUpdateBooking,
+        bookings,
     } = useAppContext();
 
     const [isAddVehicleOpen, setIsAddVehicleOpen] = useState(false);
@@ -47,6 +52,29 @@ export default function AdminPage() {
     
     const [isAddApproverOpen, setIsAddApproverOpen] = useState(false);
     const [editingApprover, setEditingApprover] = useState<Approver | null>(null);
+
+    const [isBookingFormOpen, setIsBookingFormOpen] = useState(false);
+    const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
+    const [selectedVehicle, setSelectedVehicle] = useState<Booking['vehicle'] | null>(null);
+
+    const handleEditBooking = (booking: Booking) => {
+        const vehicle = vehicles.find(v => v.id === booking.vehicleId);
+        if(vehicle) {
+            setSelectedBooking(booking);
+            setSelectedVehicle(vehicle as unknown as string);
+            setIsBookingFormOpen(true);
+        } else {
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "Could not find the associated vehicle for this booking.",
+            });
+        }
+    };
+
+    const handleUpdateBooking = (updatedBooking: Booking) => {
+        contextUpdateBooking(updatedBooking.id, updatedBooking);
+    };
 
     const handleVehicleAdded = (newVehicle: Omit<Vehicle, 'id' | 'dataAiHint'>) => {
         addVehicleToContext(newVehicle);
@@ -177,7 +205,7 @@ export default function AdminPage() {
             </div>
 
             {/* Approve Requests Section */}
-            <ApproveRequestList />
+            <ApproveRequestList onEdit={handleEditBooking} />
 
             {/* Manage Vehicles Section */}
             <Card>
@@ -455,6 +483,21 @@ export default function AdminPage() {
                 onAttendeeEdited={handleAttendeeEdited}
                 attendee={editingAttendee}
             />
+
+            {selectedVehicle && (
+                <BookingForm
+                    vehicle={selectedVehicle as unknown as Vehicle}
+                    booking={selectedBooking}
+                    isOpen={isBookingFormOpen}
+                    onOpenChange={setIsBookingFormOpen}
+                    onBookingCreated={(bookingData) => {
+                        if (selectedBooking) {
+                            handleUpdateBooking({ ...selectedBooking, ...bookingData, startDate: format(bookingData.date, 'yyyy-MM-dd'), endDate: format(bookingData.date, 'yyyy-MM-dd') });
+                        }
+                    }}
+                    bookings={bookings.requesting.concat(bookings.approved, bookings.ongoing)}
+                />
+            )}
         </div>
     );
 } 
