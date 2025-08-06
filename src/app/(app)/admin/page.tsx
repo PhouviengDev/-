@@ -130,6 +130,17 @@ export default function AdminPage() {
                 return 'outline';
         }
     }
+    
+    const getApproverStatusVariant = (status: Approver['status']) => {
+        switch (status) {
+            case 'Active':
+                return 'default';
+            case 'Inactive':
+                return 'secondary';
+            default:
+                return 'outline';
+        }
+    }
 
     const handleDownloadPdf = () => {
         const doc = new jsPDF();
@@ -323,6 +334,7 @@ export default function AdminPage() {
                                 <TableHead>Name</TableHead>
                                 <TableHead>Mobile Phone</TableHead>
                                 <TableHead>Email</TableHead>
+                                <TableHead>Status</TableHead>
                                 <TableHead>Actions</TableHead>
                             </TableRow>
                         </TableHeader>
@@ -333,6 +345,7 @@ export default function AdminPage() {
                                     <TableCell><Skeleton className="h-4 w-32" /></TableCell>
                                     <TableCell><Skeleton className="h-4 w-24" /></TableCell>
                                     <TableCell><Skeleton className="h-4 w-40" /></TableCell>
+                                    <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>
                                     <TableCell><Skeleton className="h-8 w-8 rounded-md" /></TableCell>
                                 </TableRow>
                                 ))
@@ -342,6 +355,9 @@ export default function AdminPage() {
                                         <TableCell className="font-medium">{approver.name}</TableCell>
                                         <TableCell>{approver.mobile}</TableCell>
                                         <TableCell>{approver.email}</TableCell>
+                                        <TableCell>
+                                            <Badge variant={getApproverStatusVariant(approver.status)}>{approver.status}</Badge>
+                                        </TableCell>
                                         <TableCell>
                                             <Button variant="ghost" size="icon" onClick={() => openApproverForm(approver)}>
                                                 <Pencil className="h-4 w-4" />

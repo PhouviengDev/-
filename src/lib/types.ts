@@ -84,5 +84,6 @@ export type Approver = {
     name: string;
     mobile: string;
     email: string;
+    status: 'Active' | 'Inactive';
 };
     

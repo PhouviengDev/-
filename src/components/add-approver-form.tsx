@@ -26,11 +26,13 @@ import { toast } from "@/hooks/use-toast"
 import type { Approver } from "@/lib/types"
 import { Input } from "./ui/input"
 import { useEffect } from "react"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select"
 
 const addApproverFormSchema = z.object({
   name: z.string().min(1, "Approver name is required."),
   mobile: z.string().min(1, "Mobile phone is required."),
   email: z.string().email("Please enter a valid email address."),
+  status: z.enum(['Active', 'Inactive']),
 })
 
 type AddApproverFormValues = z.infer<typeof addApproverFormSchema>
@@ -50,6 +52,7 @@ export function AddApproverForm({ isOpen, onOpenChange, onApproverAdded, onAppro
       name: "",
       mobile: "",
       email: "",
+      status: "Active",
     }
   })
 
@@ -64,6 +67,7 @@ export function AddApproverForm({ isOpen, onOpenChange, onApproverAdded, onAppro
                 name: "",
                 mobile: "",
                 email: "",
+                status: "Active",
             });
         }
     }
@@ -137,6 +141,27 @@ export function AddApproverForm({ isOpen, onOpenChange, onApproverAdded, onAppro
                   <FormControl>
                     <Input placeholder="e.g. alex@example.com" {...field} />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="status"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Status</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select status" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="Active">Active</SelectItem>
+                      <SelectItem value="Inactive">Inactive</SelectItem>
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
