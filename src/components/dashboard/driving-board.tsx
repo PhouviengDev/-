@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/table"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
-import { PlaneTakeoff, Car, Moon, CheckCircle } from "lucide-react"
+import { PlaneTakeoff, Car, Moon, CheckCircle, Users } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 type DrivingBoardProps = {
@@ -86,6 +86,7 @@ export function DrivingBoard({ drivers, bookings }: DrivingBoardProps) {
               <TableHead>Status</TableHead>
               <TableHead>Vehicle</TableHead>
               <TableHead>Destination</TableHead>
+              <TableHead>Attendees</TableHead>
               <TableHead className="text-right">Time</TableHead>
             </TableRow>
           </TableHeader>
@@ -125,6 +126,16 @@ export function DrivingBoard({ drivers, bookings }: DrivingBoardProps) {
                     )}
                   </TableCell>
                   <TableCell>{driver.booking?.toDestination || "-"}</TableCell>
+                  <TableCell>
+                    {driver.booking?.attendees && driver.booking.attendees.length > 0 ? (
+                        <div className="flex items-center gap-2">
+                           <Users className="h-4 w-4 text-muted-foreground" />
+                           <span className="truncate">{driver.booking.attendees.join(', ')}</span>
+                        </div>
+                    ) : (
+                        '-'
+                    )}
+                  </TableCell>
                   <TableCell className="text-right">
                     {driver.booking
                       ? `${driver.booking.goingTime} - ${driver.booking.comebackTime}`
