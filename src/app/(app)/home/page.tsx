@@ -2,7 +2,7 @@
 
 "use client"
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { VehicleCard } from "@/components/vehicle-card";
 import { BookingForm } from "@/components/booking-form";
 import type { Vehicle, Booking } from "@/lib/types";
@@ -10,8 +10,11 @@ import { useAppContext } from "@/context/app-context";
 import { Skeleton } from "@/components/ui/skeleton";
 import { VehicleTimeline } from "@/components/vehicle-timeline";
 import { cn } from "@/lib/utils";
-import { Car, GanttChartSquare } from "lucide-react";
+import { Car, GanttChartSquare, Search } from "lucide-react";
 import { TimeSlotView } from "@/components/time-slot-view";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Card, CardContent } from "@/components/ui/card";
 
 export default function HomePage() {
   const { vehicles, bookings, addBooking, loadingVehicles } = useAppContext();
@@ -20,6 +23,25 @@ export default function HomePage() {
   const [isBookingFormOpen, setIsBookingFormOpen] = useState(false);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<'vehicles' | 'timeline'>('vehicles');
+
+  const [searchTerm, setSearchTerm] = useState("");
+  const [seatFilter, setSeatFilter] = useState<string>("");
+  const [statusFilter, setStatusFilter] = useState<string>("");
+
+  const filteredVehicles = useMemo(() => {
+    return vehicles.filter(vehicle => {
+        const matchesSearch = searchTerm === "" || 
+                              vehicle.name.toLowerCase().includes(searchTerm.toLowerCase()) || 
+                              vehicle.licensePlate.toLowerCase().includes(searchTerm.toLowerCase());
+
+        const matchesSeats = seatFilter === "" || vehicle.seats >= parseInt(seatFilter);
+
+        const currentStatus = vehicle.bookingStatus || vehicle.status;
+        const matchesStatus = statusFilter === "" || currentStatus === statusFilter;
+        
+        return matchesSearch && matchesSeats && matchesStatus;
+    });
+  }, [vehicles, searchTerm, seatFilter, statusFilter]);
 
   const handleBookNow = (vehicle: Vehicle, time?: string) => {
     if (vehicle.status !== 'Available' && !time) return;
@@ -101,6 +123,43 @@ export default function HomePage() {
 
         <div className="pt-6">
             {activeTab === 'vehicles' && (
+              <div className="space-y-4">
+                <Card>
+                    <CardContent className="p-4 flex flex-col sm:flex-row gap-4">
+                        <div className="relative flex-grow">
+                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                            <Input 
+                                placeholder="Search by model or license plate..."
+                                className="pl-10"
+                                value={searchTerm}
+                                onChange={e => setSearchTerm(e.target.value)}
+                            />
+                        </div>
+                        <div className="grid grid-cols-2 sm:flex sm:flex-row gap-4">
+                            <Input 
+                                type="number"
+                                placeholder="Seats"
+                                value={seatFilter}
+                                onChange={e => setSeatFilter(e.target.value)}
+                                min="1"
+                                className="w-full sm:w-24"
+                            />
+                            <Select value={statusFilter} onValueChange={setStatusFilter}>
+                                <SelectTrigger className="w-full sm:w-40">
+                                    <SelectValue placeholder="All Statuses" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="">All Statuses</SelectItem>
+                                    <SelectItem value="Available">Available</SelectItem>
+                                    <SelectItem value="Requesting">Requesting</SelectItem>
+                                    <SelectItem value="Approved">Approved</SelectItem>
+                                    <SelectItem value="Ongoing">Ongoing</SelectItem>
+                                    <SelectItem value="Maintenance">Maintenance</SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+                    </CardContent>
+                </Card>
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                     {loadingVehicles ? (
                         Array.from({ length: 8 }).map((_, i) => (
@@ -111,12 +170,18 @@ export default function HomePage() {
                                 <Skeleton className="h-9 w-full rounded-md" />
                             </div>
                         ))
-                    ) : (
-                        vehicles.map((vehicle) => (
+                    ) : filteredVehicles.length > 0 ? (
+                        filteredVehicles.map((vehicle) => (
                           <VehicleCard key={vehicle.id} vehicle={vehicle} onBookNow={handleBookNow} />
                         ))
+                    ) : (
+                        <div className="col-span-full flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
+                            <h3 className="text-xl font-medium">No Vehicles Found</h3>
+                            <p className="text-sm text-muted-foreground">Try adjusting your search or filter criteria.</p>
+                        </div>
                     )}
                 </div>
+              </div>
             )}
             {activeTab === 'timeline' && (
                 <div>
