@@ -13,7 +13,7 @@ import { AddDriverForm } from "@/components/add-driver-form";
 import { AddAttendeeForm } from "@/components/add-attendee-form";
 import { AddApproverForm } from "@/components/add-approver-form";
 import { BookingForm } from "@/components/booking-form";
-import { PlusCircle, Pencil, FileDown } from "lucide-react";
+import { PlusCircle, Pencil, FileDown, Shield, Users } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAppContext } from "@/context/app-context";
 import jsPDF from "jspdf";
@@ -22,6 +22,7 @@ import * as XLSX from 'xlsx';
 import { ApproveRequestList } from "@/components/dashboard/approve-request-list";
 import { toast } from "@/hooks/use-toast";
 import { format } from "date-fns";
+import { cn } from "@/lib/utils";
 
 export default function AdminPage() {
     const { 
@@ -40,6 +41,8 @@ export default function AdminPage() {
         updateBooking: contextUpdateBooking,
         bookings,
     } = useAppContext();
+
+    const [activeTab, setActiveTab] = useState<'approve' | 'manage'>('approve');
 
     const [isAddVehicleOpen, setIsAddVehicleOpen] = useState(false);
     const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
@@ -203,10 +206,42 @@ export default function AdminPage() {
                     Manage your fleet, drivers, and booking approvals.
                 </p>
             </div>
+            
+            <div className="border-b">
+                <div className="grid grid-cols-2">
+                    <button
+                    onClick={() => setActiveTab('approve')}
+                    className={cn(
+                        "flex items-center justify-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors text-center",
+                        activeTab === 'approve'
+                        ? 'border-b-2 border-primary text-primary'
+                        : 'text-muted-foreground hover:text-foreground'
+                    )}
+                    >
+                        <Shield className="h-4 w-4" />
+                        For Approve
+                    </button>
+                    <button
+                    onClick={() => setActiveTab('manage')}
+                    className={cn(
+                        "flex items-center justify-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors text-center",
+                        activeTab === 'manage'
+                        ? 'border-b-2 border-primary text-primary'
+                        : 'text-muted-foreground hover:text-foreground'
+                    )}
+                    >
+                        <Users className="h-4 w-4" />
+                        For Manage
+                    </button>
+                </div>
+            </div>
 
-            {/* Approve Requests Section */}
-            <ApproveRequestList onEdit={handleEditBooking} />
+            {activeTab === 'approve' && (
+                <ApproveRequestList onEdit={handleEditBooking} />
+            )}
 
+            {activeTab === 'manage' && (
+            <div className="space-y-8">
             {/* Manage Vehicles Section */}
             <Card>
                 <CardHeader className="flex-row items-center justify-between">
@@ -450,6 +485,8 @@ export default function AdminPage() {
                     </Table>
                 </CardContent>
             </Card>
+            </div>
+            )}
 
 
             <AddVehicleForm
@@ -501,4 +538,6 @@ export default function AdminPage() {
         </div>
     );
 } 
+    
+
     
