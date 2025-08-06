@@ -259,7 +259,7 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
                                                 <AlertDialogHeader>
                                                     <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                                                     <AlertDialogDescription>
-                                                        This action cannot be undone. This will permanently cancel the booking and release the vehicle and driver.
+                                                        Cancel the booking and release the vehicle and driver.
                                                     </AlertDialogDescription>
                                                 </AlertDialogHeader>
                                                 <AlertDialogFooter>

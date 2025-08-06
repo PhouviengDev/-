@@ -413,8 +413,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                   <AlertDialogHeader>
                     <AlertDialogTitle>Are you sure?</AlertDialogTitle>
                     <AlertDialogDescription>
-                      This action cannot be undone. This will permanently cancel the booking
-                      and release the vehicle.
+                      Cancel the booking and release the vehicle and driver.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
@@ -503,3 +502,5 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     </div>
   )
 }
+
+    
