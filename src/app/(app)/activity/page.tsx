@@ -434,13 +434,13 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                         <AlertDialogHeader>
                             <AlertDialogTitle>Confirm Start</AlertDialogTitle>
                             <AlertDialogDescription>
-                                Are you sure you want to start this trip? This will move the booking to the "Ongoing" state and capture your current location.
+                                Are you sure you want to start this trip?
                             </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
                             <AlertDialogCancel>Close</AlertDialogCancel>
                             <AlertDialogAction onClick={() => onStart(booking)}>
-                                Confirm Start
+                                Confirm
                             </AlertDialogAction>
                         </AlertDialogFooter>
                     </AlertDialogContent>
@@ -455,13 +455,13 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                         <AlertDialogHeader>
                             <AlertDialogTitle>Confirm Finish</AlertDialogTitle>
                             <AlertDialogDescription>
-                                Are you sure you want to finish this trip? This will move the booking to the "History" state and capture your final location.
+                                Are you sure you want to finish this trip?
                             </AlertDialogDescription>
                         </AlertDialogHeader>
                         <AlertDialogFooter>
                             <AlertDialogCancel>Close</AlertDialogCancel>
                             <AlertDialogAction onClick={() => onFinish(booking)}>
-                                Confirm Finish
+                                Confirm
                             </AlertDialogAction>
                         </AlertDialogFooter>
                     </AlertDialogContent>
