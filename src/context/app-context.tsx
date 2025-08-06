@@ -177,6 +177,19 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                         console.error("Error parsing date for booking", booking.id, error);
                     }
                 }
+                if (booking.status === 'Approved') {
+                    try {
+                        const comebackTime = parse(`${booking.endDate} ${booking.comebackTime}`, 'yyyy-MM-dd HH:mm', new Date());
+                        if (isBefore(comebackTime, now)) {
+                            const updatedData = { status: "Completed" as const, updatedAt: now.toISOString() };
+                            fbUpdateBooking(booking.id, updatedData);
+                            updateVehicleFs(booking.vehicleId, {status: 'Available'});
+                            return { ...booking, ...updatedData };
+                        }
+                    } catch (error) {
+                        console.error("Error parsing date for approved booking", booking.id, error);
+                    }
+                }
                 return booking;
             });
 
@@ -188,7 +201,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             setOngoingBookings(bookingsWithUpdates.filter(b => b.status === 'Ongoing').sort(sortBookings));
             setCompletedBookings(bookingsWithUpdates.filter(b => b.status === 'Completed' || b.status === 'Cancelled' || b.status === "Don't Approve").sort(sortBookings));
             
-            updateAppState(bookingsWithUpdates, vehiclesFromDb, driversFromDb, setVehicles, setDrivers, setAvailableDrivers);
+            const vehiclesAfterAutoUpdate = await getVehicles();
+            updateAppState(bookingsWithUpdates, vehiclesAfterAutoUpdate, driversFromDb, setVehicles, setDrivers, setAvailableDrivers);
 
             setLoadingVehicles(false);
             setLoadingDrivers(false);
