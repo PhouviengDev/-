@@ -83,11 +83,11 @@ export function DrivingBoard({ drivers, bookings }: DrivingBoardProps) {
           <TableHeader>
             <TableRow>
               <TableHead>Driver</TableHead>
-              <TableHead>Status</TableHead>
+              <TableHead>Time</TableHead>
               <TableHead>Vehicle</TableHead>
               <TableHead>Destination</TableHead>
               <TableHead>Attendees</TableHead>
-              <TableHead className="text-right">Time</TableHead>
+              <TableHead className="text-right">Status</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -110,10 +110,9 @@ export function DrivingBoard({ drivers, bookings }: DrivingBoardProps) {
                     </div>
                   </TableCell>
                   <TableCell>
-                    <Badge variant={status.variant} className={cn(status.className)}>
-                      <status.icon className="mr-2 h-4 w-4" />
-                      {status.text}
-                    </Badge>
+                    {driver.booking
+                      ? `${driver.booking.goingTime} - ${driver.booking.comebackTime}`
+                      : "-"}
                   </TableCell>
                   <TableCell>
                     {driver.booking ? (
@@ -137,9 +136,10 @@ export function DrivingBoard({ drivers, bookings }: DrivingBoardProps) {
                     )}
                   </TableCell>
                   <TableCell className="text-right">
-                    {driver.booking
-                      ? `${driver.booking.goingTime} - ${driver.booking.comebackTime}`
-                      : "-"}
+                    <Badge variant={status.variant} className={cn(status.className, "justify-end")}>
+                      <status.icon className="mr-2 h-4 w-4" />
+                      {status.text}
+                    </Badge>
                   </TableCell>
                 </TableRow>
               )
