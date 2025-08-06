@@ -19,7 +19,7 @@ export default function TripManagementPage() {
         cancelBooking 
     } = useAppContext();
 
-    const [activeTab, setActiveTab] = useState<'view1' | 'ongoing' | 'drivingList'>('view1');
+    const [activeTab, setActiveTab] = useState<'approved' | 'ongoing' | 'drivingList'>('approved');
     
     return (
         <div className="space-y-6">
@@ -33,15 +33,15 @@ export default function TripManagementPage() {
             <div className="border-b">
                 <div className="grid grid-cols-3">
                     <button
-                        onClick={() => setActiveTab('view1')}
+                        onClick={() => setActiveTab('approved')}
                         className={cn(
                             "flex items-center justify-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors text-center",
-                            activeTab === 'view1'
+                            activeTab === 'approved'
                             ? 'border-b-2 border-primary text-primary'
                             : 'text-muted-foreground hover:text-foreground'
                         )}
                     >
-                        View 01
+                        Approved
                     </button>
                     <button
                         onClick={() => setActiveTab('ongoing')}
@@ -69,7 +69,7 @@ export default function TripManagementPage() {
             </div>
 
             <div className="pt-2">
-                {activeTab === 'view1' && (
+                {activeTab === 'approved' && (
                     <div className="space-y-6">
                         <ApprovedTrips 
                             approvedBookings={bookings.approved}
