@@ -198,15 +198,15 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
                         return (
                         <Card key={booking.id} className="bg-card shadow-lg rounded-xl overflow-hidden animate-fade-in flex flex-col">
                             <div className="flex flex-col flex-grow">
-                                <CardHeader className="bg-secondary/50 p-4 border-b flex-row items-center justify-between">
+                                <CardHeader className="bg-secondary/50 p-3 border-b flex-row items-center justify-between">
                                     <div className="flex items-center gap-3">
                                         {vehicle && (
-                                            <Avatar className="h-10 w-10">
+                                            <Avatar className="h-8 w-8">
                                                 <AvatarImage src={vehicle.imageUrl} alt={vehicle.name} />
                                                 <AvatarFallback>{vehicle.name.charAt(0)}</AvatarFallback>
                                             </Avatar>
                                         )}
-                                        <CardTitle className="text-lg font-semibold">{booking.vehicle}</CardTitle>
+                                        <CardTitle className="text-base font-semibold">{booking.vehicle}</CardTitle>
                                     </div>
                                     <Badge variant="outline">{vehicle?.licensePlate || "N/A"}</Badge>
                                 </CardHeader>
@@ -306,3 +306,5 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
     </Card>
   )
 }
+
+    
