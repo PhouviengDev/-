@@ -161,6 +161,10 @@ export default function ActivityPage() {
                      {activeTab === "approved" && (
                         <BookingList 
                             bookings={approved}
+                            showCancel
+                            onCancel={cancelBooking}
+                            onStart={handleStartTrip}
+                            showStart
                         />
                     )}
                      {activeTab === "ongoing" && (
