@@ -13,7 +13,7 @@ import { AddDriverForm } from "@/components/add-driver-form";
 import { AddAttendeeForm } from "@/components/add-attendee-form";
 import { AddApproverForm } from "@/components/add-approver-form";
 import { BookingForm } from "@/components/booking-form";
-import { PlusCircle, Pencil, FileDown, Shield, Users } from "lucide-react";
+import { PlusCircle, Pencil, FileDown, Shield, Users, FileBarChart } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAppContext } from "@/context/app-context";
 import jsPDF from "jspdf";
@@ -42,7 +42,7 @@ export default function AdminPage() {
         bookings,
     } = useAppContext();
 
-    const [activeTab, setActiveTab] = useState<'approve' | 'manage'>('approve');
+    const [activeTab, setActiveTab] = useState<'approve' | 'manage' | 'report'>('approve');
 
     const [isAddVehicleOpen, setIsAddVehicleOpen] = useState(false);
     const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
@@ -208,7 +208,7 @@ export default function AdminPage() {
             </div>
             
             <div className="border-b">
-                <div className="grid grid-cols-2">
+                <div className="grid grid-cols-3">
                     <button
                     onClick={() => setActiveTab('approve')}
                     className={cn(
@@ -232,6 +232,18 @@ export default function AdminPage() {
                     >
                         <Users className="h-4 w-4" />
                         For Manage
+                    </button>
+                    <button
+                    onClick={() => setActiveTab('report')}
+                    className={cn(
+                        "flex items-center justify-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors text-center",
+                        activeTab === 'report'
+                        ? 'border-b-2 border-primary text-primary'
+                        : 'text-muted-foreground hover:text-foreground'
+                    )}
+                    >
+                        <FileBarChart className="h-4 w-4" />
+                        For Report
                     </button>
                 </div>
             </div>
@@ -486,6 +498,13 @@ export default function AdminPage() {
                 </CardContent>
             </Card>
             </div>
+            )}
+            
+            {activeTab === 'report' && (
+                <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
+                    <h3 className="text-xl font-medium">Reporting Dashboard</h3>
+                    <p className="text-sm text-muted-foreground">Reports and analytics will be displayed here.</p>
+                </div>
             )}
 
 
