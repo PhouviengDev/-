@@ -77,6 +77,7 @@ export type Attendee = {
     id: string;
     name: string;
     mobile: string;
+    status: 'Active' | 'Inactive';
 };
 
 export type Approver = {

@@ -95,7 +95,7 @@ export default function AdminPage() {
         updateDriverInContext(updatedDriver);
     }
 
-    const handleAttendeeAdded = (newAttendee: Omit<Attendee, 'id'>) => {
+    const handleAttendeeAdded = (newAttendee: Omit<Attendee, 'id' | 'status'>) => {
         addAttendeeToContext(newAttendee);
     };
 
@@ -163,7 +163,7 @@ export default function AdminPage() {
         }
     }
     
-    const getApproverStatusVariant = (status: Approver['status']) => {
+    const getApproverStatusVariant = (status: Approver['status'] | Attendee['status']) => {
         switch (status) {
             case 'Active':
                 return 'default';
@@ -468,6 +468,7 @@ export default function AdminPage() {
                             <TableRow>
                                 <TableHead>Name</TableHead>
                                 <TableHead>Mobile Phone</TableHead>
+                                <TableHead>Status</TableHead>
                                 <TableHead>Actions</TableHead>
                             </TableRow>
                         </TableHeader>
@@ -477,6 +478,7 @@ export default function AdminPage() {
                                 <TableRow key={i}>
                                     <TableCell><Skeleton className="h-4 w-32" /></TableCell>
                                     <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+                                    <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>
                                     <TableCell><Skeleton className="h-8 w-8 rounded-md" /></TableCell>
                                 </TableRow>
                                 ))
@@ -485,6 +487,9 @@ export default function AdminPage() {
                                     <TableRow key={attendee.id}>
                                         <TableCell className="font-medium">{attendee.name}</TableCell>
                                         <TableCell>{attendee.mobile}</TableCell>
+                                        <TableCell>
+                                            <Badge variant={getApproverStatusVariant(attendee.status || 'Active')}>{attendee.status || 'Active'}</Badge>
+                                        </TableCell>
                                         <TableCell>
                                             <Button variant="ghost" size="icon" onClick={() => openAttendeeForm(attendee)}>
                                                 <Pencil className="h-4 w-4" />

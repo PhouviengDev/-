@@ -26,10 +26,12 @@ import { toast } from "@/hooks/use-toast"
 import type { Attendee } from "@/lib/types"
 import { Input } from "./ui/input"
 import { useEffect } from "react"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select"
 
 const addAttendeeFormSchema = z.object({
   name: z.string().min(1, "Attendee name is required."),
   mobile: z.string().min(1, "Mobile phone is required."),
+  status: z.enum(['Active', 'Inactive']),
 })
 
 type AddAttendeeFormValues = z.infer<typeof addAttendeeFormSchema>
@@ -48,6 +50,7 @@ export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAtten
     defaultValues: {
       name: "",
       mobile: "",
+      status: "Active",
     }
   })
 
@@ -56,11 +59,12 @@ export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAtten
   useEffect(() => {
     if (isOpen) {
         if (isEditMode) {
-            form.reset(attendee);
+            form.reset({ ...attendee, status: attendee.status || 'Active' });
         } else {
             form.reset({
                 name: "",
                 mobile: "",
+                status: "Active",
             });
         }
     }
@@ -121,6 +125,27 @@ export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAtten
                   <FormControl>
                     <Input placeholder="e.g. 123-456-7890" {...field} />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+             <FormField
+              control={form.control}
+              name="status"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Status</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select status" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="Active">Active</SelectItem>
+                      <SelectItem value="Inactive">Inactive</SelectItem>
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}

@@ -31,7 +31,7 @@ interface AppContextType {
     updateVehicle: (vehicle: Vehicle) => void;
     addDriver: (driver: Omit<Driver, 'id'>) => void;
     updateDriver: (driver: Driver) => void;
-    addAttendee: (attendee: Omit<Attendee, 'id'>) => void;
+    addAttendee: (attendee: Omit<Attendee, 'id' | 'status'>) => void;
     updateAttendee: (attendee: Attendee) => void;
     addApprover: (approver: Omit<Approver, 'id'>) => void;
     updateApprover: (approver: Approver) => void;
