@@ -221,20 +221,27 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
                                             <p className="text-xs text-muted-foreground">Assigned Driver</p>
                                         </div>
                                     </div>
-                                    <div className="flex items-center gap-2">
-                                        <MapPin className="h-4 w-4 text-muted-foreground" />
-                                        <span className="font-medium">Destination:</span> {booking.toDestination}
-                                    </div>
-                                    <div className="flex items-center gap-2">
-                                        <Calendar className="h-4 w-4 text-muted-foreground" />
-                                        <span className="font-medium">Time:</span> 
-                                        {format(new Date(booking.startDate), "MMM d")}, {booking.goingTime} – {booking.comebackTime}
-                                    </div>
-                                    <div className="flex items-start gap-2">
-                                        <Flag className="h-4 w-4 text-muted-foreground mt-0.5" />
-                                        <div>
-                                            <span className="font-medium">Purpose: </span> 
-                                            {booking.purpose}
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-x-4 gap-y-2 text-sm mt-4">
+                                        <div className="flex items-start gap-2">
+                                            <MapPin className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+                                            <div>
+                                                <p className="font-semibold">Destination</p>
+                                                <p className="text-muted-foreground">{booking.toDestination}</p>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-start gap-2">
+                                            <Calendar className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+                                            <div>
+                                                <p className="font-semibold">Time</p>
+                                                <p className="text-muted-foreground">{format(new Date(booking.startDate), "MMM d")}, {booking.goingTime} – {booking.comebackTime}</p>
+                                            </div>
+                                        </div>
+                                        <div className="flex items-start gap-2">
+                                            <Flag className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+                                            <div>
+                                                <p className="font-semibold">Purpose</p>
+                                                <p className="text-muted-foreground">{booking.purpose}</p>
+                                            </div>
                                         </div>
                                     </div>
                                 </CardContent>
