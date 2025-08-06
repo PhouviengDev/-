@@ -254,154 +254,120 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
         <div className="flex-1 overflow-y-auto pr-6 -mr-6">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-             {!isRequestingEdit && (
-                <>
-                    <FormField
+            <FormField
+              control={form.control}
+              name="date"
+              render={({ field }) => (
+                  <FormItem className="flex flex-col">
+                  <FormLabel>Booking Date</FormLabel>
+                  <Popover>
+                      <PopoverTrigger asChild>
+                      <FormControl>
+                          <Button
+                          variant={"outline"}
+                          className={cn(
+                              "w-full justify-start text-left font-normal",
+                              !field.value && "text-muted-foreground"
+                          )}
+                          disabled={isRequestingEdit}
+                          >
+                          <CalendarIcon className="mr-2 h-4 w-4" />
+                          {field.value ? (
+                              format(field.value, "LLL dd, y")
+                          ) : (
+                              <span>Pick a date</span>
+                          )}
+                          </Button>
+                      </FormControl>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                          initialFocus
+                          mode="single"
+                          selected={field.value}
+                          onSelect={field.onChange}
+                          disabled={(date) =>
+                          date < new Date(new Date().setHours(0,0,0,0))
+                          }
+                      />
+                      </PopoverContent>
+                  </Popover>
+                  <FormMessage />
+                  </FormItem>
+              )}
+            />
+
+            <div className="grid grid-cols-2 gap-4">
+                <FormField
                     control={form.control}
-                    name="date"
+                    name="goingTime"
                     render={({ field }) => (
-                        <FormItem className="flex flex-col">
-                        <FormLabel>Booking Date</FormLabel>
-                        <Popover>
-                            <PopoverTrigger asChild>
-                            <FormControl>
-                                <Button
-                                variant={"outline"}
-                                className={cn(
-                                    "w-full justify-start text-left font-normal",
-                                    !field.value && "text-muted-foreground"
-                                )}
-                                >
-                                <CalendarIcon className="mr-2 h-4 w-4" />
-                                {field.value ? (
-                                    format(field.value, "LLL dd, y")
-                                ) : (
-                                    <span>Pick a date</span>
-                                )}
-                                </Button>
-                            </FormControl>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-auto p-0" align="start">
-                            <Calendar
-                                initialFocus
-                                mode="single"
-                                selected={field.value}
-                                onSelect={field.onChange}
-                                disabled={(date) =>
-                                date < new Date(new Date().setHours(0,0,0,0))
-                                }
-                            />
-                            </PopoverContent>
-                        </Popover>
+                        <FormItem>
+                        <FormLabel>Going Time</FormLabel>
+                        <FormControl>
+                            <Input type="time" {...field} disabled={isRequestingEdit} />
+                        </FormControl>
                         <FormMessage />
                         </FormItem>
                     )}
-                    />
+                />
+                <FormField
+                    control={form.control}
+                    name="comebackTime"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>Come Back Time</FormLabel>
+                        <FormControl>
+                            <Input type="time" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+            </div>
+            
+            <FormField
+                control={form.control}
+                name="purpose"
+                render={({ field }) => (
+                    <FormItem>
+                    <FormLabel>Purpose</FormLabel>
+                    <FormControl>
+                        <Textarea placeholder="e.g. Client meeting" {...field} disabled={isRequestingEdit} />
+                    </FormControl>
+                    <FormMessage />
+                    </FormItem>
+                )}
+            />
 
-                    <div className="grid grid-cols-2 gap-4">
-                        <FormField
-                            control={form.control}
-                            name="goingTime"
-                            render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>Going Time</FormLabel>
-                                <FormControl>
-                                    <Input type="time" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        <FormField
-                            control={form.control}
-                            name="comebackTime"
-                            render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>Come Back Time</FormLabel>
-                                <FormControl>
-                                    <Input type="time" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                    </div>
-                    
-                    <FormField
-                        control={form.control}
-                        name="purpose"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Purpose</FormLabel>
-                            <FormControl>
-                                <Textarea placeholder="e.g. Client meeting" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-
-                    <div className="grid grid-cols-2 gap-4">
-                        <FormField
-                            control={form.control}
-                            name="fromDestination"
-                            render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>From</FormLabel>
-                                <FormControl>
-                                    <Input placeholder="e.g. Office" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                        <FormField
-                            control={form.control}
-                            name="toDestination"
-                            render={({ field }) => (
-                                <FormItem>
-                                <FormLabel>To</FormLabel>
-                                <FormControl>
-                                    <Input placeholder="e.g. Client's Location" {...field} />
-                                </FormControl>
-                                <FormMessage />
-                                </FormItem>
-                            )}
-                        />
-                    </div>
-                </>
-             )}
-             
-            {isRequestingEdit && (
-                <div className="space-y-4">
-                     <FormField
-                        control={form.control}
-                        name="comebackTime"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>Come Back Time</FormLabel>
-                            <FormControl>
-                                <Input type="time" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                     <FormField
-                        control={form.control}
-                        name="toDestination"
-                        render={({ field }) => (
-                            <FormItem>
-                            <FormLabel>To</FormLabel>
-                            <FormControl>
-                                <Input placeholder="e.g. Client's Location" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                </div>
-            )}
+            <div className="grid grid-cols-2 gap-4">
+                <FormField
+                    control={form.control}
+                    name="fromDestination"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>From</FormLabel>
+                        <FormControl>
+                            <Input placeholder="e.g. Office" {...field} disabled={isRequestingEdit}/>
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="toDestination"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>To</FormLabel>
+                        <FormControl>
+                            <Input placeholder="e.g. Client's Location" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                />
+            </div>
 
             <FormField
               control={form.control}
@@ -539,5 +505,3 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
     </Dialog>
   )
 }
-
-    
