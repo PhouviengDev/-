@@ -25,7 +25,7 @@ import { useAppContext } from "@/context/app-context"
 import { toast } from "@/hooks/use-toast"
 import { format, parseISO } from 'date-fns';
 import Image from "next/image"
-import { MapPin, ArrowRight, UserPlus, Pencil, ShieldCheck, Clock, CheckCircle, Hourglass, Shield, ListVideo, Pin, Users } from "lucide-react";
+import { MapPin, ArrowRight, UserPlus, Pencil, ShieldCheck, Clock, CheckCircle, Hourglass, Shield, ListVideo, Pin, Users, Calendar } from "lucide-react";
 
 type ApproveRequestListProps = {
     onEdit: (booking: Booking) => void;
@@ -58,35 +58,38 @@ export function ApproveRequestList({ onEdit }: ApproveRequestListProps) {
             <CardContent>
                 <div className="space-y-4">
                     {requesting.map((booking) => (
-                        <div key={booking.id} className="flex items-center justify-between p-3 rounded-lg border bg-card shadow-sm">
-                            <div className="flex items-center gap-4">
+                        <div key={booking.id} className="flex flex-col md:flex-row items-start md:items-center justify-between p-3 rounded-lg border bg-card shadow-sm gap-4">
+                            <div className="flex items-start gap-4 flex-1">
                                 <Image 
                                     src={booking.imageUrl} 
                                     alt={booking.vehicle} 
-                                    width={64}
-                                    height={64}
-                                    className="rounded-md object-cover" 
+                                    width={80}
+                                    height={80}
+                                    className="rounded-md object-cover hidden sm:block" 
                                 />
-                                <div>
+                                <div className="space-y-1.5 flex-1">
                                     <p className="font-semibold">{booking.vehicle}</p>
-                                    <p className="text-sm text-muted-foreground">
-                                        {format(parseISO(booking.startDate), "LLL dd, yyyy")} at {booking.goingTime}
-                                    </p>
-                                    <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground flex-wrap">
-                                        <MapPin className="h-4 w-4 flex-shrink-0" />
+                                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                        <Calendar className="h-4 w-4" />
+                                        <span>
+                                            {format(parseISO(booking.startDate), "LLL dd, yyyy")} at {booking.goingTime}
+                                        </span>
+                                    </div>
+                                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                        <MapPin className="h-4 w-4" />
                                         <span className="font-medium">{booking.fromDestination}</span>
                                         <ArrowRight className="h-4 w-4" />
                                         <span className="font-medium">{booking.toDestination}</span>
                                    </div>
                                    {booking.attendees && booking.attendees.length > 0 && (
-                                    <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground flex-wrap">
-                                        <Users className="h-4 w-4 flex-shrink-0" />
-                                        <span className="font-medium">{booking.attendees.join(', ')}</span>
+                                    <div className="flex items-start gap-2 text-sm text-muted-foreground">
+                                        <Users className="h-4 w-4 mt-0.5" />
+                                        <span className="font-medium truncate">{booking.attendees.join(', ')}</span>
                                     </div>
                                    )}
                                 </div>
                             </div>
-                            <div className="flex items-center gap-2">
+                            <div className="flex items-center gap-2 self-end md:self-center">
                                 <Button variant="outline" size="sm" onClick={() => onEdit(booking)}>
                                     <Pencil className="h-3 w-3 mr-1" />
                                     Edit
