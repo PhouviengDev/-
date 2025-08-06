@@ -78,6 +78,10 @@ export default function TripManagementPage() {
                             onStartTrip={startBooking}
                             onCancelTrip={cancelBooking}
                         />
+                    </div>
+                )}
+                 {activeTab === 'view2' && (
+                     <div className="space-y-6">
                         <OngoingTrips 
                             ongoingBookings={bookings.ongoing}
                             vehicles={vehicles}
@@ -85,12 +89,6 @@ export default function TripManagementPage() {
                             onAddArrival={addArrival}
                             onFinishTrip={finishBooking}
                         />
-                    </div>
-                )}
-                 {activeTab === 'view2' && (
-                     <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
-                        <h3 className="text-xl font-medium">View 02</h3>
-                        <p className="text-sm text-muted-foreground">Content for View 02 will be added here.</p>
                     </div>
                 )}
                  {activeTab === 'drivingList' && (
