@@ -348,7 +348,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                     ))}
                     <span className="font-medium">{booking.toDestination}</span>
                </div>
-                {booking.attendees && booking.attendees.length > 0 && (
+                {Array.isArray(booking.attendees) && booking.attendees.length > 0 && (
                     <div className="mt-1 flex items-start gap-2 text-sm text-muted-foreground">
                         <Users className="h-4 w-4 mt-0.5 flex-shrink-0" />
                         <span className="font-medium truncate">{booking.attendees.join(', ')}</span>
@@ -498,3 +498,5 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     </div>
   )
 }
+
+    
