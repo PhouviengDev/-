@@ -18,6 +18,7 @@ import { useAppContext } from "@/context/app-context";
 import jsPDF from "jspdf";
 import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
+import { ApproveRequestList } from "@/components/dashboard/approve-request-list";
 
 export default function AdminPage() {
     const { 
@@ -174,6 +175,9 @@ export default function AdminPage() {
                     Manage your fleet, drivers, and booking approvals.
                 </p>
             </div>
+
+            {/* Approve Requests Section */}
+            <ApproveRequestList />
 
             {/* Manage Vehicles Section */}
             <Card>
