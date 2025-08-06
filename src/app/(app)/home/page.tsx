@@ -10,7 +10,7 @@ import { useAppContext } from "@/context/app-context";
 import { Skeleton } from "@/components/ui/skeleton";
 import { VehicleTimeline } from "@/components/vehicle-timeline";
 import { cn } from "@/lib/utils";
-import { Car, GanttChartSquare, Clock } from "lucide-react";
+import { Car, GanttChartSquare } from "lucide-react";
 import { TimeSlotView } from "@/components/time-slot-view";
 
 export default function HomePage() {
@@ -19,7 +19,7 @@ export default function HomePage() {
   const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
   const [isBookingFormOpen, setIsBookingFormOpen] = useState(false);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'vehicles' | 'timeline' | 'timeslot'>('vehicles');
+  const [activeTab, setActiveTab] = useState<'vehicles' | 'timeline'>('vehicles');
 
   const handleBookNow = (vehicle: Vehicle, time?: string) => {
     if (vehicle.status !== 'Available' && !time) return;
@@ -71,7 +71,7 @@ export default function HomePage() {
 
       <div>
         <div className="border-b">
-          <div className="grid grid-cols-3">
+          <div className="grid grid-cols-2">
             <button
               onClick={() => setActiveTab('vehicles')}
               className={cn(
@@ -95,18 +95,6 @@ export default function HomePage() {
             >
               <GanttChartSquare className="h-4 w-4" />
               Timeline
-            </button>
-             <button
-              onClick={() => setActiveTab('timeslot')}
-              className={cn(
-                "flex items-center justify-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors text-center",
-                activeTab === 'timeslot'
-                  ? 'border-b-2 border-primary text-primary'
-                  : 'text-muted-foreground hover:text-foreground'
-              )}
-            >
-              <Clock className="h-4 w-4" />
-              Time Slot
             </button>
           </div>
         </div>
@@ -143,22 +131,6 @@ export default function HomePage() {
                          </div>
                        ) : (
                          <VehicleTimeline vehicles={vehicles} bookings={activeBookings} onBookNow={handleBookNow} onEditBooking={handleEditBooking} />
-                       )}
-                </div>
-            )}
-             {activeTab === 'timeslot' && (
-                <div>
-                     {loadingVehicles ? (
-                         <div className="space-y-4">
-                            {Array.from({ length: 4 }).map((_, i) => (
-                              <div key={i}>
-                                <Skeleton className="h-8 w-48 mb-2" />
-                                <Skeleton className="h-12 w-full rounded-lg" />
-                              </div>
-                            ))}
-                         </div>
-                       ) : (
-                         <TimeSlotView vehicles={vehicles} bookings={activeBookings} onBookNow={handleBookNow} />
                        )}
                 </div>
             )}
