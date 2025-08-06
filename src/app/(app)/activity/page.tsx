@@ -167,6 +167,7 @@ export default function ActivityPage() {
                             onCancel={cancelBooking}
                             showAssign
                             onAssign={assignDriver}
+                            onEdit={handleEditBooking}
                             availableDrivers={availableDrivers}
                         />
                     )}
@@ -397,51 +398,11 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                     </AlertDialogContent>
                 </AlertDialog>
             )}
-             {showAssign && booking.status === 'Requesting' && onEdit && (
+             {showAssign && (booking.status === 'Requesting' || booking.status === 'Approved') && onEdit && (
                  <Button variant="outline" size="xs" onClick={() => onEdit(booking)}>
                     <Pencil className="h-3 w-3 mr-1" />
                     Edit
                 </Button>
-            )}
-            {showAssign && (booking.status === 'Approved') && onAssign && (
-              <Dialog open={isAssignDialogOpen} onOpenChange={setIsAssignDialogOpen}>
-                <DialogTrigger asChild>
-                   <Button variant="outline" size="xs">
-                      <Pencil className="h-3 w-3 mr-1" />
-                      Edit
-                    </Button>
-                </DialogTrigger>
-                <DialogContent>
-                  <DialogHeader>
-                    <DialogTitle>Assign New Driver</DialogTitle>
-                    <DialogDescription>
-                      Re-assign this booking to a different available driver.
-                    </DialogDescription>
-                  </DialogHeader>
-                  <div className="py-4">
-                    <p className="mb-2 text-sm">Booking for: <span className="font-semibold">{booking.vehicle}</span></p>
-                    <p className="mb-4 text-sm">Current Driver: <span className="font-semibold">{booking.driver}</span></p>
-                    <Select onValueChange={setSelectedDriver} value={selectedDriver}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select an available driver" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {availableDrivers.map(driver => (
-                          <SelectItem key={driver.id} value={driver.name}>
-                            {driver.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </div>
-                  <DialogFooter>
-                    <DialogClose asChild>
-                      <Button type="button" variant="ghost">Cancel</Button>
-                    </DialogClose>
-                    <Button onClick={handleAssignDriver}>Confirm Assignment</Button>
-                  </DialogFooter>
-                </DialogContent>
-              </Dialog>
             )}
             {showCancel && (booking.status === 'Requesting' || booking.status === 'Approved') && onCancel && (
               <AlertDialog open={isCancelAlertOpen} onOpenChange={setIsCancelAlertOpen}>
