@@ -211,31 +211,31 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
                                     <Badge variant="outline">{vehicle?.licensePlate || "N/A"}</Badge>
                                 </CardHeader>
                                 <CardContent className="p-4 space-y-3 text-sm flex-grow">
-                                    <div className="flex items-center gap-3">
-                                        <Avatar className="h-10 w-10">
-                                            <AvatarImage src={driver?.imageUrl} alt={driver?.name} />
-                                            <AvatarFallback>{driver?.name.charAt(0)}</AvatarFallback>
-                                        </Avatar>
-                                        <div>
-                                            <p className="font-semibold">{driver?.name}</p>
-                                            <p className="text-xs text-muted-foreground">Assigned Driver</p>
+                                    <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-3">
+                                            <Avatar className="h-10 w-10">
+                                                <AvatarImage src={driver?.imageUrl} alt={driver?.name} />
+                                                <AvatarFallback>{driver?.name.charAt(0)}</AvatarFallback>
+                                            </Avatar>
+                                            <div>
+                                                <p className="font-semibold">{driver?.name}</p>
+                                                <p className="text-xs text-muted-foreground">Assigned Driver</p>
+                                            </div>
                                         </div>
                                     </div>
-                                    <div className="grid grid-cols-1 md:grid-cols-1 gap-x-4 gap-y-2 text-sm mt-4">
+                                    <div className="grid grid-cols-1 md:grid-cols-3 gap-x-4 gap-y-2 text-sm mt-4">
                                         <div className="flex items-start gap-2">
                                             <Calendar className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
                                             <div>
                                                 <p className="font-semibold">Time</p>
-                                                <p className="text-muted-foreground">{booking.goingTime} - {booking.comebackTime}</p>
+                                                <p className="text-muted-foreground">{booking.goingTime}</p>
                                             </div>
                                         </div>
                                         <div className="flex items-start gap-2">
                                             <MapPin className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
                                             <div>
-                                                <p className="font-semibold">Route</p>
+                                                <p className="font-semibold">Destination</p>
                                                 <div className="flex items-center gap-1 text-muted-foreground">
-                                                    <span>{booking.fromDestination}</span>
-                                                    <ArrowRight className="h-3 w-3" />
                                                     <span>{booking.toDestination}</span>
                                                 </div>
                                             </div>
@@ -310,7 +310,3 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
     </Card>
   )
 }
-
-    
-
-    
