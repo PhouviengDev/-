@@ -160,15 +160,7 @@ export default function ActivityPage() {
                     )}
                      {activeTab === "approved" && (
                         <BookingList 
-                            bookings={approved} 
-                            showStart 
-                            onStart={handleStartTrip} 
-                            showCancel 
-                            onCancel={cancelBooking}
-                            showAssign
-                            onAssign={assignDriver}
-                            onEdit={handleEditBooking}
-                            availableDrivers={availableDrivers}
+                            bookings={approved}
                         />
                     )}
                      {activeTab === "ongoing" && (
@@ -502,5 +494,3 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     </div>
   )
 }
-
-    
