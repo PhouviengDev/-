@@ -364,7 +364,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
               name="attendees"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Attendee List (Optional)</FormLabel>
+                  <FormLabel>Attendee</FormLabel>
                   <FormControl>
                     <Textarea placeholder="e.g. John Smith, Jane Doe" {...field} />
                   </FormControl>
