@@ -59,42 +59,6 @@ export default function DashboardPage() {
     return Array.from(years).sort((a, b) => b - a);
   }, [allBookings, loadingDrivers, loadingVehicles]);
 
-  
-const monthlyReport = useMemo(() => {
-    const monthlyBookings = allBookings.filter(b => {
-        try {
-            return isThisMonth(parseISO(b.startDate))
-        } catch {
-            return false;
-        }
-    });
-    
-    const totalBookings = monthlyBookings.length;
-    
-    const carBookingCounts = monthlyBookings.reduce((acc, booking) => {
-        acc[booking.vehicle] = (acc[booking.vehicle] || 0) + 1;
-        return acc;
-    }, {} as Record<string, number>);
-
-    const mostUsedCar = Object.keys(carBookingCounts).reduce((a, b) => carBookingCounts[a] > carBookingCounts[b] ? a : b, '');
-    
-    const driverBookingCounts = monthlyBookings.reduce((acc, booking) => {
-        acc[booking.driver] = (acc[booking.driver] || 0) + 1;
-        return acc;
-    }, {} as Record<string, number>);
-
-    const mostActiveDriver = Object.keys(driverBookingCounts).reduce((a, b) => driverBookingCounts[a] > driverBookingCounts[b] ? a : b, '');
-
-    const maintenanceEvents = vehicles.filter(v => v.status === 'Maintenance').length;
-
-    return {
-        totalBookings,
-        mostUsedCar: mostUsedCar || "N/A",
-        mostActiveDriver: mostActiveDriver || "N/A",
-        maintenanceEvents,
-    }
-}, [allBookings, vehicles]);
-
 
   const approvedBookingsList = useMemo(() => {
     return bookings.approved.map(b => {
@@ -285,51 +249,6 @@ const monthlyReport = useMemo(() => {
                            <PeakUtilizationChart bookings={activeBookingsForChart} vehicles={vehicles} drivers={drivers} />
                         </div>
                     </div>
-
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="font-headline text-2xl">Monthly Booking Report</CardTitle>
-                            <CardDescription>Key performance highlights for the current month.</CardDescription>
-                        </CardHeader>
-                        <CardContent className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                            <div className="flex items-center gap-4 rounded-lg bg-secondary p-4">
-                                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/20 text-primary">
-                                    <Calendar className="h-6 w-6" />
-                                </div>
-                                <div>
-                                    <p className="text-sm font-medium text-muted-foreground">Total Bookings</p>
-                                    <p className="text-2xl font-bold">{monthlyReport.totalBookings}</p>
-                                </div>
-                            </div>
-                            <div className="flex items-center gap-4 rounded-lg bg-secondary p-4">
-                                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/20 text-primary">
-                                    <Car className="h-6 w-6" />
-                                </div>
-                                <div>
-                                    <p className="text-sm font-medium text-muted-foreground">Most Used Car</p>
-                                    <p className="text-2xl font-bold truncate">{monthlyReport.mostUsedCar}</p>
-                                </div>
-                            </div>
-                            <div className="flex items-center gap-4 rounded-lg bg-secondary p-4">
-                                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/20 text-primary">
-                                    <User className="h-6 w-6" />
-                                </div>
-                                <div>
-                                    <p className="text-sm font-medium text-muted-foreground">Most Active Driver</p>
-                                    <p className="text-2xl font-bold truncate">{monthlyReport.mostActiveDriver}</p>
-                                </div>
-                            </div>
-                            <div className="flex items-center gap-4 rounded-lg bg-secondary p-4">
-                                <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-destructive/20 text-destructive">
-                                    <Wrench className="h-6 w-6" />
-                                </div>
-                                <div>
-                                    <p className="text-sm font-medium text-muted-foreground">Maintenance Events</p>
-                                    <p className="text-2xl font-bold">{monthlyReport.maintenanceEvents}</p>
-                                </div>
-                            </div>
-                        </CardContent>
-                    </Card>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <CarWorkloadChart bookings={completedBookings} />
