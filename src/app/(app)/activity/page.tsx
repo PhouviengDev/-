@@ -36,7 +36,7 @@ import {
 } from "@/components/ui/select"
 import { useState, useEffect } from "react";
 import { format, parseISO } from 'date-fns';
-import { Star, MapPin, ArrowRight, UserPlus, Pencil, History, ShieldCheck, Clock, CheckCircle, Hourglass, Shield, ListVideo, Pin } from "lucide-react";
+import { Star, MapPin, ArrowRight, UserPlus, Pencil, History, ShieldCheck, Clock, CheckCircle, Hourglass, Shield, ListVideo, Pin, Users } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -350,6 +350,12 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                     ))}
                     <span className="font-medium">{booking.toDestination}</span>
                </div>
+                {booking.attendees && booking.attendees.length > 0 && (
+                    <div className="mt-1 flex items-start gap-2 text-sm text-muted-foreground">
+                        <Users className="h-4 w-4 mt-0.5 flex-shrink-0" />
+                        <span className="font-medium truncate">{booking.attendees.join(', ')}</span>
+                    </div>
+                )}
             </div>
             <Badge variant={getBadgeVariant(booking.status)}>{booking.status}</Badge>
           </div>
