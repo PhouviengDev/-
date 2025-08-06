@@ -1,5 +1,4 @@
 
-
 "use client"
 
 import { useState } from "react";
@@ -80,14 +79,18 @@ export default function AdminPage() {
         setIsAddAttendeeOpen(true);
     }
 
-    const getStatusVariant = (status: Vehicle['status']) => {
+    const getStatusVariant = (status: Vehicle['status'] | Vehicle['bookingStatus']) => {
         switch (status) {
             case 'Available':
                 return 'default';
             case 'Maintenance':
                 return 'destructive';
-            case 'Booked':
+            case 'Booked': // Fallback for original status
+            case 'Ongoing':
+            case 'Approved':
                 return 'secondary';
+            case 'Requesting':
+                return 'outline';
             default:
                 return 'outline';
         }
@@ -114,7 +117,7 @@ export default function AdminPage() {
         autoTable(doc, {
             startY: 20,
             head: [['Model', 'License Plate', 'Seats', 'Type', 'Status']],
-            body: vehicles.map(v => [v.name, v.licensePlate, v.seats, v.type, v.status]),
+            body: vehicles.map(v => [v.name, v.licensePlate, v.seats, v.type, v.bookingStatus || v.status]),
         });
         doc.save('vehicle_data.pdf');
     }
@@ -196,7 +199,7 @@ export default function AdminPage() {
                                         <TableCell>{vehicle.seats}</TableCell>
                                         <TableCell>{vehicle.type}</TableCell>
                                         <TableCell>
-                                            <Badge variant={getStatusVariant(vehicle.status)}>{vehicle.status}</Badge>
+                                            <Badge variant={getStatusVariant(vehicle.bookingStatus || vehicle.status)}>{vehicle.bookingStatus || vehicle.status}</Badge>
                                         </TableCell>
                                         <TableCell>
                                             <Button variant="ghost" size="icon" onClick={() => openVehicleForm(vehicle)}>
@@ -356,3 +359,5 @@ export default function AdminPage() {
         </div>
     );
 } 
+
+    

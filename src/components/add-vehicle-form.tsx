@@ -34,7 +34,7 @@ const addVehicleFormSchema = z.object({
   imageUrl: z.string().url("Please enter a valid image URL."),
   seats: z.coerce.number().int().min(1, "Seating capacity must be at least 1."),
   type: z.enum(['Sedan', 'SUV', 'Hatchback']),
-  status: z.enum(['Available', 'Maintenance', 'Booked']),
+  status: z.enum(['Available', 'Maintenance']),
 })
 
 type AddVehicleFormValues = z.infer<typeof addVehicleFormSchema>
@@ -42,7 +42,7 @@ type AddVehicleFormValues = z.infer<typeof addVehicleFormSchema>
 type AddVehicleFormProps = {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
-  onVehicleAdded: (vehicle: Omit<Vehicle, 'id' | 'dataAiHint' | 'status' | 'firestoreStatus'> & { status: 'Available' | 'Maintenance' | 'Booked' }) => void
+  onVehicleAdded: (vehicle: Omit<Vehicle, 'id' | 'dataAiHint' | 'status' | 'firestoreStatus'> & { status: 'Available' | 'Maintenance' }) => void
   onVehicleEdited: (vehicle: Vehicle) => void
   vehicle: Vehicle | null
 }
@@ -67,7 +67,7 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
         if (isEditMode) {
             form.reset({
                 ...vehicle,
-                status: vehicle.status,
+                status: vehicle.firestoreStatus,
             });
         } else {
             form.reset({
@@ -86,7 +86,7 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
   async function onSubmit(data: AddVehicleFormValues) {
     try {
         if (isEditMode && vehicle) {
-            onVehicleEdited({ ...vehicle, ...data });
+            onVehicleEdited({ ...vehicle, ...data, firestoreStatus: data.status });
             toast({
                 title: "Vehicle Updated",
                 description: `${data.name} has been updated.`,
@@ -207,7 +207,6 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
                         <SelectContent>
                             <SelectItem value="Available">Available</SelectItem>
                             <SelectItem value="Maintenance">Maintenance</SelectItem>
-                            <SelectItem value="Booked">Booked</SelectItem>
                         </SelectContent>
                     </Select>
                     <FormMessage />
@@ -226,3 +225,5 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
     </Dialog>
   )
 }
+
+    
