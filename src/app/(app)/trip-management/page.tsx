@@ -1,9 +1,11 @@
 
 "use client"
 
+import { useState } from "react";
 import { useAppContext } from "@/context/app-context";
 import { ApprovedTrips } from "@/components/dashboard/approved-trips";
 import { OngoingTrips } from "@/components/dashboard/ongoing-trips";
+import { cn } from "@/lib/utils";
 
 export default function TripManagementPage() {
     const { 
@@ -15,6 +17,8 @@ export default function TripManagementPage() {
         finishBooking, 
         cancelBooking 
     } = useAppContext();
+
+    const [activeTab, setActiveTab] = useState<'view1' | 'view2'>('view1');
     
     return (
         <div className="space-y-6">
@@ -24,20 +28,60 @@ export default function TripManagementPage() {
                     Manage all approved and ongoing trips.
                 </p>
             </div>
-            <ApprovedTrips 
-                approvedBookings={bookings.approved}
-                vehicles={vehicles}
-                drivers={drivers}
-                onStartTrip={startBooking}
-                onCancelTrip={cancelBooking}
-            />
-            <OngoingTrips 
-                ongoingBookings={bookings.ongoing}
-                vehicles={vehicles}
-                drivers={drivers}
-                onAddArrival={addArrival}
-                onFinishTrip={finishBooking}
-            />
+
+            <div className="border-b">
+                <div className="grid grid-cols-2">
+                    <button
+                        onClick={() => setActiveTab('view1')}
+                        className={cn(
+                            "flex items-center justify-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors text-center",
+                            activeTab === 'view1'
+                            ? 'border-b-2 border-primary text-primary'
+                            : 'text-muted-foreground hover:text-foreground'
+                        )}
+                    >
+                        View 01
+                    </button>
+                    <button
+                        onClick={() => setActiveTab('view2')}
+                        className={cn(
+                            "flex items-center justify-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors text-center",
+                            activeTab === 'view2'
+                            ? 'border-b-2 border-primary text-primary'
+                            : 'text-muted-foreground hover:text-foreground'
+                        )}
+                    >
+                        View 02
+                    </button>
+                </div>
+            </div>
+
+            <div className="pt-2">
+                {activeTab === 'view1' && (
+                    <div className="space-y-6">
+                        <ApprovedTrips 
+                            approvedBookings={bookings.approved}
+                            vehicles={vehicles}
+                            drivers={drivers}
+                            onStartTrip={startBooking}
+                            onCancelTrip={cancelBooking}
+                        />
+                        <OngoingTrips 
+                            ongoingBookings={bookings.ongoing}
+                            vehicles={vehicles}
+                            drivers={drivers}
+                            onAddArrival={addArrival}
+                            onFinishTrip={finishBooking}
+                        />
+                    </div>
+                )}
+                 {activeTab === 'view2' && (
+                    <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
+                        <h3 className="text-xl font-medium">View 02</h3>
+                        <p className="text-sm text-muted-foreground">Content for View 02 will be displayed here.</p>
+                    </div>
+                )}
+            </div>
         </div>
     );
 }
