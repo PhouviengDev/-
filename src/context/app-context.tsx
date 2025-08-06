@@ -167,7 +167,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             const updatedBookingsPromises = bookingsFromDb.map(booking => {
                 if (booking.status === 'Requesting') {
                     try {
-                        const comebackTime = parse(`${booking.startDate} ${booking.comebackTime}`, 'yyyy-MM-dd HH:mm', new Date());
+                        const comebackTime = parse(`${booking.endDate} ${booking.comebackTime}`, 'yyyy-MM-dd HH:mm', new Date());
                         if (isBefore(comebackTime, now)) {
                             const updatedData = { status: "Don't Approve" as const, updatedAt: now.toISOString() };
                             fbUpdateBooking(booking.id, updatedData);
@@ -486,3 +486,5 @@ export const useAppContext = () => {
     }
     return context;
 };
+
+    
