@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import { useState } from "react";
@@ -7,9 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import type { Vehicle, Driver } from "@/lib/types";
+import type { Vehicle, Driver, Attendee } from "@/lib/types";
 import { AddVehicleForm } from "@/components/add-vehicle-form";
 import { AddDriverForm } from "@/components/add-driver-form";
+import { AddAttendeeForm } from "@/components/add-attendee-form";
 import { PlusCircle, Pencil, FileDown } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAppContext } from "@/context/app-context";
@@ -21,10 +23,13 @@ export default function AdminPage() {
     const { 
         vehicles, loadingVehicles, 
         drivers, loadingDrivers, 
+        attendees, loadingAttendees,
         addVehicle: addVehicleToContext, 
         addDriver: addDriverToContext,
+        addAttendee: addAttendeeToContext,
         updateVehicle: updateVehicleInContext,
         updateDriver: updateDriverInContext,
+        updateAttendee: updateAttendeeInContext,
     } = useAppContext();
 
     const [isAddVehicleOpen, setIsAddVehicleOpen] = useState(false);
@@ -32,6 +37,9 @@ export default function AdminPage() {
 
     const [isAddDriverOpen, setIsAddDriverOpen] = useState(false);
     const [editingDriver, setEditingDriver] = useState<Driver | null>(null);
+
+    const [isAddAttendeeOpen, setIsAddAttendeeOpen] = useState(false);
+    const [editingAttendee, setEditingAttendee] = useState<Attendee | null>(null);
     
     const handleVehicleAdded = (newVehicle: Omit<Vehicle, 'id' | 'dataAiHint'>) => {
         addVehicleToContext(newVehicle);
@@ -49,6 +57,14 @@ export default function AdminPage() {
         updateDriverInContext(updatedDriver);
     }
 
+    const handleAttendeeAdded = (newAttendee: Omit<Attendee, 'id'>) => {
+        addAttendeeToContext(newAttendee);
+    };
+
+    const handleAttendeeEdited = (updatedAttendee: Attendee) => {
+        updateAttendeeInContext(updatedAttendee);
+    }
+
     const openVehicleForm = (vehicle: Vehicle | null = null) => {
         setEditingVehicle(vehicle);
         setIsAddVehicleOpen(true);
@@ -57,6 +73,11 @@ export default function AdminPage() {
     const openDriverForm = (driver: Driver | null = null) => {
         setEditingDriver(driver);
         setIsAddDriverOpen(true);
+    }
+
+    const openAttendeeForm = (attendee: Attendee | null = null) => {
+        setEditingAttendee(attendee);
+        setIsAddAttendeeOpen(true);
     }
 
     const getStatusVariant = (status: Vehicle['status']) => {
@@ -260,6 +281,55 @@ export default function AdminPage() {
                 </CardContent>
             </Card>
 
+            {/* Manage Attendees Section */}
+            <Card>
+                <CardHeader className="flex-row items-center justify-between">
+                     <div>
+                        <CardTitle className="font-headline text-2xl">Manage Attendees</CardTitle>
+                        <CardDescription>Add or edit attendee details.</CardDescription>
+                    </div>
+                    <Button onClick={() => openAttendeeForm()}>
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        Add Attendee
+                    </Button>
+                </CardHeader>
+                <CardContent className="p-0">
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Name</TableHead>
+                                <TableHead>Mobile Phone</TableHead>
+                                <TableHead>Actions</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {loadingAttendees ? (
+                                Array.from({ length: 2 }).map((_, i) => (
+                                <TableRow key={i}>
+                                    <TableCell><Skeleton className="h-4 w-32" /></TableCell>
+                                    <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+                                    <TableCell><Skeleton className="h-8 w-8 rounded-md" /></TableCell>
+                                </TableRow>
+                                ))
+                            ) : (
+                                attendees.map((attendee) => (
+                                    <TableRow key={attendee.id}>
+                                        <TableCell className="font-medium">{attendee.name}</TableCell>
+                                        <TableCell>{attendee.mobile}</TableCell>
+                                        <TableCell>
+                                            <Button variant="ghost" size="icon" onClick={() => openAttendeeForm(attendee)}>
+                                                <Pencil className="h-4 w-4" />
+                                            </Button>
+                                        </TableCell>
+                                    </TableRow>
+                                ))
+                            )}
+                        </TableBody>
+                    </Table>
+                </CardContent>
+            </Card>
+
+
             <AddVehicleForm
                 isOpen={isAddVehicleOpen}
                 onOpenChange={setIsAddVehicleOpen}
@@ -274,6 +344,14 @@ export default function AdminPage() {
                 onDriverAdded={handleDriverAdded}
                 onDriverEdited={handleDriverEdited}
                 driver={editingDriver}
+            />
+
+            <AddAttendeeForm
+                isOpen={isAddAttendeeOpen}
+                onOpenChange={setIsAddAttendeeOpen}
+                onAttendeeAdded={handleAttendeeAdded}
+                onAttendeeEdited={handleAttendeeEdited}
+                attendee={editingAttendee}
             />
         </div>
     );

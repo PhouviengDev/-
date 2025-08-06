@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import { useState, useEffect } from "react";
@@ -38,7 +39,7 @@ export default function HomePage() {
     addBooking({
         vehicle: booking.vehicle.name,
         vehicleId: booking.vehicle.id,
-        user: booking.attendees || 'New User',
+        user: booking.attendees?.[0] || 'New User',
         startDate: booking.startDate,
         endDate: booking.endDate,
         goingTime: booking.goingTime,

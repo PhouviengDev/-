@@ -1,11 +1,13 @@
 
+
 import { db } from './firebase';
 import { collection, addDoc, getDocs, doc, setDoc, updateDoc, deleteField } from 'firebase/firestore';
-import type { Vehicle, Driver, Booking } from './types';
+import type { Vehicle, Driver, Booking, Attendee } from './types';
 
 const VEHICLES_COLLECTION = 'vehicles';
 const DRIVERS_COLLECTION = 'drivers';
 const BOOKINGS_COLLECTION = 'bookings';
+const ATTENDEES_COLLECTION = 'attendees';
 
 // Add a new vehicle to Firestore
 export const addVehicle = async (vehicleData: Omit<Vehicle, 'id'>): Promise<string> => {
@@ -123,3 +125,40 @@ export const updateBooking = async (bookingId: string, bookingData: Partial<Book
         throw new Error("Could not update booking");
     }
 }
+
+// Get all attendees from Firestore
+export const getAttendees = async (): Promise<Attendee[]> => {
+    try {
+        const querySnapshot = await getDocs(collection(db, ATTENDEES_COLLECTION));
+        const attendees: Attendee[] = [];
+        querySnapshot.forEach((doc) => {
+            attendees.push({ id: doc.id, ...doc.data() } as Attendee);
+        });
+        return attendees;
+    } catch (e) {
+        console.error("Error getting documents: ", e);
+        return [];
+    }
+};
+
+// Add a new attendee to Firestore
+export const addAttendee = async (attendeeData: Omit<Attendee, 'id'>): Promise<string> => {
+    try {
+        const docRef = await addDoc(collection(db, ATTENDEES_COLLECTION), attendeeData);
+        return docRef.id;
+    } catch (e) {
+        console.error("Error adding document: ", e);
+        throw new Error("Could not add attendee");
+    }
+};
+
+// Update an attendee in Firestore
+export const updateAttendee = async (attendeeId: string, attendeeData: Partial<Attendee>) => {
+    try {
+        const attendeeRef = doc(db, ATTENDEES_COLLECTION, attendeeId);
+        await updateDoc(attendeeRef, attendeeData);
+    } catch (e) {
+        console.error("Error updating document: ", e);
+        throw new Error("Could not update attendee");
+    }
+};

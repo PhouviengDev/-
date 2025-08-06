@@ -5,11 +5,18 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { format, isBefore, parse, parseISO } from "date-fns"
-import { CalendarIcon } from "lucide-react"
+import { CalendarIcon, Check, ChevronsUpDown } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+} from "@/components/ui/command"
 import {
   Dialog,
   DialogContent,
@@ -33,13 +40,14 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { toast } from "@/hooks/use-toast"
-import type { Vehicle, Booking, Driver } from "@/lib/types"
+import type { Vehicle, Booking, Driver, Attendee } from "@/lib/types"
 import { Input } from "./ui/input"
 import { Textarea } from "./ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select"
 import { useAppContext } from "@/context/app-context"
-import { useEffect, useMemo } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { checkOverlap } from "@/lib/utils"
+import { Badge } from "./ui/badge"
 
 const createBookingFormSchema = (bookings: Booking[], vehicleId: string, bookingId: string | undefined) => z.object({
   date: z.date({
@@ -50,7 +58,7 @@ const createBookingFormSchema = (bookings: Booking[], vehicleId: string, booking
   purpose: z.string().min(1, "Purpose is required."),
   fromDestination: z.string().min(1, "From destination is required."),
   toDestination: z.string().min(1, "To destination is required."),
-  attendees: z.string().optional(),
+  attendees: z.array(z.string()).optional(),
   driver: z.string().min(1, "Driver selection is required."),
 }).refine(data => {
     if (!data.date || !data.goingTime) return true;
@@ -113,7 +121,8 @@ type BookingFormProps = {
 }
 
 export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingCreated, initialTime = null, bookings = [] }: BookingFormProps) {
-  const { drivers, allBookings, updateBooking } = useAppContext();
+  const { drivers, attendees, allBookings, updateBooking } = useAppContext();
+  const [openCombobox, setOpenCombobox] = useState(false);
   
   const isEditMode = !!booking;
   const bookingFormSchema = createBookingFormSchema(bookings, vehicle.id, booking?.id);
@@ -127,7 +136,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
         purpose: booking.purpose,
         fromDestination: booking.fromDestination,
         toDestination: booking.toDestination,
-        attendees: booking.attendees,
+        attendees: booking.attendees || [],
         driver: booking.driver,
     } : {
         date: new Date(),
@@ -136,7 +145,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
         purpose: '',
         fromDestination: '',
         toDestination: '',
-        attendees: '',
+        attendees: [],
         driver: '',
     }
   })
@@ -151,7 +160,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
                 purpose: booking.purpose,
                 fromDestination: booking.fromDestination,
                 toDestination: booking.toDestination,
-                attendees: booking.attendees,
+                attendees: booking.attendees || [],
                 driver: booking.driver,
             })
         } else {
@@ -162,7 +171,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
                 purpose: '',
                 fromDestination: '',
                 toDestination: '',
-                attendees: '',
+                attendees: [],
                 driver: '',
             });
         }
@@ -363,11 +372,61 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
               control={form.control}
               name="attendees"
               render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Attendee</FormLabel>
-                  <FormControl>
-                    <Textarea placeholder="e.g. John Smith, Jane Doe" {...field} />
-                  </FormControl>
+                <FormItem className="flex flex-col">
+                  <FormLabel>Attendees</FormLabel>
+                  <Popover open={openCombobox} onOpenChange={setOpenCombobox}>
+                    <PopoverTrigger asChild>
+                      <FormControl>
+                        <Button
+                          variant="outline"
+                          role="combobox"
+                          className={cn(
+                            "w-full justify-between",
+                            !field.value?.length && "text-muted-foreground"
+                          )}
+                        >
+                          <div className="flex gap-1 flex-wrap">
+                            {field.value && field.value.length > 0 ? 
+                              field.value.map(attendeeName => <Badge key={attendeeName} variant="secondary">{attendeeName}</Badge>) :
+                              "Select attendees"
+                            }
+                          </div>
+                          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                        </Button>
+                      </FormControl>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                      <Command>
+                        <CommandInput placeholder="Search attendees..." />
+                        <CommandEmpty>No attendees found.</CommandEmpty>
+                        <CommandGroup>
+                          {attendees.map((attendee) => (
+                            <CommandItem
+                              value={attendee.name}
+                              key={attendee.id}
+                              onSelect={() => {
+                                const currentValues = field.value || [];
+                                const newValue = currentValues.includes(attendee.name)
+                                  ? currentValues.filter(name => name !== attendee.name)
+                                  : [...currentValues, attendee.name];
+                                form.setValue("attendees", newValue);
+                              }}
+                            >
+                              <Check
+                                className={cn(
+                                  "mr-2 h-4 w-4",
+                                  field.value?.includes(attendee.name)
+                                    ? "opacity-100"
+                                    : "opacity-0"
+                                )}
+                              />
+                              {attendee.name}
+                            </CommandItem>
+                          ))}
+                        </CommandGroup>
+                      </Command>
+                    </PopoverContent>
+                  </Popover>
                   <FormMessage />
                 </FormItem>
               )}

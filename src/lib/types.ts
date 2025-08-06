@@ -1,4 +1,5 @@
 
+
 export type Vehicle = {
   id: string;
   name: string;
@@ -14,7 +15,7 @@ export type Vehicle = {
   goingTime?: string;
   comebackTime?: string;
   toDestination?: string;
-  attendees?: string;
+  attendees?: string[];
   startDate?: string;
 };
 
@@ -48,7 +49,7 @@ export type Booking = {
   toDestination: string;
   rating?: number;
   feedback?: string;
-  attendees?: string;
+  attendees?: string[];
   startCoordinates?: Coordinates;
   arrivalPoints?: ArrivalPoint[];
   finishCoordinates?: Coordinates;
@@ -72,4 +73,9 @@ export type Driver = {
     status: 'Available' | 'Take leave' | 'Ongoing' | 'Approved';
 };
 
+export type Attendee = {
+    id: string;
+    name: string;
+    mobile: string;
+};
     
