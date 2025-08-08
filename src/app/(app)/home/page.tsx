@@ -1,5 +1,3 @@
-
-
 "use client"
 
 import { useState, useEffect, useMemo } from "react";
@@ -85,7 +83,7 @@ export default function HomePage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-headline text-3xl md:text-4xl">Vehicle Booking</h1>
+        <h1 className="font-headline text-3xl md:text-4xl">ຍິນດີຕ້ອນຮັບສູ່ລະບົບຈອງລົດ</h1>
       </div>
 
       <div>
