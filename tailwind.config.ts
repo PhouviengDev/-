@@ -1,3 +1,4 @@
+
 import type {Config} from 'tailwindcss';
 
 export default {
@@ -10,7 +11,7 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        body: ['Noto Sans Lao', '"Noto Sans"', '"PT Sans"', 'sans-serif'],
+        body: ['"Noto Sans Lao"', '"Noto Sans"', '"PT Sans"', 'sans-serif'],
         headline: ['"Playfair Display"', 'serif'],
         code: ['monospace'],
       },
