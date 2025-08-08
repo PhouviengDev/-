@@ -214,7 +214,7 @@ export default function HomePage() {
   }, [])
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-3">
       <div className="text-center">
         <h1 className="font-headline text-xl md:text-2xl">ຍິນດີຕ້ອນຮັບສູ່ລະບົບຈອງລົດ</h1>
       </div>

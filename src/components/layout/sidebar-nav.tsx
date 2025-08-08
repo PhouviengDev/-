@@ -23,7 +23,7 @@ export function SidebarNav() {
   return (
     <div className="fixed left-0 top-0 h-full w-64 border-r bg-card shadow-sm">
       <div className="flex h-full flex-col">
-        <div className="flex h-16 items-center border-b px-6">
+        <div className="flex h-16 items-center justify-center border-b px-6">
           <Link href="/home" className="flex items-center gap-2 font-semibold">
           <Avatar className="h-12 w-12">
             <AvatarImage
