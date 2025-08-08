@@ -12,7 +12,7 @@ export default {
     extend: {
       fontFamily: {
         body: ['"Noto Sans Lao"', '"Noto Sans"', '"PT Sans"', 'sans-serif'],
-        headline: ['"Playfair Display"', 'serif'],
+        headline: ['"Noto Sans Lao"', '"Playfair Display"', 'serif'],
         code: ['monospace'],
       },
       colors: {
