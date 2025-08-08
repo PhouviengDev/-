@@ -86,9 +86,6 @@ export default function HomePage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-headline text-3xl md:text-4xl">Vehicle Booking</h1>
-        <p className="mt-1 text-muted-foreground">
-          Choose a vehicle or find an open time slot.
-        </p>
       </div>
 
       <div>
