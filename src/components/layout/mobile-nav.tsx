@@ -25,13 +25,12 @@ export function MobileNav() {
   const { isApprover } = useAppContext();
 
   const allNavItems = isApprover ? [...navItems, adminNavItem] : navItems;
-  const numItems = allNavItems.length;
-
+  
   return (
     <div className="fixed bottom-0 left-0 z-50 w-full border-t bg-card">
       <div className={cn(
         "grid h-16",
-        `grid-cols-${numItems}`
+        isApprover ? "grid-cols-5" : "grid-cols-4"
       )}>
         {allNavItems.map((item) => {
           const isActive = pathname.startsWith(item.href)
