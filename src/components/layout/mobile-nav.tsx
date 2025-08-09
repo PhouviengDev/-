@@ -3,9 +3,12 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Home, ClipboardList, LayoutDashboard, Shield, History } from "lucide-react"
+import { Home, ClipboardList, LayoutDashboard, Shield, History, User } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
+import { UserProfile } from "./user-profile"
+import { Button } from "../ui/button"
 
 const navItems = [
   { href: "/home", label: "Home", icon: Home },
