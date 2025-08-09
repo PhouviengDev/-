@@ -147,6 +147,7 @@ const updateAppState = (
 export const AppProvider = ({ children }: { children: ReactNode }) => {
     const [user, setUser] = useState<User | null>(null);
     const [loadingAuth, setLoadingAuth] = useState(true);
+    const [isApprover, setIsApprover] = useState(false);
     const [vehicles, setVehicles] = useState<Vehicle[]>([]);
     const [loadingVehicles, setLoadingVehicles] = useState(true);
     const [drivers, setDrivers] = useState<Driver[]>([]);
@@ -156,7 +157,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const [loadingAttendees, setLoadingAttendees] = useState(true);
     const [approvers, setApprovers] = useState<Approver[]>([]);
     const [loadingApprovers, setLoadingApprovers] = useState(true);
-    const [isApprover, setIsApprover] = useState(false);
     
     const [requestingBookings, setRequestingBookings] = useState<Booking[]>([]);
     const [approvedBookings, setApprovedBookings] = useState<Booking[]>([]);
@@ -344,7 +344,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         refreshAppState(allBookings, allDrivers, vehicles, attendees, approvers);
     };
 
-    const addAttendee = async (attendee: Omit<Attendee, 'id'>) => {
+    const addAttendee = async (attendee: Omit<Attendee, 'id' | 'status'>) => {
         const newAttendeeId = await addAttendeeFs(attendee);
         const newAttendee = { id: newAttendeeId, ...attendee };
         const allAttendees = [...attendees, newAttendee];

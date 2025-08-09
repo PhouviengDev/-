@@ -68,14 +68,6 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
   const isUnavailable = isOngoing || isMaintenance || approvedState === 'in_use' || approvedState === 'departing_soon' || isRequesting;
 
   const handleBookButtonClick = () => {
-    if (!user) {
-        toast({
-            variant: "destructive",
-            title: "Authentication Required",
-            description: "You must sign in to book a vehicle.",
-        });
-        return;
-    }
     onBookNow(vehicle);
   }
 
@@ -169,9 +161,9 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
             size="sm" 
             className="w-full" 
             onClick={handleBookButtonClick}
-            disabled={isUnavailable && user !== null}
+            disabled={isUnavailable}
         >
-          { !user ? 'Sign in to book' : isOngoing ? 'Ongoing' : isMaintenance ? 'Maintenance' : isRequesting ? 'Requesting' : (approvedState === 'in_use' || approvedState === 'departing_soon') ? 'Booked' : 'Book Now'}
+          {isOngoing ? 'Ongoing' : isMaintenance ? 'Maintenance' : isRequesting ? 'Requesting' : (approvedState === 'in_use' || approvedState === 'departing_soon') ? 'Booked' : 'Book Now'}
         </Button>
       </CardFooter>
     </Card>
