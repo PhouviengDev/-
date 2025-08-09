@@ -14,6 +14,7 @@ import { TimeSlotView } from "@/components/time-slot-view";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
+import { UserProfile } from "@/components/layout/user-profile";
 
 function VehicleDisplay() {
     const { vehicles, bookings, addBooking, loadingVehicles } = useAppContext();
@@ -215,9 +216,14 @@ export default function HomePage() {
 
   return (
     <div className="space-y-3">
-      <div className="text-center">
-        <h1 className="font-headline text-xl md:text-2xl">ຍິນດີຕ້ອນຮັບສູ່ລະບົບຈອງລົດ</h1>
-      </div>
+        <div className="flex justify-between items-center">
+            <div className="text-center flex-grow">
+                <h1 className="font-headline text-xl md:text-2xl">ຍິນດີຕ້ອນຮັບສູ່ລະບົບຈອງລົດ</h1>
+            </div>
+            <div className="md:hidden">
+                <UserProfile />
+            </div>
+        </div>
       {isClient ? <VehicleDisplay /> : null}
     </div>
   );
