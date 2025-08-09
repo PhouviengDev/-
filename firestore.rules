@@ -1,53 +1,11 @@
-rules_version = '2';
 
+rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    // Helper function to check for admin role (placeholder)
-    function isAdmin() {
-      // In a real app, you'd check a custom claim or an 'admins' collection
-      // For now, we will restrict it to a specific UID for demonstration
-      // return request.auth.token.admin == true; 
-      return false; // No admin access for now for safety
-    }
-
-    // Vehicles: Readable by any user, writable only by admins
-    match /vehicles/{vehicleId} {
-      allow read: if request.auth != null;
-      allow write: if isAdmin();
-    }
-
-    // Drivers: Readable by any user, writable only by admins
-    match /drivers/{driverId} {
-      allow read: if request.auth != null;
-      allow write: if isAdmin();
-    }
-    
-    // Attendees: Readable by any user, writable only by admins
-    match /attendees/{attendeeId} {
-        allow read: if request.auth != null;
-        allow write: if isAdmin();
-    }
-
-    // Approvers: Readable by any user, writable only by admins
-    match /approvers/{approverId} {
-        allow read: if request.auth != null;
-        allow write: if isAdmin();
-    }
-
-    // Bookings: More complex rules
-    match /bookings/{bookingId} {
-      allow read: if request.auth != null;
-      
-      // Allow create if the user is authenticated and the booking is for themselves
-      allow create: if request.auth != null && request.resource.data.uid == request.auth.uid;
-
-      // Allow update if the user is the owner of the booking, or an admin.
-      // Admins can approve/change status, user can cancel or update details.
-      allow update: if request.auth != null && (resource.data.uid == request.auth.uid || isAdmin());
-      
-      // Allow delete only for the user who created it, or an admin.
-      allow delete: if request.auth != null && (resource.data.uid == request.auth.uid || isAdmin());
+    // Allow read and write for any authenticated user on all collections.
+    // This is a common setup for internal company apps where all users are trusted.
+    match /{collection}/{document=**} {
+      allow read, write: if request.auth != null;
     }
   }
 }
