@@ -33,7 +33,7 @@ export function UserProfile() {
         return (
             <Button onClick={signIn} className="w-full">
                 <GoogleIcon />
-                <span className="ml-2">Sign In with Google</span>
+                <span className="ml-2">Sign In</span>
             </Button>
         );
     }
