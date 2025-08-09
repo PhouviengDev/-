@@ -252,7 +252,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         const provider = new GoogleAuthProvider();
         try {
             await signInWithPopup(auth, provider);
-        } catch (error) {
+        } catch (error: any) {
+            if (error.code === 'auth/popup-closed-by-user') {
+                console.log("Sign-in popup closed by user.");
+                return;
+            }
             console.error("Error signing in with Google: ", error);
             toast({
                 variant: "destructive",
@@ -358,7 +362,22 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const addBooking = async (booking: Omit<Booking, 'id'| 'status'>) => {
-        const newBookingData = { ...booking, status: 'Requesting' as const, arrivalPoints: [] };
+        if (!user) {
+            toast({
+                variant: "destructive",
+                title: "Authentication Required",
+                description: "You must be signed in to request a booking.",
+            });
+            signIn();
+            return;
+        }
+
+        const newBookingData = { 
+            ...booking, 
+            status: 'Requesting' as const, 
+            arrivalPoints: [],
+            user: user.displayName || 'Unknown User'
+        };
         const newBookingId = await addBookingFs(newBookingData);
         const newBooking = { ...newBookingData, id: newBookingId };
         
@@ -574,3 +593,5 @@ export const useAppContext = () => {
     }
     return context;
 };
+
+    
