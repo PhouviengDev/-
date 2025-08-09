@@ -66,6 +66,7 @@ export function ApproveRequestList({ onEdit }: ApproveRequestListProps) {
                                     width={80}
                                     height={80}
                                     className="rounded-md object-cover hidden sm:block" 
+                                    style={{ width: 'auto' }}
                                 />
                                 <div className="space-y-1.5 flex-1">
                                     <p className="font-semibold">{booking.vehicle}</p>
