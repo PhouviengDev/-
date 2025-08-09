@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation"
 import { Car, Home, ClipboardList, LayoutDashboard, Shield, History } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { UserProfile } from "./user-profile"
+import { useAppContext } from "@/context/app-context"
 
 import { cn } from "@/lib/utils"
 
@@ -15,11 +16,15 @@ const navItems = [
   { href: "/activity", label: "Activity", icon: History },
   { href: "/trip-management", label: "Driving", icon: ClipboardList },
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/admin", label: "Admin", icon: Shield },
 ]
+
+const adminNavItem = { href: "/admin", label: "Admin", icon: Shield };
 
 export function SidebarNav() {
   const pathname = usePathname()
+  const { isApprover } = useAppContext();
+
+  const allNavItems = isApprover ? [...navItems, adminNavItem] : navItems;
 
   return (
     <div className="fixed left-0 top-0 h-full w-64 border-r bg-card shadow-sm">
@@ -37,7 +42,7 @@ export function SidebarNav() {
           </Link>
         </div>
         <nav className="flex-1 space-y-2 p-4">
-          {navItems.map((item) => {
+          {allNavItems.map((item) => {
             const isActive = pathname.startsWith(item.href)
             return (
               <Link

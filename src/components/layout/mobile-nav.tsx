@@ -9,22 +9,31 @@ import { cn } from "@/lib/utils"
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
 import { UserProfile } from "./user-profile"
 import { Button } from "../ui/button"
+import { useAppContext } from "@/context/app-context"
 
 const navItems = [
   { href: "/home", label: "Home", icon: Home },
   { href: "/activity", label: "Activity", icon: History },
   { href: "/trip-management", label: "Driving", icon: ClipboardList },
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/admin", label: "Admin", icon: Shield },
 ]
+
+const adminNavItem = { href: "/admin", label: "Admin", icon: Shield };
 
 export function MobileNav() {
   const pathname = usePathname()
+  const { isApprover } = useAppContext();
+
+  const allNavItems = isApprover ? [...navItems, adminNavItem] : navItems;
+  const numItems = allNavItems.length;
 
   return (
     <div className="fixed bottom-0 left-0 z-50 w-full border-t bg-card">
-      <div className="grid h-16 grid-cols-5">
-        {navItems.map((item) => {
+      <div className={cn(
+        "grid h-16",
+        `grid-cols-${numItems}`
+      )}>
+        {allNavItems.map((item) => {
           const isActive = pathname.startsWith(item.href)
           return (
             <Link

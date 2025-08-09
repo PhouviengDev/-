@@ -15,6 +15,7 @@ import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut as fir
 interface AppContextType {
     user: User | null;
     loadingAuth: boolean;
+    isApprover: boolean;
     signIn: () => Promise<void>;
     signOut: () => Promise<void>;
     vehicles: Vehicle[];
@@ -155,6 +156,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const [loadingAttendees, setLoadingAttendees] = useState(true);
     const [approvers, setApprovers] = useState<Approver[]>([]);
     const [loadingApprovers, setLoadingApprovers] = useState(true);
+    const [isApprover, setIsApprover] = useState(false);
     
     const [requestingBookings, setRequestingBookings] = useState<Booking[]>([]);
     const [approvedBookings, setApprovedBookings] = useState<Booking[]>([]);
@@ -179,6 +181,17 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
         return () => unsubscribe();
     }, []);
+
+    useEffect(() => {
+        if (!loadingAuth && !loadingApprovers) {
+            if (user) {
+                const matchingApprover = approvers.find(approver => approver.email === user.email && approver.status === 'Active');
+                setIsApprover(!!matchingApprover);
+            } else {
+                setIsApprover(false);
+            }
+        }
+    }, [user, approvers, loadingAuth, loadingApprovers]);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -546,6 +559,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const value = {
         user,
         loadingAuth,
+        isApprover,
         signIn,
         signOut,
         vehicles,
@@ -593,6 +607,3 @@ export const useAppContext = () => {
     }
     return context;
 };
-
-    
-    
