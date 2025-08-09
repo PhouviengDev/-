@@ -15,9 +15,11 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
 import { UserProfile } from "@/components/layout/user-profile";
+import { useToast } from "@/hooks/use-toast";
 
 function VehicleDisplay() {
     const { vehicles, bookings, addBooking, loadingVehicles, user } = useAppContext();
+    const { toast } = useToast();
     const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
     const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
     const [isBookingFormOpen, setIsBookingFormOpen] = useState(false);
