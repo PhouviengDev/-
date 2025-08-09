@@ -261,7 +261,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             toast({
                 variant: "destructive",
                 title: "Sign-in Failed",
-                description: "Could not sign in with Google. Please try again.",
+                description: `Could not sign in with Google. ${error.message}`,
             });
         }
     };
