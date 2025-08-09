@@ -13,6 +13,8 @@ import {
 import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import { parse, isWithinInterval, format, differenceInMinutes, isBefore, isAfter } from "date-fns";
+import { useAppContext } from "@/context/app-context";
+import { toast } from "@/hooks/use-toast";
 
 type VehicleCardProps = {
   vehicle: Vehicle;
@@ -22,6 +24,7 @@ type VehicleCardProps = {
 type ApprovedState = "none" | "in_use_soon" | "departing_soon" | "in_use";
 
 export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
+  const { user } = useAppContext();
   const [approvedState, setApprovedState] = useState<ApprovedState>("none");
 
   useEffect(() => {
@@ -63,6 +66,18 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
   const isRequesting = vehicle.bookingStatus === 'Requesting';
   const isMaintenance = vehicle.status === 'Maintenance';
   const isUnavailable = isOngoing || isMaintenance || approvedState === 'in_use' || approvedState === 'departing_soon' || isRequesting;
+
+  const handleBookButtonClick = () => {
+    if (!user) {
+        toast({
+            variant: "destructive",
+            title: "Authentication Required",
+            description: "You must sign in to book a vehicle.",
+        });
+        return;
+    }
+    onBookNow(vehicle);
+  }
 
   return (
     <Card className={cn(
@@ -153,14 +168,12 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
         <Button 
             size="sm" 
             className="w-full" 
-            onClick={() => onBookNow(vehicle)}
-            disabled={isUnavailable}
+            onClick={handleBookButtonClick}
+            disabled={isUnavailable && user !== null}
         >
-          {isOngoing ? 'Ongoing' : isMaintenance ? 'Maintenance' : isRequesting ? 'Requesting' : (approvedState === 'in_use' || approvedState === 'departing_soon') ? 'Booked' : 'Book Now'}
+          { !user ? 'Sign in to book' : isOngoing ? 'Ongoing' : isMaintenance ? 'Maintenance' : isRequesting ? 'Requesting' : (approvedState === 'in_use' || approvedState === 'departing_soon') ? 'Booked' : 'Book Now'}
         </Button>
       </CardFooter>
     </Card>
   );
 }
-
-    

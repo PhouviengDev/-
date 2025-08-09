@@ -17,7 +17,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { UserProfile } from "@/components/layout/user-profile";
 
 function VehicleDisplay() {
-    const { vehicles, bookings, addBooking, loadingVehicles } = useAppContext();
+    const { vehicles, bookings, addBooking, loadingVehicles, user } = useAppContext();
     const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
     const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
     const [isBookingFormOpen, setIsBookingFormOpen] = useState(false);
@@ -44,6 +44,14 @@ function VehicleDisplay() {
     }, [vehicles, searchTerm, seatFilter, statusFilter]);
 
     const handleBookNow = (vehicle: Vehicle, time?: string) => {
+        if (!user) {
+            toast({
+                variant: "destructive",
+                title: "Authentication Required",
+                description: "You must be signed in to book a vehicle.",
+            });
+            return;
+        }
         if (vehicle.status !== 'Available' && !time) return;
         setSelectedVehicle(vehicle);
         setSelectedBooking(null);
