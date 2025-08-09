@@ -253,7 +253,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         try {
             await signInWithPopup(auth, provider);
         } catch (error: any) {
-            if (error.code === 'auth/popup-closed-by-user') {
+            if (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/cancelled-popup-request') {
                 console.log("Sign-in popup closed by user.");
                 return;
             }
@@ -594,4 +594,5 @@ export const useAppContext = () => {
     return context;
 };
 
+    
     
