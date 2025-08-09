@@ -6,6 +6,7 @@ import Image from "next/image"
 import { usePathname } from "next/navigation"
 import { Car, Home, ClipboardList, LayoutDashboard, Shield, History } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { UserProfile } from "./user-profile"
 
 import { cn } from "@/lib/utils"
 
@@ -54,9 +55,7 @@ export function SidebarNav() {
           })}
         </nav>
         <div className="mt-auto border-t p-4">
-          <div className="flex items-center gap-3">
-             {/* User profile section can go here */}
-          </div>
+            <UserProfile />
         </div>
       </div>
     </div>

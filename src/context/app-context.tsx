@@ -2,15 +2,21 @@
 "use client"
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import type { Vehicle, Booking, Driver, Coordinates, ArrivalPoint, Attendee, Approver } from '@/lib/types';
+import type { Vehicle, Booking, Driver, Coordinates, ArrivalPoint, Attendee, Approver, User } from '@/lib/types';
 import { getVehicles, updateVehicle as updateVehicleFs, getDrivers, getBookings, addBooking as addBookingFs, updateBooking as fbUpdateBooking, addVehicle as addVehicleFs, addDriver as addDriverFs, updateDriver as updateDriverFs, getAttendees, addAttendee as addAttendeeFs, updateAttendee as updateAttendeeFs, getApprovers, addApprover as addApproverFs, updateApprover as updateApproverFs } from '@/lib/firestore';
 import { deleteField } from 'firebase/firestore';
 import { toast } from '@/hooks/use-toast';
 import { isBefore, parse } from 'date-fns';
 import { checkOverlap, haversineDistance } from '@/lib/utils';
 import { reverseGeocode } from '@/ai/flows/reverse-geocode-flow';
+import { auth } from '@/lib/firebase';
+import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut as firebaseSignOut } from 'firebase/auth';
 
 interface AppContextType {
+    user: User | null;
+    loadingAuth: boolean;
+    signIn: () => Promise<void>;
+    signOut: () => Promise<void>;
     vehicles: Vehicle[];
     loadingVehicles: boolean;
     drivers: Driver[];
@@ -138,6 +144,8 @@ const updateAppState = (
 
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
+    const [user, setUser] = useState<User | null>(null);
+    const [loadingAuth, setLoadingAuth] = useState(true);
     const [vehicles, setVehicles] = useState<Vehicle[]>([]);
     const [loadingVehicles, setLoadingVehicles] = useState(true);
     const [drivers, setDrivers] = useState<Driver[]>([]);
@@ -153,6 +161,24 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const [ongoingBookings, setOngoingBookings] = useState<Booking[]>([]);
     const [completedBookings, setCompletedBookings] = useState<Booking[]>([]);
     const [allBookings, setAllBookings] = useState<Booking[]>([]);
+
+    useEffect(() => {
+        const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+            if (currentUser) {
+                setUser({
+                    uid: currentUser.uid,
+                    displayName: currentUser.displayName,
+                    email: currentUser.email,
+                    photoURL: currentUser.photoURL,
+                });
+            } else {
+                setUser(null);
+            }
+            setLoadingAuth(false);
+        });
+
+        return () => unsubscribe();
+    }, []);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -221,6 +247,33 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
         fetchData();
     }, []);
+
+    const signIn = async () => {
+        const provider = new GoogleAuthProvider();
+        try {
+            await signInWithPopup(auth, provider);
+        } catch (error) {
+            console.error("Error signing in with Google: ", error);
+            toast({
+                variant: "destructive",
+                title: "Sign-in Failed",
+                description: "Could not sign in with Google. Please try again.",
+            });
+        }
+    };
+
+    const signOut = async () => {
+        try {
+            await firebaseSignOut(auth);
+        } catch (error) {
+            console.error("Error signing out: ", error);
+            toast({
+                variant: "destructive",
+                title: "Sign-out Failed",
+                description: "Could not sign out. Please try again.",
+            });
+        }
+    };
 
     const refreshAppState = (updatedBookings: Booking[], updatedDrivers: Driver[], updatedVehicles: Vehicle[], updatedAttendees: Attendee[], updatedApprovers: Approver[]) => {
         setAllBookings(updatedBookings.sort(sortBookings));
@@ -472,6 +525,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const value = {
+        user,
+        loadingAuth,
+        signIn,
+        signOut,
         vehicles,
         loadingVehicles,
         drivers,
