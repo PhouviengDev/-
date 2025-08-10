@@ -125,10 +125,10 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
             <CardHeader>
                 <CardTitle className="font-headline text-2xl flex items-center gap-2">
                     <ShieldCheck className="w-6 h-6" />
-                    Approved Trips
+                    ລາຍການເດີນທາງທີ່ອະນຸມັດແລ້ວ
                 </CardTitle>
                 <CardDescription>
-                A list of all confirmed bookings ready for departure.
+                ລາຍການຈອງທີ່ໄດ້ຮັບການຢືນຢັນທັງໝົດທີ່ພ້ອມອອກເດີນທາງ.
                 </CardDescription>
             </CardHeader>
             <CardContent>
@@ -180,10 +180,10 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
       <CardHeader>
         <CardTitle className="font-headline text-2xl flex items-center gap-2">
             <ShieldCheck className="w-6 h-6" />
-            Approved Trips
+            ລາຍການເດີນທາງທີ່ອະນຸມັດແລ້ວ
         </CardTitle>
         <CardDescription>
-          A list of all confirmed bookings ready for departure.
+          ລາຍການຈອງທີ່ໄດ້ຮັບການຢືນຢັນທັງໝົດທີ່ພ້ອມອອກເດີນທາງ.
         </CardDescription>
       </CardHeader>
       <CardContent>
