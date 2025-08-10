@@ -140,7 +140,7 @@ export default function DashboardPage() {
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-2">
                         <Card>
                             <CardHeader>
-                                <CardTitle className="text-base font-semibold">Active Bookings</CardTitle>
+                                <CardTitle className="text-base font-semibold">ການຈອງປັດຈຸບັນ</CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-4">
                                 <BookingStatusCard
@@ -163,7 +163,7 @@ export default function DashboardPage() {
                         </Card>
                         <Card>
                             <CardHeader>
-                                <CardTitle className="text-base font-semibold">Fleet Status</CardTitle>
+                                <CardTitle className="text-base font-semibold">ສະຖານະລົດ</CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-4">
                                 <BookingStatusCard
@@ -186,7 +186,7 @@ export default function DashboardPage() {
                         </Card>
                         <Card>
                             <CardHeader>
-                                <CardTitle className="text-base font-semibold">Driver Status</CardTitle>
+                                <CardTitle className="text-base font-semibold">ສະຖານະໂຊເຟີ</CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-4">
                                 <BookingStatusCard
