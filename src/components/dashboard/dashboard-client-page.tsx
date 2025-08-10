@@ -1,0 +1,242 @@
+
+"use client"
+
+import { Car, Users, CalendarCheck, CheckCircle, XCircle, Wrench, ShieldCheck, UserCheck, UserX, Clock, ThumbsUp, Truck, Activity, ChevronLeft, ChevronRight, Calendar, User, LineChart, Star, BarChart as BarChartIcon, ClipboardList, PlaneTakeoff, Hourglass } from "lucide-react";
+import { StatsCard } from "@/components/dashboard/stats-card";
+import { useAppContext } from "@/context/app-context";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { useState, useMemo, useEffect, useCallback } from "react";
+import { isToday, isThisWeek, isThisMonth, isThisYear, parseISO, getWeek, getYear, getMonth, startOfWeek, endOfWeek, setWeek, parse, addWeeks, subWeeks, eachDayOfInterval, format, isSameDay, setYear, setMonth, isWithinInterval, differenceInHours } from "date-fns";
+import type { Booking, Driver, ArrivalPoint, Vehicle } from "@/lib/types";
+import { DriverFeedbackList } from "@/components/dashboard/driver-feedback-list";
+import { CarWorkloadChart } from "@/components/dashboard/car-workload-chart";
+import { CarUtilizationGauge } from "@/components/dashboard/car-utilization-gauge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { getWeeksInYear, haversineDistance } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ApprovedTrips } from "@/components/dashboard/approved-trips";
+import { OngoingTrips } from "@/components/dashboard/ongoing-trips";
+import { DriverUtilizationGauge } from "@/components/dashboard/driver-utilization-gauge";
+import { BookingStatusCard } from "@/components/dashboard/booking-status-card";
+import { PeakUtilizationChart } from "@/components/dashboard/peak-utilization-chart";
+import { DriverWorkloadChart } from "@/components/dashboard/driver-workload-chart";
+
+type View = 'Today' | 'Week' | 'Month' | 'Year';
+
+export function DashboardClientPage() {
+  const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers, startBooking, addArrival, finishBooking, cancelBooking } = useAppContext();
+
+  const allBookings = useMemo(() => [
+    ...bookings.requesting,
+    ...bookings.approved,
+    ...bookings.ongoing,
+    ...bookings.completed,
+  ], [bookings]);
+  
+  const completedBookings = useMemo(() => bookings.completed.filter(b => b.status === 'Completed'), [bookings.completed]);
+
+  const availableYears = useMemo(() => {
+    if (loadingDrivers || loadingVehicles) return [getYear(new Date())];
+    const years = new Set(allBookings.map(b => getYear(parseISO(b.startDate))));
+    const baseYear = getYear(new Date());
+    if (!years.has(baseYear)) {
+      years.add(baseYear);
+    }
+    return Array.from(years).sort((a, b) => b - a);
+  }, [allBookings, loadingDrivers, loadingVehicles]);
+
+
+  const approvedBookingsList = useMemo(() => {
+    return bookings.approved.map(b => {
+        const vehicle = vehicles.find(v => v.id === b.vehicleId);
+        return `${b.vehicle} (${vehicle?.licensePlate || 'N/A'}) - ${b.driver}`;
+    });
+  }, [bookings.approved, vehicles]);
+  
+  const ongoingBookingsList = useMemo(() => {
+    return bookings.ongoing.map(b => {
+        const vehicle = vehicles.find(v => v.id === b.vehicleId);
+        return `${b.vehicle} (${vehicle?.licensePlate || 'N/A'}) - ${b.driver}`;
+    });
+  }, [bookings.ongoing, vehicles]);
+
+  const requestingBookingsList = useMemo(() => {
+    return bookings.requesting.map(b => {
+        const vehicle = vehicles.find(v => v.id === b.vehicleId);
+        return `${b.vehicle} (${vehicle?.licensePlate || 'N/A'}) - requested by ${b.user}`;
+    });
+  }, [bookings.requesting, vehicles]);
+
+  const totalCars = vehicles.length;
+  const availableCarsList = vehicles.filter(v => v.status === 'Available');
+  const availableCars = availableCarsList.length;
+  const maintenanceCarsList = vehicles.filter(v => v.status === 'Maintenance');
+  const maintenanceCars = maintenanceCarsList.length;
+
+
+  const totalDrivers = drivers.length;
+  const availableDriversList = drivers.filter(d => d.status === 'Available');
+  const availableDrivers = availableDriversList.length;
+  const onLeaveDriversList = drivers.filter(d => d.status === 'Take leave');
+  const onLeaveDrivers = onLeaveDriversList.length;
+  
+  const driversWithApproved = new Set(bookings.approved.map(b => b.driver)).size;
+  const driversWithOngoing = new Set(bookings.ongoing.map(b => b.driver)).size;
+  const driversWithCompleted = new Set(bookings.completed.filter(b => b.status === 'Completed').map(b => b.driver)).size;
+
+  const activeDriverCount = new Set([...bookings.approved, ...bookings.ongoing, ...bookings.completed.filter(b => b.status === 'Completed')].map(b => b.driver)).size;
+
+  const isLoading = loadingVehicles || loadingDrivers;
+
+  const feedbackData = useMemo(() => {
+    return bookings.completed.filter(b => b.status === 'Completed' && b.rating);
+  }, [bookings.completed]);
+
+  const weeklyBookings = useMemo(() => {
+    return allBookings.filter(b => {
+      try {
+        return isThisWeek(parseISO(b.startDate), { weekStartsOn: 1 });
+      } catch (error) {
+        return false;
+      }
+    });
+  }, [allBookings]);
+
+  const activeBookingsForChart = useMemo(() => {
+    return allBookings.filter(b => b.status === 'Approved' || b.status === 'Ongoing');
+  }, [allBookings]);
+
+
+  return (
+    <div className="space-y-6">
+       <div className="bg-gradient-to-r from-primary to-accent text-primary-foreground p-6 rounded-lg shadow-md">
+            <h1 className="font-headline text-xl md:text-2xl font-bold">Dashboard</h1>
+            <p className="mt-1 text-primary-foreground/80">
+                ສະແດງພາບລວມ ແລະ  ອຳນວຍຄວາມສະດວກໃນການບໍລິຫານຈັດການລົດ ແລະ ໂຊເຟີ ຢ່າງມີປະສິດທິພາບ
+            </p>
+       </div>
+       
+        <div className="space-y-4">
+            {isLoading ? (
+                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                {Array.from({ length: 4 }).map((_, i) => (
+                   <Card key={i}>
+                        <CardContent className="p-4 flex items-center gap-4">
+                            <Skeleton className="h-12 w-12 rounded-lg" />
+                            <div className="flex-1 space-y-1">
+                                <Skeleton className="h-4 w-24" />
+                                <Skeleton className="h-8 w-12" />
+                            </div>
+                        </CardContent>
+                   </Card>
+                ))}
+                </div>
+            ) : (
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
+                    <div className="lg:col-span-1">
+                        <CarUtilizationGauge vehicles={vehicles} />
+                    </div>
+                    <div className="lg:col-span-1">
+                        <DriverUtilizationGauge drivers={drivers} />
+                    </div>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-2">
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="text-base font-semibold">ຈຳນວນກິດຈະກຳ ແຕ່ລະປະເພດ</CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-4">
+                                <BookingStatusCard
+                                    title="Requesting"
+                                    subtitle="Pending approval"
+                                    count={bookings.requesting.length}
+                                    icon={Hourglass}
+                                    variant="requesting"
+                                    items={requestingBookingsList}
+                                />
+                                <BookingStatusCard
+                                    title="Approved"
+                                    subtitle="Ready to go"
+                                    count={bookings.approved.length}
+                                    icon={ShieldCheck}
+                                    variant="approved"
+                                    items={approvedBookingsList}
+                                />
+                                <BookingStatusCard
+                                    title="Ongoing"
+                                    subtitle="In progress"
+                                    count={bookings.ongoing.length}
+                                    icon={Clock}
+                                    variant="ongoing"
+                                    items={ongoingBookingsList}
+                                />
+                            </CardContent>
+                        </Card>
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="text-base font-semibold">ສະຖານະລົດ</CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-4">
+                                <BookingStatusCard
+                                    title="Available"
+                                    subtitle="Ready for booking"
+                                    count={availableCars}
+                                    icon={CheckCircle}
+                                    variant="available"
+                                    items={availableCarsList.map(v => `${v.name} (${v.licensePlate})`)}
+                                />
+                                <BookingStatusCard
+                                    title="Maintenance"
+                                    subtitle="Temporarily unavailable"
+                                    count={maintenanceCars}
+                                    icon={Wrench}
+                                    variant="maintenance"
+                                    items={maintenanceCarsList.map(v => `${v.name} (${v.licensePlate})`)}
+                                />
+                            </CardContent>
+                        </Card>
+                        <Card>
+                            <CardHeader>
+                                <CardTitle className="text-base font-semibold">ສະຖານະໂຊເຟີ</CardTitle>
+                            </CardHeader>
+                            <CardContent className="space-y-4">
+                                <BookingStatusCard
+                                    title="Available"
+                                    subtitle="Ready for new trips"
+                                    count={availableDrivers}
+                                    icon={UserCheck}
+                                    variant="available"
+                                    items={availableDriversList.map(d => d.name)}
+                                />
+                                <BookingStatusCard
+                                    title="On Leave"
+                                    subtitle="Temporarily unavailable"
+                                    count={onLeaveDrivers}
+                                    icon={UserX}
+                                    variant="maintenance"
+                                    items={onLeaveDriversList.map(d => d.name)}
+                                />
+                            </CardContent>
+                        </Card>
+                    </div>
+                </div>
+            )}
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="md:col-span-3">
+                   <PeakUtilizationChart bookings={activeBookingsForChart} vehicles={vehicles} drivers={drivers} />
+                </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <CarWorkloadChart bookings={completedBookings} />
+                <DriverWorkloadChart bookings={allBookings} drivers={drivers} />
+            </div>
+
+            <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
+        </div>
+    </div>
+  );
+}
