@@ -131,7 +131,7 @@ function VehicleDisplay() {
                                 <div className="relative flex-grow">
                                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                     <Input
-                                        placeholder="ຄົ້ນຫາ..."
+                                        placeholder="ຄົ້ນຫາຕາມຍີ່ຫໍ້ລົດ ຫຼື ປ້າຍລົດ ..."
                                         className="pl-10"
                                         value={searchTerm}
                                         onChange={e => setSearchTerm(e.target.value)}
