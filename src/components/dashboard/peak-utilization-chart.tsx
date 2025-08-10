@@ -110,9 +110,9 @@ export function PeakUtilizationChart({ bookings, vehicles, drivers }: PeakUtiliz
       }, [bookings, vehicles, drivers]);
 
   return (
-    <Card>
+    <Card className="h-full">
         <CardHeader>
-            <CardTitle>ຊົ່ວໂມງທີ່ມີການນຳໃຊ້ສູງສຸດ</CardTitle>
+            <CardTitle className="text-xl">ຊົ່ວໂມງທີ່ມີການນຳໃຊ້ສູງສຸດ</CardTitle>
             <CardDescription>ການວິເຄາະການເຄື່ອນໄຫວປະຈຳວັນຂອງລົດ ແລະ ໂຊເຟີ</CardDescription>
         </CardHeader>
         <CardContent className="pb-2">
@@ -166,11 +166,11 @@ export function PeakUtilizationChart({ bookings, vehicles, drivers }: PeakUtiliz
         </CardContent>
         <CardFooter className="flex justify-center gap-8 pt-4">
             <div className="text-center">
-                <p className="text-sm text-muted-foreground">Vehicle Peak</p>
+                <p className="text-sm text-muted-foreground">ຈຸດສູງສຸດຂອງລົດ</p>
                 <p className="text-lg font-bold text-primary">{peakVehicleTime}</p>
             </div>
             <div className="text-center">
-                <p className="text-sm text-muted-foreground">Driver Peak</p>
+                <p className="text-sm text-muted-foreground">ຈຸດສູງສຸດຂອງໂຊເຟີ</p>
                 <p className="text-lg font-bold" style={{color: "hsl(var(--chart-2))"}}>{peakDriverTime}</p>
             </div>
         </CardFooter>
