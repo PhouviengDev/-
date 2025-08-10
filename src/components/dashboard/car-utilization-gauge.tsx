@@ -89,7 +89,7 @@ export function CarUtilizationGauge({ vehicles }: CarUtilizationGaugeProps) {
               </div>
             </div>
              <p className="mt-2 text-xs text-muted-foreground text-center px-2">
-                ລົດ {bookedVehicles} ຄັນຈາກທັງໝົດ {totalVehicles} ຄັນກຳລັງຖືກນຳໃຊ້.
+                ລົດ {bookedVehicles} ໃນ {totalVehicles} ຄັນທີ່ຖືກນຳໃຊ້.
              </p>
         </CardContent>
     </Card>
