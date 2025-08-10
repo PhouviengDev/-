@@ -54,7 +54,7 @@ export function SidebarNav() {
                 )}
               >
                 <item.icon className="h-4 w-4" />
-                {item.label}
+                {item.href === '/dashboard' ? 'ໜ້າ Dashboard' : item.label}
               </Link>
             )
           })}

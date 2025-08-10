@@ -107,7 +107,7 @@ export default function DashboardPage() {
     <div className="space-y-6">
        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
             <div>
-                <h1 className="font-headline text-3xl md:text-4xl">Dashboard</h1>
+                <h1 className="font-headline text-xl md:text-2xl">ໜ້າ Dashboard</h1>
                 <p className="mt-1 text-muted-foreground">
                     An overview of your fleet&apos;s performance and booking activity.
                 </p>
