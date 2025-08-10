@@ -123,7 +123,7 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
     return (
         <Card>
             <CardHeader>
-                <CardTitle className="font-headline text-2xl flex items-center gap-2">
+                <CardTitle className="font-headline text-lg flex items-center gap-2">
                     <ShieldCheck className="w-6 h-6" />
                     ລາຍການເດີນທາງທີ່ອະນຸມັດແລ້ວ
                 </CardTitle>
@@ -178,7 +178,7 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-headline text-2xl flex items-center gap-2">
+        <CardTitle className="font-headline text-lg flex items-center gap-2">
             <ShieldCheck className="w-6 h-6" />
             ລາຍການເດີນທາງທີ່ອະນຸມັດແລ້ວ
         </CardTitle>
