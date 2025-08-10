@@ -20,13 +20,13 @@ type CarUtilizationGaugeProps = {
 
 const CustomTooltip = ({ active, payload }: TooltipProps<number, string>) => {
   if (active && payload && payload.length) {
-    if (payload[0].name === 'Booked') {
-      const bookedVehicles = payload[0].payload.vehicles;
+    if (payload[0].name === 'Ongoing') {
+      const ongoingVehicles = payload[0].payload.vehicles;
       return (
         <div className="rounded-lg border bg-background p-2 shadow-sm">
-          <p className="font-bold text-foreground">Booked Vehicles:</p>
+          <p className="font-bold text-foreground">Ongoing Vehicles:</p>
           <ul className="list-disc list-inside text-muted-foreground">
-            {bookedVehicles.map((v: Vehicle) => <li key={v.id}>{v.name}</li>)}
+            {ongoingVehicles.map((v: Vehicle) => <li key={v.id}>{v.name}</li>)}
           </ul>
         </div>
       );
@@ -37,15 +37,15 @@ const CustomTooltip = ({ active, payload }: TooltipProps<number, string>) => {
 };
 
 export function CarUtilizationGauge({ vehicles }: CarUtilizationGaugeProps) {
-  const { totalVehicles, bookedVehicles, utilizationPercentage, bookedVehicleList } = useMemo(() => {
+  const { totalVehicles, ongoingVehiclesCount, utilizationPercentage, ongoingVehicleList } = useMemo(() => {
     const total = vehicles.length;
     if (total === 0) {
-        return { totalVehicles: 0, bookedVehicles: 0, utilizationPercentage: 0, bookedVehicleList: [] };
+        return { totalVehicles: 0, ongoingVehiclesCount: 0, utilizationPercentage: 0, ongoingVehicleList: [] };
     }
-    const bookedList = vehicles.filter(v => v.status === 'Booked');
-    const booked = bookedList.length;
-    const percentage = (booked / total) * 100;
-    return { totalVehicles: total, bookedVehicles: booked, utilizationPercentage: percentage, bookedVehicleList: bookedList };
+    const ongoingList = vehicles.filter(v => v.bookingStatus === 'Ongoing');
+    const ongoingCount = ongoingList.length;
+    const percentage = (ongoingCount / total) * 100;
+    return { totalVehicles: total, ongoingVehiclesCount: ongoingCount, utilizationPercentage: percentage, ongoingVehicleList: ongoingList };
   }, [vehicles]);
 
   if (totalVehicles === 0) {
@@ -53,8 +53,8 @@ export function CarUtilizationGauge({ vehicles }: CarUtilizationGaugeProps) {
   }
 
   const chartData = [
-      { name: 'Booked', value: utilizationPercentage, vehicles: bookedVehicleList },
-      { name: 'Available', value: 100 - utilizationPercentage },
+      { name: 'Ongoing', value: utilizationPercentage, vehicles: ongoingVehicleList },
+      { name: 'Other', value: 100 - utilizationPercentage },
   ];
 
   return (
@@ -89,7 +89,7 @@ export function CarUtilizationGauge({ vehicles }: CarUtilizationGaugeProps) {
               </div>
             </div>
              <p className="mt-2 text-xs text-muted-foreground text-center px-2">
-                ລົດ {bookedVehicles} ໃນ {totalVehicles} ຄັນທີ່ຖືກນຳໃຊ້.
+                ລົດ {ongoingVehiclesCount} ໃນ {totalVehicles} ຄັນທີ່ກຳລັງເດີນທາງ.
              </p>
         </CardContent>
     </Card>
