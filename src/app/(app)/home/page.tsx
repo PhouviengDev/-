@@ -140,7 +140,7 @@ function VehicleDisplay() {
                                 <div className="grid grid-cols-2 sm:flex sm:flex-row gap-4">
                                     <Input
                                         type="number"
-                                        placeholder="Seats"
+                                        placeholder="ບ່ອນນັ່ງ"
                                         value={seatFilter}
                                         onChange={e => setSeatFilter(e.target.value)}
                                         min="1"
