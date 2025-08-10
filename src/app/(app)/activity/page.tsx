@@ -119,9 +119,6 @@ export default function ActivityPage() {
         <div className="space-y-6">
             <div>
                 <h1 className="font-headline text-3xl md:text-4xl">Booking Activity</h1>
-                <p className="mt-1 text-muted-foreground">
-                    Track your ongoing and completed bookings.
-                </p>
             </div>
             <div className="space-y-4">
                 <div className="border-b">
