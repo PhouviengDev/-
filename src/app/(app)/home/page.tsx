@@ -229,18 +229,18 @@ export default function HomePage() {
   return (
     <div className="space-y-6">
         <div className="bg-gradient-to-r from-primary to-accent text-primary-foreground p-6 rounded-lg shadow-md flex justify-between items-center">
-            <div className="flex items-center gap-4">
-                <Link href="https://community.cselao.la" target="_blank" rel="noopener noreferrer" className="md:hidden">
+            <div className="flex-1 flex justify-center items-center">
+                <Link href="https://community.cselao.la" target="_blank" rel="noopener noreferrer" className="md:hidden absolute left-4">
                     <Image src="https://res.cloudinary.com/dde9imf5w/image/upload/v1754448818/CSE_Logo_none_Letter_h4iy8i.jpg" alt="Logo" width={32} height={32} className="rounded-full" />
                 </Link>
-                <div className="flex-grow text-center">
+                <div className="text-center">
                     <h1 className="font-headline text-xl md:text-2xl font-bold">ລະບົບຈອງລົດ</h1>
                     <p className="mt-1 text-sm text-primary-foreground/80">
                         ທ່ານສາມາດຈອງລົດໄດ້ຢ່າງງ່າຍດາຍ
                     </p>
                 </div>
             </div>
-            <div className="md:hidden">
+            <div className="md:hidden absolute right-4">
                 <UserProfile />
             </div>
         </div>
