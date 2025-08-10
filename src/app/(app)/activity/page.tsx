@@ -209,8 +209,8 @@ function BookingList({ bookings, ...props }: BookingListProps) {
   if (bookings.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
-        <h3 className="text-xl font-medium">No Bookings Found</h3>
-        <p className="text-sm text-muted-foreground">There are no bookings in this category.</p>
+        <h3 className="text-xl font-medium">ບໍ່ພົບລາຍການຈອງ</h3>
+        <p className="text-sm text-muted-foreground">ບໍ່ມີລາຍການຈອງໃນໝວດນີ້.</p>
       </div>
     )
   }
@@ -504,3 +504,4 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     
 
     
+
