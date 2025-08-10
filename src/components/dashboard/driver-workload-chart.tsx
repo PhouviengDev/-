@@ -49,7 +49,7 @@ export function DriverWorkloadChart({ bookings, drivers }: DriverWorkloadChartPr
   return (
     <Card className="shadow-sm h-full">
       <CardHeader>
-        <CardTitle>ການນຳໃຊ້ໂຊເຟີ</CardTitle>
+        <CardTitle>ການມອບວຽກໂຊເຟີ</CardTitle>
         <CardDescription>ຈຳນວນຖ້ຽວທັງໝົດທີ່ມອບໝາຍໃຫ້ຄົນຂັບແຕ່ລະຄົນ</CardDescription>
       </CardHeader>
       <CardContent>
