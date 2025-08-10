@@ -1,4 +1,3 @@
-
 "use client"
 
 import type { Vehicle, Booking } from "@/lib/types";
@@ -49,7 +48,7 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking }
     });
   };
 
-  const gridTemplateColumns = `minmax(70px, 1fr) repeat(${timeSlots.length}, minmax(30px, 1fr))`;
+  const gridTemplateColumns = `minmax(70px, 1fr) repeat(${timeSlots.length}, minmax(15px, 1fr))`;
 
   return (
     <ScrollArea className="w-full whitespace-nowrap rounded-lg border">
