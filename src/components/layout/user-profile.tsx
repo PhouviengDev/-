@@ -5,7 +5,7 @@ import { useAppContext } from "@/context/app-context";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Button } from "../ui/button";
 import { Skeleton } from "../ui/skeleton";
-import { LogOut, User as UserIcon } from "lucide-react";
+import { LogOut, User as UserIcon, LogIn } from "lucide-react";
 import Image from "next/image";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { cn } from "@/lib/utils";
@@ -39,7 +39,7 @@ export function UserProfile() {
                     <span className="ml-2">Sign In</span>
                 </Button>
                 <Button onClick={signIn} size="icon" variant="ghost" className="md:hidden">
-                    <LogoIcon />
+                    <LogIn className="h-5 w-5" />
                 </Button>
             </>
         );
