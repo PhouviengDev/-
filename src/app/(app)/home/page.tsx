@@ -225,10 +225,13 @@ export default function HomePage() {
   }, [])
 
   return (
-    <div className="space-y-3">
-        <div className="flex justify-between items-center">
-            <div className="text-center flex-grow">
-                <h1 className="font-headline text-xl md:text-2xl">ຍິນດີຕ້ອນຮັບສູ່ລະບົບຈອງລົດ</h1>
+    <div className="space-y-6">
+        <div className="bg-gradient-to-r from-primary to-accent text-primary-foreground p-6 rounded-lg shadow-md flex justify-between items-center">
+            <div>
+                <h1 className="font-headline text-xl md:text-2xl font-bold">ຍິນດີຕ້ອນຮັບສູ່ລະບົບຈອງລົດ</h1>
+                <p className="mt-1 text-primary-foreground/80">
+                    ຈອງລົດທີ່ທ່ານຕ້ອງການໄດ້ຢ່າງງ່າຍດາຍ
+                </p>
             </div>
             <div className="md:hidden">
                 <UserProfile />
