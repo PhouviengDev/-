@@ -201,7 +201,7 @@ export default function AdminPage() {
     return (
         <div className="space-y-8">
             <div>
-                <h1 className="font-headline text-3xl md:text-4xl">Admin Panel</h1>
+                <h1 className="font-headline text-3xl md:text-4xl">ໜ້າ Admin</h1>
                 <p className="mt-1 text-muted-foreground">
                     Manage your fleet, drivers, and booking approvals.
                 </p>
