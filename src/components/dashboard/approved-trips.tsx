@@ -133,8 +133,8 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
             </CardHeader>
             <CardContent>
                 <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
-                    <h3 className="text-xl font-medium">No Approved Trips</h3>
-                    <p className="text-sm text-muted-foreground">Approved bookings will appear here once they are confirmed.</p>
+                    <h3 className="text-xl font-medium">ບໍ່ມີລາຍການເດີນທາງທີ່ໄດ້ຮັບອະນຸມັດ</h3>
+                    <p className="text-sm text-muted-foreground">ລາຍການຈອງທີ່ໄດ້ຮັບອະນຸມັດຈະສະແດງຢູ່ນີ້ເມື່ອໄດ້ຮັບການຢືນຢັນແລ້ວ.</p>
                 </div>
             </CardContent>
         </Card>
