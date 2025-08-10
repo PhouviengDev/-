@@ -26,7 +26,7 @@ export default function TripManagementPage() {
             <div>
                 <h1 className="font-headline text-3xl md:text-4xl">Driving</h1>
                 <p className="mt-1 text-muted-foreground">
-                    Manage all approved and ongoing trips.
+                    ຈັດການການເດີນທາງຂອງໂຊເຟີ
                 </p>
             </div>
 
