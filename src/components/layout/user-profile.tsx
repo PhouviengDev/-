@@ -8,9 +8,9 @@ import { Skeleton } from "../ui/skeleton";
 import { LogOut, User as UserIcon } from "lucide-react";
 import Image from "next/image";
 
-function GoogleIcon() {
+function LogoIcon() {
     return (
-      <Image src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google" width={20} height={20} />
+      <Image src="https://res.cloudinary.com/dde9imf5w/image/upload/v1754448818/CSE_Logo_none_Letter_h4iy8i.jpg" alt="Logo" width={24} height={24} className="rounded-full" />
     )
 }
 
@@ -33,11 +33,11 @@ export function UserProfile() {
         return (
             <>
                 <Button onClick={signIn} className="w-full hidden md:flex">
-                    <GoogleIcon />
+                    <LogoIcon />
                     <span className="ml-2">Sign In</span>
                 </Button>
                 <Button onClick={signIn} size="icon" variant="ghost" className="md:hidden">
-                    <GoogleIcon />
+                    <LogoIcon />
                 </Button>
             </>
         );
