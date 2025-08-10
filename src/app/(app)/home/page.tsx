@@ -236,7 +236,7 @@ export default function HomePage() {
                 <div>
                     <h1 className="font-headline text-xl md:text-2xl font-bold">ລະບົບຈອງລົດ</h1>
                     <p className="mt-1 text-primary-foreground/80">
-                        ຈອງລົດທີ່ທ່ານຕ້ອງການໄດ້ຢ່າງງ່າຍດາຍ
+                        ທ່ານສາມາດຈອງລົດໄດ້ຢ່າງງ່າຍດາຍ
                     </p>
                 </div>
             </div>
