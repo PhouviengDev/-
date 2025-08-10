@@ -60,8 +60,8 @@ export function CarUtilizationGauge({ vehicles }: CarUtilizationGaugeProps) {
   return (
     <Card className="shadow-sm h-full flex flex-col">
         <CardHeader>
-            <CardTitle>Fleet Utilization</CardTitle>
-            <CardDescription>Current car usage</CardDescription>
+            <CardTitle>ການນຳໃຊ້ກຸ່ມລົດ</CardTitle>
+            <CardDescription>ການນຳໃຊ້ລົດໃນປັດຈຸບັນ</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col items-center justify-center flex-grow">
              <div className="relative h-28 w-28">

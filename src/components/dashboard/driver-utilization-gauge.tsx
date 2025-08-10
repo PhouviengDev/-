@@ -60,8 +60,8 @@ export function DriverUtilizationGauge({ drivers }: DriverUtilizationGaugeProps)
   return (
     <Card className="shadow-sm h-full flex flex-col">
         <CardHeader>
-            <CardTitle>Driver Utilization</CardTitle>
-            <CardDescription>Current driver activity</CardDescription>
+            <CardTitle>ການນຳໃຊ້ໂຊເຟີ</CardTitle>
+            <CardDescription>ກິດຈະກຳຂອງໂຊເຟີປັດຈຸບັນ</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col items-center justify-center flex-grow">
              <div className="relative h-28 w-28">
