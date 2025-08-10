@@ -29,7 +29,7 @@ export function MobileNav() {
   return (
     <div className="fixed bottom-0 left-0 z-50 w-full border-t bg-card">
       <div className={cn(
-        "grid h-16",
+        "grid h-16 items-center",
         isApprover ? "grid-cols-5" : "grid-cols-4"
       )}>
         {allNavItems.map((item) => {

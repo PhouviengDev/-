@@ -7,6 +7,8 @@ import { Button } from "../ui/button";
 import { Skeleton } from "../ui/skeleton";
 import { LogOut, User as UserIcon } from "lucide-react";
 import Image from "next/image";
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import { cn } from "@/lib/utils";
 
 function LogoIcon() {
     return (
@@ -44,7 +46,9 @@ export function UserProfile() {
     }
     
     return (
-        <div className="flex items-center justify-between">
+        <>
+        {/* Desktop View */}
+        <div className="hidden md:flex items-center justify-between w-full">
              <div className="flex items-center gap-3">
                 <Avatar className="h-10 w-10">
                     {user.photoURL ? (
@@ -65,5 +69,36 @@ export function UserProfile() {
                 <LogOut className="h-5 w-5" />
             </Button>
         </div>
+
+        {/* Mobile View */}
+        <div className="md:hidden">
+            <Popover>
+                <PopoverTrigger asChild>
+                    <Avatar className="h-10 w-10 cursor-pointer">
+                        {user.photoURL ? (
+                            <AvatarImage src={user.photoURL} alt={user.displayName || "User"} />
+                        ) : (
+                            <UserIcon className="h-5 w-5" />
+                        )}
+                        <AvatarFallback>
+                            {user.displayName ? user.displayName.charAt(0).toUpperCase() : <UserIcon />}
+                        </AvatarFallback>
+                    </Avatar>
+                </PopoverTrigger>
+                <PopoverContent className="w-56 p-2">
+                    <div className="space-y-2">
+                        <div className="p-2">
+                            <p className="text-sm font-semibold truncate">{user.displayName}</p>
+                            <p className="text-xs text-muted-foreground truncate">{user.email}</p>
+                        </div>
+                        <Button variant="ghost" className="w-full justify-start" onClick={signOut}>
+                            <LogOut className="mr-2 h-4 w-4" />
+                            Sign Out
+                        </Button>
+                    </div>
+                </PopoverContent>
+            </Popover>
+        </div>
+        </>
     );
 }
