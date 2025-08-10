@@ -18,11 +18,11 @@ import { Clock } from "lucide-react";
 
 const chartConfig = {
   vehicles: {
-    label: "Vehicles",
+    label: "ລົດ",
     color: "hsl(var(--chart-1))",
   },
   drivers: {
-    label: "Drivers",
+    label: "ໂຊເຟີ",
     color: "hsl(var(--chart-2))",
   },
 }
@@ -112,7 +112,7 @@ export function PeakUtilizationChart({ bookings, vehicles, drivers }: PeakUtiliz
   return (
     <Card className="h-full">
         <CardHeader>
-            <CardTitle className="text-xl">ຊົ່ວໂມງທີ່ມີການນຳໃຊ້ສູງສຸດ</CardTitle>
+            <CardTitle className="text-xl font-bold">ຊົ່ວໂມງທີ່ມີການນຳໃຊ້ສູງສຸດ</CardTitle>
             <CardDescription>ການວິເຄາະການເຄື່ອນໄຫວປະຈຳວັນຂອງລົດ ແລະ ໂຊເຟີ</CardDescription>
         </CardHeader>
         <CardContent className="pb-2">
