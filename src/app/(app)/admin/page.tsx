@@ -243,7 +243,7 @@ export default function AdminPage() {
                     )}
                     >
                         <FileBarChart className="h-4 w-4" />
-                        For Report
+                        ລາຍງານ
                     </button>
                 </div>
             </div>
