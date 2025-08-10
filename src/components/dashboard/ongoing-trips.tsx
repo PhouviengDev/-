@@ -263,7 +263,7 @@ export function OngoingTrips({ ongoingBookings, vehicles, drivers, onAddArrival,
     return (
         <Card>
             <CardHeader>
-                <CardTitle className="font-headline text-2xl flex items-center gap-2">
+                <CardTitle className="font-headline text-lg flex items-center gap-2">
                     <Clock className="w-6 h-6" />
                     ລາຍການທີ່ກຳລັງເດີນທາງ
                 </CardTitle>
@@ -292,7 +292,7 @@ export function OngoingTrips({ ongoingBookings, vehicles, drivers, onAddArrival,
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-headline text-2xl flex items-center gap-2">
+        <CardTitle className="font-headline text-lg flex items-center gap-2">
             <Clock className="w-6 h-6" />
             ລາຍການທີ່ກຳລັງເດີນທາງ
         </CardTitle>
