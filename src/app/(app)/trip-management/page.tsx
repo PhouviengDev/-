@@ -52,7 +52,7 @@ export default function TripManagementPage() {
                             : 'text-muted-foreground hover:text-foreground'
                         )}
                     >
-                        ກຳລັງເດີນທາງ
+                        ລາຍການກຳລັງເດີນທາງ
                     </button>
                     <button
                         onClick={() => setActiveTab('drivingList')}
