@@ -227,7 +227,7 @@ export default function HomePage() {
   }, [])
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
         <div className="relative bg-gradient-to-r from-primary to-accent text-primary-foreground p-6 rounded-lg shadow-md flex justify-center items-center">
             <Link href="https://community.cselao.la" target="_blank" rel="noopener noreferrer" className="md:hidden absolute left-4 top-1/2 -translate-y-1/2">
                 <Image src="https://res.cloudinary.com/dde9imf5w/image/upload/v1754448818/CSE_Logo_none_Letter_h4iy8i.jpg" alt="Logo" width={32} height={32} className="rounded-full" />
