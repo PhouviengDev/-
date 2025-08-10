@@ -258,8 +258,8 @@ export default function AdminPage() {
             <Card>
                 <CardHeader className="flex-row items-center justify-between">
                     <div>
-                        <CardTitle className="font-headline text-2xl">Manage Vehicles</CardTitle>
-                        <CardDescription>Add, edit, or remove vehicles from the fleet.</CardDescription>
+                        <CardTitle className="font-headline text-2xl">ຈັດການລົດ</CardTitle>
+                        <CardDescription>ເພີ່ມ, ແກ້ໄຂ, ຫຼື ລຶບລົດອອກຈາກລະບົບ.</CardDescription>
                     </div>
                     <div className="flex items-center gap-2">
                         <Button variant="outline" onClick={handleDownloadPdf}>
