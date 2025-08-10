@@ -54,7 +54,7 @@ const CustomTooltipContent = ({ active, payload, label }: TooltipProps<number, s
 
 export function PeakUtilizationChart({ bookings, vehicles, drivers }: PeakUtilizationChartProps) {
     const { chartData, peakVehicleTime, peakDriverTime } = useMemo(() => {
-        const hourlyData = Array.from({ length: 7 }, (_, i) => ({
+        const hourlyData = Array.from({ length: 19 }, (_, i) => ({
           hour: i + 6,
           hourLabel: format(new Date(2023, 0, 1, i + 6), "ha"),
           activeVehicles: new Set<string>(),
