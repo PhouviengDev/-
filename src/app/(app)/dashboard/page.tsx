@@ -1,7 +1,7 @@
 
 "use client"
 
-import { Car, Users, CalendarCheck, CheckCircle, XCircle, Wrench, ShieldCheck, UserCheck, UserX, Clock, ThumbsUp, Truck, Activity, ChevronLeft, ChevronRight, Calendar, User, LineChart, Star, BarChart as BarChartIcon, ClipboardList, PlaneTakeoff } from "lucide-react";
+import { Car, Users, CalendarCheck, CheckCircle, XCircle, Wrench, ShieldCheck, UserCheck, UserX, Clock, ThumbsUp, Truck, Activity, ChevronLeft, ChevronRight, Calendar, User, LineChart, Star, BarChart as BarChartIcon, ClipboardList, PlaneTakeoff, Hourglass } from "lucide-react";
 import { StatsCard } from "@/components/dashboard/stats-card";
 import { useAppContext } from "@/context/app-context";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -62,6 +62,13 @@ export default function DashboardPage() {
         return `${b.vehicle} (${vehicle?.licensePlate || 'N/A'}) - ${b.driver}`;
     });
   }, [bookings.ongoing, vehicles]);
+
+  const requestingBookingsList = useMemo(() => {
+    return bookings.requesting.map(b => {
+        const vehicle = vehicles.find(v => v.id === b.vehicleId);
+        return `${b.vehicle} (${vehicle?.licensePlate || 'N/A'}) - requested by ${b.user}`;
+    });
+  }, [bookings.requesting, vehicles]);
 
   const totalCars = vehicles.length;
   const availableCarsList = vehicles.filter(v => v.status === 'Available');
@@ -143,6 +150,14 @@ export default function DashboardPage() {
                                 <CardTitle className="text-base font-semibold">ການຈອງປັດຈຸບັນ</CardTitle>
                             </CardHeader>
                             <CardContent className="space-y-4">
+                                <BookingStatusCard
+                                    title="Requesting"
+                                    subtitle="Pending approval"
+                                    count={bookings.requesting.length}
+                                    icon={Hourglass}
+                                    variant="requesting"
+                                    items={requestingBookingsList}
+                                />
                                 <BookingStatusCard
                                     title="Approved"
                                     subtitle="Ready to go"
