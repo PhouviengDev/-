@@ -203,7 +203,7 @@ export default function AdminPage() {
             <div>
                 <h1 className="font-headline text-xl md:text-2xl">ໜ້າ Admin</h1>
                 <p className="mt-1 text-muted-foreground">
-                    ອະນຸມັດການຈອງລົດ, ຈັດການລົດ ໂຊເຟີ ແລະ ລາຍງານ
+                    ອະນຸມັດການຈອງລົດ, ຈັດການລົດ, ໂຊເຟີ ແລະ ລາຍງານ
                 </p>
             </div>
             
