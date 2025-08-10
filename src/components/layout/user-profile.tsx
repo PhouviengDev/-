@@ -31,10 +31,15 @@ export function UserProfile() {
 
     if (!user) {
         return (
-            <Button onClick={signIn} className="w-full">
-                <GoogleIcon />
-                <span className="ml-2">Sign In</span>
-            </Button>
+            <>
+                <Button onClick={signIn} className="w-full hidden md:flex">
+                    <GoogleIcon />
+                    <span className="ml-2">Sign In</span>
+                </Button>
+                <Button onClick={signIn} size="icon" variant="ghost" className="md:hidden">
+                    <GoogleIcon />
+                </Button>
+            </>
         );
     }
     
