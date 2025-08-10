@@ -398,8 +398,8 @@ export default function AdminPage() {
              <Card>
                 <CardHeader className="flex-row items-center justify-between">
                      <div>
-                        <CardTitle className="font-headline text-2xl">Manage Approvers</CardTitle>
-                        <CardDescription>Add or edit approver details.</CardDescription>
+                        <CardTitle className="font-headline text-2xl">ຈັດການຜູ້ອະນຸມັດ</CardTitle>
+                        <CardDescription>ເພີ່ມ ຫຼື ແກ້ໄຂລາຍລະອຽດຜູ້ອະນຸມັດ.</CardDescription>
                     </div>
                     <Button onClick={() => openApproverForm()}>
                         <PlusCircle className="mr-2 h-4 w-4" />
@@ -454,8 +454,8 @@ export default function AdminPage() {
             <Card>
                 <CardHeader className="flex-row items-center justify-between">
                      <div>
-                        <CardTitle className="font-headline text-2xl">Manage Attendees</CardTitle>
-                        <CardDescription>Add or edit attendee details.</CardDescription>
+                        <CardTitle className="font-headline text-2xl">ຈັດການຜູ້ເຂົ້າຮ່ວມ</CardTitle>
+                        <CardDescription>ເພີ່ມ ຫຼື ແກ້ໄຂລາຍລະອຽດຜູ້ເຂົ້າຮ່ວມ.</CardDescription>
                     </div>
                     <Button onClick={() => openAttendeeForm()}>
                         <PlusCircle className="mr-2 h-4 w-4" />
