@@ -112,8 +112,8 @@ export function PeakUtilizationChart({ bookings, vehicles, drivers }: PeakUtiliz
   return (
     <Card>
         <CardHeader>
-            <CardTitle>Peak Utilization Hours</CardTitle>
-            <CardDescription>Daily activity analysis for vehicles and drivers</CardDescription>
+            <CardTitle>ຊົ່ວໂມງທີ່ມີການນຳໃຊ້ສູງສຸດ</CardTitle>
+            <CardDescription>ການວິເຄາະການເຄື່ອນໄຫວປະຈຳວັນຂອງລົດ ແລະ ໂຊເຟີ</CardDescription>
         </CardHeader>
         <CardContent className="pb-2">
             <ChartContainer config={chartConfig} className="min-h-[250px] w-full">
