@@ -16,9 +16,9 @@ type VehicleTimelineProps = {
   onEditBooking: (booking: Booking, vehicle: Vehicle) => void;
 };
 
-// Generate 24-hour time slots
-const timeSlots = Array.from({ length: 24 }, (_, i) => {
-  const hour = i.toString().padStart(2, '0');
+// Generate time slots from 08:00 to 18:00
+const timeSlots = Array.from({ length: 11 }, (_, i) => {
+  const hour = (i + 8).toString().padStart(2, '0');
   return `${hour}:00`;
 });
 
@@ -52,7 +52,7 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking }
   return (
     <ScrollArea className="w-full whitespace-nowrap rounded-lg border">
         <div className="relative p-4 min-w-[700px]">
-        <div className="grid" style={{ gridTemplateColumns: '100px repeat(24, 1fr)' }}>
+        <div className="grid" style={{ gridTemplateColumns: `100px repeat(${timeSlots.length}, 1fr)` }}>
             <div className="font-semibold text-muted-foreground sticky left-0 z-10 bg-background">Vehicle</div>
             {timeSlots.map(slot => (
             <div key={slot} className="text-center text-xs text-muted-foreground">
@@ -62,7 +62,7 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking }
         </div>
         <div className="mt-2 space-y-2">
             {vehicles.map(vehicle => (
-            <div key={vehicle.id} className="grid items-center" style={{ gridTemplateColumns: '100px repeat(24, 1fr)' }}>
+            <div key={vehicle.id} className="grid items-center" style={{ gridTemplateColumns: `100px repeat(${timeSlots.length}, 1fr)` }}>
                 <div className="overflow-hidden text-ellipsis whitespace-nowrap sticky left-0 z-10 bg-background h-full flex items-center border-r pr-2">
                     <div className="py-1">
                         <div className="font-medium">{vehicle.name}</div>
