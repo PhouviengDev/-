@@ -22,7 +22,7 @@ export default function TripManagementPage() {
     const [activeTab, setActiveTab] = useState<'approved' | 'ongoing' | 'drivingList'>('approved');
     
     return (
-        <div className="space-y-6">
+        <div>
             <div className="bg-gradient-to-r from-primary to-accent text-primary-foreground p-6 rounded-lg shadow-md">
                 <h1 className="font-headline text-xl md:text-2xl font-bold">ຕາຕະລາງເດີນທາງທັງໝົດ</h1>
                 <p className="mt-1 text-primary-foreground/80">
