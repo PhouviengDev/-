@@ -328,8 +328,8 @@ export default function AdminPage() {
             <Card>
                 <CardHeader className="flex-row items-center justify-between">
                      <div>
-                        <CardTitle className="font-headline text-2xl">Manage Drivers</CardTitle>
-                        <CardDescription>Onboard new drivers and manage existing profiles.</CardDescription>
+                        <CardTitle className="font-headline text-2xl">ຈັດການໂຊເຟີ</CardTitle>
+                        <CardDescription>ເພີ່ມໂຊເຟີໃໝ່ ແລະ ຈັດການໂປຣໄຟລ໌ທີ່ມີຢູ່.</CardDescription>
                     </div>
                     <div className="flex items-center gap-2">
                         <Button variant="outline" onClick={handleDownloadDriverExcel}>
