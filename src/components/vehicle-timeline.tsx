@@ -49,11 +49,13 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking }
     });
   };
 
+  const gridTemplateColumns = `minmax(100px, 1.5fr) repeat(${timeSlots.length}, minmax(40px, 1fr))`;
+
   return (
     <ScrollArea className="w-full whitespace-nowrap rounded-lg border">
-        <div className="relative p-4 min-w-[700px]">
-        <div className="grid" style={{ gridTemplateColumns: `100px repeat(${timeSlots.length}, 1fr)` }}>
-            <div className="font-semibold text-muted-foreground sticky left-0 z-10 bg-background">Vehicle</div>
+        <div className="relative p-2 sm:p-4">
+        <div className="grid" style={{ gridTemplateColumns }}>
+            <div className="font-semibold text-muted-foreground sticky left-0 z-10 bg-background text-xs sm:text-sm">Vehicle</div>
             {timeSlots.map(slot => (
             <div key={slot} className="text-center text-xs text-muted-foreground">
                 {slot.split(':')[0]}
@@ -62,10 +64,10 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking }
         </div>
         <div className="mt-2 space-y-2">
             {vehicles.map(vehicle => (
-            <div key={vehicle.id} className="grid items-center" style={{ gridTemplateColumns: `100px repeat(${timeSlots.length}, 1fr)` }}>
+            <div key={vehicle.id} className="grid items-center" style={{ gridTemplateColumns }}>
                 <div className="overflow-hidden text-ellipsis whitespace-nowrap sticky left-0 z-10 bg-background h-full flex items-center border-r pr-2">
                     <div className="py-1">
-                        <div className="font-medium">{vehicle.name}</div>
+                        <div className="font-medium text-xs sm:text-sm">{vehicle.name}</div>
                         <div className="text-xs text-muted-foreground">{vehicle.licensePlate}</div>
                     </div>
                 </div>
