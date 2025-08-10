@@ -45,7 +45,7 @@ export function CarWorkloadChart({ bookings }: CarWorkloadChartProps) {
     <Card className="shadow-sm h-full">
       <CardHeader>
         <CardTitle>Car Workload</CardTitle>
-        <CardDescription>Top 10 most popular cars</CardDescription>
+        <CardDescription>Top 10 most popular cars by booking count</CardDescription>
       </CardHeader>
       <CardContent>
          <ChartContainer config={chartConfig} className="min-h-[300px] w-full">

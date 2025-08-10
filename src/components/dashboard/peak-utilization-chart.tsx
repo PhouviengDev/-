@@ -112,15 +112,8 @@ export function PeakUtilizationChart({ bookings, vehicles, drivers }: PeakUtiliz
   return (
     <Card>
         <CardHeader>
-            <div className="flex items-center gap-2">
-                <div className="flex h-8 w-8 items-center justify-center rounded-full bg-accent/80 text-accent-foreground">
-                    <Clock className="h-4 w-4" />
-                </div>
-                <div>
-                    <CardTitle>Peak Utilization Hours</CardTitle>
-                    <CardDescription>Daily activity analysis</CardDescription>
-                </div>
-            </div>
+            <CardTitle>Peak Utilization Hours</CardTitle>
+            <CardDescription>Daily activity analysis for vehicles and drivers</CardDescription>
         </CardHeader>
         <CardContent className="pb-2">
             <ChartContainer config={chartConfig} className="min-h-[250px] w-full">

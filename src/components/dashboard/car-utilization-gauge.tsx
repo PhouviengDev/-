@@ -8,6 +8,7 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
+  CardDescription,
 } from "@/components/ui/card"
 import type { Vehicle } from "@/lib/types";
 
@@ -58,8 +59,9 @@ export function CarUtilizationGauge({ vehicles }: CarUtilizationGaugeProps) {
 
   return (
     <Card className="shadow-sm h-full flex flex-col">
-        <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium">Fleet Utilization</CardTitle>
+        <CardHeader>
+            <CardTitle>Fleet Utilization</CardTitle>
+            <CardDescription>Current car usage</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col items-center justify-center flex-grow">
              <div className="relative h-28 w-28">

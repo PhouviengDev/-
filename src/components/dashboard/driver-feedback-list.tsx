@@ -57,7 +57,8 @@ export function DriverFeedbackList({ drivers, feedback }: DriverFeedbackListProp
         return (
             <Card>
                 <CardHeader>
-                    <CardTitle>Driver Feedback & Ratings</CardTitle>
+                    <CardTitle>Driver Feedback</CardTitle>
+                    <CardDescription>Performance review based on user feedback</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
@@ -73,8 +74,8 @@ export function DriverFeedbackList({ drivers, feedback }: DriverFeedbackListProp
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Driver Feedback & Ratings</CardTitle>
-                <CardDescription>Performance review based on user feedback.</CardDescription>
+                <CardTitle>Driver Feedback</CardTitle>
+                <CardDescription>Performance review based on user feedback</CardDescription>
             </CardHeader>
             <CardContent>
                 <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-1">
