@@ -89,7 +89,7 @@ export function DriverUtilizationGauge({ drivers }: DriverUtilizationGaugeProps)
               </div>
             </div>
              <p className="mt-2 text-xs text-muted-foreground text-center px-2">
-                {inUseDrivers} of {totalDrivers} drivers currently active.
+                ໂຊເຟີ {inUseDrivers} ຄົນຈາກທັງໝົດ {totalDrivers} ຄົນກຳລັງເຄື່ອນໄຫວ.
              </p>
         </CardContent>
     </Card>
