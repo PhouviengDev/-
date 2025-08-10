@@ -54,9 +54,9 @@ const CustomTooltipContent = ({ active, payload, label }: TooltipProps<number, s
 
 export function PeakUtilizationChart({ bookings, vehicles, drivers }: PeakUtilizationChartProps) {
     const { chartData, peakVehicleTime, peakDriverTime } = useMemo(() => {
-        const hourlyData = Array.from({ length: 24 }, (_, i) => ({
-          hour: i,
-          hourLabel: format(new Date(2023, 0, 1, i), "ha"),
+        const hourlyData = Array.from({ length: 7 }, (_, i) => ({
+          hour: i + 6,
+          hourLabel: format(new Date(2023, 0, 1, i + 6), "ha"),
           activeVehicles: new Set<string>(),
           activeDrivers: new Set<string>(),
         }));
@@ -71,9 +71,10 @@ export function PeakUtilizationChart({ bookings, vehicles, drivers }: PeakUtiliz
             const endHour = getHours(parse(booking.comebackTime, 'HH:mm', new Date()));
             
             for (let i = startHour; i < endHour; i++) {
-              if (hourlyData[i]) {
-                hourlyData[i].activeVehicles.add(booking.vehicleId);
-                hourlyData[i].activeDrivers.add(booking.driver);
+              const dataEntry = hourlyData.find(d => d.hour === i);
+              if (dataEntry) {
+                dataEntry.activeVehicles.add(booking.vehicleId);
+                dataEntry.activeDrivers.add(booking.driver);
               }
             }
           } catch (e) {
@@ -134,7 +135,6 @@ export function PeakUtilizationChart({ bookings, vehicles, drivers }: PeakUtiliz
                         tickLine={false}
                         axisLine={false}
                         tickMargin={8}
-                        interval={3}
                     />
                     <YAxis 
                         tickLine={false}
