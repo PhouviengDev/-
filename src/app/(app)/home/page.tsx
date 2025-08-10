@@ -16,6 +16,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Card, CardContent } from "@/components/ui/card";
 import { UserProfile } from "@/components/layout/user-profile";
 import { useToast } from "@/hooks/use-toast";
+import Image from "next/image";
+import Link from "next/link";
 
 function VehicleDisplay() {
     const { vehicles, bookings, addBooking, loadingVehicles, user } = useAppContext();
@@ -227,11 +229,16 @@ export default function HomePage() {
   return (
     <div className="space-y-6">
         <div className="bg-gradient-to-r from-primary to-accent text-primary-foreground p-6 rounded-lg shadow-md flex justify-between items-center">
-            <div>
-                <h1 className="font-headline text-xl md:text-2xl font-bold">ຍິນດີຕ້ອນຮັບສູ່ລະບົບຈອງລົດ</h1>
-                <p className="mt-1 text-primary-foreground/80">
-                    ຈອງລົດທີ່ທ່ານຕ້ອງການໄດ້ຢ່າງງ່າຍດາຍ
-                </p>
+            <div className="flex items-center gap-4">
+                <Link href="https://community.cselao.la" target="_blank" rel="noopener noreferrer" className="md:hidden">
+                    <Image src="https://res.cloudinary.com/dde9imf5w/image/upload/v1754448818/CSE_Logo_none_Letter_h4iy8i.jpg" alt="Logo" width={32} height={32} className="rounded-full" />
+                </Link>
+                <div>
+                    <h1 className="font-headline text-xl md:text-2xl font-bold">ຍິນດີຕ້ອນຮັບສູ່ລະບົບຈອງລົດ</h1>
+                    <p className="mt-1 text-primary-foreground/80">
+                        ຈອງລົດທີ່ທ່ານຕ້ອງການໄດ້ຢ່າງງ່າຍດາຍ
+                    </p>
+                </div>
             </div>
             <div className="md:hidden">
                 <UserProfile />
