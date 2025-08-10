@@ -16,9 +16,9 @@ type VehicleTimelineProps = {
   onEditBooking: (booking: Booking, vehicle: Vehicle) => void;
 };
 
-// Generate time slots from 08:00 to 18:00
-const timeSlots = Array.from({ length: 11 }, (_, i) => {
-  const hour = (i + 8).toString().padStart(2, '0');
+// Generate time slots for the whole day
+const timeSlots = Array.from({ length: 24 }, (_, i) => {
+  const hour = i.toString().padStart(2, '0');
   return `${hour}:00`;
 });
 
