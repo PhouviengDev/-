@@ -118,7 +118,7 @@ export default function ActivityPage() {
     return (
         <div className="space-y-6">
             <div>
-                <h1 className="font-headline text-3xl md:text-4xl">ກິດຈະກຳການຈອງລົດ</h1>
+                <h1 className="font-headline text-xl md:text-2xl">ກິດຈະກຳການຈອງລົດ</h1>
             </div>
             <div className="space-y-4">
                 <div className="border-b">
@@ -495,6 +495,8 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     </div>
   )
 }
+
+    
 
     
 
