@@ -219,7 +219,7 @@ export default function AdminPage() {
                     )}
                     >
                         <Shield className="h-4 w-4" />
-                        For Approve
+                        ລາຍການອະນຸມັດ
                     </button>
                     <button
                     onClick={() => setActiveTab('manage')}
@@ -569,3 +569,4 @@ export default function AdminPage() {
     
 
     
+
