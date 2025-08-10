@@ -26,7 +26,7 @@ export default function TripManagementPage() {
             <div>
                 <h1 className="font-headline text-xl md:text-2xl">ຕາຕະລາງເດີນທາງທັງໝົດ</h1>
                 <p className="mt-1 text-muted-foreground">
-                    ຈັດການການເດີນທາງຂອງໂຊເຟີ
+                    ໜ້າຈັດການການເດີນທາງຂອງໂຊເຟີ
                 </p>
             </div>
 
