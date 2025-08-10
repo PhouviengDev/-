@@ -109,7 +109,7 @@ export default function DashboardPage() {
             <div>
                 <h1 className="font-headline text-xl md:text-2xl">ໜ້າ Dashboard</h1>
                 <p className="mt-1 text-muted-foreground">
-                    An overview of your fleet&apos;s performance and booking activity.
+                    ພາບລວມຂອງປະສິດທິພາບຂອງກຸ່ມລົດ ແລະ ກິດຈະກຳການຈອງ.
                 </p>
             </div>
        </div>
