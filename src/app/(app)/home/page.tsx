@@ -148,10 +148,10 @@ function VehicleDisplay() {
                                     />
                                     <Select value={statusFilter} onValueChange={setStatusFilter}>
                                         <SelectTrigger className="w-full sm:w-40">
-                                            <SelectValue placeholder="All Statuses" />
+                                            <SelectValue placeholder="ທຸກສະຖານະ" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="all">All Statuses</SelectItem>
+                                            <SelectItem value="all">ທຸກສະຖານະ</SelectItem>
                                             <SelectItem value="Available">Available</SelectItem>
                                             <SelectItem value="Requesting">Requesting</SelectItem>
                                             <SelectItem value="Approved">Approved</SelectItem>
