@@ -106,7 +106,7 @@ function VehicleDisplay() {
                         )}
                     >
                         <Car className="h-4 w-4" />
-                        Available Vehicles
+                        ລົດທັງໝົດ
                     </button>
                     <button
                         onClick={() => setActiveTab('timeline')}
