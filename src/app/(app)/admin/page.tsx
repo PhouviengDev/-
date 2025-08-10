@@ -231,7 +231,7 @@ export default function AdminPage() {
                     )}
                     >
                         <Users className="h-4 w-4" />
-                        For Manage
+                        ຈັດການລົດ&ໂຊເຟີ
                     </button>
                     <button
                     onClick={() => setActiveTab('report')}
@@ -569,4 +569,3 @@ export default function AdminPage() {
     
 
     
-
