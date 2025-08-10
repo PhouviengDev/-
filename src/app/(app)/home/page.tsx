@@ -125,7 +125,7 @@ function VehicleDisplay() {
                 </div>
             </div>
 
-            <div className="pt-6">
+            <div className="pt-4">
                 {activeTab === 'vehicles' && (
                     <div className="space-y-4">
                         <Card>
