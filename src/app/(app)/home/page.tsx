@@ -234,7 +234,7 @@ export default function HomePage() {
                     <Image src="https://res.cloudinary.com/dde9imf5w/image/upload/v1754448818/CSE_Logo_none_Letter_h4iy8i.jpg" alt="Logo" width={32} height={32} className="rounded-full" />
                 </Link>
                 <div>
-                    <h1 className="font-headline text-xl md:text-2xl font-bold">ຍິນດີຕ້ອນຮັບສູ່ລະບົບຈອງລົດ</h1>
+                    <h1 className="font-headline text-xl md:text-2xl font-bold">ລະບົບຈອງລົດ</h1>
                     <p className="mt-1 text-primary-foreground/80">
                         ຈອງລົດທີ່ທ່ານຕ້ອງການໄດ້ຢ່າງງ່າຍດາຍ
                     </p>
