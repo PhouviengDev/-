@@ -118,7 +118,7 @@ function VehicleDisplay() {
                         )}
                     >
                         <GanttChartSquare className="h-4 w-4" />
-                        ເລືອກຈອງລົດຕາມຕາຕະລາງເວລາ
+                        ເລືອກຈອງຕາມເວລາ
                     </button>
                 </div>
             </div>
