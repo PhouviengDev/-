@@ -72,7 +72,7 @@ function TripDuration({ updatedAt }: { updatedAt?: string }) {
     return (
         <div className="flex items-center gap-2 text-sm text-muted-foreground">
              <Clock className="h-4 w-4" />
-            <span>Started {duration}</span>
+            <span>ເລີ່ມ {duration}</span>
         </div>
     );
 }
@@ -195,20 +195,20 @@ function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip 
                             <AlertDialogTrigger asChild>
                                 <Button size="sm" variant="secondary">
                                     <Pin className="h-4 w-4 mr-2" />
-                                    Arrive
+                                    ມາຮອດ
                                 </Button>
                             </AlertDialogTrigger>
                             <AlertDialogContent>
                                 <AlertDialogHeader>
-                                    <AlertDialogTitle>Log Arrival</AlertDialogTitle>
+                                    <AlertDialogTitle>ບັນທຶກການມາຮອດ</AlertDialogTitle>
                                     <AlertDialogDescription>
-                                        Are you sure you want to log an arrival at your current location? A new arrival point will be saved.
+                                        ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການບັນທຶກການມາຮອດສະຖານທີ່ປັດຈຸບັນຂອງທ່ານ? ຈຸດມາຮອດໃໝ່ຈະຖືກບັນທຶກ.
                                     </AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
-                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                    <AlertDialogCancel>ຍົກເລີກ</AlertDialogCancel>
                                     <AlertDialogAction onClick={handleAddArrival}>
-                                        Confirm Arrival
+                                        ຢືນຢັນການມາຮອດ
                                     </AlertDialogAction>
                                 </AlertDialogFooter>
                             </AlertDialogContent>
@@ -217,20 +217,20 @@ function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip 
                         <AlertDialog>
                             <AlertDialogTrigger asChild>
                                 <Button size="sm" variant="outline">
-                                    Finish Trip
+                                    ສິ້ນສຸດການເດີນທາງ
                                 </Button>
                             </AlertDialogTrigger>
                             <AlertDialogContent>
                                 <AlertDialogHeader>
-                                    <AlertDialogTitle>Confirm Finish</AlertDialogTitle>
+                                    <AlertDialogTitle>ຢືນຢັນການສິ້ນສຸດ</AlertDialogTitle>
                                     <AlertDialogDescription>
-                                        Are you sure you want to finish this trip? This will move the booking to the "History" state and capture your final location.
+                                        ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການສິ້ນສຸດການເດີນທາງນີ້? ນີ້ຈະຍ້າຍການຈອງໄປທີ່ສະຖານະ "ປະຫວັດ" ແລະບັນທຶກສະຖານທີ່ສຸດທ້າຍຂອງທ່ານ.
                                     </AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
-                                    <AlertDialogCancel>Close</AlertDialogCancel>
+                                    <AlertDialogCancel>ປິດ</AlertDialogCancel>
                                     <AlertDialogAction onClick={handleFinishTrip}>
-                                        Confirm Finish
+                                        ຢືນຢັນການສິ້ນສຸດ
                                     </AlertDialogAction>
                                 </AlertDialogFooter>
                             </AlertDialogContent>
@@ -265,16 +265,16 @@ export function OngoingTrips({ ongoingBookings, vehicles, drivers, onAddArrival,
             <CardHeader>
                 <CardTitle className="font-headline text-2xl flex items-center gap-2">
                     <Clock className="w-6 h-6" />
-                    Ongoing Trips
+                    ລາຍການທີ່ກຳລັງເດີນທາງ
                 </CardTitle>
                 <CardDescription>
-                A real-time list of all trips currently in progress.
+                ລາຍການການເດີນທາງທັງໝົດທີ່ກຳລັງດຳເນີນໃນເວລາຈິງ.
                 </CardDescription>
             </CardHeader>
             <CardContent>
                 <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
-                    <h3 className="text-xl font-medium">No Ongoing Trips</h3>
-                    <p className="text-sm text-muted-foreground">Trips will appear here once they are started.</p>
+                    <h3 className="text-xl font-medium">ບໍ່ມີລາຍການທີ່ກຳລັງເດີນທາງ</h3>
+                    <p className="text-sm text-muted-foreground">ລາຍການເດີນທາງຈະປາກົດຢູ່ບ່ອນນີ້ເມື່ອເລີ່ມຕົ້ນແລ້ວ.</p>
                 </div>
             </CardContent>
         </Card>
@@ -294,10 +294,10 @@ export function OngoingTrips({ ongoingBookings, vehicles, drivers, onAddArrival,
       <CardHeader>
         <CardTitle className="font-headline text-2xl flex items-center gap-2">
             <Clock className="w-6 h-6" />
-            Ongoing Trips
+            ລາຍການທີ່ກຳລັງເດີນທາງ
         </CardTitle>
         <CardDescription>
-          A real-time list of all trips currently in progress.
+          ລາຍການການເດີນທາງທັງໝົດທີ່ກຳລັງດຳເນີນໃນເວລາຈິງ.
         </CardDescription>
       </CardHeader>
       <CardContent>
