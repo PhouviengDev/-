@@ -109,7 +109,7 @@ export default function DashboardPage() {
             <div>
                 <h1 className="font-headline text-xl md:text-2xl">ໜ້າ Dashboard</h1>
                 <p className="mt-1 text-muted-foreground">
-                    ພາບລວມຂອງປະສິດທິພາບຂອງກຸ່ມລົດ ແລະ ກິດຈະກຳການຈອງ.
+                    ລະແດງພາບລວມ ໃນການບໍລິຫານຈັດການລົດ ແລະ ໂຊເຟີ ຢ່າງມີປະສິດທິພາບ
                 </p>
             </div>
        </div>
