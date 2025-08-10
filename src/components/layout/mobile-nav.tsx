@@ -44,7 +44,7 @@ export function MobileNav() {
               )}
             >
               <item.icon className="h-5 w-5" />
-              <span>{item.href === '/dashboard' ? 'ໜ້າ Dashboard' : item.label}</span>
+              <span>{item.label}</span>
             </Link>
           )
         })}
