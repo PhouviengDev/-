@@ -157,7 +157,7 @@ function VehicleDisplay() {
                                         <SelectContent>
                                             <SelectItem value="all">ທຸກສະຖານະ</SelectItem>
                                             <SelectItem value="Available">Available</SelectItem>
-                                            <SelectItem value="Requesting">Requesting</SelectItem>
+                                            <SelectItem value="Requesting">ລໍຖ້າອະນຸມັດ</SelectItem>
                                             <SelectItem value="Approved">Approved</SelectItem>
                                             <SelectItem value="Ongoing">Ongoing</SelectItem>
                                             <SelectItem value="Maintenance">Maintenance</SelectItem>
