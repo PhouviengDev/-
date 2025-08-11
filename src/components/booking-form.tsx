@@ -247,9 +247,9 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg max-h-[90vh] flex flex-col">
         <DialogHeader>
-          <DialogTitle>{isEditMode ? 'Edit Booking' : `Book ${vehicle.name}`}</DialogTitle>
+          <DialogTitle>{isEditMode ? 'ແກ້ໄຂການຈອງ' : `ຈອງ ${vehicle.name}`}</DialogTitle>
           <DialogDescription>
-            {isEditMode ? 'Update the details for this booking.' : 'Please fill out the form below to request a booking for this vehicle.'}
+            {isEditMode ? 'ອັບເດດລາຍລະອຽດສຳລັບການຈອງນີ້.' : 'ກະລຸນາຕື່ມແບບຟອມຂ້າງລຸ່ມນີ້ເພື່ອຂໍຈອງລົດຄັນນີ້.'}
           </DialogDescription>
         </DialogHeader>
         <div className="flex-1 overflow-y-auto pr-6 -mr-6">
@@ -260,7 +260,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
               name="date"
               render={({ field }) => (
                   <FormItem className="flex flex-col">
-                  <FormLabel>Booking Date</FormLabel>
+                  <FormLabel>ວັນທີຈອງ</FormLabel>
                   <Popover>
                       <PopoverTrigger asChild>
                       <FormControl>
