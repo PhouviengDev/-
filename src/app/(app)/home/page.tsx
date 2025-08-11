@@ -110,7 +110,7 @@ function VehicleDisplay() {
                     >
                         <Car className="h-4 w-4" />
                         ລົດທັງໝົດ
-                        <Badge variant={activeTab === 'vehicles' ? "default" : "secondary"} className="rounded-full">{vehicles.length}</Badge>
+                        <Badge variant={activeTab === 'vehicles' ? "default" : "secondary"} className="rounded-full">{filteredVehicles.length}</Badge>
                     </button>
                     <button
                         onClick={() => setActiveTab('timeline')}
