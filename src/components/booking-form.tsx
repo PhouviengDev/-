@@ -304,7 +304,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
                     name="goingTime"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>Going Time</FormLabel>
+                        <FormLabel>ເວລາໄປ</FormLabel>
                         <FormControl>
                             <Input type="time" {...field} disabled={isApprovedEdit}/>
                         </FormControl>
@@ -317,7 +317,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
                     name="comebackTime"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>Come Back Time</FormLabel>
+                        <FormLabel>ເວລາກັບ</FormLabel>
                         <FormControl>
                             <Input type="time" {...field} disabled={isApprovedEdit}/>
                         </FormControl>
@@ -332,7 +332,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
                 name="purpose"
                 render={({ field }) => (
                     <FormItem>
-                    <FormLabel>Purpose</FormLabel>
+                    <FormLabel>ຈຸດປະສົງ</FormLabel>
                     <FormControl>
                         <Textarea placeholder="e.g. Client meeting" {...field} disabled={isApprovedEdit}/>
                     </FormControl>
@@ -347,7 +347,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
                     name="fromDestination"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>From</FormLabel>
+                        <FormLabel>ຈາກ</FormLabel>
                         <FormControl>
                             <Input placeholder="e.g. Office" {...field} disabled={isApprovedEdit}/>
                         </FormControl>
@@ -360,7 +360,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
                     name="toDestination"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>To</FormLabel>
+                        <FormLabel>ຫາ</FormLabel>
                         <FormControl>
                             <Input placeholder="e.g. Client's Location" {...field} disabled={isApprovedEdit}/>
                         </FormControl>
@@ -507,3 +507,5 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
     </Dialog>
   )
 }
+
+    
