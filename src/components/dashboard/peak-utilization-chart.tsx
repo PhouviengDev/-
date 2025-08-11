@@ -92,9 +92,9 @@ export function PeakUtilizationChart({ bookings, vehicles, drivers }: PeakUtiliz
         }));
     
         let maxVehicleUtilization = 0;
-        let vehiclePeak = "N/A";
+        let vehiclePeak = "ບໍ່ມີຂໍ້ມູນ";
         let maxDriverUtilization = 0;
-        let driverPeak = "N/A";
+        let driverPeak = "ບໍ່ມີຂໍ້ມູນ";
 
         formattedChartData.forEach(data => {
             if (data.vehicles > maxVehicleUtilization) {
