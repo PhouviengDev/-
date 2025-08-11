@@ -70,7 +70,7 @@ function TripCountdown({ startDate, goingTime }: { startDate: string, goingTime:
                 let parts = [];
                 if (duration.days) parts.push(`${duration.days}d`);
                 if (duration.hours) parts.push(`${duration.hours}h`);
-                if (duration.minutes) parts.push(`${duration.minutes}ນາທີ`);
+                if (duration.minutes) parts.push(`${duration.minutes} ນາທີ`);
                 if (parts.length === 0 && duration.seconds) parts.push(`${duration.seconds}s`);
 
                 setCountdown(`ໃນ ${parts.join(' ')}`);
