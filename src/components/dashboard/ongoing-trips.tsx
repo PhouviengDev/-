@@ -52,11 +52,11 @@ function TripDuration({ updatedAt }: { updatedAt?: string }) {
                 const diffMinutes = differenceInMinutes(now, startTime);
 
                 if (diffMinutes < 60) {
-                    setDuration(`${diffMinutes}m ago`);
+                    setDuration(`${diffMinutes} ນາທີກ່ອນ`);
                 } else {
                     const hours = Math.floor(diffMinutes / 60);
                     const minutes = diffMinutes % 60;
-                    setDuration(`${hours}h ${minutes}m ago`);
+                    setDuration(`${hours} ຊົ່ວໂມງ ${minutes} ນາທີກ່ອນ`);
                 }
             } catch (error) {
                 setDuration("Invalid start time");
