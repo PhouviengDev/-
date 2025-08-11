@@ -276,13 +276,14 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
 
   const getDisplayDate = () => {
     if ((booking.status === 'Cancelled' || booking.status === "Don't Approve") && booking.updatedAt) {
-      return `${booking.status} on ${format(new Date(booking.updatedAt), "LLL dd, yyyy 'at' hh:mm a")}`;
+      const statusText = booking.status === 'Cancelled' ? 'ຍົກເລີກເມື່ອ' : 'ບໍ່ອະນຸມັດເມື່ອ';
+      return `${statusText} ${format(new Date(booking.updatedAt), "LLL dd, yyyy 'ເວລາ' hh:mm a")}`;
     }
     if (booking.status === 'Completed' && booking.finishedAt) {
-        return `Finished on ${format(new Date(booking.finishedAt), "LLL dd, yyyy 'at' hh:mm a")}`;
+        return `ສຳເລັດເມື່ອ ${format(new Date(booking.finishedAt), "LLL dd, yyyy 'ເວລາ' hh:mm a")}`;
     }
     try {
-        return `${format(parseISO(booking.startDate), "LLL dd, yyyy")} at ${booking.goingTime}`;
+        return `${format(parseISO(booking.startDate), "LLL dd, yyyy")} ເວລາ ${booking.goingTime}`;
     } catch {
         return "Invalid date"
     }
