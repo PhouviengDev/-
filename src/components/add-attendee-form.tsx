@@ -99,7 +99,7 @@ export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAtten
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>{isEditMode ? 'Edit Attendee' : 'Add New Attendee'}</DialogTitle>
+          <DialogTitle>{isEditMode ? 'ແກ້ໄຂຜູ້ເດີນທາງ' : 'ເພີ່ມຜູ້ເດີນທາງໃໝ່'}</DialogTitle>
         </DialogHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -108,7 +108,7 @@ export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAtten
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Attendee Name</FormLabel>
+                  <FormLabel>ຊື່ຜູ້ເດີນທາງ</FormLabel>
                   <FormControl>
                     <Input placeholder="e.g. Jane Smith" {...field} />
                   </FormControl>
@@ -121,7 +121,7 @@ export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAtten
               name="mobile"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Mobile Phone</FormLabel>
+                  <FormLabel>ເບີໂທ</FormLabel>
                   <FormControl>
                     <Input placeholder="e.g. 123-456-7890" {...field} />
                   </FormControl>
@@ -134,7 +134,7 @@ export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAtten
               name="status"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Status</FormLabel>
+                  <FormLabel>ສະຖານະ</FormLabel>
                   <Select onValueChange={field.onChange} defaultValue={field.value}>
                     <FormControl>
                       <SelectTrigger>
@@ -152,9 +152,9 @@ export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAtten
             />
             <DialogFooter className="pt-4">
                 <DialogClose asChild>
-                    <Button type="button" variant="ghost">Cancel</Button>
+                    <Button type="button" variant="ghost">ຍົກເລີກ</Button>
                 </DialogClose>
-                <Button type="submit">{isEditMode ? 'Save Changes' : 'Add Attendee'}</Button>
+                <Button type="submit">{isEditMode ? 'ບັນທຶກ' : 'ເພີ່ມຜູ້ເດີນທາງ'}</Button>
             </DialogFooter>
           </form>
         </Form>
@@ -162,3 +162,5 @@ export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAtten
     </Dialog>
   )
 }
+
+    

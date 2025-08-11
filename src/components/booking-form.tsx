@@ -375,7 +375,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
               name="attendees"
               render={({ field }) => (
                 <FormItem className="flex flex-col">
-                  <FormLabel>Attendee</FormLabel>
+                  <FormLabel>ຜູ້ເດີນທາງ</FormLabel>
                   <Popover open={attendeeComboboxOpen} onOpenChange={setAttendeeComboboxOpen}>
                     <PopoverTrigger asChild>
                       <FormControl>
@@ -390,7 +390,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
                           <div className="flex gap-1 flex-wrap">
                             {field.value && field.value.length > 0 ? 
                               field.value.map(attendeeName => <Badge key={attendeeName} variant="secondary">{attendeeName}</Badge>) :
-                              "Select attendees"
+                              "ເລືອກຜູ້ເດີນທາງ"
                             }
                           </div>
                           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -399,8 +399,8 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
                     </PopoverTrigger>
                     <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
                       <Command>
-                        <CommandInput placeholder="Search attendees..." />
-                        <CommandEmpty>No attendees found.</CommandEmpty>
+                        <CommandInput placeholder="ຄົ້ນຫາຜູ້ເດີນທາງ..." />
+                        <CommandEmpty>ບໍ່ພົບຜູ້ເດີນທາງ.</CommandEmpty>
                         <CommandGroup>
                           {attendees.map((attendee) => (
                             <CommandItem
@@ -507,5 +507,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
     </Dialog>
   )
 }
+
+    
 
     

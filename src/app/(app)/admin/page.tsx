@@ -454,21 +454,21 @@ export default function AdminPage() {
             <Card>
                 <CardHeader className="flex-row items-center justify-between">
                      <div>
-                        <CardTitle className="font-headline text-2xl">ຈັດການຜູ້ເຂົ້າຮ່ວມ</CardTitle>
-                        <CardDescription>ເພີ່ມ ຫຼື ແກ້ໄຂລາຍລະອຽດຜູ້ເຂົ້າຮ່ວມ.</CardDescription>
+                        <CardTitle className="font-headline text-2xl">ຈັດການຜູ້ເດີນທາງ</CardTitle>
+                        <CardDescription>ເພີ່ມ ຫຼື ແກ້ໄຂລາຍລະອຽດຜູ້ເດີນທາງ.</CardDescription>
                     </div>
                     <Button onClick={() => openAttendeeForm()}>
                         <PlusCircle className="mr-2 h-4 w-4" />
-                        Add Attendee
+                        ເພີ່ມຜູ້ເດີນທາງ
                     </Button>
                 </CardHeader>
                 <CardContent className="p-0">
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>Name</TableHead>
-                                <TableHead>Mobile Phone</TableHead>
-                                <TableHead>Status</TableHead>
+                                <TableHead>ຊື່</TableHead>
+                                <TableHead>ເບີໂທ</TableHead>
+                                <TableHead>ສະຖານະ</TableHead>
                                 <TableHead>Actions</TableHead>
                             </TableRow>
                         </TableHeader>
@@ -562,6 +562,8 @@ export default function AdminPage() {
         </div>
     );
 } 
+    
+
     
 
     

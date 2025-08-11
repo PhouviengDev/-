@@ -86,7 +86,7 @@ export function DrivingBoard({ drivers, bookings }: DrivingBoardProps) {
               <TableHead>ເວລາ</TableHead>
               <TableHead>ລົດ</TableHead>
               <TableHead>ປາຍທາງ</TableHead>
-              <TableHead>ຜູ້ເຂົ້າຮ່ວມ</TableHead>
+              <TableHead>ຜູ້ເດີນທາງ</TableHead>
               <TableHead className="text-right">ສະຖານະ</TableHead>
             </TableRow>
           </TableHeader>
@@ -150,3 +150,5 @@ export function DrivingBoard({ drivers, bookings }: DrivingBoardProps) {
     </Card>
   )
 }
+
+    

@@ -227,7 +227,7 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
                                         <div className="flex items-start gap-2 pt-2 border-t">
                                             <Users className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
                                             <div>
-                                                <p className="font-semibold">ຜູ້ເຂົ້າຮ່ວມ</p>
+                                                <p className="font-semibold">ຜູ້ເດີນທາງ</p>
                                                 <p className="text-muted-foreground">{booking.attendees.join(', ')}</p>
                                             </div>
                                         </div>
@@ -319,3 +319,5 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
     </Card>
   )
 }
+
+    
