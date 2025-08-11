@@ -33,7 +33,7 @@ const addVehicleFormSchema = z.object({
   licensePlate: z.string().min(1, "License plate is required."),
   imageUrl: z.string().url("Please enter a valid image URL."),
   seats: z.coerce.number().int().min(1, "Seating capacity must be at least 1."),
-  type: z.enum(['Sedan', 'SUV', 'Hatchback']),
+  type: z.enum(['Sedan', 'SUV', 'Hatchback', 'ລົດກະບະສູງ', 'ລົດກະບະຕ່ຳ', 'ລົດເກງ', 'ລົດຈິບ', 'ລົດຕູ້']),
   status: z.enum(['Available', 'Maintenance']),
 })
 
@@ -185,6 +185,11 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
                             <SelectItem value="Sedan">Sedan</SelectItem>
                             <SelectItem value="SUV">SUV</SelectItem>
                             <SelectItem value="Hatchback">Hatchback</SelectItem>
+                            <SelectItem value="ລົດກະບະສູງ">ລົດກະບະສູງ</SelectItem>
+                            <SelectItem value="ລົດກະບະຕ່ຳ">ລົດກະບະຕ່ຳ</SelectItem>
+                            <SelectItem value="ລົດເກງ">ລົດເກງ</SelectItem>
+                            <SelectItem value="ລົດຈິບ">ລົດຈິບ</SelectItem>
+                            <SelectItem value="ລົດຕູ້">ລົດຕູ້</SelectItem>
                         </SelectContent>
                     </Select>
                     <FormMessage />
@@ -225,5 +230,3 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
     </Dialog>
   )
 }
-
-    
