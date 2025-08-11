@@ -152,7 +152,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
           </div>
           <div className="flex items-center gap-2">
             <Users className="h-4 w-4 text-accent-foreground" />
-            <span>{vehicle.seats} Seats</span>
+            <span>{vehicle.seats} ບ່ອນນັ່ງ</span>
           </div>
         </div>
       </CardContent>
