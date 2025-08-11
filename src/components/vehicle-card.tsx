@@ -95,7 +95,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                 isRequesting && "bg-gray-500/60",
                 vehicle.bookingStatus === 'Approved' && "bg-blue-900/60"
             )}>
-                <p className="font-bold text-lg">{isOngoing ? 'Ongoing' : isRequesting ? 'ລໍຖ້າອະນຸມັດ' : 'Approved'}</p>
+                <p className="font-bold text-lg">{isOngoing ? 'ກຳລັງເດີນທາງ' : isRequesting ? 'ລໍຖ້າອະນຸມັດ' : 'ອະນຸມັດແລ້ວ'}</p>
                 {vehicle.attendees && <p className="text-sm truncate">{vehicle.attendees}</p>}
                 {vehicle.goingTime && (
                     <div className="mt-2 text-xs flex items-center gap-1">
@@ -116,7 +116,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
           {isMaintenance && (
              <div className="absolute inset-0 bg-black/50 flex flex-col items-center justify-center p-4 text-center text-white">
                 <Wrench className="h-8 w-8 mb-2" />
-                <p className="font-bold text-lg">Under Maintenance</p>
+                <p className="font-bold text-lg">ກຳລັງສ້ອມແປງ</p>
             </div>
           )}
            {approvedState === 'in_use_soon' && (
@@ -129,7 +129,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
           {approvedState === 'departing_soon' && (
              <div className="absolute inset-0 bg-yellow-600/70 flex flex-col items-center justify-center p-4 text-center text-white">
                 <AlertTriangle className="h-8 w-8 mb-2" />
-                <p className="font-bold text-lg">Departing Soon</p>
+                <p className="font-bold text-lg">ກຽມອອກເດີນທາງ</p>
                 <p className="text-sm">({vehicle.goingTime} - {vehicle.comebackTime})</p>
             </div>
           )}
@@ -163,7 +163,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
             onClick={handleBookButtonClick}
             disabled={isUnavailable}
         >
-          {isOngoing ? 'Ongoing' : isMaintenance ? 'Maintenance' : isRequesting ? 'ລໍຖ້າອະນຸມັດ' : (approvedState === 'in_use' || approvedState === 'departing_soon') ? 'ຖືກຈອງແລ້ວ' : 'ກົດຈອງ'}
+          {isOngoing ? 'ກຳລັງເດີນທາງ' : isMaintenance ? 'ກຳລັງສ້ອມແປງ' : isRequesting ? 'ລໍຖ້າອະນຸມັດ' : (approvedState === 'in_use' || approvedState === 'departing_soon') ? 'ຖືກຈອງແລ້ວ' : 'ກົດຈອງ'}
         </Button>
       </CardFooter>
     </Card>
