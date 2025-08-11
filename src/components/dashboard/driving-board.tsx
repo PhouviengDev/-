@@ -55,9 +55,9 @@ export function DrivingBoard({ drivers, bookings }: DrivingBoardProps) {
     }
     if (driver.booking?.status === "Approved") {
       return {
-        text: "Approved",
+        text: "ອະນຸມັດແລ້ວ",
         variant: "secondary",
-        icon: PlaneTakeoff,
+        icon: Car,
         className: "bg-blue-500 text-white",
       }
     }
