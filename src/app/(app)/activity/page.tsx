@@ -256,6 +256,18 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
   const hasSubmittedFeedback = !!booking.rating;
   const arrivalPoints = booking.arrivalPoints || [];
 
+  const getStatusDisplay = (status: Booking['status']) => {
+    switch (status) {
+        case 'Completed': return 'ສຳເລັດ';
+        case 'Approved': return 'ອະນຸມັດແລ້ວ';
+        case 'Ongoing': return 'ກຳລັງເດີນທາງ';
+        case 'Requesting': return 'ລໍຖ້າອະນຸມັດ';
+        case 'Cancelled': return 'ຍົກເລີກ';
+        case "Don't Approve": return 'ບໍ່ອະນຸມັດ';
+        default: return status;
+    }
+  }
+
   const getBadgeVariant = (status: Booking['status']) => {
       switch (status) {
           case 'Completed':
@@ -356,7 +368,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                     </div>
                 )}
             </div>
-            <Badge variant={getBadgeVariant(booking.status)}>{booking.status}</Badge>
+            <Badge variant={getBadgeVariant(booking.status)}>{getStatusDisplay(booking.status)}</Badge>
           </div>
 
           {(arrivalPoints.length > 0 && booking.status === 'Completed') && (
