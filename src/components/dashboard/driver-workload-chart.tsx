@@ -50,7 +50,7 @@ export function DriverWorkloadChart({ bookings, drivers }: DriverWorkloadChartPr
     <Card className="shadow-sm h-full">
       <CardHeader>
         <CardTitle>ຈຳນວນການນຳໃຊ້ລົດຂອງໂຊເຟີ</CardTitle>
-        <CardDescription>ຈຳນວນຖ້ຽວທັງໝົດທີ່ມອບໝາຍໃຫ້ຄົນຂັບແຕ່ລະຄົນ</CardDescription>
+        <CardDescription>ຈຳນວນຖ້ຽວຂອງໂຊເຟີແຕ່ລະຄົນ</CardDescription>
       </CardHeader>
       <CardContent>
          <ChartContainer config={chartConfig} className="min-h-[300px] w-full">
