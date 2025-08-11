@@ -178,7 +178,7 @@ export function DashboardClientPage() {
                             <CardHeader>
                                 <CardTitle className="text-base font-semibold">ສະຖານະລົດ</CardTitle>
                             </CardHeader>
-                            <CardContent className="space-y-4">
+                            <CardContent className="space-y-4 !pb-0">
                                 <BookingStatusCard
                                     title="Available"
                                     subtitle="ພ້ອມໃຫ້ຈອງ"
