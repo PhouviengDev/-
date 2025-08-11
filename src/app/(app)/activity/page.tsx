@@ -55,10 +55,10 @@ export default function ActivityPage() {
     const [selectedVehicle, setSelectedVehicle] = useState<Booking['vehicle'] | null>(null);
 
     const tabItems: { key: TabKey, label: string, data: Booking[], icon: React.ElementType }[] = [
-        { key: "requesting", label: "Requesting", data: requesting, icon: Hourglass },
-        { key: "approved", label: "Approved", data: approved, icon: Shield },
-        { key: "ongoing", label: "Ongoing", data: ongoing, icon: Clock },
-        { key: "history", label: "History", data: completed, icon: ListVideo },
+        { key: "requesting", label: "ລໍອະນຸມັດ", data: requesting, icon: Hourglass },
+        { key: "approved", label: "ອະນຸມັດແລ້ວ", data: approved, icon: Shield },
+        { key: "ongoing", label: "ກຳລັງນຳໃຊ້", data: ongoing, icon: Clock },
+        { key: "history", label: "ປະຫວັດ", data: completed, icon: ListVideo },
     ];
 
     const handleEditBooking = (booking: Booking) => {
@@ -504,5 +504,6 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     
 
     
+
 
 
