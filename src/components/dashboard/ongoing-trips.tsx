@@ -146,7 +146,7 @@ function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip 
                                 <p className="text-xs text-muted-foreground">ໂຊເຟີ</p>
                             </div>
                         </div>
-                        <Badge variant="default">Ongoing</Badge>
+                        <Badge variant="default">ກຳລັງເດີນທາງ</Badge>
                     </div>
                     
                      {booking.attendees && booking.attendees.length > 0 && (
