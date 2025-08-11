@@ -57,7 +57,7 @@ export default function ActivityPage() {
     const tabItems: { key: TabKey, label: string, data: Booking[], icon: React.ElementType }[] = [
         { key: "requesting", label: "ລໍຖ້າອະນຸມັດ", data: requesting, icon: Hourglass },
         { key: "approved", label: "ອະນຸມັດແລ້ວ", data: approved, icon: Shield },
-        { key: "ongoing", label: "ກຳລັງນຳໃຊ້", data: ongoing, icon: Clock },
+        { key: "ongoing", label: "ກຳລັງເດີນທາງ", data: ongoing, icon: Clock },
         { key: "history", label: "ປະຫວັດ", data: completed, icon: ListVideo },
     ];
 
@@ -504,6 +504,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     
 
     
+
 
 
 
