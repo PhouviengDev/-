@@ -507,7 +507,7 @@ export default function AdminPage() {
             
             {activeTab === 'report' && (
                 <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
-                    <h3 className="text-xl font-medium">ແຜງໜ້າປັດລາຍງານ</h3>
+                    <h3 className="text-xl font-medium">ໜ້າລາຍງານ</h3>
                     <p className="text-sm text-muted-foreground">ລາຍງານ ແລະ ການວິເຄາະຈະສະແດງຢູ່ບ່ອນນີ້.</p>
                 </div>
             )}
@@ -562,6 +562,8 @@ export default function AdminPage() {
         </div>
     );
 } 
+    
+
     
 
     
