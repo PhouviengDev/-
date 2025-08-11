@@ -63,7 +63,7 @@ export default function TripManagementPage() {
                             : 'text-muted-foreground hover:text-foreground'
                         )}
                     >
-                        Driving List
+                        All
                     </button>
                 </div>
             </div>
