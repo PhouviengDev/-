@@ -188,7 +188,7 @@ export function DashboardClientPage() {
                                     items={availableCarsList.map(v => `${v.name} (${v.licensePlate})`)}
                                 />
                                 <BookingStatusCard
-                                    title="ບຳລຸງຮັກສາ"
+                                    title="ສ້ອມແປງ"
                                     subtitle="ບໍ່ສາມາດໃຊ້ງານຊົ່ວຄາວ"
                                     count={maintenanceCars}
                                     icon={Wrench}
