@@ -116,7 +116,7 @@ export function ApproveRequestList({ onEdit }: ApproveRequestListProps) {
                                 </AlertDialog>
                                 <AlertDialog>
                                     <AlertDialogTrigger asChild>
-                                        <Button size="sm">Approve</Button>
+                                        <Button size="sm">ອະນຸມັດ</Button>
                                     </AlertDialogTrigger>
                                     <AlertDialogContent>
                                     <AlertDialogHeader>
