@@ -373,7 +373,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
 
           {(arrivalPoints.length > 0 && booking.status === 'Completed') && (
             <div className="mt-4">
-              <p className="text-sm font-medium">Trip Stops:</p>
+              <p className="text-sm font-medium">ຈຸດຈອດໃນການເດີນທາງ:</p>
               <ol className="list-decimal list-inside text-sm text-muted-foreground space-y-1 mt-1">
                 {arrivalPoints.map((point, index) => (
                   <li key={index} className="flex items-center gap-2">
