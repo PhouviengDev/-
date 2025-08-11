@@ -501,13 +501,9 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
             <DialogClose asChild>
                 <Button type="button" variant="ghost">ຍົກເລີກ</Button>
             </DialogClose>
-            <Button type="submit" onClick={form.handleSubmit(onSubmit)}>{isEditMode ? 'ບັນທຶກການປ່ຽນແປງ' : 'ສົ່ງຄຳຮ້ອງຂໍ'}</Button>
+            <Button type="submit" onClick={form.handleSubmit(onSubmit)}>{isEditMode ? 'ບັນທຶກການປ່ຽນແປງ' : 'ກົດສ້າງ'}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
   )
 }
-
-    
-
-    
