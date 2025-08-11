@@ -72,10 +72,10 @@ export function DrivingBoard({ drivers, bookings }: DrivingBoardProps) {
     <Card>
       <CardHeader>
         <CardTitle className="font-headline text-2xl">
-          Driving Board
+          ກະດານສະຖານະຂັບຂີ່
         </CardTitle>
         <CardDescription>
-          Real-time status of all drivers and their assignments.
+          ສະຖານະເວລາຈິງຂອງໂຊເຟີທັງໝົດ ແລະ ງານທີ່ໄດ້ຮັບມອບໝາຍ.
         </CardDescription>
       </CardHeader>
       <CardContent>
