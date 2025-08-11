@@ -58,7 +58,7 @@ export function DriverFeedbackList({ drivers, feedback }: DriverFeedbackListProp
             <Card>
                 <CardHeader>
                     <CardTitle>ຄຳຕິຊົມຂອງໂຊເຟີ</CardTitle>
-                    <CardDescription>ການທົບທວນການປະຕິບັດງານໂດຍອີງໃສ່ຄຳຕິຊົມຂອງຜູ້ໃຊ້</CardDescription>
+                    <CardDescription>ເປັນການທົບທວນການປະຕິບັດງານໂດຍອີງໃສ່ຄຳຕິຊົມຂອງຜູ້ໃຊ້</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
@@ -75,7 +75,7 @@ export function DriverFeedbackList({ drivers, feedback }: DriverFeedbackListProp
         <Card>
             <CardHeader>
                 <CardTitle>ຄຳຕິຊົມຂອງໂຊເຟີ</CardTitle>
-                <CardDescription>ການທົບທວນການປະຕິບັດງານໂດຍອີງໃສ່ຄຳຕິຊົມຂອງຜູ້ໃຊ້</CardDescription>
+                <CardDescription>ເປັນການທົບທວນການປະຕິບັດງານໂດຍອີງໃສ່ຄຳຕິຊົມຂອງຜູ້ໃຊ້</CardDescription>
             </CardHeader>
             <CardContent>
                 <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-1">
