@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/table"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
-import { PlaneTakeoff, Car, Moon, CheckCircle, Users } from "lucide-react"
+import { Car, Moon, CheckCircle, Users } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 type DrivingBoardProps = {
@@ -72,7 +72,7 @@ export function DrivingBoard({ drivers, bookings }: DrivingBoardProps) {
     <Card>
       <CardHeader>
         <CardTitle className="font-headline text-2xl">
-          ກະດານສະຖານະຂັບຂີ່
+          ລາຍການເດີນທາງທັງໝົດ
         </CardTitle>
         <CardDescription>
           ສະຖານະເວລາຈິງຂອງໂຊເຟີທັງໝົດ ແລະ ງານທີ່ໄດ້ຮັບມອບໝາຍ.
@@ -150,5 +150,3 @@ export function DrivingBoard({ drivers, bookings }: DrivingBoardProps) {
     </Card>
   )
 }
-
-    
