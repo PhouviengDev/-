@@ -334,7 +334,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
                     <FormItem>
                     <FormLabel>ຈຸດປະສົງ</FormLabel>
                     <FormControl>
-                        <Textarea placeholder="e.g. Client meeting" {...field} disabled={isApprovedEdit}/>
+                        <Textarea placeholder="ຕົວຢ່າງ: ປະຊຸມລູກຄ້າ" {...field} disabled={isApprovedEdit}/>
                     </FormControl>
                     <FormMessage />
                     </FormItem>
@@ -349,7 +349,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
                         <FormItem>
                         <FormLabel>ຈາກ</FormLabel>
                         <FormControl>
-                            <Input placeholder="e.g. Office" {...field} disabled={isApprovedEdit}/>
+                            <Input placeholder="ຕົວຢ່າງ: ຫ້ອງການ" {...field} disabled={isApprovedEdit}/>
                         </FormControl>
                         <FormMessage />
                         </FormItem>
@@ -362,7 +362,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
                         <FormItem>
                         <FormLabel>ຫາ</FormLabel>
                         <FormControl>
-                            <Input placeholder="e.g. Client's Location" {...field} disabled={isApprovedEdit}/>
+                            <Input placeholder="ຕົວຢ່າງ: ສະຖານທີ່ຂອງລູກຄ້າ" {...field} disabled={isApprovedEdit}/>
                         </FormControl>
                         <FormMessage />
                         </FormItem>
@@ -499,9 +499,9 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
         </div>
         <DialogFooter className="pt-4 flex-shrink-0">
             <DialogClose asChild>
-                <Button type="button" variant="ghost">Cancel</Button>
+                <Button type="button" variant="ghost">ຍົກເລີກ</Button>
             </DialogClose>
-            <Button type="submit" onClick={form.handleSubmit(onSubmit)}>{isEditMode ? 'Save Changes' : 'Submit Request'}</Button>
+            <Button type="submit" onClick={form.handleSubmit(onSubmit)}>{isEditMode ? 'ບັນທຶກການປ່ຽນແປງ' : 'ສົ່ງຄຳຮ້ອງຂໍ'}</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
