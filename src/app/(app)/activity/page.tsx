@@ -488,7 +488,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                             onChange={(e) => setFeedbackText(e.target.value)}
                             className="text-sm"
                         />
-                        <Button size="sm" onClick={handleFeedbackSubmit}>Submit Feedback</Button>
+                        <Button size="sm" onClick={handleFeedbackSubmit}>ສົ່ງຄຳຕິຊົມ</Button>
                     </>
                 )}
             </div>
