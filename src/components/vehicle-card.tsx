@@ -163,7 +163,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
             onClick={handleBookButtonClick}
             disabled={isUnavailable}
         >
-          {isOngoing ? 'Ongoing' : isMaintenance ? 'Maintenance' : isRequesting ? 'ລໍຖ້າອະນຸມັດ' : (approvedState === 'in_use' || approvedState === 'departing_soon') ? 'Booked' : 'ກົດຈອງ'}
+          {isOngoing ? 'Ongoing' : isMaintenance ? 'Maintenance' : isRequesting ? 'ລໍຖ້າອະນຸມັດ' : (approvedState === 'in_use' || approvedState === 'departing_soon') ? 'ຖືກຈອງແລ້ວ' : 'ກົດຈອງ'}
         </Button>
       </CardFooter>
     </Card>
