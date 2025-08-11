@@ -143,7 +143,7 @@ function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip 
                             </Avatar>
                             <div>
                                 <p className="font-semibold">{driver?.name}</p>
-                                <p className="text-xs text-muted-foreground">Assigned Driver</p>
+                                <p className="text-xs text-muted-foreground">ໂຊເຟີ</p>
                             </div>
                         </div>
                         <Badge variant="default">Ongoing</Badge>
