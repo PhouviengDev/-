@@ -52,8 +52,8 @@ export function ApproveRequestList({ onEdit }: ApproveRequestListProps) {
     return (
         <Card>
             <CardHeader>
-                <CardTitle className="font-headline text-2xl">Approve Requests</CardTitle>
-                <CardDescription>Review and approve pending booking requests.</CardDescription>
+                <CardTitle className="font-headline text-2xl">ລາຍການຂໍອະນຸມັດ</CardTitle>
+                <CardDescription>ກວດສອບ ແລະ ອະນຸມັດຄຳຂໍຈອງທີ່ຍັງຄ້າງຢູ່.</CardDescription>
             </CardHeader>
             <CardContent>
                 <div className="space-y-4">
