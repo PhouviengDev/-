@@ -82,12 +82,12 @@ export function DrivingBoard({ drivers, bookings }: DrivingBoardProps) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Driver</TableHead>
-              <TableHead>Time</TableHead>
-              <TableHead>Vehicle</TableHead>
-              <TableHead>Destination</TableHead>
-              <TableHead>Attendees</TableHead>
-              <TableHead className="text-right">Status</TableHead>
+              <TableHead>ໂຊເຟີ</TableHead>
+              <TableHead>ເວລາ</TableHead>
+              <TableHead>ລົດ</TableHead>
+              <TableHead>ປາຍທາງ</TableHead>
+              <TableHead>ຜູ້ເຂົ້າຮ່ວມ</TableHead>
+              <TableHead className="text-right">ສະຖານະ</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
