@@ -158,7 +158,7 @@ export function DashboardClientPage() {
                                 />
                                 <BookingStatusCard
                                     title="Approved"
-                                    subtitle="Ready to go"
+                                    subtitle="ພ້ອມອອກເດີນທາງ"
                                     count={bookings.approved.length}
                                     icon={ShieldCheck}
                                     variant="approved"
@@ -166,7 +166,7 @@ export function DashboardClientPage() {
                                 />
                                 <BookingStatusCard
                                     title="Ongoing"
-                                    subtitle="In progress"
+                                    subtitle="ກຳລັງດຳເນີນການ"
                                     count={bookings.ongoing.length}
                                     icon={Clock}
                                     variant="ongoing"
@@ -181,7 +181,7 @@ export function DashboardClientPage() {
                             <CardContent className="space-y-4">
                                 <BookingStatusCard
                                     title="Available"
-                                    subtitle="Ready for booking"
+                                    subtitle="ພ້ອມໃຫ້ຈອງ"
                                     count={availableCars}
                                     icon={CheckCircle}
                                     variant="available"
@@ -189,7 +189,7 @@ export function DashboardClientPage() {
                                 />
                                 <BookingStatusCard
                                     title="Maintenance"
-                                    subtitle="Temporarily unavailable"
+                                    subtitle="ບໍ່ສາມາດໃຊ້ງານຊົ່ວຄາວ"
                                     count={maintenanceCars}
                                     icon={Wrench}
                                     variant="maintenance"
@@ -204,7 +204,7 @@ export function DashboardClientPage() {
                             <CardContent className="space-y-4">
                                 <BookingStatusCard
                                     title="Available"
-                                    subtitle="Ready for new trips"
+                                    subtitle="ພ້ອມສຳລັບຖ້ຽວໃໝ່"
                                     count={availableDrivers}
                                     icon={UserCheck}
                                     variant="available"
@@ -212,7 +212,7 @@ export function DashboardClientPage() {
                                 />
                                 <BookingStatusCard
                                     title="On Leave"
-                                    subtitle="Temporarily unavailable"
+                                    subtitle="ບໍ່ສາມາດໃຊ້ງານຊົ່ວຄາວ"
                                     count={onLeaveDrivers}
                                     icon={UserX}
                                     variant="maintenance"
