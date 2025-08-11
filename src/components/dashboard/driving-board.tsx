@@ -47,25 +47,25 @@ export function DrivingBoard({ drivers, bookings }: DrivingBoardProps) {
   const getStatusInfo = (driver: (typeof driverData)[0]) => {
     if (driver.booking?.status === "Ongoing") {
       return {
-        text: "Ongoing",
-        variant: "default",
-        icon: PlaneTakeoff,
+        text: "ກຳລັງເດີນທາງ",
+        variant: "default" as const,
+        icon: Car,
         className: "bg-orange-500 text-white",
       }
     }
     if (driver.booking?.status === "Approved") {
       return {
         text: "ອະນຸມັດແລ້ວ",
-        variant: "secondary",
+        variant: "secondary" as const,
         icon: Car,
         className: "bg-blue-500 text-white",
       }
     }
     // Fallback statuses, though they won't be shown due to the filter
     if (driver.status === "Take leave") {
-      return { text: "On Leave", variant: "destructive", icon: Moon }
+      return { text: "On Leave", variant: "destructive" as const, icon: Moon }
     }
-    return { text: "Available", variant: "outline", icon: CheckCircle, className: "text-green-600" }
+    return { text: "Available", variant: "outline" as const, icon: CheckCircle, className: "text-green-600" }
   }
 
   return (
