@@ -122,7 +122,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
            {approvedState === 'in_use_soon' && (
              <div className="absolute inset-0 bg-blue-900/60 flex flex-col items-center justify-center p-4 text-center text-white">
                 <Clock className="h-8 w-8 mb-2" />
-                <p className="font-bold text-lg">In Use Soon</p>
+                <p className="font-bold text-lg">ຈະຖືກໃຊ້ງານໃນໄວໆນີ້</p>
                 <p className="text-sm">({vehicle.goingTime} - {vehicle.comebackTime})</p>
             </div>
           )}
@@ -136,7 +136,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
            {approvedState === 'in_use' && (
              <div className="absolute inset-0 bg-orange-700/60 flex flex-col items-center justify-center p-4 text-center text-white">
                 <Car className="h-8 w-8 mb-2" />
-                <p className="font-bold text-lg">In Use</p>
+                <p className="font-bold text-lg">ກຳລັງໃຊ້ງານ</p>
                 <p className="text-sm">({vehicle.goingTime} - {vehicle.comebackTime})</p>
             </div>
           )}
