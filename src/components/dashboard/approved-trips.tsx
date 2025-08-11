@@ -50,7 +50,7 @@ function TripCountdown({ startDate, goingTime }: { startDate: string, goingTime:
                 const departureTime = parse(`${startDate} ${goingTime}`, 'yyyy-MM-dd HH:mm', new Date());
 
                 if (now >= departureTime) {
-                    setCountdown("Departing now");
+                    setCountdown("ກຳລັງອອກເດີນທາງ");
                     setUrgency("high");
                     return;
                 }
@@ -73,7 +73,7 @@ function TripCountdown({ startDate, goingTime }: { startDate: string, goingTime:
                 if (duration.minutes) parts.push(`${duration.minutes}m`);
                 if (parts.length === 0 && duration.seconds) parts.push(`${duration.seconds}s`);
 
-                setCountdown(`in ${parts.join(' ')}`);
+                setCountdown(`ໃນ ${parts.join(' ')}`);
 
             } catch (error) {
                 setCountdown("Invalid time");
