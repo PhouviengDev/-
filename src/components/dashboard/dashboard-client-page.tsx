@@ -180,7 +180,7 @@ export function DashboardClientPage() {
                             </CardHeader>
                             <CardContent className="space-y-4 !pb-0">
                                 <BookingStatusCard
-                                    title="Available"
+                                    title="ວ່າງ"
                                     subtitle="ພ້ອມໃຫ້ຈອງ"
                                     count={availableCars}
                                     icon={CheckCircle}
@@ -203,7 +203,7 @@ export function DashboardClientPage() {
                             </CardHeader>
                             <CardContent className="space-y-4">
                                 <BookingStatusCard
-                                    title="Available"
+                                    title="ວ່າງ"
                                     subtitle="ພ້ອມສຳລັບຖ້ຽວໃໝ່"
                                     count={availableDrivers}
                                     icon={UserCheck}
