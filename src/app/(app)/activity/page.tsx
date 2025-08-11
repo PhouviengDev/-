@@ -483,7 +483,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                 ) : (
                     <>
                         <Textarea 
-                            placeholder="Leave a comment..."
+                            placeholder="ຂຽນຄຳເຫັນ..."
                             value={feedbackText}
                             onChange={(e) => setFeedbackText(e.target.value)}
                             className="text-sm"
@@ -511,3 +511,6 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
 
 
 
+
+
+    
