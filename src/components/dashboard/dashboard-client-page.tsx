@@ -165,7 +165,7 @@ export function DashboardClientPage() {
                                     items={approvedBookingsList}
                                 />
                                 <BookingStatusCard
-                                    title="Ongoing"
+                                    title="ກຳລັງເດີນທາງ"
                                     subtitle="ກຳລັງເດີນທາງ"
                                     count={bookings.ongoing.length}
                                     icon={Clock}
