@@ -44,7 +44,7 @@ export function CarWorkloadChart({ bookings }: CarWorkloadChartProps) {
   return (
     <Card className="shadow-sm h-full">
       <CardHeader>
-        <CardTitle>ການນຳໃຊ້ລົດ</CardTitle>
+        <CardTitle>ຈຳນວນຮອບໃນການນຳໃຊ້ລົດ</CardTitle>
         <CardDescription>ທອບ 10 ຄັນທີ່ນິຍົມສູງສຸດຕາມຈຳນວນການຈອງ</CardDescription>
       </CardHeader>
       <CardContent>
