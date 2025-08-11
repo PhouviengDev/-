@@ -62,8 +62,8 @@ export function DriverFeedbackList({ drivers, feedback }: DriverFeedbackListProp
                 </CardHeader>
                 <CardContent>
                     <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
-                        <h3 className="text-xl font-medium">No Feedback Yet</h3>
-                        <p className="text-sm text-muted-foreground">Completed bookings with feedback will appear here.</p>
+                        <h3 className="text-xl font-medium">ຍັງບໍ່ມີຄຳຕິຊົມ</h3>
+                        <p className="text-sm text-muted-foreground">ການຈອງທີ່ສຳເລັດແລ້ວພ້ອມຄຳຕິຊົມຈະສະແດງຢູ່ບ່ອນນີ້.</p>
                     </div>
                 </CardContent>
             </Card>
