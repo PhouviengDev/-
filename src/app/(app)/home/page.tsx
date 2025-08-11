@@ -236,7 +236,7 @@ export default function HomePage() {
             <div className="text-center">
                 <h1 className="font-headline text-xl md:text-2xl font-bold">ລະບົບຈອງລົດ</h1>
                 <p className="mt-1 text-sm text-primary-foreground/80">
-                    ທ່ານສາມາດຈອງລົດໄດ້ຢ່າງງ່າຍດາຍ
+                    ທ່ານສາມາດເລືອກຈອງລົດໄດ້ເລີຍ
                 </p>
             </div>
 
