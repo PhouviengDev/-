@@ -150,7 +150,7 @@ export function DashboardClientPage() {
                             <CardContent className="space-y-4">
                                 <BookingStatusCard
                                     title="ລໍຖ້າອະນຸມັດ"
-                                    subtitle="Pending approval"
+                                    subtitle="ລໍຖ້າການອະນຸມັດ"
                                     count={bookings.requesting.length}
                                     icon={Hourglass}
                                     variant="requesting"
