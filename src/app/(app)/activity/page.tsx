@@ -335,7 +335,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
             <div>
               <p className="font-semibold">{booking.vehicle}</p>
               <p className="text-sm text-muted-foreground">{getDisplayDate()}</p>
-              <p className="text-sm text-muted-foreground">Driver: {booking.driver}</p>
+              <p className="text-sm text-muted-foreground">ໂຊເຟີ: {booking.driver}</p>
                <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground flex-wrap">
                     <MapPin className="h-4 w-4 flex-shrink-0" />
                     <span className="font-medium">{booking.fromDestination}</span>

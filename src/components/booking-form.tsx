@@ -439,7 +439,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
               name="driver"
               render={({ field }) => (
                 <FormItem className="flex flex-col">
-                  <FormLabel>Driver</FormLabel>
+                  <FormLabel>ໂຊເຟີ</FormLabel>
                   <Popover open={driverComboboxOpen} onOpenChange={setDriverComboboxOpen}>
                     <PopoverTrigger asChild>
                       <FormControl>
@@ -456,15 +456,15 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
                             ? driverOptions.find(
                                 (driver) => driver.name === field.value
                               )?.name
-                            : "Select a driver"}
+                            : "ເລືອກໂຊເຟີ"}
                           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                         </Button>
                       </FormControl>
                     </PopoverTrigger>
                     <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
                       <Command>
-                        <CommandInput placeholder="Search drivers..." />
-                        <CommandEmpty>No drivers found.</CommandEmpty>
+                        <CommandInput placeholder="ຄົ້ນຫາໂຊເຟີ..." />
+                        <CommandEmpty>ບໍ່ພົບໂຊເຟີ.</CommandEmpty>
                         <CommandGroup>
                           {driverOptions.map((driver) => (
                             <CommandItem
