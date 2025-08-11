@@ -63,7 +63,7 @@ export default function TripManagementPage() {
                             : 'text-muted-foreground hover:text-foreground'
                         )}
                     >
-                        All
+                        ທັງໝົດ
                     </button>
                 </div>
             </div>
