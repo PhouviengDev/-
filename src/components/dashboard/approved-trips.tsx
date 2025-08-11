@@ -286,20 +286,20 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
                                         <AlertDialog>
                                             <AlertDialogTrigger asChild>
                                                 <Button size="sm">
-                                                    Start Trip
+                                                    ເລີ່ມເດີນທາງ
                                                 </Button>
                                             </AlertDialogTrigger>
                                             <AlertDialogContent>
                                                 <AlertDialogHeader>
-                                                    <AlertDialogTitle>Confirm Start</AlertDialogTitle>
+                                                    <AlertDialogTitle>ຢືນຢັນການເລີ່ມຕົ້ນ</AlertDialogTitle>
                                                     <AlertDialogDescription>
-                                                        Are you sure you want to start this trip? This will move the booking to the "Ongoing" state and capture your current location.
+                                                        ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການເລີ່ມການເດີນທາງນີ້? ນີ້ຈະຍ້າຍການຈອງໄປທີ່ສະຖານະ "ກຳລັງດຳເນີນການ" ແລະບັນທຶກສະຖານທີ່ປັດຈຸບັນຂອງທ່ານ.
                                                     </AlertDialogDescription>
                                                 </AlertDialogHeader>
                                                 <AlertDialogFooter>
-                                                    <AlertDialogCancel>Close</AlertDialogCancel>
+                                                    <AlertDialogCancel>ປິດ</AlertDialogCancel>
                                                     <AlertDialogAction onClick={() => handleStartTrip(booking)}>
-                                                        Confirm Start
+                                                        ຢືນຢັນການເລີ່ມຕົ້ນ
                                                     </AlertDialogAction>
                                                 </AlertDialogFooter>
                                             </AlertDialogContent>
