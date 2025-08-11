@@ -3,7 +3,7 @@
 export type Vehicle = {
   id: string;
   name: string;
-  type: 'Sedan' | 'SUV' | 'Hatchback' | 'ລົດກະບະສູງ' | 'ລົດກະບະຕ່ຳ' | 'ລົດເກງ' | 'ລົດຈິບ' | 'ລົດຕູ້';
+  type: 'ລົດກະບະສູງ' | 'ລົດກະບະຕ່ຳ' | 'ລົດເກງ' | 'ລົດຈິບ' | 'ລົດຕູ້';
   seats: number;
   imageUrl: string;
   dataAiHint: string;

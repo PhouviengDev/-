@@ -33,7 +33,7 @@ const addVehicleFormSchema = z.object({
   licensePlate: z.string().min(1, "License plate is required."),
   imageUrl: z.string().url("Please enter a valid image URL."),
   seats: z.coerce.number().int().min(1, "Seating capacity must be at least 1."),
-  type: z.enum(['Sedan', 'SUV', 'Hatchback', 'ລົດກະບະສູງ', 'ລົດກະບະຕ່ຳ', 'ລົດເກງ', 'ລົດຈິບ', 'ລົດຕູ້']),
+  type: z.enum(['ລົດກະບະສູງ', 'ລົດກະບະຕ່ຳ', 'ລົດເກງ', 'ລົດຈິບ', 'ລົດຕູ້']),
   status: z.enum(['Available', 'Maintenance']),
 })
 
@@ -55,7 +55,7 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
       licensePlate: "",
       imageUrl: "https://placehold.co/600x400.png",
       seats: 5,
-      type: "Sedan",
+      type: "ລົດຕູ້",
       status: "Available",
     }
   })
@@ -75,7 +75,7 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
                 licensePlate: "",
                 imageUrl: "https://placehold.co/600x400.png",
                 seats: 5,
-                type: "Sedan",
+                type: "ລົດຕູ້",
                 status: "Available",
             });
         }
@@ -182,9 +182,6 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
                         </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                            <SelectItem value="Sedan">Sedan</SelectItem>
-                            <SelectItem value="SUV">SUV</SelectItem>
-                            <SelectItem value="Hatchback">Hatchback</SelectItem>
                             <SelectItem value="ລົດກະບະສູງ">ລົດກະບະສູງ</SelectItem>
                             <SelectItem value="ລົດກະບະຕ່ຳ">ລົດກະບະຕ່ຳ</SelectItem>
                             <SelectItem value="ລົດເກງ">ລົດເກງ</SelectItem>
