@@ -50,7 +50,7 @@ function TripCountdown({ startDate, goingTime }: { startDate: string, goingTime:
                 const departureTime = parse(`${startDate} ${goingTime}`, 'yyyy-MM-dd HH:mm', new Date());
 
                 if (now >= departureTime) {
-                    setCountdown("ພ້ອມອອກເດີນທາງ");
+                    setCountdown("ກຽມອອກເດີນທາງ");
                     setUrgency("high");
                     return;
                 }
