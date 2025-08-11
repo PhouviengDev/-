@@ -94,7 +94,7 @@ export function DrivingBoard({ drivers, bookings }: DrivingBoardProps) {
             {driverData.map((driver) => {
               const status = getStatusInfo(driver)
               return (
-                <TableRow key={driver.id} className="font-mono">
+                <TableRow key={driver.id}>
                   <TableCell>
                     <div className="flex items-center gap-3">
                       <Avatar>
@@ -106,7 +106,7 @@ export function DrivingBoard({ drivers, bookings }: DrivingBoardProps) {
                           {driver.name.charAt(0)}
                         </AvatarFallback>
                       </Avatar>
-                      <span className="font-sans font-medium">{driver.name}</span>
+                      <span className="font-medium">{driver.name}</span>
                     </div>
                   </TableCell>
                   <TableCell>
