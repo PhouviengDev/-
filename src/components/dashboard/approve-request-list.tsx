@@ -93,11 +93,11 @@ export function ApproveRequestList({ onEdit }: ApproveRequestListProps) {
                             <div className="flex items-center gap-2 self-end md:self-center">
                                 <Button variant="outline" size="sm" onClick={() => onEdit(booking)}>
                                     <Pencil className="h-3 w-3 mr-1" />
-                                    Edit
+                                    ແກ້ໄຂ
                                 </Button>
                                 <AlertDialog>
                                     <AlertDialogTrigger asChild>
-                                        <Button size="sm" variant="destructive">Cancel</Button>
+                                        <Button size="sm" variant="destructive">ຍົກເລີກ</Button>
                                     </AlertDialogTrigger>
                                     <AlertDialogContent>
                                     <AlertDialogHeader>
@@ -107,9 +107,9 @@ export function ApproveRequestList({ onEdit }: ApproveRequestListProps) {
                                         </AlertDialogDescription>
                                     </AlertDialogHeader>
                                     <AlertDialogFooter>
-                                        <AlertDialogCancel>Close</AlertDialogCancel>
+                                        <AlertDialogCancel>ປິດ</AlertDialogCancel>
                                         <AlertDialogAction onClick={() => handleCancel(booking)}>
-                                        Confirm Cancel
+                                        ຢືນຢັນການຍົກເລີກ
                                         </AlertDialogAction>
                                     </AlertDialogFooter>
                                     </AlertDialogContent>

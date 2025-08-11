@@ -397,13 +397,13 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
              {showAssign && (booking.status === 'Requesting' || booking.status === 'Approved') && onEdit && (
                  <Button variant="outline" size="xs" onClick={() => onEdit(booking)}>
                     <Pencil className="h-3 w-3 mr-1" />
-                    Edit
+                    ແກ້ໄຂ
                 </Button>
             )}
             {showCancel && (booking.status === 'Requesting' || booking.status === 'Approved') && onCancel && (
               <AlertDialog open={isCancelAlertOpen} onOpenChange={setIsCancelAlertOpen}>
                 <AlertDialogTrigger asChild>
-                  <Button variant="destructive" size="xs">Cancel</Button>
+                  <Button variant="destructive" size="xs">ຍົກເລີກ</Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
@@ -413,9 +413,9 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel>Close</AlertDialogCancel>
+                    <AlertDialogCancel>ປິດ</AlertDialogCancel>
                     <AlertDialogAction onClick={() => onCancel(booking)}>
-                      Confirm Cancel
+                      ຢືນຢັນການຍົກເລີກ
                     </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
@@ -504,6 +504,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     
 
     
+
 
 
 
