@@ -466,7 +466,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
           </div>
            {showFeedback && booking.status === 'Completed' && (
             <div className="mt-4 space-y-2">
-                <p className="text-sm font-medium">Driver Feedback</p>
+                <p className="text-sm font-medium">ຄຳຕິຊົມຂອງໂຊເຟີ</p>
                 <div className="flex items-center gap-1">
                     {[1, 2, 3, 4, 5].map((star) => (
                         <Star
@@ -504,6 +504,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     
 
     
+
 
 
 
