@@ -265,7 +265,7 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
                                         <AlertDialog>
                                             <AlertDialogTrigger asChild>
                                                 <Button size="sm" variant="destructive">
-                                                    Cancel
+                                                    ຍົກເລີກ
                                                 </Button>
                                             </AlertDialogTrigger>
                                             <AlertDialogContent>
@@ -276,9 +276,9 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
                                                     </AlertDialogDescription>
                                                 </AlertDialogHeader>
                                                 <AlertDialogFooter>
-                                                    <AlertDialogCancel>Close</AlertDialogCancel>
+                                                    <AlertDialogCancel>ປິດ</AlertDialogCancel>
                                                     <AlertDialogAction onClick={() => handleCancelTrip(booking)}>
-                                                        Confirm Cancel
+                                                        ຢືນຢັນການຍົກເລີກ
                                                     </AlertDialogAction>
                                                 </AlertDialogFooter>
                                             </AlertDialogContent>
