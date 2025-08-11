@@ -1,3 +1,4 @@
+
 "use client"
 
 import type { Vehicle, Booking } from "@/lib/types";
@@ -64,9 +65,9 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking }
         <div className="mt-2 space-y-2">
             {vehicles.map(vehicle => (
             <div key={vehicle.id} className="grid items-center" style={{ gridTemplateColumns }}>
-                <div className="overflow-hidden text-ellipsis whitespace-nowrap sticky left-0 z-10 bg-background h-full flex items-center border-r pr-2">
+                <div className="overflow-hidden text-ellipsis sticky left-0 z-10 bg-background h-full flex items-center border-r pr-2">
                     <div className="py-1">
-                        <div className="font-medium text-xs sm:text-sm">{vehicle.name}</div>
+                        <div className="font-medium text-xs sm:text-sm whitespace-normal">{vehicle.name}</div>
                         <div className="text-xs text-muted-foreground">{vehicle.licensePlate}</div>
                     </div>
                 </div>
