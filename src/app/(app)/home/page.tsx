@@ -18,6 +18,7 @@ import { UserProfile } from "@/components/layout/user-profile";
 import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
 import Link from "next/link";
+import { Badge } from "@/components/ui/badge";
 
 function VehicleDisplay() {
     const { vehicles, bookings, addBooking, loadingVehicles, user } = useAppContext();
@@ -109,6 +110,7 @@ function VehicleDisplay() {
                     >
                         <Car className="h-4 w-4" />
                         ລົດທັງໝົດ
+                        <Badge variant={activeTab === 'vehicles' ? "default" : "secondary"} className="rounded-full">{vehicles.length}</Badge>
                     </button>
                     <button
                         onClick={() => setActiveTab('timeline')}
