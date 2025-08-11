@@ -227,7 +227,7 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
                                         <div className="flex items-start gap-2 pt-2 border-t">
                                             <Users className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
                                             <div>
-                                                <p className="font-semibold">Attendees</p>
+                                                <p className="font-semibold">ຜູ້ເຂົ້າຮ່ວມ</p>
                                                 <p className="text-muted-foreground">{booking.attendees.join(', ')}</p>
                                             </div>
                                         </div>
@@ -236,14 +236,14 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
                                         <div className="flex items-start gap-2">
                                             <Calendar className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
                                             <div>
-                                                <p className="font-semibold">Time</p>
+                                                <p className="font-semibold">ເວລາ</p>
                                                 <p className="text-muted-foreground">{booking.goingTime}</p>
                                             </div>
                                         </div>
                                         <div className="flex items-start gap-2">
                                             <MapPin className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
                                             <div>
-                                                <p className="font-semibold">Destination</p>
+                                                <p className="font-semibold">ປາຍທາງ</p>
                                                 <div className="flex items-center gap-1 text-muted-foreground">
                                                     <span>{booking.toDestination}</span>
                                                 </div>
@@ -252,7 +252,7 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
                                         <div className="flex items-start gap-2">
                                             <Flag className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
                                             <div>
-                                                <p className="font-semibold">Purpose</p>
+                                                <p className="font-semibold">ຈຸດປະສົງ</p>
                                                 <p className="text-muted-foreground">{booking.purpose}</p>
                                             </div>
                                         </div>
