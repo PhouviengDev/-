@@ -350,7 +350,6 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
                                             </Avatar>
                                             <div>
                                                 <p className="font-semibold flex items-center gap-2"><User className="h-3 w-3" />{driver?.name}</p>
-                                                <p className="text-xs text-muted-foreground flex items-center gap-1"><Phone className="h-3 w-3" />{driver?.mobile || 'N/A'}</p>
                                             </div>
                                         </div>
                                     </div>
