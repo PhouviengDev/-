@@ -351,7 +351,6 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
                                             <div>
                                                 <p className="font-semibold flex items-center gap-2"><User className="h-3 w-3" />{driver?.name}</p>
                                                 <p className="text-xs text-muted-foreground flex items-center gap-1"><Phone className="h-3 w-3" />{driver?.mobile || 'N/A'}</p>
-                                                <p className="text-xs text-muted-foreground flex items-center gap-1"><Clipboard className="h-3 w-3" />{driver?.licenseNumber || 'N/A'}</p>
                                             </div>
                                         </div>
                                     </div>
@@ -432,6 +431,3 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
     </Card>
   )
 }
-
-
-    
