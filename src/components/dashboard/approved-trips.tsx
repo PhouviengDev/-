@@ -324,9 +324,9 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
                                             </AlertDialogTrigger>
                                             <AlertDialogContent>
                                                 <AlertDialogHeader>
-                                                    <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                    <AlertDialogTitle>ທ່ານແນ່ໃຈບໍ່?</AlertDialogTitle>
                                                     <AlertDialogDescription>
-                                                        Cancel the booking and release the vehicle and driver.
+                                                        ຍົກເລີກການຈອງ ແລະ ປ່ອຍລົດ ແລະ ຄົນຂັບ.
                                                     </AlertDialogDescription>
                                                 </AlertDialogHeader>
                                                 <AlertDialogFooter>
@@ -353,3 +353,5 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
     </Card>
   )
 }
+
+    
