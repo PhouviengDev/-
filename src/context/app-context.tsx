@@ -473,7 +473,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             return availableDriversForSlot.length > 0 ? availableDriversForSlot[0].name : null;
         }
 
-        if (assignedDriver === "ຂໍຂັບເອງ") {
+        if (assignedDriver === "ກຳນົດໃຫ້ໂອໂຕ") {
             const autoAssignedDriver = findAvailableDriver();
             if (autoAssignedDriver) {
                 assignedDriver = autoAssignedDriver;
