@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { format, isBefore, parse, parseISO } from "date-fns"
-import { CalendarIcon, Check, ChevronsUpDown, X } from "lucide-react"
+import { CalendarIcon, Check, ChevronsUpDown, X, PlusCircle } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -123,9 +123,10 @@ type BookingFormProps = {
 }
 
 export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingCreated, initialTime = null, bookings = [] }: BookingFormProps) {
-  const { drivers, attendees, allBookings, updateBooking } = useAppContext();
+  const { drivers, attendees, allBookings, updateBooking, addAttendee } = useAppContext();
   const [attendeeComboboxOpen, setAttendeeComboboxOpen] = useState(false);
   const [driverComboboxOpen, setDriverComboboxOpen] = useState(false);
+  const [attendeeSearch, setAttendeeSearch] = useState("");
   
   const isEditMode = !!booking;
   const isRequestingEdit = isEditMode && booking.status === 'Requesting';
@@ -243,6 +244,28 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
         driverOptions.unshift(existingDriver);
     }
   }
+
+  const handleCreateAttendee = async (attendeeName: string) => {
+    const newAttendeeData = { name: attendeeName, mobile: "N/A" };
+    try {
+        await addAttendee(newAttendeeData);
+        const currentValues = form.getValues("attendees") || [];
+        form.setValue("attendees", [...currentValues, attendeeName]);
+        setAttendeeSearch("");
+        toast({
+            title: "Attendee Created",
+            description: `${attendeeName} has been added and selected.`,
+        });
+    } catch (e) {
+        toast({
+            variant: "destructive",
+            title: "Error",
+            description: `Failed to create attendee.`,
+        });
+    }
+  };
+
+  const showCreateOption = attendeeSearch && !attendees.some(att => att.name.toLowerCase() === attendeeSearch.toLowerCase());
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -399,9 +422,11 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
                         </PopoverTrigger>
                         <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
                         <Command>
-                            <CommandInput placeholder="ຄົ້ນຫາຜູ້ເດີນທາງ..." />
+                            <CommandInput placeholder="ຄົ້ນຫາຜູ້ເດີນທາງ..." value={attendeeSearch} onValueChange={setAttendeeSearch}/>
                             <CommandList>
-                            <CommandEmpty>ບໍ່ພົບຜູ້ເດີນທາງ.</CommandEmpty>
+                            <CommandEmpty>
+                                {showCreateOption ? 'ບໍ່ພົບຜູ້ເດີນທາງ.' : 'No results.'}
+                            </CommandEmpty>
                             <CommandGroup>
                             {attendees.map((attendee) => (
                                 <CommandItem
@@ -425,6 +450,15 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
                                 {attendee.name}
                                 </CommandItem>
                             ))}
+                             {showCreateOption && (
+                                <CommandItem
+                                    onSelect={() => handleCreateAttendee(attendeeSearch)}
+                                    className="text-primary"
+                                >
+                                    <PlusCircle className="mr-2 h-4 w-4" />
+                                    Create and select "{attendeeSearch}"
+                                </CommandItem>
+                             )}
                             </CommandGroup>
                             </CommandList>
                         </Command>
@@ -508,3 +542,5 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
     </Dialog>
   )
 }
+
+    
