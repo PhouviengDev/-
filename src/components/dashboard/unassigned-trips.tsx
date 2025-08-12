@@ -8,18 +8,52 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import type { Booking } from "@/lib/types"
+import type { Booking, Vehicle } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { useAppContext } from "@/context/app-context"
 import { toast } from "@/hooks/use-toast"
 import { format, parseISO } from 'date-fns';
-import { MapPin, ArrowRight, Users, Calendar, Hand } from "lucide-react";
+import { MapPin, ArrowRight, Users, Calendar, Hand, ChevronsUpDown, Check } from "lucide-react";
+import { useState } from "react"
+import { checkOverlap } from "@/lib/utils"
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "../ui/command"
+import { cn } from "@/lib/utils"
 
-export function UnassignedTrips() {
-    const { bookings, user, assignDriver } = useAppContext();
-    const unassignedBookings = bookings.requesting.filter(b => b.driver === 'ກຳນົດໃຫ້ໂອໂຕ');
+function UnassignedTripItem({ booking }: { booking: Booking }) {
+    const { user, assignDriver, updateBooking, vehicles, allBookings } = useAppContext();
+    const [popoverOpen, setPopoverOpen] = useState(false);
 
-    const handleAcceptTrip = (booking: Booking) => {
+    const getAvailableVehiclesForBooking = (booking: Booking): Vehicle[] => {
+        const otherBookings = allBookings.filter(
+            b => b.id !== booking.id && (b.status === 'Approved' || b.status === 'Ongoing')
+        );
+    
+        return vehicles.filter(vehicle => {
+            if (vehicle.firestoreStatus === 'Maintenance') {
+                return false;
+            }
+            const vehicleBookings = otherBookings.filter(b => b.vehicleId === vehicle.id);
+            return !vehicleBookings.some(b => checkOverlap(b, booking));
+        });
+    };
+
+    const availableVehicles = getAvailableVehiclesForBooking(booking);
+
+    const handleVehicleChange = (newVehicleId: string) => {
+        const newVehicle = vehicles.find(v => v.id === newVehicleId);
+        if (newVehicle) {
+            updateBooking(booking.id, {
+                vehicleId: newVehicle.id,
+                vehicle: newVehicle.name,
+                imageUrl: newVehicle.imageUrl,
+                dataAiHint: newVehicle.dataAiHint,
+            });
+        }
+        setPopoverOpen(false);
+    };
+
+    const handleAcceptTrip = () => {
         if (user && user.displayName) {
             assignDriver(booking, user.displayName);
              toast({ title: "Trip Accepted", description: `You have accepted the trip for ${booking.vehicle}.`});
@@ -27,6 +61,80 @@ export function UnassignedTrips() {
             toast({ variant: "destructive", title: "Error", description: "You must be logged in to accept a trip." });
         }
     };
+
+    return (
+        <div key={booking.id} className="flex flex-col md:flex-row items-start md:items-center justify-between p-3 rounded-lg border bg-card shadow-sm gap-4">
+            <div className="space-y-1.5 flex-1">
+                 <div className="flex items-center gap-2">
+                    <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
+                        <PopoverTrigger asChild>
+                            <Button
+                            variant="outline"
+                            role="combobox"
+                            aria-expanded={popoverOpen}
+                            className="w-[200px] justify-between"
+                            >
+                            <span className="truncate">{booking.vehicle}</span>
+                            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                            </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-[200px] p-0">
+                            <Command>
+                            <CommandInput placeholder="Search vehicle..." />
+                            <CommandList>
+                                <CommandEmpty>No vehicles found.</CommandEmpty>
+                                <CommandGroup>
+                                    {availableVehicles.map((vehicle) => (
+                                        <CommandItem
+                                        key={vehicle.id}
+                                        value={vehicle.name}
+                                        onSelect={() => handleVehicleChange(vehicle.id)}
+                                        >
+                                        <Check
+                                            className={cn(
+                                            "mr-2 h-4 w-4",
+                                            booking.vehicleId === vehicle.id ? "opacity-100" : "opacity-0"
+                                            )}
+                                        />
+                                        {vehicle.name}
+                                        </CommandItem>
+                                    ))}
+                                </CommandGroup>
+                            </CommandList>
+                            </Command>
+                        </PopoverContent>
+                    </Popover>
+                </div>
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <Calendar className="h-4 w-4" />
+                    <span>
+                        {format(parseISO(booking.startDate), "LLL dd, yyyy")} at {booking.goingTime}
+                    </span>
+                </div>
+                <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                    <MapPin className="h-4 w-4" />
+                    <span className="font-medium">{booking.fromDestination}</span>
+                    <ArrowRight className="h-4 w-4" />
+                    <span className="font-medium">{booking.toDestination}</span>
+                </div>
+                {booking.attendees && booking.attendees.length > 0 && (
+                <div className="flex items-start gap-2 text-sm text-muted-foreground">
+                    <Users className="h-4 w-4 mt-0.5" />
+                    <span className="font-medium truncate">{booking.attendees.join(', ')}</span>
+                </div>
+                )}
+            </div>
+            <Button size="sm" onClick={handleAcceptTrip}>
+                <Hand className="h-4 w-4 mr-2" />
+                ຮັບຖ້ຽວນີ້
+            </Button>
+        </div>
+    );
+}
+
+export function UnassignedTrips() {
+    const { bookings } = useAppContext();
+    const unassignedBookings = bookings.requesting.filter(b => b.driver === 'ກຳນົດໃຫ້ໂອໂຕ');
     
     if (unassignedBookings.length === 0) {
         return (
@@ -64,33 +172,7 @@ export function UnassignedTrips() {
             <CardContent>
                 <div className="space-y-4">
                     {unassignedBookings.map((booking) => (
-                        <div key={booking.id} className="flex flex-col md:flex-row items-start md:items-center justify-between p-3 rounded-lg border bg-card shadow-sm gap-4">
-                            <div className="space-y-1.5 flex-1">
-                                <p className="font-semibold">{booking.vehicle}</p>
-                                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                    <Calendar className="h-4 w-4" />
-                                    <span>
-                                        {format(parseISO(booking.startDate), "LLL dd, yyyy")} at {booking.goingTime}
-                                    </span>
-                                </div>
-                                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                    <MapPin className="h-4 w-4" />
-                                    <span className="font-medium">{booking.fromDestination}</span>
-                                    <ArrowRight className="h-4 w-4" />
-                                    <span className="font-medium">{booking.toDestination}</span>
-                                </div>
-                                {booking.attendees && booking.attendees.length > 0 && (
-                                <div className="flex items-start gap-2 text-sm text-muted-foreground">
-                                    <Users className="h-4 w-4 mt-0.5" />
-                                    <span className="font-medium truncate">{booking.attendees.join(', ')}</span>
-                                </div>
-                                )}
-                            </div>
-                            <Button size="sm" onClick={() => handleAcceptTrip(booking)}>
-                                <Hand className="h-4 w-4 mr-2" />
-                                ຮັບຖ້ຽວນີ້
-                            </Button>
-                        </div>
+                        <UnassignedTripItem key={booking.id} booking={booking} />
                     ))}
                 </div>
             </CardContent>
