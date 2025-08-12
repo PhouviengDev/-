@@ -154,7 +154,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
         fromDestination: '',
         toDestination: '',
         attendees: [],
-        driver: '',
+        driver: 'ກຳນົດໃຫ້ໂອໂຕ',
     };
   }, [isEditMode, booking, initialTime]);
 
