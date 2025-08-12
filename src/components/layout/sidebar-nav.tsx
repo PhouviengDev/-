@@ -12,9 +12,9 @@ import { useAppContext } from "@/context/app-context"
 import { cn } from "@/lib/utils"
 
 const navItems = [
-  { href: "/home", label: "Home", icon: Home },
-  { href: "/activity", label: "Activity", icon: History },
-  { href: "/trip-management", label: "Driving", icon: ClipboardList },
+  { href: "/home", label: "ໜ້າຫຼັກ", icon: Home },
+  { href: "/activity", label: "ກິດຈະກໍາ", icon: History },
+  { href: "/trip-management", label: "ການເດີນລົດ", icon: ClipboardList },
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
 ]
 

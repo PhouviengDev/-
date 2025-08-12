@@ -13,7 +13,7 @@ import type { Booking, Vehicle, Coordinates, Driver } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Car, User, MapPin, Clock, Calendar, ShieldCheck, Flag, AlertTriangle, ArrowRight, Users, Check, ChevronsUpDown } from "lucide-react"
+import { Car, User, MapPin, Clock, Calendar, ShieldCheck, Flag, AlertTriangle, ArrowRight, Users, Check, ChevronsUpDown, Phone, Clipboard } from "lucide-react"
 import { format, parse, differenceInMilliseconds, intervalToDuration, parseISO } from "date-fns"
 import { toast } from "@/hooks/use-toast"
 import {
@@ -350,7 +350,8 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
                                             </Avatar>
                                             <div>
                                                 <p className="font-semibold">{driver?.name}</p>
-                                                <p className="text-xs text-muted-foreground">ໂຊເຟີ</p>
+                                                <p className="text-xs text-muted-foreground flex items-center gap-1"><Phone className="h-3 w-3" />{driver?.mobile || 'N/A'}</p>
+                                                <p className="text-xs text-muted-foreground flex items-center gap-1"><Clipboard className="h-3 w-3" />{driver?.licenseNumber || 'N/A'}</p>
                                             </div>
                                         </div>
                                     </div>
@@ -431,11 +432,3 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
     </Card>
   )
 }
-
-    
-
-    
-
-    
-
-    
