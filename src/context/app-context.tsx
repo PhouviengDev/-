@@ -45,7 +45,7 @@ interface AppContextType {
     addBooking: (booking: Omit<Booking, 'id' | 'status'>) => void;
     updateBooking: (bookingId: string, bookingData: Partial<Booking>) => void;
     approveBooking: (booking: Booking) => void;
-    startBooking: (booking: Booking, coordinates: Coordinates) => void;
+    startBooking: (booking: Booking, coordinates: Coordinates, startKilometers: number) => void;
     addArrival: (booking: Booking, coordinates: Coordinates) => void;
     finishBooking: (booking: Booking, coordinates: Coordinates, endKilometers: number) => void;
     cancelBooking: (booking: Booking) => void;
@@ -502,8 +502,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         await moveBooking(bookingToApprove.id, 'Approved', { driver: assignedDriver });
     };
 
-    const startBooking = (bookingToStart: Booking, coordinates: Coordinates) => {
-        moveBooking(bookingToStart.id, 'Ongoing', { startCoordinates: coordinates });
+    const startBooking = (bookingToStart: Booking, coordinates: Coordinates, startKilometers: number) => {
+        moveBooking(bookingToStart.id, 'Ongoing', { 
+            startCoordinates: coordinates,
+            startKilometers: startKilometers
+        });
     };
 
     const addArrival = async (booking: Booking, coordinates: Coordinates) => {

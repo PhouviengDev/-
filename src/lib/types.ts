@@ -51,6 +51,7 @@ export type Booking = {
   feedback?: string;
   attendees?: string[];
   startCoordinates?: Coordinates;
+  startKilometers?: number;
   arrivalPoints?: ArrivalPoint[];
   finishCoordinates?: Coordinates;
   endKilometers?: number;

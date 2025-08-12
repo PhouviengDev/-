@@ -13,7 +13,7 @@ import type { Booking, Vehicle, Coordinates, Driver, ArrivalPoint } from "@/lib/
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Car, User, MapPin, Clock, Calendar, Flag, Pin, ArrowRight, Users } from "lucide-react"
+import { Car, User, MapPin, Clock, Calendar, Flag, Pin, ArrowRight, Users, Gauge } from "lucide-react"
 import { format, parseISO, differenceInMinutes, parse } from "date-fns"
 import { toast } from "@/hooks/use-toast"
 import {
@@ -93,8 +93,8 @@ function FinishTripDialog({ booking, onFinishTrip }: { booking: Booking, onFinis
 
     const handleFinishTrip = () => {
         const endKilometers = parseFloat(kilometers);
-        if (isNaN(endKilometers) || endKilometers <= 0) {
-            toast({ variant: "destructive", title: "Invalid Input", description: "Please enter a valid kilometer value." });
+        if (isNaN(endKilometers) || endKilometers <= (booking.startKilometers || 0)) {
+            toast({ variant: "destructive", title: "Invalid Input", description: `Please enter a valid kilometer value greater than the start (${booking.startKilometers || 0} km).` });
             return;
         }
 
@@ -133,7 +133,7 @@ function FinishTripDialog({ booking, onFinishTrip }: { booking: Booking, onFinis
                     <Input
                         id="kilometers"
                         type="number"
-                        placeholder="e.g. 15024"
+                        placeholder={`e.g. > ${booking.startKilometers || 15000}`}
                         value={kilometers}
                         onChange={(e) => setKilometers(e.target.value)}
                     />
@@ -243,6 +243,15 @@ function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip 
                             </div>
                         </div>
                     </div>
+                     {booking.startKilometers !== undefined && (
+                        <div className="flex items-start gap-2 pt-2 border-t text-sm">
+                            <Gauge className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+                             <div>
+                                <p className="font-semibold">ເລກກິໂລແມັດເລີ່ມຕົ້ນ</p>
+                                <p className="text-muted-foreground">{booking.startKilometers} km</p>
+                            </div>
+                        </div>
+                    )}
                 </CardContent>
                 <CardFooter className="p-4 pt-0 border-t mt-auto">
                 <div className="flex items-center justify-between w-full">

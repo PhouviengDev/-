@@ -27,15 +27,27 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
   } from "@/components/ui/alert-dialog"
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+    DialogClose,
+} from "@/components/ui/dialog"
 import { useEffect, useState, useMemo } from "react"
 import { cn } from "@/lib/utils"
 import Image from "next/image"
+import { Input } from "../ui/input"
+import { Label } from "../ui/label"
 
 type ApprovedTripsProps = {
   approvedBookings: Booking[]
   vehicles: Vehicle[]
   drivers: Driver[]
-  onStartTrip: (booking: Booking, coordinates: Coordinates) => void
+  onStartTrip: (booking: Booking, coordinates: Coordinates, startKilometers: number) => void
   onCancelTrip: (booking: Booking) => void
 }
 
@@ -100,6 +112,66 @@ function TripCountdown({ startDate, goingTime }: { startDate: string, goingTime:
     );
 }
 
+function StartTripDialog({ booking, onStartTrip }: { booking: Booking, onStartTrip: (booking: Booking, coordinates: Coordinates, startKilometers: number) => void }) {
+    const [kilometers, setKilometers] = useState<string>("");
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+    const handleStartTrip = () => {
+        const startKilometers = parseFloat(kilometers);
+        if (isNaN(startKilometers) || startKilometers < 0) {
+            toast({ variant: "destructive", title: "Invalid Input", description: "Please enter a valid kilometer value." });
+            return;
+        }
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const { latitude, longitude } = position.coords;
+                    onStartTrip(booking, { lat: latitude, lng: longitude }, startKilometers);
+                    setIsDialogOpen(false);
+                    toast({ title: "Trip Started", description: `Location and kilometers captured for ${booking.vehicle}.` });
+                },
+                (error) => {
+                    toast({ variant: "destructive", title: "Location Error", description: "Could not get location. Please enable location services." });
+                }
+            );
+        } else {
+            toast({ variant: "destructive", title: "Location Error", description: "Geolocation is not supported by your browser." });
+        }
+    };
+
+    return (
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <DialogTrigger asChild>
+                <Button size="sm">ເລີ່ມເດີນທາງ</Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>ຢືນຢັນການເລີ່ມຕົ້ນ</DialogTitle>
+                    <DialogDescription>
+                        ກະລຸນາໃສ່ເລກກິໂລແມັດເລີ່ມຕົ້ນກ່ອນເລີ່ມການເດີນທາງ.
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-2">
+                    <Label htmlFor="start-kilometers">ກິໂລແມັດເລີ່ມຕົ້ນ</Label>
+                    <Input
+                        id="start-kilometers"
+                        type="number"
+                        placeholder="e.g. 15000"
+                        value={kilometers}
+                        onChange={(e) => setKilometers(e.target.value)}
+                    />
+                </div>
+                <DialogFooter>
+                    <DialogClose asChild>
+                         <Button variant="ghost">ຍົກເລີກ</Button>
+                    </DialogClose>
+                    <Button onClick={handleStartTrip}>ຢືນຢັນການເລີ່ມຕົ້ນ</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    );
+}
 
 export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip, onCancelTrip }: ApprovedTripsProps) {
 
@@ -141,24 +213,6 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
     )
   }
 
-  const handleStartTrip = (booking: Booking) => {
-    if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-            (position) => {
-                const { latitude, longitude } = position.coords;
-                onStartTrip(booking, { lat: latitude, lng: longitude });
-                toast({ title: "Trip Started", description: `Location captured for ${booking.vehicle}.` });
-            },
-            (error) => {
-                toast({ variant: "destructive", title: "Location Error", description: "Could not get location. Please enable location services." });
-                console.error("Geolocation error:", error);
-            }
-        );
-    } else {
-        toast({ variant: "destructive", title: "Location Error", description: "Geolocation is not supported by your browser." });
-    }
-  };
-  
   const handleCancelTrip = (booking: Booking) => {
     onCancelTrip(booking);
     toast({
@@ -283,27 +337,7 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
                                                 </AlertDialogFooter>
                                             </AlertDialogContent>
                                         </AlertDialog>
-                                        <AlertDialog>
-                                            <AlertDialogTrigger asChild>
-                                                <Button size="sm">
-                                                    ເລີ່ມເດີນທາງ
-                                                </Button>
-                                            </AlertDialogTrigger>
-                                            <AlertDialogContent>
-                                                <AlertDialogHeader>
-                                                    <AlertDialogTitle>ຢືນຢັນການເລີ່ມຕົ້ນ</AlertDialogTitle>
-                                                    <AlertDialogDescription>
-                                                        ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການເລີ່ມການເດີນທາງນີ້? ນີ້ຈະຍ້າຍການຈອງໄປທີ່ສະຖານະ "ກຳລັງດຳເນີນການ" ແລະບັນທຶກສະຖານທີ່ປັດຈຸບັນຂອງທ່ານ.
-                                                    </AlertDialogDescription>
-                                                </AlertDialogHeader>
-                                                <AlertDialogFooter>
-                                                    <AlertDialogCancel>ປິດ</AlertDialogCancel>
-                                                    <AlertDialogAction onClick={() => handleStartTrip(booking)}>
-                                                        ຢືນຢັນການເລີ່ມຕົ້ນ
-                                                    </AlertDialogAction>
-                                                </AlertDialogFooter>
-                                            </AlertDialogContent>
-                                        </AlertDialog>
+                                        <StartTripDialog booking={booking} onStartTrip={onStartTrip} />
                                     </div>
                                 </div>
                                 </CardFooter>
@@ -319,5 +353,3 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
     </Card>
   )
 }
-
-    
