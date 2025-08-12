@@ -13,7 +13,7 @@ import type { Booking, Vehicle, Coordinates, Driver } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Car, User, MapPin, Clock, Calendar, ShieldCheck, Flag, AlertTriangle, ArrowRight, Users } from "lucide-react"
+import { Car, User, MapPin, Clock, Calendar, ShieldCheck, Flag, AlertTriangle, ArrowRight, Users, Check, ChevronsUpDown } from "lucide-react"
 import { format, parse, differenceInMilliseconds, intervalToDuration, parseISO } from "date-fns"
 import { toast } from "@/hooks/use-toast"
 import {
@@ -42,6 +42,9 @@ import { cn } from "@/lib/utils"
 import Image from "next/image"
 import { Input } from "../ui/input"
 import { Label } from "../ui/label"
+import { useAppContext } from "@/context/app-context"
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "../ui/command"
 
 type ApprovedTripsProps = {
   approvedBookings: Booking[]
@@ -171,6 +174,80 @@ function StartTripDialog({ booking, onStartTrip }: { booking: Booking, onStartTr
             </DialogContent>
         </Dialog>
     );
+}
+
+function TransferDriverDialog({ booking }: { booking: Booking }) {
+    const { availableDrivers, assignDriver } = useAppContext();
+    const [isOpen, setIsOpen] = useState(false);
+    const [selectedDriver, setSelectedDriver] = useState<string>('');
+    const [comboboxOpen, setComboboxOpen] = useState(false);
+
+    const otherAvailableDrivers = availableDrivers.filter(d => d.name !== booking.driver);
+
+    const handleTransfer = () => {
+        if (!selectedDriver) {
+            toast({ variant: "destructive", title: "No Driver Selected", description: "Please select a driver to transfer the trip to." });
+            return;
+        }
+        assignDriver(booking, selectedDriver);
+        setIsOpen(false);
+    };
+
+    return (
+        <Dialog open={isOpen} onOpenChange={setIsOpen}>
+            <DialogTrigger asChild>
+                <Button size="sm" variant="outline">Transfer Driver</Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Transfer Trip to another Driver</DialogTitle>
+                    <DialogDescription>
+                        Select an available driver to reassign this trip to. The original driver will be notified.
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-2">
+                    <Label>Available Drivers</Label>
+                     <Popover open={comboboxOpen} onOpenChange={setComboboxOpen}>
+                        <PopoverTrigger asChild>
+                            <Button variant="outline" role="combobox" className="w-full justify-between">
+                                {selectedDriver || "Select a driver..."}
+                                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                            </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                            <Command>
+                                <CommandInput placeholder="Search driver..." />
+                                <CommandList>
+                                <CommandEmpty>No available drivers found.</CommandEmpty>
+                                <CommandGroup>
+                                    {otherAvailableDrivers.map((driver) => (
+                                        <CommandItem
+                                            key={driver.id}
+                                            value={driver.name}
+                                            onSelect={(currentValue) => {
+                                                setSelectedDriver(currentValue === selectedDriver ? "" : currentValue);
+                                                setComboboxOpen(false);
+                                            }}
+                                        >
+                                            <Check className={cn("mr-2 h-4 w-4", selectedDriver === driver.name ? "opacity-100" : "opacity-0")} />
+                                            {driver.name}
+                                        </CommandItem>
+                                    ))}
+                                </CommandGroup>
+                                </CommandList>
+                            </Command>
+                        </PopoverContent>
+                    </Popover>
+                </div>
+                <DialogFooter>
+                    <DialogClose asChild>
+                        <Button variant="ghost">Cancel</Button>
+                    </DialogClose>
+                    <Button onClick={handleTransfer} disabled={!selectedDriver}>Confirm Transfer</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    )
 }
 
 export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip, onCancelTrip }: ApprovedTripsProps) {
@@ -337,6 +414,7 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
                                                 </AlertDialogFooter>
                                             </AlertDialogContent>
                                         </AlertDialog>
+                                        <TransferDriverDialog booking={booking} />
                                         <StartTripDialog booking={booking} onStartTrip={onStartTrip} />
                                     </div>
                                 </div>
@@ -353,5 +431,3 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
     </Card>
   )
 }
-
-    
