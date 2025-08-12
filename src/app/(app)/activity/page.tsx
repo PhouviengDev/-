@@ -295,7 +295,11 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
         return `ສຳເລັດເມື່ອ ${format(new Date(booking.finishedAt), "LLL dd, yyyy 'ເວລາ' hh:mm a")}`;
     }
     try {
-        return `${format(parseISO(booking.startDate), "LLL dd, yyyy")} ເວລາ ${booking.goingTime}`;
+        const dateStr = format(parseISO(booking.startDate), "LLL dd, yyyy");
+        if (booking.goingTime && booking.comebackTime) {
+            return `${dateStr} ເວລາ ${booking.goingTime} - ${booking.comebackTime}`;
+        }
+        return `${dateStr} ເວລາ ${booking.goingTime}`;
     } catch {
         return "Invalid date"
     }
@@ -525,6 +529,8 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
 
 
 
+
+    
 
     
 
