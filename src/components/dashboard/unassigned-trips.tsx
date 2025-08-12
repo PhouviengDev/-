@@ -21,7 +21,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { cn } from "@/lib/utils"
 
 function UnassignedTripItem({ booking }: { booking: Booking }) {
-    const { user, assignDriver, updateBooking, vehicles, allBookings } = useAppContext();
+    const { user, approveBooking, updateBooking, vehicles, allBookings } = useAppContext();
     const [popoverOpen, setPopoverOpen] = useState(false);
 
     const getAvailableVehiclesForBooking = (booking: Booking): Vehicle[] => {
@@ -54,12 +54,19 @@ function UnassignedTripItem({ booking }: { booking: Booking }) {
     };
 
     const handleAcceptTrip = () => {
-        if (user && user.displayName) {
-            assignDriver(booking, user.displayName);
-             toast({ title: "Trip Accepted", description: `You have accepted the trip for ${booking.vehicle}.`});
-        } else {
+        if (!user) {
             toast({ variant: "destructive", title: "Error", description: "You must be logged in to accept a trip." });
+            return;
         }
+
+        // If the booking is auto-assign, we need to assign the current user as driver before approving.
+        let bookingToApprove = { ...booking };
+        if (booking.driver === 'ກຳນົດໃຫ້ໂອໂຕ' && user.displayName) {
+             bookingToApprove.driver = user.displayName;
+        }
+
+        approveBooking(bookingToApprove);
+        toast({ title: "Trip Approved", description: `You have approved the trip for ${booking.vehicle}.`});
     };
 
     return (
@@ -134,7 +141,7 @@ function UnassignedTripItem({ booking }: { booking: Booking }) {
 
 export function UnassignedTrips() {
     const { bookings } = useAppContext();
-    const unassignedBookings = bookings.requesting.filter(b => b.driver === 'ກຳນົດໃຫ້ໂອໂຕ');
+    const unassignedBookings = bookings.requesting.filter(b => b.driver === 'ກຳນົດໃຫ້ໂອໂຕ' || b.driver === 'ຂໍຂັບເອງ');
     
     if (unassignedBookings.length === 0) {
         return (
