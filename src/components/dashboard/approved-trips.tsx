@@ -202,7 +202,7 @@ function TransferDriverDialog({ booking }: { booking: Booking }) {
                 <DialogHeader>
                     <DialogTitle>ໂອນຖ້ຽວໃຫ້ໂຊເຟີຄົນອື່ນ</DialogTitle>
                     <DialogDescription>
-                        ເລືອກໂຊເຟີທີ່ວ່າງເພື່ອມອບໝາຍການເດີນທາງນີ້ຄືນໃໝ່. ໂຊເຟີຄົນເດີມຈະໄດ້ຮັບການແຈ້ງເຕືອນ.
+                        ເລືອກໂຊເຟີທີ່ວ່າງເພື່ອມອບໝາຍການເດີນທາງນີ້ຄືນໃໝ່.
                     </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-2">
