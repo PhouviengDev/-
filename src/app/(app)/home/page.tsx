@@ -222,12 +222,6 @@ function VehicleDisplay() {
 }
 
 export default function HomePage() {
-  const [isClient, setIsClient] = useState(false)
- 
-  useEffect(() => {
-    setIsClient(true)
-  }, [])
-
   return (
     <div>
         <div className="relative bg-gradient-to-r from-primary to-accent text-primary-foreground p-6 rounded-lg shadow-md flex justify-center items-center">
@@ -246,7 +240,7 @@ export default function HomePage() {
                 <UserProfile />
             </div>
         </div>
-      {isClient ? <VehicleDisplay /> : null}
+      <VehicleDisplay />
     </div>
   );
 }
