@@ -202,7 +202,7 @@ function TransferDriverDialog({ booking }: { booking: Booking }) {
                 <DialogHeader>
                     <DialogTitle>ໂອນຖ້ຽວໃຫ້ໂຊເຟີຄົນອື່ນ</DialogTitle>
                     <DialogDescription>
-                        ເລືອກໂຊເຟີທີ່ວ່າງເພື່ອມອບໝາຍການເດີນທາງນີ້ຄືນໃໝ່.
+                        ເລືອກໂຊເຟີທີ່ວ່າງເພື່ອໂອນການເດີນທາງປ່ຽນແທນ
                     </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-2">
@@ -431,6 +431,8 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
     </Card>
   )
 }
+
+    
 
     
 
