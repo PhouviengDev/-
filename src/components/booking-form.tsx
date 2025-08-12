@@ -422,7 +422,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
                                     </button>
                                 </Badge>
                             ))}
-                            <PopoverTrigger asChild onClick={() => setAttendeeComboboxOpen(true)}>
+                            <PopoverTrigger asChild onClick={(e) => { e.preventDefault(); setAttendeeComboboxOpen(true)}}>
                                 <input
                                     ref={inputRef}
                                     value={inputValue}
@@ -531,3 +531,5 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
     </Dialog>
   )
 }
+
+    
