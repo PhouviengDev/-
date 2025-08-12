@@ -105,7 +105,7 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking }
                                 }}
                                 disabled={isPastSlot && !booking}
                                 className={cn("h-full border-l border-r border-dashed min-h-8 w-full transition-colors",
-                                  getSlotClass(booking, isPastSlot, vehicle.status)
+                                  getSlotClass(booking, isPastSlot, vehicle.firestoreStatus)
                                 )}
                             ></button>
                             </TooltipTrigger>
