@@ -115,7 +115,7 @@ function UnassignedTripItem({ booking }: { booking: Booking }) {
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
                     <Calendar className="h-4 w-4" />
                     <span>
-                        {format(parseISO(booking.startDate), "LLL dd, yyyy")} at {booking.goingTime}
+                        {format(parseISO(booking.startDate), "LLL dd, yyyy")} at {booking.goingTime} - {booking.comebackTime}
                     </span>
                 </div>
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
