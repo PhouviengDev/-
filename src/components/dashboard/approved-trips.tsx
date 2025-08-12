@@ -150,7 +150,7 @@ function StartTripDialog({ booking, onStartTrip }: { booking: Booking, onStartTr
             </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>ຢືນຢັນການເລີ່ມຕົ້ນ</DialogTitle>
+                    <DialogTitle>ຢືນຢັນອອກເດີນທາງ</DialogTitle>
                     <DialogDescription>
                         ກະລຸນາໃສ່ເລກກິໂລແມັດເລີ່ມຕົ້ນກ່ອນເລີ່ມການເດີນທາງ.
                     </DialogDescription>
@@ -169,7 +169,7 @@ function StartTripDialog({ booking, onStartTrip }: { booking: Booking, onStartTr
                     <DialogClose asChild>
                          <Button variant="ghost">ຍົກເລີກ</Button>
                     </DialogClose>
-                    <Button onClick={handleStartTrip}>ຢືນຢັນການເລີ່ມຕົ້ນ</Button>
+                    <Button onClick={handleStartTrip}>ຢືນຢັນອອກເດີນທາງ</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>
@@ -431,6 +431,8 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
     </Card>
   )
 }
+
+    
 
     
 
