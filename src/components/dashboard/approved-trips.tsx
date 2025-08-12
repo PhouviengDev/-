@@ -369,7 +369,7 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
                                             <Calendar className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
                                             <div>
                                                 <p className="font-semibold">ເວລາ</p>
-                                                <p className="text-muted-foreground">{booking.goingTime}</p>
+                                                <p className="text-muted-foreground">{booking.goingTime} - {booking.comebackTime}</p>
                                             </div>
                                         </div>
                                         <div className="flex items-start gap-2">
@@ -432,3 +432,6 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
     </Card>
   )
 }
+
+
+    
