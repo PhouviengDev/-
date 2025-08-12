@@ -243,7 +243,7 @@ function TransferDriverDialog({ booking }: { booking: Booking }) {
                     <DialogClose asChild>
                         <Button variant="ghost">ຍົກເລີກ</Button>
                     </DialogClose>
-                    <Button onClick={handleTransfer} disabled={!selectedDriver}>ຢືນຢັນການຍົກຍ້າຍ</Button>
+                    <Button onClick={handleTransfer} disabled={!selectedDriver}>ຢືນຢັນການໂອນ</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>
@@ -431,5 +431,7 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
     </Card>
   )
 }
+
+    
 
     
