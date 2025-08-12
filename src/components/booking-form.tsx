@@ -123,7 +123,7 @@ type BookingFormProps = {
 }
 
 export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingCreated, initialTime = null, bookings = [] }: BookingFormProps) {
-  const { drivers, attendees, allBookings, updateBooking, addAttendee } = useAppContext();
+  const { attendees, updateBooking, addAttendee } = useAppContext();
   const [attendeeComboboxOpen, setAttendeeComboboxOpen] = useState(false);
   const [driverComboboxOpen, setDriverComboboxOpen] = useState(false);
   const [attendeeSearch, setAttendeeSearch] = useState("");
@@ -178,30 +178,6 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
     }
   }, [isOpen, defaultValues, form, isEditMode, booking]);
 
-  const { date, goingTime, comebackTime } = form.watch();
-
-  const filteredAvailableDrivers = useMemo(() => {
-    if (!date || !goingTime || !comebackTime) {
-      return drivers.filter(d => d.status !== 'Take leave' && d.status !== 'Ongoing');
-    }
-
-    const newBookingRequest: Partial<Booking> = {
-      id: booking?.id,
-      startDate: format(date, "yyyy-MM-dd"),
-      endDate: format(date, "yyyy-MM-dd"),
-      goingTime,
-      comebackTime,
-    };
-
-    const activeBookings = allBookings.filter(b => (b.status === 'Approved' || b.status === 'Ongoing') && b.id !== booking?.id);
-
-    return drivers.filter(driver => {
-      if (driver.status === 'Ongoing' || driver.status === 'Take leave') return false;
-      const driverBookings = activeBookings.filter(b => b.driver === driver.name);
-      return !driverBookings.some(b => checkOverlap(b, newBookingRequest as Booking));
-    });
-
-  }, [date, goingTime, comebackTime, drivers, allBookings, booking]);
 
   function onSubmit(data: BookingFormValues) {
     if (isEditMode && booking) {
@@ -238,16 +214,9 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
   }
 
   const driverOptions = [
-    ...filteredAvailableDrivers, 
-    { id: 'auto', name: 'ກຳນົດໃຫ້ໂອໂຕ', mobile: '', licenseNumber: '', licenseExpiry: '', imageUrl: '', status: 'Available' as const },
-    { id: 'self', name: 'ຂໍຂັບເອງ', mobile: '', licenseNumber: '', licenseExpiry: '', imageUrl: '', status: 'Available' as const }
-];
-  if(isEditMode && booking && !driverOptions.some(d => d.name === booking.driver)) {
-    const existingDriver = drivers.find(d => d.name === booking.driver);
-    if(existingDriver) {
-        driverOptions.unshift(existingDriver);
-    }
-  }
+    { id: 'auto', name: 'ກຳນົດໃຫ້ໂອໂຕ' },
+    { id: 'self', name: 'ຂໍຂັບເອງ' }
+  ];
 
   const handleCreateAttendee = async (attendeeName: string) => {
     const newAttendeeData = { name: attendeeName, mobile: "N/A" };
