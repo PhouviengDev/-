@@ -3,7 +3,7 @@
 
 import type { Vehicle, Booking } from "@/lib/types";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
-import { format, parse, isAfter, set } from 'date-fns';
+import { format, parse, isAfter, set, getHours } from 'date-fns';
 import { useMemo } from "react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
@@ -37,8 +37,8 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking }
         if (!isToday) return false;
   
         try {
-          const bookingStartHour = parse(b.goingTime, 'HH:mm', new Date()).getHours();
-          const bookingEndHour = parse(b.comebackTime, 'HH:mm', new Date()).getHours();
+          const bookingStartHour = getHours(parse(b.goingTime, 'HH:mm', new Date()));
+          const bookingEndHour = getHours(parse(b.comebackTime, 'HH:mm', new Date()));
           const isBooked = b.status === 'Approved' || b.status === 'Ongoing' || b.status === 'Requesting';
   
           return isBooked && slotHour >= bookingStartHour && slotHour < bookingEndHour;
@@ -88,7 +88,7 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking }
                   </div>
                   {timeSlots.map(slot => {
                     const booking = getBookingForSlot(vehicle.id, slot);
-                    const isPastSlot = isAfter(now, set(new Date(), { hours: parseInt(slot.split(':')[0]) + 1 }));
+                    const isPastSlot = isAfter(now, set(now, { hours: getHours(parse(slot, 'HH:mm', new Date())) + 1 }));
                     const isDisabled = !!booking || isPastSlot || vehicle.status === 'Maintenance';
                     
                     return (
