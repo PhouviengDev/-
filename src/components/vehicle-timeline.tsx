@@ -49,9 +49,9 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking }
       });
     };
 
-    const getSlotClass = (booking: Booking | undefined, isPastSlot: boolean, vehicleStatus: Vehicle['status']) => {
+    const getSlotClass = (booking: Booking | undefined, isPastSlot: boolean, vehicleStatus: Vehicle['status'], firestoreStatus: Vehicle['firestoreStatus']) => {
         if(isPastSlot && !booking) return "bg-muted/30 cursor-not-allowed";
-        if(vehicleStatus === 'Maintenance' && !booking) return "bg-destructive/10 cursor-not-allowed";
+        if(firestoreStatus === 'Maintenance' && !booking) return "bg-destructive/10 cursor-not-allowed";
 
         if(booking) {
             switch(booking.status) {
@@ -89,7 +89,7 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking }
                   {timeSlots.map(slot => {
                     const booking = getBookingForSlot(vehicle.id, slot);
                     const isPastSlot = isAfter(now, set(now, { hours: getHours(parse(slot, 'HH:mm', new Date())) + 1 }));
-                    const isDisabled = !!booking || isPastSlot || vehicle.status === 'Maintenance';
+                    const isDisabled = !!booking || isPastSlot || vehicle.firestoreStatus === 'Maintenance';
                     
                     return (
                         <TooltipProvider key={slot} delayDuration={100}>
@@ -105,7 +105,7 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking }
                                 }}
                                 disabled={isPastSlot && !booking}
                                 className={cn("h-full border-l border-r border-dashed min-h-8 w-full transition-colors",
-                                  getSlotClass(booking, isPastSlot, vehicle.firestoreStatus)
+                                  getSlotClass(booking, isPastSlot, vehicle.status, vehicle.firestoreStatus)
                                 )}
                             ></button>
                             </TooltipTrigger>
@@ -113,7 +113,8 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking }
                             {booking ? (
                                 <div className="space-y-1 text-sm">
                                     <p className="font-semibold">{booking.status}: {booking.purpose}</p>
-                                    <p>By: {booking.user}</p>
+                                    <p>User: {booking.user}</p>
+                                    <p>Destination: {booking.toDestination}</p>
                                     <p>Time: {booking.goingTime} - {booking.comebackTime}</p>
                                     <Button size="xs" variant="outline" className="mt-2 w-full" onClick={() => onEditBooking(booking, vehicle)}>
                                         <Edit className="h-3 w-3 mr-1" />
@@ -122,7 +123,7 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking }
                                 </div>
                             ) : isPastSlot ? (
                                 <p>Time slot has passed</p>
-                            ) : vehicle.status === 'Maintenance' ? (
+                            ) : vehicle.firestoreStatus === 'Maintenance' ? (
                                 <p>Vehicle is under maintenance</p>
                             ) : (
                                 <p>Click to book at {format(parse(slot, 'HH:mm', new Date()), 'h:mm a')}</p>
