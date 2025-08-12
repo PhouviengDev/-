@@ -486,6 +486,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                 });
                 return;
             }
+        } else if (assignedDriver === "ຂໍຂັບເອງ") {
+            if (user && user.displayName) {
+                assignedDriver = user.displayName;
+            } else {
+                toast({ variant: "destructive", title: "User not found", description: "Cannot assign trip to current user."});
+                return;
+            }
         } else {
             const driverBookings = activeBookings.filter(b => b.driver === assignedDriver);
             const hasConflict = driverBookings.some(b => checkOverlap(b, bookingToApprove));

@@ -34,7 +34,7 @@ export function DriverWorkloadChart({ bookings, drivers }: DriverWorkloadChartPr
     });
 
     bookings.forEach(booking => {
-      if (booking.driver && booking.driver !== "ກຳນົດໃຫ້ໂອໂຕ" && (booking.status === 'Completed' || booking.status === 'Ongoing' || booking.status === 'Approved')) {
+      if (booking.driver && booking.driver !== "ກຳນົດໃຫ້ໂອໂຕ" && booking.driver !== "ຂໍຂັບເອງ" && (booking.status === 'Completed' || booking.status === 'Ongoing' || booking.status === 'Approved')) {
         if (driverBookingCounts.hasOwnProperty(booking.driver)) {
             driverBookingCounts[booking.driver]++;
         }
