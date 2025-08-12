@@ -13,7 +13,7 @@ import type { Booking, Vehicle, Coordinates, Driver } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Car, User, MapPin, Clock, Calendar, ShieldCheck, Flag, AlertTriangle, ArrowRight, Users, Check, ChevronsUpDown, Phone, Clipboard } from "lucide-react"
+import { Car, User, MapPin, Clock, Calendar, ShieldCheck, Flag, AlertTriangle, ArrowRight, Users, Check, ChevronsUpDown } from "lucide-react"
 import { format, parse, differenceInMilliseconds, intervalToDuration, parseISO } from "date-fns"
 import { toast } from "@/hooks/use-toast"
 import {
@@ -346,10 +346,11 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
                                         <div className="flex items-center gap-3">
                                             <Avatar className="h-10 w-10">
                                                 <AvatarImage src={driver?.imageUrl} alt={driver?.name} />
-                                                <AvatarFallback>{driver?.name.charAt(0)}</AvatarFallback>
+                                                <AvatarFallback>{driver?.name ? driver.name.charAt(0) : 'D'}</AvatarFallback>
                                             </Avatar>
                                             <div>
-                                                <p className="font-semibold flex items-center gap-2"><User className="h-3 w-3" />{driver?.name}</p>
+                                                <p className="font-semibold">{driver?.name}</p>
+                                                <p className="text-xs text-muted-foreground">Driver</p>
                                             </div>
                                         </div>
                                     </div>
