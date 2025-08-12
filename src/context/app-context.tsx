@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
@@ -540,14 +541,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         });
       };
     
-    const finishBooking = async (bookingToFinish: Booking, coordinates: Coordinates, endKilometers: number) => {
-        const finishedAt = new Date().toISOString();
-        await moveBooking(bookingToFinish.id, 'Completed', { 
-            finishedAt, 
+    const finishBooking = (bookingToFinish: Booking, coordinates: Coordinates, endKilometers: number) => {
+        moveBooking(bookingToFinish.id, 'Completed', { 
             finishCoordinates: coordinates,
             endKilometers: endKilometers,
         });
-        await updateVehicleFs(bookingToFinish.vehicleId, {status: 'Available'});
     };
 
     const submitFeedback = async (bookingId: string, rating: number, feedback: string) => {
@@ -611,3 +609,4 @@ export const useAppContext = () => {
     }
     return context;
 };
+
