@@ -237,7 +237,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
     form.reset()
   }
 
-  const driverOptions = [...filteredAvailableDrivers, { id: 'auto', name: 'Auto-assign', mobile: '', licenseNumber: '', licenseExpiry: '', imageUrl: '', status: 'Available' as const }];
+  const driverOptions = [...filteredAvailableDrivers, { id: 'auto', name: 'ຂໍຂັບເອງ', mobile: '', licenseNumber: '', licenseExpiry: '', imageUrl: '', status: 'Available' as const }];
   if(isEditMode && booking && !driverOptions.some(d => d.name === booking.driver)) {
     const existingDriver = drivers.find(d => d.name === booking.driver);
     if(existingDriver) {
