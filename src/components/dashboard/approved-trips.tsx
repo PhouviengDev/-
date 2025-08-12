@@ -196,29 +196,29 @@ function TransferDriverDialog({ booking }: { booking: Booking }) {
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogTrigger asChild>
-                <Button size="sm" variant="outline">Transfer Driver</Button>
+                <Button size="sm" variant="outline">ຍົກຍ້າຍໂຊເຟີ</Button>
             </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>Transfer Trip to another Driver</DialogTitle>
+                    <DialogTitle>ຍົກຍ້າຍຖ້ຽວໃຫ້ໂຊເຟີຄົນອື່ນ</DialogTitle>
                     <DialogDescription>
-                        Select an available driver to reassign this trip to. The original driver will be notified.
+                        ເລືອກໂຊເຟີທີ່ວ່າງເພື່ອມອບໝາຍການເດີນທາງນີ້ຄືນໃໝ່. ໂຊເຟີຄົນເດີມຈະໄດ້ຮັບການແຈ້ງເຕືອນ.
                     </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-2">
-                    <Label>Available Drivers</Label>
+                    <Label>ໂຊເຟີທີ່ວ່າງ</Label>
                      <Popover open={comboboxOpen} onOpenChange={setComboboxOpen}>
                         <PopoverTrigger asChild>
                             <Button variant="outline" role="combobox" className="w-full justify-between">
-                                {selectedDriver || "Select a driver..."}
+                                {selectedDriver || "ເລືອກໂຊເຟີ..."}
                                 <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                             </Button>
                         </PopoverTrigger>
                         <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
                             <Command>
-                                <CommandInput placeholder="Search driver..." />
+                                <CommandInput placeholder="ຄົ້ນຫາໂຊເຟີ..." />
                                 <CommandList>
-                                <CommandEmpty>No available drivers found.</CommandEmpty>
+                                <CommandEmpty>ບໍ່ພົບໂຊເຟີທີ່ວ່າງ.</CommandEmpty>
                                 <CommandGroup>
                                     {otherAvailableDrivers.map((driver) => (
                                         <CommandItem
@@ -241,9 +241,9 @@ function TransferDriverDialog({ booking }: { booking: Booking }) {
                 </div>
                 <DialogFooter>
                     <DialogClose asChild>
-                        <Button variant="ghost">Cancel</Button>
+                        <Button variant="ghost">ຍົກເລີກ</Button>
                     </DialogClose>
-                    <Button onClick={handleTransfer} disabled={!selectedDriver}>Confirm Transfer</Button>
+                    <Button onClick={handleTransfer} disabled={!selectedDriver}>ຢືນຢັນການຍົກຍ້າຍ</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>
