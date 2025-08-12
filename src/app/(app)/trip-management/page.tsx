@@ -7,6 +7,7 @@ import { ApprovedTrips } from "@/components/dashboard/approved-trips";
 import { OngoingTrips } from "@/components/dashboard/ongoing-trips";
 import { cn } from "@/lib/utils";
 import { DrivingBoard } from "@/components/dashboard/driving-board";
+import { UnassignedTrips } from "@/components/dashboard/unassigned-trips";
 
 export default function TripManagementPage() {
     const { 
@@ -19,7 +20,7 @@ export default function TripManagementPage() {
         cancelBooking 
     } = useAppContext();
 
-    const [activeTab, setActiveTab] = useState<'approved' | 'ongoing' | 'drivingList'>('approved');
+    const [activeTab, setActiveTab] = useState<'unassigned' | 'approved' | 'ongoing' | 'drivingList'>('unassigned');
     
     return (
         <div>
@@ -31,7 +32,18 @@ export default function TripManagementPage() {
             </div>
 
             <div className="border-b">
-                <div className="grid grid-cols-3">
+                <div className="grid grid-cols-4">
+                     <button
+                        onClick={() => setActiveTab('unassigned')}
+                        className={cn(
+                            "flex items-center justify-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors text-center",
+                            activeTab === 'unassigned'
+                            ? 'border-b-2 border-primary text-primary font-bold'
+                            : 'text-muted-foreground hover:text-foreground'
+                        )}
+                    >
+                        ກົດຮັບຖ້ຽວ
+                    </button>
                     <button
                         onClick={() => setActiveTab('approved')}
                         className={cn(
@@ -69,6 +81,9 @@ export default function TripManagementPage() {
             </div>
 
             <div className="pt-2">
+                {activeTab === 'unassigned' && (
+                    <UnassignedTrips />
+                )}
                 {activeTab === 'approved' && (
                     <div className="space-y-6">
                         <ApprovedTrips 
