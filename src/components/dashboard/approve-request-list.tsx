@@ -150,15 +150,15 @@ function ApproveRequestItem({ booking, onEdit, onApprove, onCancel, onVehicleCha
                     </AlertDialogTrigger>
                     <AlertDialogContent>
                     <AlertDialogHeader>
-                        <AlertDialogTitle>Confirm Approval</AlertDialogTitle>
+                        <AlertDialogTitle>ຢືນຢັນການອະນຸມັດ</AlertDialogTitle>
                         <AlertDialogDescription>
-                        Are you sure you want to approve this booking for the {booking.vehicle}?
+                        ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການອະນຸມັດການຈອງລົດ {booking.vehicle} ຄັນນີ້?
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                        <AlertDialogCancel>Close</AlertDialogCancel>
+                        <AlertDialogCancel>ປິດ</AlertDialogCancel>
                         <AlertDialogAction onClick={() => onApprove(booking)}>
-                        Confirm Approval
+                        ຢືນຢັນການອະນຸມັດ
                         </AlertDialogAction>
                     </AlertDialogFooter>
                     </AlertDialogContent>
@@ -246,5 +246,3 @@ export function ApproveRequestList({ onEdit }: ApproveRequestListProps) {
         </Card>
     )
 }
-
-    
