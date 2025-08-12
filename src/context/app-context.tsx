@@ -47,7 +47,7 @@ interface AppContextType {
     approveBooking: (booking: Booking) => void;
     startBooking: (booking: Booking, coordinates: Coordinates) => void;
     addArrival: (booking: Booking, coordinates: Coordinates) => void;
-    finishBooking: (booking: Booking, coordinates: Coordinates) => void;
+    finishBooking: (booking: Booking, coordinates: Coordinates, endKilometers: number) => void;
     cancelBooking: (booking: Booking) => void;
     assignDriver: (booking: Booking, newDriver: string) => void;
     submitFeedback: (bookingId: string, rating: number, feedback: string) => void;
@@ -346,7 +346,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
     const addAttendee = async (attendee: Omit<Attendee, 'id' | 'status'>) => {
         const newAttendeeId = await addAttendeeFs(attendee);
-        const newAttendee = { id: newAttendeeId, ...attendee };
+        const newAttendee = { id: newAttendeeId, ...attendee, status: "Active" as const };
         const allAttendees = [...attendees, newAttendee];
         refreshAppState(allBookings, drivers, vehicles, allAttendees, approvers);
     };
@@ -537,11 +537,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         });
       };
     
-    const finishBooking = async (bookingToFinish: Booking, coordinates: Coordinates) => {
+    const finishBooking = async (bookingToFinish: Booking, coordinates: Coordinates, endKilometers: number) => {
         const finishedAt = new Date().toISOString();
         await moveBooking(bookingToFinish.id, 'Completed', { 
             finishedAt, 
-            finishCoordinates: coordinates 
+            finishCoordinates: coordinates,
+            endKilometers: endKilometers,
         });
         await updateVehicleFs(bookingToFinish.vehicleId, {status: 'Available'});
     };

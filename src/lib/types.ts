@@ -53,6 +53,7 @@ export type Booking = {
   startCoordinates?: Coordinates;
   arrivalPoints?: ArrivalPoint[];
   finishCoordinates?: Coordinates;
+  endKilometers?: number;
 };
 
 export type Notification = {

@@ -27,6 +27,16 @@ import {
     AlertDialogTitle,
     AlertDialogTrigger,
   } from "@/components/ui/alert-dialog"
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogTitle,
+    DialogTrigger,
+    DialogClose,
+} from "@/components/ui/dialog"
 import { useEffect, useState, useMemo } from "react"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -36,7 +46,7 @@ type OngoingTripsProps = {
   vehicles: Vehicle[]
   drivers: Driver[]
   onAddArrival: (booking: Booking, coordinates: Coordinates) => void
-  onFinishTrip: (booking: Booking, coordinates: Coordinates) => void
+  onFinishTrip: (booking: Booking, coordinates: Coordinates, endKilometers: number) => void
 }
 
 function TripDuration({ updatedAt }: { updatedAt?: string }) {
@@ -77,12 +87,75 @@ function TripDuration({ updatedAt }: { updatedAt?: string }) {
     );
 }
 
+function FinishTripDialog({ booking, onFinishTrip }: { booking: Booking, onFinishTrip: (booking: Booking, coordinates: Coordinates, endKilometers: number) => void }) {
+    const [kilometers, setKilometers] = useState<string>("");
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+    const handleFinishTrip = () => {
+        const endKilometers = parseFloat(kilometers);
+        if (isNaN(endKilometers) || endKilometers <= 0) {
+            toast({ variant: "destructive", title: "Invalid Input", description: "Please enter a valid kilometer value." });
+            return;
+        }
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const { latitude, longitude } = position.coords;
+                    onFinishTrip(booking, { lat: latitude, lng: longitude }, endKilometers);
+                    setIsDialogOpen(false);
+                },
+                (error) => {
+                    toast({ variant: "destructive", title: "Location Error", description: "Could not get location. Please enable location services." });
+                }
+            );
+        } else {
+            toast({ variant: "destructive", title: "Location Error", description: "Geolocation is not supported by your browser." });
+        }
+    };
+
+    return (
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <DialogTrigger asChild>
+                <Button size="sm" variant="outline">
+                    ສິ້ນສຸດການເດີນທາງ
+                </Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>ຢືນຢັນການສິ້ນສຸດ</DialogTitle>
+                    <DialogDescription>
+                        ກະລຸນາໃສ່ເລກກິໂລແມັດສຸດທ້າຍກ່ອນສິ້ນສຸດການເດີນທາງ.
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-2">
+                    <Label htmlFor="kilometers">ກິໂລແມັດ</Label>
+                    <Input
+                        id="kilometers"
+                        type="number"
+                        placeholder="e.g. 15024"
+                        value={kilometers}
+                        onChange={(e) => setKilometers(e.target.value)}
+                    />
+                </div>
+                <DialogFooter>
+                    <DialogClose asChild>
+                         <Button variant="ghost">ຍົກເລີກ</Button>
+                    </DialogClose>
+                    <Button onClick={handleFinishTrip}>ຢືນຢັນການສິ້ນສຸດ</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
+
 function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip }: {
     booking: Booking;
     vehicle?: Vehicle;
     driver?: Driver;
     onAddArrival: (booking: Booking, coordinates: Coordinates) => void;
-    onFinishTrip: (booking: Booking, coordinates: Coordinates) => void;
+    onFinishTrip: (booking: Booking, coordinates: Coordinates, endKilometers: number) => void;
 }) {
     const [isArrivalAlertOpen, setIsArrivalAlertOpen] = useState(false);
 
@@ -102,22 +175,6 @@ function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip 
             toast({ variant: "destructive", title: "Location Error", description: "Geolocation is not supported by your browser." });
         }
     };
-
-    const handleFinishTrip = () => {
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    const { latitude, longitude } = position.coords;
-                    onFinishTrip(booking, { lat: latitude, lng: longitude });
-                },
-                (error) => {
-                    toast({ variant: "destructive", title: "Location Error", description: "Could not get location. Please enable location services." });
-                }
-            );
-        } else {
-            toast({ variant: "destructive", title: "Location Error", description: "Geolocation is not supported by your browser." });
-        }
-    }
 
     return (
         <Card key={booking.id} className="bg-card shadow-lg rounded-xl overflow-hidden animate-fade-in flex flex-col">
@@ -214,27 +271,8 @@ function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip 
                             </AlertDialogContent>
                         </AlertDialog>
 
-                        <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                                <Button size="sm" variant="outline">
-                                    ສິ້ນສຸດການເດີນທາງ
-                                </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                                <AlertDialogHeader>
-                                    <AlertDialogTitle>ຢືນຢັນການສິ້ນສຸດ</AlertDialogTitle>
-                                    <AlertDialogDescription>
-                                        ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການສິ້ນສຸດການເດີນທາງນີ້? ນີ້ຈະຍ້າຍການຈອງໄປທີ່ສະຖານະ "ປະຫວັດ" ແລະບັນທຶກສະຖານທີ່ສຸດທ້າຍຂອງທ່ານ.
-                                    </AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                    <AlertDialogCancel>ປິດ</AlertDialogCancel>
-                                    <AlertDialogAction onClick={handleFinishTrip}>
-                                        ຢືນຢັນການສິ້ນສຸດ
-                                    </AlertDialogAction>
-                                </AlertDialogFooter>
-                            </AlertDialogContent>
-                        </AlertDialog>
+                        <FinishTripDialog booking={booking} onFinishTrip={onFinishTrip} />
+
                     </div>
                 </div>
                 </CardFooter>
@@ -324,5 +362,3 @@ export function OngoingTrips({ ongoingBookings, vehicles, drivers, onAddArrival,
     </Card>
   )
 }
-
-    
