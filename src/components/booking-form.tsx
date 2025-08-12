@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { format, isBefore, parse, parseISO } from "date-fns"
-import { CalendarIcon, Check, ChevronsUpDown } from "lucide-react"
+import { CalendarIcon, Check, ChevronsUpDown, X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
@@ -16,6 +16,7 @@ import {
   CommandGroup,
   CommandInput,
   CommandItem,
+  CommandList,
 } from "@/components/ui/command"
 import {
   Dialog,
@@ -45,7 +46,7 @@ import { Input } from "./ui/input"
 import { Textarea } from "./ui/textarea"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select"
 import { useAppContext } from "@/context/app-context"
-import { useEffect, useMemo, useState } from "react"
+import { useEffect, useMemo, useState, useRef } from "react"
 import { checkOverlap } from "@/lib/utils"
 import { Badge } from "./ui/badge"
 
@@ -373,65 +374,88 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
             <FormField
               control={form.control}
               name="attendees"
-              render={({ field }) => (
-                <FormItem className="flex flex-col">
-                  <FormLabel>ຜູ້ເດີນທາງ</FormLabel>
-                  <Popover open={attendeeComboboxOpen} onOpenChange={setAttendeeComboboxOpen}>
-                    <PopoverTrigger asChild>
-                      <FormControl>
-                        <Button
-                          variant="outline"
-                          role="combobox"
-                          className={cn(
-                            "w-full justify-between",
-                            !field.value?.length && "text-muted-foreground"
-                          )}
-                        >
-                          <div className="flex gap-1 flex-wrap">
-                            {field.value && field.value.length > 0 ? 
-                              field.value.map(attendeeName => <Badge key={attendeeName} variant="secondary">{attendeeName}</Badge>) :
-                              "ເລືອກຜູ້ເດີນທາງ"
-                            }
-                          </div>
-                          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                        </Button>
-                      </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-                      <Command>
-                        <CommandInput placeholder="ຄົ້ນຫາຜູ້ເດີນທາງ..." />
-                        <CommandEmpty>ບໍ່ພົບຜູ້ເດີນທາງ.</CommandEmpty>
-                        <CommandGroup>
-                          {attendees.map((attendee) => (
-                            <CommandItem
-                              value={attendee.name}
-                              key={attendee.id}
-                              onSelect={() => {
-                                const currentValues = field.value || [];
-                                const newValue = currentValues.includes(attendee.name)
-                                  ? currentValues.filter(name => name !== attendee.name)
-                                  : [...currentValues, attendee.name];
-                                form.setValue("attendees", newValue);
-                              }}
-                            >
-                              <Check
-                                className={cn(
-                                  "mr-2 h-4 w-4",
-                                  field.value?.includes(attendee.name)
-                                    ? "opacity-100"
-                                    : "opacity-0"
-                                )}
-                              />
-                              {attendee.name}
-                            </CommandItem>
-                          ))}
-                        </CommandGroup>
-                      </Command>
-                    </PopoverContent>
-                  </Popover>
-                  <FormMessage />
-                </FormItem>
-              )}
+              render={({ field }) => {
+                const inputRef = useRef<HTMLInputElement>(null);
+                const [inputValue, setInputValue] = useState("");
+
+                const handleSelect = (name: string) => {
+                  const currentValues = field.value || [];
+                  if (!currentValues.includes(name)) {
+                    form.setValue("attendees", [...currentValues, name]);
+                  }
+                  setInputValue("");
+                  inputRef.current?.focus();
+                };
+
+                const handleRemove = (name: string) => {
+                  const currentValues = field.value || [];
+                  form.setValue("attendees", currentValues.filter(val => val !== name));
+                };
+                
+                const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+                    if (e.key === "Enter" && inputValue.trim()) {
+                        e.preventDefault();
+                        handleSelect(inputValue.trim());
+                    }
+                };
+
+                const filteredAttendees = attendees.filter(attendee => 
+                  !field.value?.includes(attendee.name) && 
+                  attendee.name.toLowerCase().includes(inputValue.toLowerCase())
+                );
+
+                return (
+                  <FormItem>
+                    <FormLabel>ຜູ້ເດີນທາງ</FormLabel>
+                    <Popover open={attendeeComboboxOpen} onOpenChange={setAttendeeComboboxOpen}>
+                      <div className="relative">
+                        <div className="flex flex-wrap gap-2 p-2 border rounded-md min-h-10">
+                            {field.value?.map(name => (
+                                <Badge key={name} variant="secondary" className="flex items-center gap-1">
+                                    {name}
+                                    <button
+                                        type="button"
+                                        onClick={() => handleRemove(name)}
+                                        className="rounded-full hover:bg-muted-foreground/20 p-0.5"
+                                    >
+                                        <X className="h-3 w-3" />
+                                    </button>
+                                </Badge>
+                            ))}
+                            <PopoverTrigger asChild onClick={() => setAttendeeComboboxOpen(true)}>
+                                <input
+                                    ref={inputRef}
+                                    value={inputValue}
+                                    onChange={(e) => setInputValue(e.target.value)}
+                                    onKeyDown={handleKeyDown}
+                                    placeholder="ເລືອກ ຫຼື ເພີ່ມຜູ້ເດີນທາງ..."
+                                    className="flex-1 bg-transparent outline-none text-sm placeholder:text-muted-foreground min-w-40"
+                                />
+                            </PopoverTrigger>
+                        </div>
+                      </div>
+                      <PopoverContent className="w-[--radix-popover-trigger-width] p-0" onOpenAutoFocus={(e) => e.preventDefault()}>
+                        <Command>
+                           <CommandList>
+                            <CommandEmpty>ບໍ່ພົບຜູ້ເດີນທາງ.</CommandEmpty>
+                            <CommandGroup>
+                              {filteredAttendees.map((attendee) => (
+                                <CommandItem
+                                  key={attendee.id}
+                                  onSelect={() => handleSelect(attendee.name)}
+                                >
+                                  {attendee.name}
+                                </CommandItem>
+                              ))}
+                            </CommandGroup>
+                          </CommandList>
+                        </Command>
+                      </PopoverContent>
+                    </Popover>
+                    <FormMessage />
+                  </FormItem>
+                )
+              }}
             />
 
             <FormField
