@@ -212,7 +212,7 @@ export function DashboardClientPage() {
                                 />
                                 <BookingStatusCard
                                     title="ລາພັກ"
-                                    subtitle="ບໍ່ສາມາດໃຊ້ງານຊົ່ວຄາວ"
+                                    subtitle="ບໍ່ສາມາດປະຕິບັດວຽກໄດ້ຊົ່ວຄາວ"
                                     count={onLeaveDrivers}
                                     icon={UserX}
                                     variant="maintenance"
