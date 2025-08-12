@@ -196,11 +196,11 @@ function TransferDriverDialog({ booking }: { booking: Booking }) {
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogTrigger asChild>
-                <Button size="sm" variant="outline">ຍົກຍ້າຍໂຊເຟີ</Button>
+                <Button size="sm" variant="outline">ໂອນຖ້ຽວ</Button>
             </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>ຍົກຍ້າຍຖ້ຽວໃຫ້ໂຊເຟີຄົນອື່ນ</DialogTitle>
+                    <DialogTitle>ໂອນຖ້ຽວໃຫ້ໂຊເຟີຄົນອື່ນ</DialogTitle>
                     <DialogDescription>
                         ເລືອກໂຊເຟີທີ່ວ່າງເພື່ອມອບໝາຍການເດີນທາງນີ້ຄືນໃໝ່. ໂຊເຟີຄົນເດີມຈະໄດ້ຮັບການແຈ້ງເຕືອນ.
                     </DialogDescription>
@@ -431,3 +431,5 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
     </Card>
   )
 }
+
+    
