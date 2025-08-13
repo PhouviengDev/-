@@ -4,7 +4,7 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
-import { format, isBefore, parse, parseISO } from "date-fns"
+import { format, isBefore, parse, parseISO, addHours } from "date-fns"
 import { CalendarIcon, Check, ChevronsUpDown, X, PlusCircle } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -146,10 +146,13 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
             driver: booking.driver,
         };
     }
+     const goingTime = initialTime || format(new Date(), 'HH:mm');
+     const comebackTime = initialTime ? format(addHours(parse(initialTime, 'HH:mm', new Date()), 1), 'HH:mm') : '';
+
     return {
         date: new Date(),
-        goingTime: initialTime || format(new Date(), 'HH:mm'),
-        comebackTime: '',
+        goingTime: goingTime,
+        comebackTime: comebackTime,
         purpose: '',
         fromDestination: '',
         toDestination: '',
@@ -169,7 +172,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
             form.reset({
                 ...defaultValues,
                 date: parseISO(booking.startDate),
-                driver: booking.driver, // explicitly set driver
+                driver: booking.driver,
                 attendees: booking.attendees || []
             });
         } else {
@@ -515,5 +518,3 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
     </Dialog>
   )
 }
-
-    

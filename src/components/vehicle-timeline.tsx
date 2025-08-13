@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { Vehicle, Booking } from "@/lib/types";
@@ -40,41 +41,31 @@ import { Label } from "@/components/ui/label";
 
 type VehicleTimelineProps = {
   vehicles: Vehicle[];
+  bookings: Booking[];
+  onBookNow: (vehicle: Vehicle, time: string) => void;
+  onEditBooking: (booking: Booking, vehicle: Vehicle) => void;
 };
 
 const timeSlots = Array.from({ length: 24 }, (_, i) =>
   `${i.toString().padStart(2, "0")}:00`
 );
 
-export function VehicleTimeline({ vehicles }: VehicleTimelineProps) {
+export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking }: VehicleTimelineProps) {
   const todayString = useMemo(() => format(new Date(), "yyyy-MM-dd"), []);
   const now = useMemo(() => new Date(), []);
-
-  const [bookings, setBookings] = useState<Booking[]>([]);
-
-  // Dialog state
-  const [open, setOpen] = useState(false);
-  const [formVehicle, setFormVehicle] = useState<Vehicle | null>(null);
-  const [formStartTime, setFormStartTime] = useState("");
-  const [formEndTime, setFormEndTime] = useState("");
-  const [formDestination, setFormDestination] = useState("");
-  const [formPurpose, setFormPurpose] = useState("");
-
-  // Real-time listener
-  useEffect(() => {
-    const q = query(
-      collection(db, "bookings"),
-      where("startDate", "==", todayString)
-    );
-    const unsubscribe = onSnapshot(q, (snapshot) => {
-      const data: Booking[] = snapshot.docs.map((doc) => ({
-        id: doc.id,
-        ...doc.data(),
-      })) as Booking[];
-      setBookings(data);
+  
+  const bookingsByVehicle: Record<string, Booking[]> = useMemo(() => {
+    const result: Record<string, Booking[]> = {};
+    vehicles.forEach(v => result[v.id] = []);
+    bookings.forEach(b => {
+        if (b.startDate === todayString && (b.status === 'Approved' || b.status === 'Ongoing' || b.status === 'Requesting')) {
+            if (result[b.vehicleId]) {
+                result[b.vehicleId].push(b);
+            }
+        }
     });
-    return unsubscribe;
-  }, [todayString]);
+    return result;
+}, [bookings, vehicles, todayString]);
 
   const getBookingForSlot = (vehicleId: string, slot: string) => {
     const slotDate = parse(slot, "HH:mm", new Date());
@@ -128,94 +119,13 @@ export function VehicleTimeline({ vehicles }: VehicleTimelineProps) {
     }
     return "cursor-pointer bg-green-100 hover:bg-green-200";
   };
-
-  const handleOpenBookingForm = (vehicle: Vehicle, slot: string) => {
-    setFormVehicle(vehicle);
-    setFormStartTime(slot);
-    setFormEndTime(
-      `${(parseInt(slot) + 1).toString().padStart(2, "0")}:00`
-    );
-    setFormDestination("");
-    setFormPurpose("");
-    setOpen(true);
-  };
-
-  const handleSubmitBooking = async () => {
-    if (!formVehicle) return;
-
-    const newBooking: Omit<Booking, "id"> = {
-      vehicleId: formVehicle.id,
-      startDate: todayString,
-      goingTime: formStartTime,
-      comebackTime: formEndTime,
-      status: "Requesting",
-      purpose: formPurpose || "New booking",
-      user: "Current User", // Replace with actual signed-in user
-      toDestination: formDestination,
-      createdAt: Timestamp.now(),
-    };
-
-    await addDoc(collection(db, "bookings"), newBooking);
-
-    setOpen(false);
-  };
-
+  
   const gridTemplateColumns = `minmax(120px, 1.5fr) repeat(${timeSlots.length}, minmax(40px, 1fr))`;
 
   return (
     <>
-      {/* Booking Form Dialog */}
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Book Vehicle</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-3">
-            <div>
-              <Label>Vehicle</Label>
-              <Input value={formVehicle?.name || ""} disabled />
-            </div>
-            <div>
-              <Label>Start Time</Label>
-              <Input
-                type="time"
-                value={formStartTime}
-                onChange={(e) => setFormStartTime(e.target.value)}
-              />
-            </div>
-            <div>
-              <Label>End Time</Label>
-              <Input
-                type="time"
-                value={formEndTime}
-                onChange={(e) => setFormEndTime(e.target.value)}
-              />
-            </div>
-            <div>
-              <Label>Destination</Label>
-              <Input
-                value={formDestination}
-                onChange={(e) => setFormDestination(e.target.value)}
-              />
-            </div>
-            <div>
-              <Label>Purpose</Label>
-              <Input
-                value={formPurpose}
-                onChange={(e) => setFormPurpose(e.target.value)}
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button onClick={handleSubmitBooking}>Submit Booking</Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Timeline */}
       <ScrollArea className="w-full whitespace-nowrap rounded-lg border">
         <div className="relative p-2 sm:p-4 min-w-[800px]">
-          {/* Time header row */}
           <div className="grid" style={{ gridTemplateColumns }}>
             <div className="font-semibold text-muted-foreground sticky left-0 z-10 bg-background text-xs sm:text-sm pr-2">
               Vehicle
@@ -230,7 +140,6 @@ export function VehicleTimeline({ vehicles }: VehicleTimelineProps) {
             ))}
           </div>
 
-          {/* Vehicles rows */}
           <div className="mt-2 space-y-2">
             {vehicles.map((vehicle) => (
               <div
@@ -266,13 +175,14 @@ export function VehicleTimeline({ vehicles }: VehicleTimelineProps) {
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <button
-                            onClick={() =>
-                              booking
-                                ? console.log("Edit booking here")
-                                : !isDisabled &&
-                                  handleOpenBookingForm(vehicle, slot)
-                            }
-                            disabled={isPastSlot && !booking}
+                           onClick={() => {
+                                if (booking) {
+                                    onEditBooking(booking, vehicle);
+                                } else if (!isDisabled) {
+                                    onBookNow(vehicle, slot);
+                                }
+                           }}
+                           disabled={isPastSlot && !booking}
                             className={cn(
                               "h-full border-l border-r border-dashed min-h-8 w-full transition-colors",
                               getSlotClass(
