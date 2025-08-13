@@ -350,7 +350,7 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
                                             </Avatar>
                                             <div>
                                                 <p className="font-semibold">{booking.driver}</p>
-                                                <p className="text-xs text-muted-foreground">Driver</p>
+                                                <p className="text-xs text-muted-foreground">ໂຊເຟີ</p>
                                             </div>
                                         </div>
                                     </div>
