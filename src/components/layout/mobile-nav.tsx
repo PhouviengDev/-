@@ -3,7 +3,7 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Home, ClipboardList, LayoutDashboard, Shield, History, User } from "lucide-react"
+import { Home, ClipboardList, LayoutDashboard, Shield, History, User, Hand } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
@@ -12,6 +12,7 @@ import { Button } from "../ui/button"
 import { useAppContext } from "@/context/app-context"
 
 const navItems = [
+  { href: "/welcome", label: "Welcome", icon: Hand },
   { href: "/home", label: "ໜ້າຫຼັກ", icon: Home },
   { href: "/activity", label: "ກິດຈະກໍາ", icon: History },
   { href: "/trip-management", label: "ການເດີນລົດ", icon: ClipboardList },
@@ -30,7 +31,7 @@ export function MobileNav() {
     <div className="fixed bottom-0 left-0 z-50 w-full border-t bg-card">
       <div className={cn(
         "grid h-16 items-center",
-        isApprover ? "grid-cols-5" : "grid-cols-4"
+        isApprover ? "grid-cols-6" : "grid-cols-5"
       )}>
         {allNavItems.map((item) => {
           const isActive = pathname.startsWith(item.href)

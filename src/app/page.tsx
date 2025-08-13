@@ -8,7 +8,7 @@ export default function RootPage() {
   const router = useRouter();
 
   useEffect(() => {
-    router.replace('/home');
+    router.replace('/welcome');
   }, [router]);
 
   return null;

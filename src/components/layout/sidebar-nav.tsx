@@ -4,7 +4,7 @@
 import Link from "next/link"
 import Image from "next/image"
 import { usePathname } from "next/navigation"
-import { Car, Home, ClipboardList, LayoutDashboard, Shield, History, PanelLeftClose, PanelRightClose } from "lucide-react"
+import { Car, Home, ClipboardList, LayoutDashboard, Shield, History, PanelLeftClose, PanelRightClose, Hand } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { UserProfile } from "./user-profile"
 import { useAppContext } from "@/context/app-context"
@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 const navItems = [
+  { href: "/welcome", label: "Welcome", icon: Hand },
   { href: "/home", label: "ໜ້າຫຼັກ", icon: Home },
   { href: "/activity", label: "ກິດຈະກໍາ", icon: History },
   { href: "/trip-management", label: "ການເດີນລົດ", icon: ClipboardList },
