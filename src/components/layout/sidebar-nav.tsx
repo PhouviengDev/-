@@ -13,14 +13,15 @@ import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 
 const navItems = [
-  { href: "/welcome", label: "Welcome", icon: Hand },
-  { href: "/home", label: "ໜ້າຫຼັກ", icon: Home },
-  { href: "/activity", label: "ກິດຈະກໍາ", icon: History },
-  { href: "/trip-management", label: "ການເດີນລົດ", icon: ClipboardList },
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/home", label: "ໜ້າຫຼັກ", icon: Home, requiresAuth: true },
+  { href: "/activity", label: "ກິດຈະກໍາ", icon: History, requiresAuth: true },
+  { href: "/trip-management", label: "ການເດີນລົດ", icon: ClipboardList, requiresAuth: true },
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, requiresAuth: true },
 ]
 
-const adminNavItem = { href: "/admin", label: "Admin", icon: Shield };
+const adminNavItem = { href: "/admin", label: "Admin", icon: Shield, requiresAuth: true };
+const welcomeNavItem = { href: "/welcome", label: "Welcome", icon: Hand, requiresAuth: false };
+
 
 type SidebarNavProps = {
   isCollapsed: boolean;
@@ -29,9 +30,17 @@ type SidebarNavProps = {
 
 export function SidebarNav({ isCollapsed, onToggle }: SidebarNavProps) {
   const pathname = usePathname()
-  const { isApprover } = useAppContext();
+  const { user, isApprover } = useAppContext();
 
-  const allNavItems = isApprover ? [...navItems, adminNavItem] : navItems;
+  const getNavItems = () => {
+    let items = user ? navItems : [welcomeNavItem];
+    if (user && isApprover) {
+      items.push(adminNavItem);
+    }
+    return items;
+  }
+
+  const allNavItems = getNavItems();
 
   return (
     <div className={cn(
@@ -54,6 +63,7 @@ export function SidebarNav({ isCollapsed, onToggle }: SidebarNavProps) {
         <nav className={cn("flex-1 space-y-2 p-2", isCollapsed && "p-4")}>
           {allNavItems.map((item) => {
             const isActive = pathname.startsWith(item.href)
+            if((item.requiresAuth && !user) || (!item.requiresAuth && user)) return null;
             return (
               <Link
                 key={item.href}

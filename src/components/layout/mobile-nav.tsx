@@ -12,26 +12,34 @@ import { Button } from "../ui/button"
 import { useAppContext } from "@/context/app-context"
 
 const navItems = [
-  { href: "/welcome", label: "Welcome", icon: Hand },
-  { href: "/home", label: "ໜ້າຫຼັກ", icon: Home },
-  { href: "/activity", label: "ກິດຈະກໍາ", icon: History },
-  { href: "/trip-management", label: "ການເດີນລົດ", icon: ClipboardList },
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/home", label: "ໜ້າຫຼັກ", icon: Home, requiresAuth: true },
+    { href: "/activity", label: "ກິດຈະກໍາ", icon: History, requiresAuth: true },
+    { href: "/trip-management", label: "ການເດີນລົດ", icon: ClipboardList, requiresAuth: true },
+    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, requiresAuth: true },
 ]
-
-const adminNavItem = { href: "/admin", label: "Admin", icon: Shield };
+  
+const adminNavItem = { href: "/admin", label: "Admin", icon: Shield, requiresAuth: true };
+const welcomeNavItem = { href: "/welcome", label: "Welcome", icon: Hand, requiresAuth: false };
 
 export function MobileNav() {
   const pathname = usePathname()
-  const { isApprover } = useAppContext();
+  const { user, isApprover } = useAppContext();
 
-  const allNavItems = isApprover ? [...navItems, adminNavItem] : navItems;
+  const getNavItems = () => {
+    let items = user ? navItems : [welcomeNavItem];
+    if (user && isApprover) {
+      items.push(adminNavItem);
+    }
+    return items.filter(item => (item.requiresAuth && user) || (!item.requiresAuth && !user));
+  }
+
+  const allNavItems = getNavItems();
   
   return (
     <div className="fixed bottom-0 left-0 z-50 w-full border-t bg-card">
       <div className={cn(
         "grid h-16 items-center",
-        isApprover ? "grid-cols-6" : "grid-cols-5"
+        `grid-cols-${allNavItems.length}`
       )}>
         {allNavItems.map((item) => {
           const isActive = pathname.startsWith(item.href)

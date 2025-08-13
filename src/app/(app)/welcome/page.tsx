@@ -35,6 +35,10 @@ export default function WelcomePage() {
         }
       }, [user, loadingAuth, router]);
 
+    if (loadingAuth || user) {
+        return null; // Don't render anything while loading or if user is logged in
+    }
+
     return (
         <div className="relative flex items-center justify-center min-h-screen bg-gradient-to-br from-sky-100 via-white to-purple-100 overflow-hidden">
             {/* Floating orbs */}
