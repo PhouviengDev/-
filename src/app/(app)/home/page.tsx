@@ -9,7 +9,7 @@ import { useAppContext } from "@/context/app-context";
 import { Skeleton } from "@/components/ui/skeleton";
 import { VehicleTimeline } from "@/components/vehicle-timeline";
 import { cn } from "@/lib/utils";
-import { Car, GanttChartSquare, Search } from "lucide-react";
+import { Car, GanttChartSquare, Search, Plus } from "lucide-react";
 import { TimeSlotView } from "@/components/time-slot-view";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -19,6 +19,8 @@ import { useToast } from "@/hooks/use-toast";
 import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { BookVehicleDialog } from "@/components/book-vehicle-dialog";
 
 function VehicleDisplay() {
     const { vehicles, bookings, addBooking, loadingVehicles, user } = useAppContext();
@@ -26,6 +28,7 @@ function VehicleDisplay() {
     const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
     const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
     const [isBookingFormOpen, setIsBookingFormOpen] = useState(false);
+    const [isBookVehicleDialogOpen, setIsBookVehicleDialogOpen] = useState(false);
     const [selectedTime, setSelectedTime] = useState<string | null>(null);
     const [activeTab, setActiveTab] = useState<'vehicles' | 'timeline'>('vehicles');
 
@@ -217,6 +220,19 @@ function VehicleDisplay() {
                     bookings={activeBookings}
                 />
             )}
+             <BookVehicleDialog
+                isOpen={isBookVehicleDialogOpen}
+                onOpenChange={setIsBookVehicleDialogOpen}
+                onVehicleSelected={handleBookNow}
+            />
+             <Button
+                onClick={() => setIsBookVehicleDialogOpen(true)}
+                className="fixed bottom-20 right-6 h-16 w-16 rounded-full shadow-lg md:bottom-8"
+                size="icon"
+            >
+                <Plus className="h-8 w-8" />
+                <span className="sr-only">Book a Vehicle</span>
+            </Button>
         </div>
     );
 }
