@@ -79,10 +79,29 @@ export default {
             height: '0',
           },
         },
+        blob: {
+            "0%, 100%": {
+              transform: 'translate(0, 0) scale(1)',
+              opacity: '0.5',
+            },
+            "25%": {
+              transform: 'translate(20px, -30px) scale(1.1)',
+              opacity: '0.7',
+            },
+            "50%": {
+              transform: 'translate(0, 40px) scale(1)',
+              opacity: '0.5',
+            },
+            "75%": {
+              transform: 'translate(-30px, -20px) scale(0.9)',
+              opacity: '0.6',
+            },
+          },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
+        'blob': 'blob 10s infinite',
       },
     },
   },
