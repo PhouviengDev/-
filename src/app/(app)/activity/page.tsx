@@ -342,7 +342,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
         <div className="relative h-24 w-24 flex-shrink-0">
           <Image 
             src={imageUrl} 
-            alt={booking.vehicle} 
+            alt={booking.vehicle || 'Vehicle image'} 
             fill 
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
             className="rounded-lg object-cover" 
@@ -517,27 +517,3 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     </div>
   )
 }
-
-    
-
-    
-
-    
-
-
-
-
-
-
-
-
-
-    
-
-    
-
-    
-
-    
-
-    
