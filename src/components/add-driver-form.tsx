@@ -66,18 +66,24 @@ export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded, onDriverEdi
 
   useEffect(() => {
     if (isOpen) {
-        if (isEditMode) {
-            form.reset(driver);
-        } else {
+        const defaultFormValues = {
+            name: "",
+            mobile: "",
+            email: "",
+            licenseNumber: "",
+            licenseExpiry: "",
+            imageUrl: "https://placehold.co/100x100.png",
+            status: "Available" as const,
+        };
+
+        if (isEditMode && driver) {
             form.reset({
-                name: "",
-                mobile: "",
-                email: "",
-                licenseNumber: "",
-                licenseExpiry: "",
-                imageUrl: "https://placehold.co/100x100.png",
-                status: "Available",
+                ...defaultFormValues,
+                ...driver,
+                email: driver.email || "", 
             });
+        } else {
+            form.reset(defaultFormValues);
         }
     }
   }, [isOpen, isEditMode, driver, form]);
