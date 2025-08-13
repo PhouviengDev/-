@@ -4,6 +4,7 @@
 import { useAppContext } from "@/context/app-context";
 import { useRouter } from "next/navigation";
 import { useEffect }from "react";
+import Image from "next/image";
 
 function GoogleIcon() {
     return (
@@ -19,8 +20,14 @@ function GoogleIcon() {
 
 function Logo() {
     return (
-        <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center border border-white/30 shadow-lg">
-            <div className="w-8 h-8 bg-white/50 backdrop-blur-md rounded-full"></div>
+        <div className="w-20 h-20 flex items-center justify-center">
+            <Image 
+                src="https://res.cloudinary.com/dde9imf5w/image/upload/v1754448818/CSE_Logo_none_Letter_h4iy8i.jpg" 
+                alt="Logo"
+                width={80}
+                height={80}
+                className="rounded-2xl shadow-lg"
+            />
         </div>
     )
 }
