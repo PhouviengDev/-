@@ -16,14 +16,14 @@ function LogoIcon() {
     )
 }
 
-export function UserProfile() {
+export function UserProfile({ isCollapsed = false }: { isCollapsed?: boolean }) {
     const { user, loadingAuth, signIn, signOut } = useAppContext();
 
     if (loadingAuth) {
         return (
             <div className="flex items-center gap-3">
                 <Skeleton className="h-10 w-10 rounded-full" />
-                <div className="space-y-1">
+                <div className={cn("space-y-1", isCollapsed && "hidden")}>
                     <Skeleton className="h-4 w-24" />
                     <Skeleton className="h-3 w-32" />
                 </div>
@@ -34,11 +34,17 @@ export function UserProfile() {
     if (!user) {
         return (
             <>
-                <Button onClick={signIn} className="w-full hidden md:flex">
-                    <LogoIcon />
-                    <span className="ml-2">Sign In</span>
-                </Button>
-                <Button onClick={signIn} size="icon" variant="ghost" className="md:hidden">
+                {isCollapsed ? (
+                    <Button onClick={signIn} size="icon" className="w-full">
+                        <LogIn className="h-5 w-5" />
+                    </Button>
+                ) : (
+                    <Button onClick={signIn} className="w-full hidden md:flex">
+                        <LogoIcon />
+                        <span className="ml-2">Sign In</span>
+                    </Button>
+                )}
+                 <Button onClick={signIn} size="icon" variant="ghost" className="md:hidden">
                     <LogIn className="h-5 w-5" />
                 </Button>
             </>
@@ -48,9 +54,9 @@ export function UserProfile() {
     return (
         <>
         {/* Desktop View */}
-        <div className="hidden md:flex items-center justify-between w-full">
-             <div className="flex items-center gap-3">
-                <Avatar className="h-10 w-10">
+        <div className={cn("hidden md:flex items-center w-full", isCollapsed ? "justify-center" : "justify-between")}>
+             <div className="flex items-center gap-3 overflow-hidden">
+                <Avatar className="h-10 w-10 flex-shrink-0">
                     {user.photoURL ? (
                         <AvatarImage src={user.photoURL} alt={user.displayName || "User"} />
                     ) : (
@@ -60,12 +66,12 @@ export function UserProfile() {
                         {user.displayName ? user.displayName.charAt(0).toUpperCase() : <UserIcon />}
                     </AvatarFallback>
                 </Avatar>
-                <div>
+                <div className={cn("transition-opacity", isCollapsed && "sr-only")}>
                     <p className="text-sm font-semibold truncate">{user.displayName}</p>
                     <p className="text-xs text-muted-foreground truncate">{user.email}</p>
                 </div>
             </div>
-            <Button variant="ghost" size="icon" onClick={signOut} aria-label="Sign out">
+            <Button variant="ghost" size="icon" onClick={signOut} aria-label="Sign out" className={cn("transition-opacity", isCollapsed && "sr-only")}>
                 <LogOut className="h-5 w-5" />
             </Button>
         </div>

@@ -1,3 +1,4 @@
+
 import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 import { cva, type VariantProps } from "class-variance-authority"
@@ -25,6 +26,7 @@ const buttonVariants = cva(
         xs: "h-8 rounded-md px-2 text-xs",
         lg: "h-11 rounded-md px-8",
         icon: "h-8 w-8",
+        "icon-sm": "h-7 w-7",
       },
     },
     defaultVariants: {
