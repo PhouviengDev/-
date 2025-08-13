@@ -189,6 +189,7 @@ export default function AdminPage() {
         const worksheet = XLSX.utils.json_to_sheet(drivers.map(d => ({
             Name: d.name,
             'Mobile Phone': d.mobile,
+            Email: d.email,
             'License Number': d.licenseNumber,
             'License Expiry': d.licenseExpiry,
             Status: d.status,
@@ -349,6 +350,7 @@ export default function AdminPage() {
                                 <TableHead>Image</TableHead>
                                 <TableHead>Name</TableHead>
                                 <TableHead>Mobile Phone</TableHead>
+                                <TableHead>Email</TableHead>
                                 <TableHead>License Number</TableHead>
                                 <TableHead>License Expiry</TableHead>
                                 <TableHead>Status</TableHead>
@@ -362,6 +364,7 @@ export default function AdminPage() {
                                     <TableCell><Skeleton className="h-10 w-10 rounded-full" /></TableCell>
                                     <TableCell><Skeleton className="h-4 w-32" /></TableCell>
                                     <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+                                    <TableCell><Skeleton className="h-4 w-40" /></TableCell>
                                     <TableCell><Skeleton className="h-4 w-24" /></TableCell>
                                     <TableCell><Skeleton className="h-4 w-24" /></TableCell>
                                     <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>
@@ -376,6 +379,7 @@ export default function AdminPage() {
                                         </TableCell>
                                         <TableCell className="font-medium">{driver.name}</TableCell>
                                         <TableCell>{driver.mobile}</TableCell>
+                                        <TableCell>{driver.email}</TableCell>
                                         <TableCell>{driver.licenseNumber}</TableCell>
                                         <TableCell>{driver.licenseExpiry}</TableCell>
                                         <TableCell>
@@ -562,14 +566,3 @@ export default function AdminPage() {
         </div>
     );
 } 
-    
-
-    
-
-    
-
-    
-
-    
-
-    

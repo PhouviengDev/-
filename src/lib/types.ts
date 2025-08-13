@@ -69,6 +69,7 @@ export type Driver = {
     id: string;
     name: string;
     mobile: string;
+    email: string;
     licenseNumber: string;
     licenseExpiry: string;
     imageUrl: string;

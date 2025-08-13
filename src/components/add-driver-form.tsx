@@ -31,6 +31,7 @@ import { useEffect } from "react"
 const addDriverFormSchema = z.object({
   name: z.string().min(1, "Driver name is required."),
   mobile: z.string().min(1, "Mobile phone is required."),
+  email: z.string().email("Please enter a valid email address."),
   licenseNumber: z.string().min(1, "License number is required."),
   licenseExpiry: z.string().min(1, "License expiry date is required."),
   imageUrl: z.string().url("Please enter a valid image URL."),
@@ -53,6 +54,7 @@ export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded, onDriverEdi
     defaultValues: {
       name: "",
       mobile: "",
+      email: "",
       licenseNumber: "",
       licenseExpiry: "",
       imageUrl: "https://placehold.co/100x100.png",
@@ -70,6 +72,7 @@ export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded, onDriverEdi
             form.reset({
                 name: "",
                 mobile: "",
+                email: "",
                 licenseNumber: "",
                 licenseExpiry: "",
                 imageUrl: "https://placehold.co/100x100.png",
@@ -133,6 +136,19 @@ export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded, onDriverEdi
                   <FormLabel>Mobile Phone</FormLabel>
                   <FormControl>
                     <Input placeholder="e.g. 123-456-7890" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Email</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g. driver@example.com" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
