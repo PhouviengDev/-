@@ -38,9 +38,9 @@ export function SidebarNav({ isCollapsed, onToggle }: SidebarNavProps) {
         isCollapsed ? "w-20" : "w-64"
     )}>
       <div className="flex h-full flex-col">
-        <div className="flex h-16 items-center border-b px-6">
+        <div className={cn("flex h-16 items-center border-b transition-all duration-300", isCollapsed ? "px-4 justify-center" : "px-6")}>
           <Link href="/home" className="flex items-center gap-2 font-semibold overflow-hidden">
-          <Avatar className="h-10 w-10 flex-shrink-0">
+          <Avatar className={cn("transition-all duration-300", isCollapsed ? "h-8 w-8" : "h-10 w-10")}>
             <AvatarImage
               src="https://res.cloudinary.com/dde9imf5w/image/upload/v1754448818/CSE_Logo_none_Letter_h4iy8i.jpg"
               alt="Logo"
