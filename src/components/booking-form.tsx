@@ -90,7 +90,7 @@ const createBookingFormSchema = (bookings: Booking[], vehicleId: string, booking
         b.vehicleId === vehicleId && 
         b.id !== bookingId &&
         format(parseISO(b.startDate), 'yyyy-MM-dd') === format(data.date, 'yyyy-MM-dd') &&
-        (b.status === 'Approved' || b.status === 'Ongoing')
+        (b.status === 'Approved' || b.status === 'Ongoing' || b.status === 'Requesting')
     );
     
     for (const existingBooking of vehicleBookingsOnDate) {
