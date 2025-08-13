@@ -41,7 +41,13 @@ export function MobileNav() {
     <div className="fixed bottom-0 left-0 z-50 w-full border-t bg-card">
       <div className={cn(
         "grid h-16 items-center",
-        `grid-cols-${allNavItems.length}`
+        {
+            'grid-cols-1': allNavItems.length === 1,
+            'grid-cols-2': allNavItems.length === 2,
+            'grid-cols-3': allNavItems.length === 3,
+            'grid-cols-4': allNavItems.length === 4,
+            'grid-cols-5': allNavItems.length === 5,
+        }
       )}>
         {allNavItems.map((item) => {
           const isActive = pathname.startsWith(item.href)
