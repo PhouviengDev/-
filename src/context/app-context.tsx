@@ -12,6 +12,7 @@ import { checkOverlap, haversineDistance } from '@/lib/utils';
 import { reverseGeocode } from '@/ai/flows/reverse-geocode-flow';
 import { auth } from '@/lib/firebase';
 import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut as firebaseSignOut } from 'firebase/auth';
+import { useRouter } from 'next/navigation';
 
 interface AppContextType {
     user: User | null;
@@ -164,6 +165,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const [ongoingBookings, setOngoingBookings] = useState<Booking[]>([]);
     const [completedBookings, setCompletedBookings] = useState<Booking[]>([]);
     const [allBookings, setAllBookings] = useState<Booking[]>([]);
+    const router = useRouter();
 
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
@@ -283,6 +285,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const signOut = async () => {
         try {
             await firebaseSignOut(auth);
+            router.push('/welcome');
         } catch (error) {
             console.error("Error signing out: ", error);
             toast({
@@ -616,4 +619,3 @@ export const useAppContext = () => {
     }
     return context;
 };
-
