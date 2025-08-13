@@ -345,7 +345,7 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-3">
                                             <Avatar className="h-10 w-10">
-                                                <AvatarImage src={driver?.imageUrl} alt={driver?.name} />
+                                                {driver?.imageUrl && <AvatarImage src={driver.imageUrl} alt={driver.name} />}
                                                 <AvatarFallback>{driver?.name ? driver.name.charAt(0) : 'D'}</AvatarFallback>
                                             </Avatar>
                                             <div>
@@ -431,5 +431,3 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
     </Card>
   )
 }
-
-    
