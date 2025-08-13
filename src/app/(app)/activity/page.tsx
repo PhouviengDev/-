@@ -334,12 +334,14 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     }
   };
 
+  const imageUrl = booking.imageUrl || "https://placehold.co/96x96.png";
+
   return (
     <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
       <div className="flex flex-col md:flex-row items-start gap-4 p-4">
         <div className="relative h-24 w-24 flex-shrink-0">
           <Image 
-            src={booking.imageUrl} 
+            src={imageUrl} 
             alt={booking.vehicle} 
             fill 
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
