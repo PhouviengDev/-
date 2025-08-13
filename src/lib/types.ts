@@ -80,6 +80,7 @@ export type Attendee = {
     id: string;
     name: string;
     mobile: string;
+    email?: string;
     status: 'Active' | 'Inactive';
 };
 

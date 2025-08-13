@@ -31,6 +31,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 const addAttendeeFormSchema = z.object({
   name: z.string().min(1, "Attendee name is required."),
   mobile: z.string().min(1, "Mobile phone is required."),
+  email: z.string().email("Please enter a valid email address.").optional().or(z.literal('')),
   status: z.enum(['Active', 'Inactive']),
 })
 
@@ -50,6 +51,7 @@ export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAtten
     defaultValues: {
       name: "",
       mobile: "",
+      email: "",
       status: "Active",
     }
   })
@@ -59,11 +61,12 @@ export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAtten
   useEffect(() => {
     if (isOpen) {
         if (isEditMode) {
-            form.reset({ ...attendee, status: attendee.status || 'Active' });
+            form.reset({ ...attendee, email: attendee.email || '', status: attendee.status || 'Active' });
         } else {
             form.reset({
                 name: "",
                 mobile: "",
+                email: "",
                 status: "Active",
             });
         }
@@ -129,6 +132,19 @@ export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAtten
                 </FormItem>
               )}
             />
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Email</FormLabel>
+                  <FormControl>
+                    <Input placeholder="e.g. attendee@example.com" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
              <FormField
               control={form.control}
               name="status"
@@ -162,5 +178,3 @@ export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAtten
     </Dialog>
   )
 }
-
-    
