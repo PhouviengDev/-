@@ -4,7 +4,7 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
-import { format, isBefore, parse, parseISO, addHours } from "date-fns"
+import { format, isBefore, parse, parseISO, addHours, startOfDay } from "date-fns"
 import { CalendarIcon, Check, ChevronsUpDown, X, PlusCircle } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -54,6 +54,9 @@ const createBookingFormSchema = (bookings: Booking[], vehicleId: string, booking
   date: z.date({
     required_error: "A booking date is required.",
   }),
+  returnDate: z.date({
+    required_error: "A return date is required.",
+  }),
   goingTime: z.string().min(1, "Going time is required."),
   comebackTime: z.string().min(1, "Comeback time is required."),
   purpose: z.string().min(1, "Purpose is required."),
@@ -75,38 +78,65 @@ const createBookingFormSchema = (bookings: Booking[], vehicleId: string, booking
     message: "Booking time cannot be in the past.",
     path: ["goingTime"],
 }).superRefine((data, ctx) => {
-    const newBookingStart = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.goingTime}`, 'yyyy-MM-dd HH:mm', new Date());
-    const newBookingEnd = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.comebackTime}`, 'yyyy-MM-dd HH:mm', new Date());
-
-    if (isBefore(newBookingEnd, newBookingStart)) {
+    if (isBefore(startOfDay(data.returnDate), startOfDay(data.date))) {
         ctx.addIssue({
             code: z.ZodIssueCode.custom,
-            message: "Comeback time cannot be before going time.",
-            path: ["comebackTime"],
+            message: "Return date cannot be before the start date.",
+            path: ["returnDate"],
         });
+    } else if (format(data.date, 'yyyy-MM-dd') === format(data.returnDate, 'yyyy-MM-dd')) {
+        const newBookingStart = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.goingTime}`, 'yyyy-MM-dd HH:mm', new Date());
+        const newBookingEnd = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.comebackTime}`, 'yyyy-MM-dd HH:mm', new Date());
+
+        if (isBefore(newBookingEnd, newBookingStart)) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: "Comeback time cannot be before going time.",
+                path: ["comebackTime"],
+            });
+        }
     }
 
     const vehicleBookingsOnDate = bookings.filter(b => 
         b.vehicleId === vehicleId && 
         b.id !== bookingId &&
-        format(parseISO(b.startDate), 'yyyy-MM-dd') === format(data.date, 'yyyy-MM-dd') &&
         (b.status === 'Approved' || b.status === 'Ongoing' || b.status === 'Requesting')
     );
     
     for (const existingBooking of vehicleBookingsOnDate) {
-        const existingStart = parse(`${existingBooking.startDate} ${existingBooking.goingTime}`, 'yyyy-MM-dd HH:mm', new Date());
-        const existingEnd = parse(`${existingBooking.endDate} ${existingBooking.comebackTime}`, 'yyyy-MM-dd HH:mm', new Date());
+      const existingStart = parseISO(existingBooking.startDate);
+      const existingEnd = parseISO(existingBooking.endDate);
+      const newStart = data.date;
+      const newEnd = data.returnDate;
 
-        const overlaps = (newBookingStart < existingEnd && newBookingEnd > existingStart);
-        
-        if (overlaps) {
-            ctx.addIssue({
+      // Check for date range overlap
+      if (isBefore(newStart, existingEnd) && isBefore(existingStart, newEnd)) {
+        // If date ranges overlap, check time if it's a single day booking
+        if (existingBooking.startDate === existingBooking.endDate && format(newStart, 'yyyy-MM-dd') === format(newEnd, 'yyyy-MM-dd')) {
+            const newBookingStart = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.goingTime}`, 'yyyy-MM-dd HH:mm', new Date());
+            const newBookingEnd = parse(`${format(data.returnDate, 'yyyy-MM-dd')} ${data.comebackTime}`, 'yyyy-MM-dd HH:mm', new Date());
+            const existingStartTime = parse(`${existingBooking.startDate} ${existingBooking.goingTime}`, 'yyyy-MM-dd HH:mm', new Date());
+            const existingEndTime = parse(`${existingBooking.endDate} ${existingBooking.comebackTime}`, 'yyyy-MM-dd HH:mm', new Date());
+            
+            const timeOverlaps = (newBookingStart < existingEndTime && newBookingEnd > existingStartTime);
+
+            if (timeOverlaps) {
+                 ctx.addIssue({
+                    code: z.ZodIssueCode.custom,
+                    message: `This time slot overlaps with an existing booking.`,
+                    path: ["goingTime"],
+                });
+                break;
+            }
+        } else {
+             ctx.addIssue({
                 code: z.ZodIssueCode.custom,
-                message: `This time slot overlaps with an existing booking from ${format(existingStart, 'HH:mm')} to ${format(existingEnd, 'HH:mm')}.`,
-                path: ["goingTime"],
+                message: `This date range overlaps with an existing booking.`,
+                path: ["date"],
             });
             break;
         }
+      }
     }
 });
 
@@ -137,6 +167,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
     if (isEditMode && booking) {
         return {
             date: parseISO(booking.startDate),
+            returnDate: parseISO(booking.endDate),
             goingTime: booking.goingTime,
             comebackTime: booking.comebackTime,
             purpose: booking.purpose,
@@ -151,6 +182,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
 
     return {
         date: new Date(),
+        returnDate: new Date(),
         goingTime: goingTime,
         comebackTime: comebackTime,
         purpose: '',
@@ -172,6 +204,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
             form.reset({
                 ...defaultValues,
                 date: parseISO(booking.startDate),
+                returnDate: parseISO(booking.endDate),
                 driver: booking.driver,
                 attendees: booking.attendees || []
             });
@@ -187,7 +220,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
         updateBooking(booking.id, {
             ...booking,
             startDate: format(data.date, "yyyy-MM-dd"),
-            endDate: format(data.date, "yyyy-MM-dd"),
+            endDate: format(data.returnDate, "yyyy-MM-dd"),
             ...data
         })
         toast({
@@ -198,7 +231,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
         onBookingCreated({
             vehicle: vehicle,
             startDate: format(data.date, "yyyy-MM-dd"),
-            endDate: format(data.date, "yyyy-MM-dd"),
+            endDate: format(data.returnDate, "yyyy-MM-dd"),
             goingTime: data.goingTime,
             comebackTime: data.comebackTime,
             purpose: data.purpose,
@@ -255,6 +288,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
         <div className="flex-1 overflow-y-auto pr-6 -mr-6">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <div className="grid grid-cols-2 gap-4">
             <FormField
               control={form.control}
               name="date"
@@ -297,6 +331,49 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
                   </FormItem>
               )}
             />
+            <FormField
+              control={form.control}
+              name="returnDate"
+              render={({ field }) => (
+                  <FormItem className="flex flex-col">
+                  <FormLabel>ວັນທີກັບ</FormLabel>
+                  <Popover>
+                      <PopoverTrigger asChild>
+                      <FormControl>
+                          <Button
+                          variant={"outline"}
+                          className={cn(
+                              "w-full justify-start text-left font-normal",
+                              !field.value && "text-muted-foreground"
+                          )}
+                          disabled={isApprovedEdit}
+                          >
+                          <CalendarIcon className="mr-2 h-4 w-4" />
+                          {field.value ? (
+                              format(field.value, "LLL dd, y")
+                          ) : (
+                              <span>Pick a date</span>
+                          )}
+                          </Button>
+                      </FormControl>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                          initialFocus
+                          mode="single"
+                          selected={field.value}
+                          onSelect={field.onChange}
+                          disabled={(date) =>
+                            date < startOfDay(form.getValues("date"))
+                          }
+                      />
+                      </PopoverContent>
+                  </Popover>
+                  <FormMessage />
+                  </FormItem>
+              )}
+            />
+            </div>
 
             <div className="grid grid-cols-2 gap-4">
                 <FormField

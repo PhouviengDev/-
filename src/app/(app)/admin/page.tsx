@@ -553,7 +553,7 @@ export default function AdminPage() {
                     onOpenChange={setIsBookingFormOpen}
                     onBookingCreated={(bookingData) => {
                         if (selectedBooking) {
-                            handleUpdateBooking({ ...selectedBooking, ...bookingData, startDate: format(bookingData.date, 'yyyy-MM-dd'), endDate: format(bookingData.date, 'yyyy-MM-dd') });
+                            handleUpdateBooking({ ...selectedBooking, ...bookingData, startDate: format(bookingData.date, 'yyyy-MM-dd'), endDate: format(bookingData.returnDate, 'yyyy-MM-dd') });
                         }
                     }}
                     bookings={bookings.requesting.concat(bookings.approved, bookings.ongoing)}

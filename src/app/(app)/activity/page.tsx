@@ -171,13 +171,13 @@ export default function ActivityPage() {
             </div>
             {selectedVehicle && selectedBooking && (
                 <BookingForm
-                  vehicle={selectedVehicle}
+                  vehicle={selectedVehicle as unknown as Vehicle}
                   booking={selectedBooking}
                   isOpen={isBookingFormOpen}
                   onOpenChange={setIsBookingFormOpen}
                   onBookingCreated={(bookingData) => {
                     if (selectedBooking) {
-                        handleUpdateBooking({ ...selectedBooking, ...bookingData, startDate: format(bookingData.date, 'yyyy-MM-dd'), endDate: format(bookingData.date, 'yyyy-MM-dd') });
+                        handleUpdateBooking({ ...selectedBooking, ...bookingData, startDate: format(bookingData.date, 'yyyy-MM-dd'), endDate: format(bookingData.returnDate, 'yyyy-MM-dd') });
                     }
                   }}
                   bookings={bookings.requesting.concat(bookings.approved, bookings.ongoing)}
@@ -295,11 +295,12 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
         return `ສຳເລັດເມື່ອ ${format(new Date(booking.finishedAt), "LLL dd, yyyy 'ເວລາ' hh:mm a")}`;
     }
     try {
-        const dateStr = format(parseISO(booking.startDate), "LLL dd, yyyy");
-        if (booking.goingTime && booking.comebackTime) {
-            return `${dateStr} ເວລາ ${booking.goingTime} - ${booking.comebackTime}`;
+        const startDateStr = format(parseISO(booking.startDate), "LLL dd, yyyy");
+        const endDateStr = format(parseISO(booking.endDate), "LLL dd, yyyy");
+        if (startDateStr === endDateStr) {
+          return `${startDateStr} ເວລາ ${booking.goingTime} - ${booking.comebackTime}`;
         }
-        return `${dateStr} ເວລາ ${booking.goingTime}`;
+        return `${startDateStr} - ${endDateStr}`;
     } catch {
         return "Invalid date"
     }
