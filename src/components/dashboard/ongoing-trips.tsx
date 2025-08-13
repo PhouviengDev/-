@@ -271,10 +271,10 @@ function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip 
                             </AlertDialogTrigger>
                             <AlertDialogContent>
                                 <AlertDialogHeader>
-                                    <DialogTitle>ບັນທຶກການມາຮອດ</DialogTitle>
-                                    <DialogDescription>
+                                    <AlertDialogTitle>ບັນທຶກການມາຮອດ</AlertDialogTitle>
+                                    <AlertDialogDescription>
                                         ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການບັນທຶກການມາຮອດສະຖານທີ່ປັດຈຸບັນຂອງທ່ານ? ຈຸດມາຮອດໃໝ່ຈະຖືກບັນທຶກ.
-                                    </DialogDescription>
+                                    </AlertDialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
                                     <AlertDialogCancel>ຍົກເລີກ</AlertDialogCancel>
