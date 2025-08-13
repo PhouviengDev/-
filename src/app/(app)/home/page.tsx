@@ -20,7 +20,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { BookVehicleDialog } from "@/components/book-vehicle-dialog";
 
 function VehicleDisplay() {
     const { vehicles, bookings, addBooking, loadingVehicles, user } = useAppContext();
@@ -28,7 +27,6 @@ function VehicleDisplay() {
     const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
     const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
     const [isBookingFormOpen, setIsBookingFormOpen] = useState(false);
-    const [isBookVehicleDialogOpen, setIsBookVehicleDialogOpen] = useState(false);
     const [selectedTime, setSelectedTime] = useState<string | null>(null);
     const [activeTab, setActiveTab] = useState<'vehicles' | 'timeline'>('vehicles');
 
@@ -51,7 +49,7 @@ function VehicleDisplay() {
         });
     }, [vehicles, searchTerm, seatFilter, statusFilter]);
 
-    const handleBookNow = (vehicle: Vehicle, time?: string) => {
+    const handleBookVehicle = (vehicle: Vehicle, time?: string) => {
         if (!user) {
             toast({
                 variant: "destructive",
@@ -60,11 +58,25 @@ function VehicleDisplay() {
             });
             return;
         }
-        if (vehicle.status !== 'Available' && !time) return;
         setSelectedVehicle(vehicle);
         setSelectedBooking(null);
         setSelectedTime(time || null);
         setIsBookingFormOpen(true);
+    };
+
+    const handleQuickBook = () => {
+        const availableVehicles = vehicles.filter(v => v.status === 'Available');
+        if (availableVehicles.length === 0) {
+            toast({
+                variant: "destructive",
+                title: "No Available Vehicles",
+                description: "There are currently no vehicles available for booking.",
+            });
+            return;
+        }
+        // Select a random available vehicle
+        const randomVehicle = availableVehicles[Math.floor(Math.random() * availableVehicles.length)];
+        handleBookVehicle(randomVehicle);
     };
 
     const handleEditBooking = (booking: Booking, vehicle: Vehicle) => {
@@ -181,7 +193,7 @@ function VehicleDisplay() {
                                 ))
                             ) : filteredVehicles.length > 0 ? (
                                 filteredVehicles.map((vehicle) => (
-                                    <VehicleCard key={vehicle.id} vehicle={vehicle} onBookNow={handleBookNow} />
+                                    <VehicleCard key={vehicle.id} vehicle={vehicle} onBookNow={() => handleBookVehicle(vehicle)} />
                                 ))
                             ) : (
                                 <div className="col-span-full flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
@@ -204,7 +216,7 @@ function VehicleDisplay() {
                                 ))}
                             </div>
                         ) : (
-                            <VehicleTimeline vehicles={vehicles} bookings={activeBookings} onBookNow={handleBookNow} onEditBooking={handleEditBooking} />
+                            <VehicleTimeline vehicles={vehicles} bookings={activeBookings} onBookNow={handleBookVehicle} onEditBooking={handleEditBooking} />
                         )}
                     </div>
                 )}
@@ -220,13 +232,8 @@ function VehicleDisplay() {
                     bookings={activeBookings}
                 />
             )}
-             <BookVehicleDialog
-                isOpen={isBookVehicleDialogOpen}
-                onOpenChange={setIsBookVehicleDialogOpen}
-                onVehicleSelected={handleBookNow}
-            />
              <Button
-                onClick={() => setIsBookVehicleDialogOpen(true)}
+                onClick={handleQuickBook}
                 className="fixed bottom-20 right-6 h-12 w-12 rounded-full shadow-lg md:bottom-8"
                 size="icon"
             >
@@ -260,3 +267,5 @@ export default function HomePage() {
     </div>
   );
 }
+
+    
