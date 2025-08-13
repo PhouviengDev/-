@@ -73,7 +73,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
 
   return (
     <Card className={cn(
-        "overflow-hidden shadow-lg transition-transform duration-300", 
+        "overflow-hidden shadow-lg transition-transform duration-300 flex flex-col", 
         !isUnavailable && "hover:scale-105 hover:shadow-xl",
         isUnavailable && "bg-muted/50"
     )}>
@@ -142,7 +142,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
           )}
         </div>
       </CardHeader>
-      <CardContent className="p-4 pb-2">
+      <CardContent className="p-4 pb-4 flex-grow">
         <CardTitle className="font-headline text-lg md:text-xl">{vehicle.name}</CardTitle>
         <p className="text-sm text-muted-foreground">{vehicle.licensePlate}</p>
         <div className="mt-2 flex items-center space-x-4 text-sm text-muted-foreground">
@@ -156,16 +156,6 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
           </div>
         </div>
       </CardContent>
-      <CardFooter className="p-4 pt-2">
-        <Button 
-            size="sm" 
-            className="w-full" 
-            onClick={handleBookButtonClick}
-            disabled={isUnavailable || !user}
-        >
-          {isOngoing ? 'ກຳລັງເດີນທາງ' : isMaintenance ? 'ກຳລັງສ້ອມແປງ' : isRequesting ? 'ລໍຖ້າອະນຸມັດ' : (approvedState === 'in_use' || approvedState === 'departing_soon') ? 'ຖືກຈອງແລ້ວ' : 'ຫວ່າງ'}
-        </Button>
-      </CardFooter>
     </Card>
   );
 }
