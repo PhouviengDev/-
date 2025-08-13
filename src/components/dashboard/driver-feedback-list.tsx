@@ -91,7 +91,7 @@ export function DriverFeedbackList({ drivers, feedback }: DriverFeedbackListProp
                                     <div className="flex items-center gap-1 text-sm text-muted-foreground">
                                         <Star className="h-4 w-4 text-yellow-400 fill-yellow-400" />
                                         <span>{averageRating.toFixed(1)}</span>
-                                        <span className="text-xs">({feedbacks.length} reviews)</span>
+                                        <span className="text-xs">({feedbacks.length} ຄຳຕິຊົມ)</span>
                                     </div>
                                 </div>
                             </CardHeader>
@@ -120,3 +120,4 @@ export function DriverFeedbackList({ drivers, feedback }: DriverFeedbackListProp
         </Card>
     );
 }
+
