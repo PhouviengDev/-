@@ -424,7 +424,7 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
                     name="fromDestination"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>ຈາກ</FormLabel>
+                        <FormLabel>ຕົ້ນທາງ</FormLabel>
                         <FormControl>
                             <Input placeholder="ຕົວຢ່າງ: ຫ້ອງການ" {...field} disabled={isApprovedEdit}/>
                         </FormControl>
