@@ -49,19 +49,19 @@ export function BookVehicleDialog({ isOpen, onOpenChange, onVehicleSelected }: B
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle>Book a Vehicle</DialogTitle>
+          <DialogTitle>ຈອງລົດ</DialogTitle>
           <DialogDescription>
-            Select an available vehicle from the list to start your booking.
+            ເລືອກລົດທີ່ວ່າງຈາກລາຍການເພື່ອເລີ່ມການຈອງຂອງທ່ານ.
           </DialogDescription>
         </DialogHeader>
         <Command className="rounded-lg border shadow-md">
           <CommandInput 
             value={search}
             onValueChange={setSearch}
-            placeholder="Search for a vehicle..." 
+            placeholder="ຄົ້ນຫາລົດ..." 
           />
           <CommandList>
-            <CommandEmpty>No available vehicles found.</CommandEmpty>
+            <CommandEmpty>ບໍ່ພົບລົດທີ່ວ່າງ.</CommandEmpty>
             <CommandGroup>
               {availableVehicles.map((vehicle) => (
                 <CommandItem
