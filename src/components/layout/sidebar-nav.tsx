@@ -33,9 +33,11 @@ export function SidebarNav({ isCollapsed, onToggle }: SidebarNavProps) {
   const { user, isApprover } = useAppContext();
 
   const getNavItems = () => {
-    let items = user ? navItems : [welcomeNavItem];
+    let items = user ? [...navItems] : [welcomeNavItem];
     if (user && isApprover) {
-      items.push(adminNavItem);
+        if (!items.some(item => item.href === adminNavItem.href)) {
+            items.push(adminNavItem);
+        }
     }
     return items;
   }

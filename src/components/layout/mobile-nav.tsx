@@ -26,9 +26,11 @@ export function MobileNav() {
   const { user, isApprover } = useAppContext();
 
   const getNavItems = () => {
-    let items = user ? navItems : [welcomeNavItem];
+    let items = user ? [...navItems] : [welcomeNavItem];
     if (user && isApprover) {
-      items.push(adminNavItem);
+      if (!items.some(item => item.href === adminNavItem.href)) {
+        items.push(adminNavItem);
+      }
     }
     return items.filter(item => (item.requiresAuth && user) || (!item.requiresAuth && !user));
   }
