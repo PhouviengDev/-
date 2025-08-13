@@ -349,7 +349,7 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
                                                 <AvatarFallback>{driver?.name ? driver.name.charAt(0) : 'D'}</AvatarFallback>
                                             </Avatar>
                                             <div>
-                                                <p className="font-semibold">{driver?.name}</p>
+                                                <p className="font-semibold">{booking.driver}</p>
                                                 <p className="text-xs text-muted-foreground">Driver</p>
                                             </div>
                                         </div>
@@ -431,3 +431,5 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
     </Card>
   )
 }
+
+    
