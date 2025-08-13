@@ -40,6 +40,7 @@ import {
 import { useEffect, useState, useMemo } from "react"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { useAppContext } from "@/context/app-context"
 
 type OngoingTripsProps = {
   ongoingBookings: Booking[]
@@ -176,6 +177,10 @@ function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip 
         }
     };
 
+    const driverName = driver ? driver.name : booking.driver;
+    const driverImage = driver ? driver.imageUrl : undefined;
+
+
     return (
         <Card key={booking.id} className="bg-card shadow-lg rounded-xl overflow-hidden animate-fade-in flex flex-col">
             <div className="flex flex-col flex-grow">
@@ -195,11 +200,11 @@ function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip 
                      <div className="flex items-center justify-between">
                         <div className="flex items-center gap-3">
                             <Avatar className="h-10 w-10">
-                                <AvatarImage src={driver?.imageUrl} alt={driver?.name} />
-                                <AvatarFallback>{driver?.name.charAt(0)}</AvatarFallback>
+                                {driverImage && <AvatarImage src={driverImage} alt={driverName} />}
+                                <AvatarFallback>{driverName ? driverName.charAt(0) : 'D'}</AvatarFallback>
                             </Avatar>
                             <div>
-                                <p className="font-semibold">{booking.driver}</p>
+                                <p className="font-semibold">{driverName}</p>
                                 <p className="text-xs text-muted-foreground">ໂຊເຟີ</p>
                             </div>
                         </div>
@@ -266,10 +271,10 @@ function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip 
                             </AlertDialogTrigger>
                             <AlertDialogContent>
                                 <AlertDialogHeader>
-                                    <AlertDialogTitle>ບັນທຶກການມາຮອດ</AlertDialogTitle>
-                                    <AlertDialogDescription>
+                                    <DialogTitle>ບັນທຶກການມາຮອດ</DialogTitle>
+                                    <DialogDescription>
                                         ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການບັນທຶກການມາຮອດສະຖານທີ່ປັດຈຸບັນຂອງທ່ານ? ຈຸດມາຮອດໃໝ່ຈະຖືກບັນທຶກ.
-                                    </AlertDialogDescription>
+                                    </DialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
                                     <AlertDialogCancel>ຍົກເລີກ</AlertDialogCancel>
@@ -291,6 +296,8 @@ function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip 
 }
 
 export function OngoingTrips({ ongoingBookings, vehicles, drivers, onAddArrival, onFinishTrip }: OngoingTripsProps) {
+  const { user } = useAppContext();
+
   const groupedBookings = useMemo(() => {
     return ongoingBookings.reduce((acc, booking) => {
         const date = booking.startDate;
@@ -332,9 +339,23 @@ export function OngoingTrips({ ongoingBookings, vehicles, drivers, onAddArrival,
     return vehicles.find(v => v.id === vehicleId)
   }
 
-  const getDriverInfo = (driverName: string) => {
-    return drivers.find(d => d.name === driverName);
-  }
+  const getDriverInfo = (booking: Booking): Driver | undefined => {
+    // First, try to find a driver by exact name match.
+    const directMatch = drivers.find(d => d.name === booking.driver);
+    if (directMatch) {
+      return directMatch;
+    }
+    
+    // If no direct match, and booking user exists, try to find driver by user's email.
+    if (user && booking.user === user.displayName) {
+      const emailMatch = drivers.find(d => d.email === user.email);
+      if (emailMatch) {
+        return emailMatch;
+      }
+    }
+    
+    return undefined;
+  };
 
   return (
     <Card>
@@ -358,7 +379,7 @@ export function OngoingTrips({ ongoingBookings, vehicles, drivers, onAddArrival,
                         key={booking.id}
                         booking={booking}
                         vehicle={getVehicleInfo(booking.vehicleId)}
-                        driver={getDriverInfo(booking.driver)}
+                        driver={getDriverInfo(booking)}
                         onAddArrival={onAddArrival}
                         onFinishTrip={onFinishTrip}
                     />
@@ -371,4 +392,3 @@ export function OngoingTrips({ ongoingBookings, vehicles, drivers, onAddArrival,
     </Card>
   )
 }
-

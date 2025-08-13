@@ -225,7 +225,7 @@ function TransferDriverDialog({ booking }: { booking: Booking }) {
                                             key={driver.id}
                                             value={driver.name}
                                             onSelect={(currentValue) => {
-                                                setSelectedDriver(currentValue === selectedDriver ? "" : currentValue);
+                                                setSelectedDriver(currentValue === selectedDriver ? "" : driver.name);
                                                 setComboboxOpen(false);
                                             }}
                                         >
@@ -251,6 +251,7 @@ function TransferDriverDialog({ booking }: { booking: Booking }) {
 }
 
 export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip, onCancelTrip }: ApprovedTripsProps) {
+  const { user } = useAppContext();
 
   const groupedBookings = useMemo(() => {
     return approvedBookings.reduce((acc, booking) => {
@@ -302,9 +303,23 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
     return vehicles.find(v => v.id === vehicleId)
   }
 
-  const getDriverInfo = (driverName: string) => {
-    return drivers.find(d => d.name === driverName);
-  }
+  const getDriverInfo = (booking: Booking): Driver | undefined => {
+    // First, try to find a driver by exact name match.
+    const directMatch = drivers.find(d => d.name === booking.driver);
+    if (directMatch) {
+      return directMatch;
+    }
+    
+    // If no direct match, and booking user exists, try to find driver by user's email.
+    if (user && booking.user === user.displayName) {
+      const emailMatch = drivers.find(d => d.email === user.email);
+      if (emailMatch) {
+        return emailMatch;
+      }
+    }
+    
+    return undefined;
+  };
 
   return (
     <Card>
@@ -325,7 +340,10 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
                 <div className="grid gap-4 grid-cols-1">
                     {groupedBookings[date].map((booking) => {
                         const vehicle = getVehicleInfo(booking.vehicleId);
-                        const driver = getDriverInfo(booking.driver);
+                        const driver = getDriverInfo(booking);
+                        const driverName = driver ? driver.name : booking.driver;
+                        const driverImage = driver ? driver.imageUrl : undefined;
+
                         return (
                         <Card key={booking.id} className="bg-card shadow-lg rounded-xl overflow-hidden animate-fade-in flex flex-col">
                             <div className="flex flex-col flex-grow">
@@ -345,11 +363,11 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
                                     <div className="flex items-center justify-between">
                                         <div className="flex items-center gap-3">
                                             <Avatar className="h-10 w-10">
-                                                {driver?.imageUrl && <AvatarImage src={driver.imageUrl} alt={driver.name} />}
-                                                <AvatarFallback>{driver?.name ? driver.name.charAt(0) : 'D'}</AvatarFallback>
+                                                {driverImage && <AvatarImage src={driverImage} alt={driverName} />}
+                                                <AvatarFallback>{driverName ? driverName.charAt(0) : 'D'}</AvatarFallback>
                                             </Avatar>
                                             <div>
-                                                <p className="font-semibold">{booking.driver}</p>
+                                                <p className="font-semibold">{driverName}</p>
                                                 <p className="text-xs text-muted-foreground">ໂຊເຟີ</p>
                                             </div>
                                         </div>
