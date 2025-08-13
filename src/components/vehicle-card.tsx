@@ -1,6 +1,6 @@
 
 import Image from "next/image";
-import { Users, Car, UserCheck, ShieldCheck, Clock, MapPin, Wrench, ArrowRight, AlertTriangle, HelpCircle } from "lucide-react";
+import { Users, Car, UserCheck, ShieldCheck, Clock, MapPin, Wrench, ArrowRight, AlertTriangle, HelpCircle, Hourglass, CheckCircle } from "lucide-react";
 import type { Vehicle } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,6 +15,7 @@ import { useEffect, useState } from "react";
 import { parse, isWithinInterval, format, differenceInMinutes, isBefore, isAfter } from "date-fns";
 import { useAppContext } from "@/context/app-context";
 import { toast } from "@/hooks/use-toast";
+import { Badge } from "./ui/badge";
 
 type VehicleCardProps = {
   vehicle: Vehicle;
@@ -67,9 +68,19 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
   const isMaintenance = vehicle.status === 'Maintenance';
   const isUnavailable = isOngoing || isMaintenance || approvedState === 'in_use' || approvedState === 'departing_soon' || isRequesting;
 
-  const handleBookButtonClick = () => {
-    onBookNow(vehicle);
-  }
+  const getStatusInfo = () => {
+    if (isMaintenance) return { text: 'ກຳລັງສ້ອມແປງ', icon: Wrench, variant: 'destructive' as const };
+    if (isOngoing) return { text: 'ກຳລັງເດີນທາງ', icon: Clock, variant: 'secondary' as const };
+    if (isRequesting) return { text: 'ລໍຖ້າອະນຸມັດ', icon: Hourglass, variant: 'outline' as const };
+    if (approvedState === 'in_use') return { text: 'ກຳລັງໃຊ້ງານ', icon: Clock, variant: 'secondary' as const };
+    if (approvedState === 'departing_soon') return { text: 'ກຽມອອກເດີນທາງ', icon: AlertTriangle, variant: 'secondary' as const };
+    if (approvedState === 'in_use_soon') return { text: 'ຈະຖືກໃຊ້ງານໃນໄວໆນີ້', icon: ShieldCheck, variant: 'secondary' as const };
+    return { text: 'ຫວ່າງ', icon: CheckCircle, variant: 'default' as const };
+  };
+
+  const statusInfo = getStatusInfo();
+  const StatusIcon = statusInfo.icon;
+
 
   return (
     <Card className={cn(
@@ -142,7 +153,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
           )}
         </div>
       </CardHeader>
-      <CardContent className="p-4 pb-4 flex-grow">
+      <CardContent className="p-4 flex-grow">
         <CardTitle className="font-headline text-lg md:text-xl">{vehicle.name}</CardTitle>
         <p className="text-sm text-muted-foreground">{vehicle.licensePlate}</p>
         <div className="mt-2 flex items-center space-x-4 text-sm text-muted-foreground">
@@ -156,6 +167,12 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
           </div>
         </div>
       </CardContent>
+      <CardFooter className="p-4 pt-0">
+          <Badge variant={statusInfo.variant} className="w-full justify-center">
+            <StatusIcon className="h-3 w-3 mr-2" />
+            {statusInfo.text}
+          </Badge>
+      </CardFooter>
     </Card>
   );
 }
