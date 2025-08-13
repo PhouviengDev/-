@@ -227,10 +227,10 @@ function VehicleDisplay() {
             />
              <Button
                 onClick={() => setIsBookVehicleDialogOpen(true)}
-                className="fixed bottom-20 right-6 h-16 w-16 rounded-full shadow-lg md:bottom-8"
+                className="fixed bottom-20 right-6 h-12 w-12 rounded-full shadow-lg md:bottom-8"
                 size="icon"
             >
-                <Plus className="h-8 w-8" />
+                <Plus className="h-6 w-6" />
                 <span className="sr-only">Book a Vehicle</span>
             </Button>
         </div>
