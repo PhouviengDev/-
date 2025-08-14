@@ -1,13 +1,23 @@
-
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
-import { getWeek, startOfYear, endOfYear, eachWeekOfInterval, format, parse, isBefore, isAfter, parseISO } from "date-fns";
-import type { Booking, Coordinates, ArrivalPoint } from "./types";
+import { 
+  getWeek, 
+  startOfYear, 
+  endOfYear, 
+  eachWeekOfInterval, 
+  format, 
+  parse, 
+  isBefore, 
+  isAfter, 
+  parseISO, 
+  isWithinInterval,
+  addMinutes
+} from "date-fns";
+import type { Booking, Coordinates } from "./types";
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
-
 
 export function getWeeksInYear(year: number) {
   const yearDate = new Date(year, 0, 1);
@@ -17,7 +27,7 @@ export function getWeeksInYear(year: number) {
   const weeks = eachWeekOfInterval({
     start: firstDayOfYear,
     end: lastDayOfYear,
-  }, { weekStartsOn: 1 }); // Start week on Monday
+  }, { weekStartsOn: 1 });
 
   return weeks.map((weekStart) => {
     const weekNumber = getWeek(weekStart, { weekStartsOn: 1 });
@@ -25,7 +35,7 @@ export function getWeeksInYear(year: number) {
     weekEnd.setDate(weekEnd.getDate() + 6);
 
     return {
-      weekNumber: weekNumber,
+      weekNumber,
       label: `${format(weekStart, 'MMM d')} - ${format(weekEnd, 'MMM d')}`,
       start: weekStart,
       end: weekEnd,
@@ -34,48 +44,64 @@ export function getWeeksInYear(year: number) {
 }
 
 type OverlapCheckableBooking = {
-    startDate: string;
-    endDate: string;
-    goingTime: string;
-    comebackTime: string;
+  startDate: string;
+  endDate: string;
+  goingTime: string;
+  comebackTime: string;
 };
 
-export const checkOverlap = (bookingA: OverlapCheckableBooking, bookingB: OverlapCheckableBooking): boolean => {
-    try {
-        const startA = parseISO(`${bookingA.startDate}T${bookingA.goingTime}:00`);
-        const endA = parseISO(`${bookingA.endDate}T${bookingA.comebackTime}:00`);
-        const startB = parseISO(`${bookingB.startDate}T${bookingB.goingTime}:00`);
-        const endB = parseISO(`${bookingB.endDate}T${bookingB.comebackTime}:00`);
+export const checkOverlap = (
+  existingBooking: OverlapCheckableBooking, 
+  newBooking: OverlapCheckableBooking
+): boolean => {
+  try {
+    // Parse dates with times
+    const parseBookingTime = (dateStr: string, timeStr: string) => {
+      const [hours, minutes] = timeStr.split(':').map(Number);
+      const date = parseISO(dateStr);
+      date.setHours(hours, minutes);
+      return date;
+    };
 
-        // Check if intervals are valid
-        if (isNaN(startA.getTime()) || isNaN(endA.getTime()) || isNaN(startB.getTime()) || isNaN(endB.getTime())) {
-            console.error("Invalid date for overlap check", { bookingA, bookingB });
-            return false;
-        }
-        
-        // Overlap exists if one booking starts before the other ends, and vice-versa
-        return isBefore(startA, endB) && isAfter(endA, startB);
-    } catch(e) {
-        console.error("Error checking overlap", e);
-        return false;
-    }
+    const existingStart = parseBookingTime(existingBooking.startDate, existingBooking.goingTime);
+    const existingEnd = parseBookingTime(existingBooking.endDate, existingBooking.comebackTime);
+    const newStart = parseBookingTime(newBooking.startDate, newBooking.goingTime);
+    const newEnd = parseBookingTime(newBooking.endDate, newBooking.comebackTime);
+
+    // Add buffer time (15 minutes) to prevent back-to-back bookings
+    const bufferStart = addMinutes(newEnd, 15);
+    const bufferEnd = addMinutes(newStart, -15);
+
+    // Check all overlap scenarios
+    return (
+      // New booking starts during existing booking
+      isWithinInterval(newStart, { start: existingStart, end: existingEnd }) ||
+      // New booking ends during existing booking
+      isWithinInterval(newEnd, { start: existingStart, end: existingEnd }) ||
+      // New booking completely contains existing booking
+      (isBefore(newStart, existingStart) && isAfter(newEnd, existingEnd)) ||
+      // New booking is completely within existing booking
+      (isBefore(existingStart, newStart) && isAfter(existingEnd, newEnd)) ||
+      // New booking overlaps with buffer time
+      isWithinInterval(bufferStart, { start: existingStart, end: existingEnd }) ||
+      isWithinInterval(bufferEnd, { start: existingStart, end: existingEnd })
+    );
+  } catch (e) {
+    console.error("Error checking overlap:", e);
+    return false;
+  }
 };
-
 
 export const haversineDistance = (coords1: Coordinates, coords2: Coordinates): number => {
-    const toRad = (x: number) => (x * Math.PI) / 180;
+  const toRad = (x: number) => (x * Math.PI) / 180;
+  const R = 6371;
+  const dLat = toRad(coords2.lat - coords1.lat);
+  const dLon = toRad(coords2.lng - coords1.lng);
+  const lat1 = toRad(coords1.lat);
+  const lat2 = toRad(coords2.lat);
 
-    const R = 6371; // Earth radius in kilometers
-    const dLat = toRad(coords2.lat - coords1.lat);
-    const dLon = toRad(coords2.lng - coords1.lng);
-    const lat1 = toRad(coords1.lat);
-    const lat2 = toRad(coords2.lat);
-
-    const a =
-        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-        Math.sin(dLon / 2) * Math.sin(dLon / 2) * Math.cos(lat1) * Math.cos(lat2);
-    const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-    const distance = R * c;
-
-    return distance;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.sin(dLon / 2) * Math.sin(dLon / 2) * Math.cos(lat1) * Math.cos(lat2);
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 };
