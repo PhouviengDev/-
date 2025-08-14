@@ -34,7 +34,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { format, parseISO } from 'date-fns';
 import { Star, MapPin, ArrowRight, UserPlus, Pencil, History, ShieldCheck, Clock, CheckCircle, Hourglass, Shield, ListVideo, Pin, Users } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
@@ -46,7 +46,7 @@ import { BookingForm } from "@/components/booking-form";
 type TabKey = "requesting" | "approved" | "ongoing" | "history";
 
 export default function ActivityPage() {
-    const { vehicles, bookings, approveBooking, startBooking, finishBooking, cancelBooking, submitFeedback, assignDriver, availableDrivers, updateBooking: contextUpdateBooking } = useAppContext();
+    const { user, isAttendee, vehicles, bookings, approveBooking, startBooking, finishBooking, cancelBooking, submitFeedback, assignDriver, availableDrivers, updateBooking: contextUpdateBooking } = useAppContext();
     const { requesting, approved, ongoing, completed } = bookings;
     const [activeTab, setActiveTab] = useState<TabKey>("requesting");
     
@@ -54,11 +54,24 @@ export default function ActivityPage() {
     const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
     const [selectedVehicle, setSelectedVehicle] = useState<Booking['vehicle'] | null>(null);
 
+    const filteredBookings = useMemo(() => {
+        if (isAttendee && user?.displayName) {
+            const userName = user.displayName;
+            return {
+                requesting: requesting.filter(b => b.attendees?.includes(userName) || b.user === userName),
+                approved: approved.filter(b => b.attendees?.includes(userName) || b.user === userName),
+                ongoing: ongoing.filter(b => b.attendees?.includes(userName) || b.user === userName),
+                completed: completed.filter(b => b.attendees?.includes(userName) || b.user === userName),
+            };
+        }
+        return { requesting, approved, ongoing, completed };
+    }, [isAttendee, user, requesting, approved, ongoing, completed]);
+
     const tabItems: { key: TabKey, label: string, data: Booking[], icon: React.ElementType }[] = [
-        { key: "requesting", label: "ລໍຖ້າອະນຸມັດ", data: requesting, icon: Hourglass },
-        { key: "approved", label: "ອະນຸມັດແລ້ວ", data: approved, icon: Shield },
-        { key: "ongoing", label: "ກຳລັງເດີນທາງ", data: ongoing, icon: Clock },
-        { key: "history", label: "ປະຫວັດ", data: completed, icon: ListVideo },
+        { key: "requesting", label: "ລໍຖ້າອະນຸມັດ", data: filteredBookings.requesting, icon: Hourglass },
+        { key: "approved", label: "ອະນຸມັດແລ້ວ", data: filteredBookings.approved, icon: Shield },
+        { key: "ongoing", label: "ກຳລັງເດີນທາງ", data: filteredBookings.ongoing, icon: Clock },
+        { key: "history", label: "ປະຫວັດ", data: filteredBookings.completed, icon: ListVideo },
     ];
 
     const handleEditBooking = (booking: Booking) => {
@@ -149,7 +162,7 @@ export default function ActivityPage() {
                 <div className="pt-2">
                     {activeTab === "requesting" && (
                          <BookingList 
-                            bookings={requesting} 
+                            bookings={filteredBookings.requesting} 
                             showCancel 
                             showAssign
                             onCancel={cancelBooking}
@@ -160,14 +173,14 @@ export default function ActivityPage() {
                     )}
                      {activeTab === "approved" && (
                         <BookingList 
-                            bookings={approved}
+                            bookings={filteredBookings.approved}
                         />
                     )}
                      {activeTab === "ongoing" && (
-                        <BookingList bookings={ongoing} />
+                        <BookingList bookings={filteredBookings.ongoing} />
                     )}
                      {activeTab === "history" && (
-                         <BookingList bookings={completed} showFeedback onSubmitFeedback={submitFeedback} />
+                         <BookingList bookings={filteredBookings.completed} showFeedback onSubmitFeedback={submitFeedback} />
                     )}
                 </div>
             </div>
