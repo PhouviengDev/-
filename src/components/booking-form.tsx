@@ -64,7 +64,7 @@ const createBookingFormSchema = (
   attendees: z.array(z.string()).optional(),
   driver: z.string().min(1, "Driver selection is required."),
 }).refine(data => {
-  if (!data.date || !data.goingTime || isEditMode) return true; 
+  if (!data.date || !data.goingTime || isEditMode) return true;
   try {
       const bookingDateTime = parse(
         `${format(data.date, 'yyyy-MM-dd')} ${data.goingTime}`,
@@ -416,7 +416,7 @@ export function BookingForm({
                         <FormItem>
                         <FormLabel>ຕົ້ນທາງ</FormLabel>
                         <FormControl>
-                            <Input placeholder="ຕົວຢ່າງ: ສູນໃຫຍ່" {...field} />
+                            <Input placeholder="ຕົວຢ່າງ:​ ສຳນັກງານໃຫ່ຍ CSE" {...field} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
