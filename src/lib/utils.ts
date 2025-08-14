@@ -11,7 +11,8 @@ import {
   isAfter, 
   parseISO, 
   isWithinInterval,
-  addMinutes
+  addMinutes,
+  set
 } from "date-fns";
 import type { Booking, Coordinates } from "./types";
 
@@ -55,12 +56,10 @@ export const checkOverlap = (
   newBooking: OverlapCheckableBooking
 ): boolean => {
   try {
-    // Parse dates with times
     const parseBookingTime = (dateStr: string, timeStr: string) => {
-      const [hours, minutes] = timeStr.split(':').map(Number);
       const date = parseISO(dateStr);
-      date.setHours(hours, minutes);
-      return date;
+      const [hours, minutes] = timeStr.split(':').map(Number);
+      return set(date, { hours, minutes, seconds: 0, milliseconds: 0 });
     };
 
     const existingStart = parseBookingTime(existingBooking.startDate, existingBooking.goingTime);
@@ -68,27 +67,25 @@ export const checkOverlap = (
     const newStart = parseBookingTime(newBooking.startDate, newBooking.goingTime);
     const newEnd = parseBookingTime(newBooking.endDate, newBooking.comebackTime);
 
-    // Add buffer time (15 minutes) to prevent back-to-back bookings
-    const bufferStart = addMinutes(newEnd, 15);
-    const bufferEnd = addMinutes(newStart, -15);
+    // B starts during A
+    if (isAfter(newStart, existingStart) && isBefore(newStart, existingEnd)) return true;
+    // B ends during A
+    if (isAfter(newEnd, existingStart) && isBefore(newEnd, existingEnd)) return true;
+    // B contains A
+    if (isBefore(newStart, existingStart) && isAfter(newEnd, existingEnd)) return true;
+    // A contains B
+    if (isAfter(newStart, existingStart) && isBefore(newEnd, existingEnd)) return true;
+    // Edge case: B starts exactly when A ends
+    if (newStart.getTime() === existingEnd.getTime()) return false; 
+    // Edge case: B ends exactly when A starts
+    if (newEnd.getTime() === existingStart.getTime()) return false;
+    // Edge case: They are the same booking times
+    if (newStart.getTime() === existingStart.getTime() && newEnd.getTime() === existingEnd.getTime()) return true;
 
-    // Check all overlap scenarios
-    return (
-      // New booking starts during existing booking
-      isWithinInterval(newStart, { start: existingStart, end: existingEnd }) ||
-      // New booking ends during existing booking
-      isWithinInterval(newEnd, { start: existingStart, end: existingEnd }) ||
-      // New booking completely contains existing booking
-      (isBefore(newStart, existingStart) && isAfter(newEnd, existingEnd)) ||
-      // New booking is completely within existing booking
-      (isBefore(existingStart, newStart) && isAfter(existingEnd, newEnd)) ||
-      // New booking overlaps with buffer time
-      isWithinInterval(bufferStart, { start: existingStart, end: existingEnd }) ||
-      isWithinInterval(bufferEnd, { start: existingStart, end: existingEnd })
-    );
+    return false;
   } catch (e) {
     console.error("Error checking overlap:", e);
-    return false;
+    return true; // Fail safe
   }
 };
 

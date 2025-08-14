@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
@@ -135,7 +136,15 @@ const updateAppState = (
         if (driver.status === 'Take leave') {
             return driver;
         }
-        const ongoingBooking = allBookings.find(b => b.driver === driver.name && b.status === 'Ongoing');
+        const now = new Date();
+        const ongoingBooking = allBookings.find(b => {
+            if (b.driver !== driver.name || b.status !== 'Ongoing') return false;
+            try {
+                const start = parse(`${b.startDate} ${b.goingTime}`, 'yyyy-MM-dd HH:mm', new Date());
+                const end = parse(`${b.endDate} ${b.comebackTime}`, 'yyyy-MM-dd HH:mm', new Date());
+                return isBefore(start, now) && isBefore(now, end);
+            } catch { return false; }
+        });
         if (ongoingBooking) {
             return { ...driver, status: 'Ongoing' as const };
         }
@@ -147,7 +156,7 @@ const updateAppState = (
     });
     setDrivers(updatedDrivers);
 
-    const availableDriversList = updatedDrivers.filter(d => d.status === 'Available');
+    const availableDriversList = updatedDrivers.filter(d => d.status === 'Available' || d.status === 'Approved');
     setAvailableDrivers(availableDriversList);
 };
 
