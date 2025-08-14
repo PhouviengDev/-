@@ -1,3 +1,4 @@
+
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -63,15 +64,19 @@ const createBookingFormSchema = (
   attendees: z.array(z.string()).optional(),
   driver: z.string().min(1, "Driver selection is required."),
 }).refine(data => {
-  if (isRequestingEdit) return true;
-  if (!data.date || !data.goingTime) return true;
-  const now = new Date();
-  const bookingDateTime = parse(
-    `${format(data.date, 'yyyy-MM-dd')} ${data.goingTime}`,
-    'yyyy-MM-dd HH:mm',
-    new Date()
-  );
-  return !isBefore(bookingDateTime, now);
+  if (isRequestingEdit) return true; // Skip past time validation when editing a requesting booking
+  if (!data.date || !data.goingTime) return true; // Let other validators handle missing fields
+  try {
+      const bookingDateTime = parse(
+        `${format(data.date, 'yyyy-MM-dd')} ${data.goingTime}`,
+        'yyyy-MM-dd HH:mm',
+        new Date()
+      );
+      // Allow booking if it's in the future
+      return !isBefore(bookingDateTime, new Date());
+  } catch {
+      return true; // Don't block if parsing fails
+  }
 }, {
   message: "Booking time cannot be in the past.",
   path: ["goingTime"],
