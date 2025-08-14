@@ -119,7 +119,7 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
       <CardContent className="p-0">
         <ScrollArea className="w-full whitespace-nowrap">
           <div className="relative min-w-[1400px] p-4 md:p-6">
-            <div className="grid grid-cols-[240px_repeat(18,1fr)] sticky top-0 bg-card z-10 pb-2">
+            <div className="grid grid-cols-[200px_repeat(18,1fr)] sticky top-0 bg-card z-10 pb-2">
               <div className="text-sm font-semibold text-muted-foreground pl-2">Drivers ({filteredDrivers.length})</div>
               {timeSlots.map((hour) => (
                 <div key={hour} className="text-center text-xs text-muted-foreground">
@@ -128,25 +128,18 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
               ))}
             </div>
 
-            <div className="space-y-4 mt-2">
+            <div className="space-y-2 mt-2">
               {driverSchedules.map((driver) => {
                 const status = getStatusInfo(driver, driver.bookings);
                 return (
-                    <div key={driver.id} className="grid grid-cols-[240px_1fr] items-center min-h-[60px]">
+                    <div key={driver.id} className="grid grid-cols-[200px_1fr] items-center min-h-[52px]">
                         <div className="flex items-center gap-3 pl-2">
-                        <Avatar className="h-10 w-10">
+                        <Avatar className="h-8 w-8">
                             <AvatarImage src={driver.imageUrl} alt={driver.name} />
                             <AvatarFallback>{driver.name.charAt(0)}</AvatarFallback>
                         </Avatar>
                         <div>
-                            <p className="font-semibold text-sm">{driver.name}</p>
-                            <div className="text-xs text-muted-foreground flex items-center gap-2">
-                                <span className="flex items-center gap-1">
-                                    <Star className="h-3 w-3 text-yellow-400" /> 4.8
-                                </span>
-                                <span>•</span>
-                                <span>{driver.experience || 0}y exp</span>
-                            </div>
+                            <p className="font-semibold text-sm truncate max-w-[140px]">{driver.name}</p>
                         </div>
                         </div>
                         <div className="relative h-full">
@@ -164,20 +157,19 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                                         <TooltipTrigger asChild>
                                             <div
                                                 className={cn(
-                                                    "absolute h-16 rounded-lg text-white text-xs flex flex-col justify-center px-2 overflow-hidden shadow-md",
+                                                    "absolute h-12 rounded-lg text-white text-xs flex flex-col justify-center px-2 overflow-hidden shadow",
                                                     getBookingColor(booking.status)
                                                 )}
                                                 style={{ left, width }}
                                             >
-                                                <div className="flex items-center gap-1.5 text-white/90">
-                                                    <Clock className="h-3 w-3" />
-                                                    <p className="font-medium">{booking.goingTime} - {booking.comebackTime}</p>
+                                                <div className="flex items-center gap-1 text-white/90">
+                                                    <Clock className="h-3 w-3 flex-shrink-0" />
+                                                    <p className="font-medium truncate">{booking.goingTime}-{booking.comebackTime}</p>
                                                 </div>
-                                                <div className="flex items-center gap-1.5 text-white/90">
-                                                    <MapPin className="h-3 w-3" />
+                                                <div className="flex items-center gap-1 text-white/90">
+                                                    <MapPin className="h-3 w-3 flex-shrink-0" />
                                                     <p className="truncate">{booking.toDestination}</p>
                                                 </div>
-                                                <Badge variant="secondary" className="mt-1 self-start bg-black/20 text-white text-[10px] h-auto py-0.5 px-1.5">{booking.purpose}</Badge>
                                             </div>
                                         </TooltipTrigger>
                                         <TooltipContent>
@@ -189,8 +181,8 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                                     </TooltipProvider>
                                 )
                             }) : (
-                                <div className="h-16 flex items-center justify-center">
-                                    <Badge variant="outline" className={cn(status.bg, status.color, 'border-none')}>
+                                <div className="h-12 flex items-center justify-center">
+                                    <Badge variant="outline" className={cn(status.bg, status.color, 'border-none text-xs')}>
                                         <status.icon className="h-3 w-3 mr-1.5" />
                                         {status.text}
                                     </Badge>
