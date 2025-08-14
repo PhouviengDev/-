@@ -4,7 +4,7 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
-import { format, isBefore, parse, parseISO, addHours, startOfDay } from "date-fns"
+import { format, isBefore, parse, parseISO, addHours, startOfDay, isAfter } from "date-fns"
 import { CalendarIcon, Check, ChevronsUpDown, X, PlusCircle } from "lucide-react"
 
 import { cn } from "@/lib/utils"
@@ -110,7 +110,7 @@ const createBookingFormSchema = (bookings: Booking[], vehicleId: string, booking
       const newEnd = data.returnDate;
 
       // Check for date range overlap
-      if (isBefore(newStart, existingEnd) && isBefore(existingStart, newEnd)) {
+      if (isBefore(newStart, existingEnd) && isAfter(newEnd, existingStart)) {
         // If date ranges overlap, check time if it's a single day booking
         if (existingBooking.startDate === existingBooking.endDate && format(newStart, 'yyyy-MM-dd') === format(newEnd, 'yyyy-MM-dd')) {
             const newBookingStart = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.goingTime}`, 'yyyy-MM-dd HH:mm', new Date());
@@ -118,7 +118,7 @@ const createBookingFormSchema = (bookings: Booking[], vehicleId: string, booking
             const existingStartTime = parse(`${existingBooking.startDate} ${existingBooking.goingTime}`, 'yyyy-MM-dd HH:mm', new Date());
             const existingEndTime = parse(`${existingBooking.endDate} ${existingBooking.comebackTime}`, 'yyyy-MM-dd HH:mm', new Date());
             
-            const timeOverlaps = (newBookingStart < existingEndTime && newBookingEnd > existingStartTime);
+            const timeOverlaps = isBefore(newBookingStart, existingEndTime) && isAfter(newBookingEnd, existingStartTime);
 
             if (timeOverlaps) {
                  ctx.addIssue({
@@ -595,5 +595,3 @@ export function BookingForm({ vehicle, booking, isOpen, onOpenChange, onBookingC
     </Dialog>
   )
 }
-
-    
