@@ -129,7 +129,7 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
             </div>
 
             <div className="space-y-2 mt-2">
-              {driverSchedules.map((driver) => {
+              {driverSchedules.map((driver, index) => {
                 const status = getStatusInfo(driver, driver.bookings);
                 const StatusIcon = status.icon;
                 return (
@@ -145,7 +145,7 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                                 </div>
                             </div>
                             <div className="truncate">
-                                <p className="font-semibold text-sm truncate">{driver.name}</p>
+                                <p className="font-semibold text-sm truncate">{index + 1}. {driver.name}</p>
                                 <Badge variant="outline" className={cn(status.bg, status.color, 'border-none text-xs font-normal mt-1')}>
                                     {status.text}
                                 </Badge>
@@ -207,3 +207,4 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
     </div>
   );
 }
+
