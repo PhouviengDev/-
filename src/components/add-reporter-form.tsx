@@ -162,5 +162,4 @@ export function AddReporterForm({ isOpen, onOpenChange, onReporterAdded, onRepor
     </Dialog>
   )
 }
-
     
