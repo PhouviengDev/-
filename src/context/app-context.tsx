@@ -295,8 +295,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             setOngoingBookings(bookingsWithUpdates.filter(b => b.status === 'Ongoing').sort(sortBookings));
             setCompletedBookings(bookingsWithUpdates.filter(b => b.status === 'Completed' || b.status === 'Cancelled' || b.status === "Don't Approve").sort(sortBookings));
             
+            const driversWithExperience = driversFromDb.map(d => ({ ...d, experience: d.experience || Math.floor(Math.random() * 10) + 1 }));
             const vehiclesAfterAutoUpdate = await getVehicles();
-            updateAppState(bookingsWithUpdates, vehiclesAfterAutoUpdate, driversFromDb, setVehicles, setDrivers, setAvailableDrivers);
+            updateAppState(bookingsWithUpdates, vehiclesAfterAutoUpdate, driversWithExperience, setVehicles, setDrivers, setAvailableDrivers);
 
             setLoadingVehicles(false);
             setLoadingDrivers(false);
@@ -683,3 +684,5 @@ export const useAppContext = () => {
     }
     return context;
 };
+
+    

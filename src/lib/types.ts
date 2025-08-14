@@ -74,6 +74,7 @@ export type Driver = {
     licenseExpiry: string;
     imageUrl: string;
     status: 'Available' | 'Take leave' | 'Ongoing' | 'Approved';
+    experience?: number;
 };
 
 export type Attendee = {

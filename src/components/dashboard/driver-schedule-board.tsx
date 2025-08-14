@@ -2,7 +2,7 @@
 "use client"
 
 import type { Driver, Booking } from "@/lib/types";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import {
   Card,
   CardContent,
@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-import { format, parse } from "date-fns";
+import { format, parse, setHours, setMinutes } from "date-fns";
 import {
   Tooltip,
   TooltipContent,
@@ -20,6 +20,10 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Calendar as CalendarIcon, Clock, MapPin, Search, Star, Car, CheckCircle, Moon } from "lucide-react";
 
 type DriverScheduleBoardProps = {
   drivers: Driver[];
@@ -28,14 +32,24 @@ type DriverScheduleBoardProps = {
 
 const timeSlots = Array.from({ length: 18 }, (_, i) => i + 6); // 6 AM to 11 PM (23:00)
 
-const getStatusColor = (status: Booking["status"]) => {
+const getStatusInfo = (driver: Driver, bookingsForDriverToday: Booking[]) => {
+    const hasOngoing = bookingsForDriverToday.some(b => b.status === "Ongoing");
+    const hasApproved = bookingsForDriverToday.some(b => b.status === "Approved");
+
+    if (hasOngoing) return { text: "Driving", icon: Car, color: 'text-blue-500', bg: 'bg-blue-100' };
+    if (driver.status === 'Take leave') return { text: "On Leave", icon: Moon, color: 'text-gray-500', bg: 'bg-gray-100' };
+    if (hasApproved) return { text: "Scheduled", icon: CheckCircle, color: 'text-green-500', bg: 'bg-green-100' };
+    return { text: "Available", icon: CheckCircle, color: 'text-green-500', bg: 'bg-green-100' };
+}
+
+const getBookingColor = (status: Booking["status"]) => {
   switch (status) {
     case "Ongoing":
-      return "bg-orange-400 border-orange-500";
+      return "bg-orange-500 border-orange-600 text-white";
     case "Approved":
-      return "bg-blue-400 border-blue-500";
+      return "bg-blue-500 border-blue-600 text-white";
     default:
-      return "bg-gray-400 border-gray-500";
+      return "bg-gray-500 border-gray-600 text-white";
   }
 };
 
@@ -47,14 +61,15 @@ const calculateBookingPosition = (booking: Booking) => {
         const startHour = startTime.getHours() + startTime.getMinutes() / 60;
         const endHour = endTime.getHours() + endTime.getMinutes() / 60;
 
-        const gridStartHour = 6; // Timeline starts at 6 AM
+        const gridStartHour = 6;
+        const totalHours = timeSlots.length;
         
-        const left = (startHour - gridStartHour) / (timeSlots.length);
-        const width = (endHour - startHour) / (timeSlots.length);
+        const left = ((startHour - gridStartHour) / totalHours) * 100;
+        const width = ((endHour - startHour) / totalHours) * 100;
         
         return {
-            left: `${left * 100}%`,
-            width: `${width * 100}%`,
+            left: `${Math.max(0, left)}%`,
+            width: `${Math.min(100 - left, width)}%`,
         };
     } catch {
         return { left: '0%', width: '0%' };
@@ -62,93 +77,136 @@ const calculateBookingPosition = (booking: Booking) => {
 };
 
 export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardProps) {
+  const [searchTerm, setSearchTerm] = useState("");
+  const todayString = useMemo(() => format(new Date(), "yyyy-MM-dd"), []);
+
+  const filteredDrivers = useMemo(() => {
+    return drivers.filter(driver => 
+      driver.name.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [drivers, searchTerm]);
+
   const driverSchedules = useMemo(() => {
-    const todayString = format(new Date(), "yyyy-MM-dd");
-    return drivers.map((driver) => ({
+    return filteredDrivers.map((driver) => ({
       ...driver,
       bookings: bookings.filter(
         (b) => b.driver === driver.name && b.startDate === todayString
       ),
     }));
-  }, [drivers, bookings]);
+  }, [filteredDrivers, bookings, todayString]);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="font-headline text-2xl">Today's Schedule</CardTitle>
-        <CardDescription>Real-time schedule of all driver assignments for today.</CardDescription>
-      </CardHeader>
-      <CardContent>
+    <div className="bg-card rounded-xl border shadow-sm">
+      <div className="p-4 md:p-6 border-b">
+          <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+              <div>
+                  <h1 className="text-2xl font-bold font-headline">Today's Schedule</h1>
+                  <p className="text-muted-foreground">Driver assignments and trip management</p>
+              </div>
+          </div>
+          <div className="mt-4 flex flex-col md:flex-row md:items-center gap-4">
+              <div className="relative flex-1">
+                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                  <Input 
+                      placeholder="Search drivers..." 
+                      className="pl-10"
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                  />
+              </div>
+          </div>
+      </div>
+      <CardContent className="p-0">
         <ScrollArea className="w-full whitespace-nowrap">
-          <div className="relative min-w-[1200px]">
-            {/* Header */}
-            <div className="grid grid-cols-[150px_repeat(18,1fr)] sticky top-0 bg-background z-10 border-b pb-2">
-              <div className="text-sm font-semibold text-muted-foreground pl-2">Driver</div>
+          <div className="relative min-w-[1400px] p-4 md:p-6">
+            <div className="grid grid-cols-[240px_repeat(18,1fr)] sticky top-0 bg-card z-10 pb-2">
+              <div className="text-sm font-semibold text-muted-foreground pl-2">Drivers ({filteredDrivers.length})</div>
               {timeSlots.map((hour) => (
                 <div key={hour} className="text-center text-xs text-muted-foreground">
-                  {format(new Date(0, 0, 0, hour), "ha")}
+                  {format(setMinutes(setHours(new Date(), hour), 0), "ha")}
                 </div>
               ))}
             </div>
 
-            {/* Body */}
-            <div className="space-y-1 mt-2">
-              {driverSchedules.map((driver) => (
-                <div key={driver.id} className="grid grid-cols-[150px_1fr] items-center min-h-[60px]">
-                  <div className="flex items-center gap-2 pl-2">
-                    <Avatar className="h-8 w-8">
-                      <AvatarImage src={driver.imageUrl} alt={driver.name} />
-                      <AvatarFallback>{driver.name.charAt(0)}</AvatarFallback>
-                    </Avatar>
-                    <span className="text-sm font-medium truncate">{driver.name}</span>
-                  </div>
-                  <div className="relative h-full border-l">
-                    {/* Time slot grid lines */}
-                    <div className="absolute inset-0 grid grid-cols-18">
-                      {timeSlots.map((_, index) => (
-                        <div key={index} className="border-r border-dashed"></div>
-                      ))}
-                    </div>
+            <div className="space-y-4 mt-2">
+              {driverSchedules.map((driver) => {
+                const status = getStatusInfo(driver, driver.bookings);
+                return (
+                    <div key={driver.id} className="grid grid-cols-[240px_1fr] items-center min-h-[60px]">
+                        <div className="flex items-center gap-3 pl-2">
+                        <Avatar className="h-10 w-10">
+                            <AvatarImage src={driver.imageUrl} alt={driver.name} />
+                            <AvatarFallback>{driver.name.charAt(0)}</AvatarFallback>
+                        </Avatar>
+                        <div>
+                            <p className="font-semibold text-sm">{driver.name}</p>
+                            <div className="text-xs text-muted-foreground flex items-center gap-2">
+                                <span className="flex items-center gap-1">
+                                    <Star className="h-3 w-3 text-yellow-400" /> 4.8
+                                </span>
+                                <span>•</span>
+                                <span>{driver.experience || 0}y exp</span>
+                            </div>
+                        </div>
+                        </div>
+                        <div className="relative h-full">
+                        <div className="absolute inset-0 grid grid-cols-18">
+                            {timeSlots.map((_, index) => (
+                            <div key={index} className="border-r border-dashed"></div>
+                            ))}
+                        </div>
+                        <div className="relative h-full py-1 pr-1">
+                            {driver.bookings.length > 0 ? driver.bookings.map((booking) => {
+                                const { left, width } = calculateBookingPosition(booking);
+                                return (
+                                    <TooltipProvider key={booking.id} delayDuration={100}>
+                                        <Tooltip>
+                                        <TooltipTrigger asChild>
+                                            <div
+                                                className={cn(
+                                                    "absolute h-16 rounded-lg text-white text-xs flex flex-col justify-center px-2 overflow-hidden shadow-md",
+                                                    getBookingColor(booking.status)
+                                                )}
+                                                style={{ left, width }}
+                                            >
+                                                <div className="flex items-center gap-1.5 text-white/90">
+                                                    <Clock className="h-3 w-3" />
+                                                    <p className="font-medium">{booking.goingTime} - {booking.comebackTime}</p>
+                                                </div>
+                                                <div className="flex items-center gap-1.5 text-white/90">
+                                                    <MapPin className="h-3 w-3" />
+                                                    <p className="truncate">{booking.toDestination}</p>
+                                                </div>
+                                                <Badge variant="secondary" className="mt-1 self-start bg-black/20 text-white text-[10px] h-auto py-0.5 px-1.5">{booking.purpose}</Badge>
+                                            </div>
+                                        </TooltipTrigger>
+                                        <TooltipContent>
+                                            <p className="font-bold">{booking.status}: {booking.purpose}</p>
+                                            <p>Vehicle: {booking.vehicle}</p>
+                                            {booking.attendees && <p>With: {booking.attendees.join(', ')}</p>}
+                                        </TooltipContent>
+                                        </Tooltip>
+                                    </TooltipProvider>
+                                )
+                            }) : (
+                                <div className="h-16 flex items-center justify-center">
+                                    <Badge variant="outline" className={cn(status.bg, status.color, 'border-none')}>
+                                        <status.icon className="h-3 w-3 mr-1.5" />
+                                        {status.text}
+                                    </Badge>
+                                </div>
+                            )}
+                        </div>
 
-                    {/* Bookings */}
-                    <div className="relative h-full p-1">
-                        {driver.bookings.map((booking) => {
-                            const { left, width } = calculateBookingPosition(booking);
-                            return (
-                                <TooltipProvider key={booking.id} delayDuration={100}>
-                                    <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <div
-                                            className={cn(
-                                                "absolute h-12 rounded-lg text-white text-xs flex items-center px-2 overflow-hidden border-l-4",
-                                                getStatusColor(booking.status)
-                                            )}
-                                            style={{ left, width }}
-                                        >
-                                           <p className="truncate font-medium">{booking.purpose}</p>
-                                        </div>
-                                    </TooltipTrigger>
-                                    <TooltipContent>
-                                        <p className="font-bold">{booking.status}: {booking.purpose}</p>
-                                        <p>Time: {booking.goingTime} - {booking.comebackTime}</p>
-                                        <p>Vehicle: {booking.vehicle}</p>
-                                        <p>Destination: {booking.toDestination}</p>
-                                        {booking.attendees && <p>With: {booking.attendees.join(', ')}</p>}
-                                    </TooltipContent>
-                                    </Tooltip>
-                                </TooltipProvider>
-                            )
-                        })}
+                        </div>
                     </div>
-
-                  </div>
-                </div>
-              ))}
+                )
+              })}
             </div>
           </div>
           <ScrollBar orientation="horizontal" />
         </ScrollArea>
       </CardContent>
-    </Card>
+    </div>
   );
 }

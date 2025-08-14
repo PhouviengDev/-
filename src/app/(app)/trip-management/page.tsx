@@ -23,7 +23,7 @@ export default function TripManagementPage() {
     const [activeTab, setActiveTab] = useState<'unassigned' | 'approved' | 'ongoing' | 'drivingList'>('unassigned');
     
     return (
-        <div>
+        <div className="space-y-6">
             <div className="bg-gradient-to-r from-primary to-accent text-primary-foreground p-6 rounded-lg shadow-md flex justify-center items-center">
                 <div className="text-center">
                     <h1 className="font-headline text-xl md:text-2xl font-bold">ການຮັບສົ່ງ</h1>
@@ -115,3 +115,5 @@ export default function TripManagementPage() {
         </div>
     );
 }
+
+    
