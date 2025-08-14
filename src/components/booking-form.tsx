@@ -51,8 +51,7 @@ import { Badge } from "./ui/badge"
 const createBookingFormSchema = (
   bookings: Booking[],
   vehicleId: string,
-  bookingId: string | undefined,
-  isRequestingEdit: boolean
+  bookingId: string | undefined
 ) => z.object({
   date: z.date({ required_error: "A booking date is required." }),
   returnDate: z.date({ required_error: "A return date is required." }),
@@ -64,7 +63,6 @@ const createBookingFormSchema = (
   attendees: z.array(z.string()).optional(),
   driver: z.string().min(1, "Driver selection is required."),
 }).refine(data => {
-  if (isRequestingEdit) return true; // Skip past time validation when editing a requesting booking
   if (!data.date || !data.goingTime) return true; // Let other validators handle missing fields
   try {
       const bookingDateTime = parse(
@@ -165,8 +163,7 @@ export function BookingForm({
   const [attendeeSearch, setAttendeeSearch] = useState("");
   
   const isEditMode = !!booking;
-  const isRequestingEdit = isEditMode && (booking.status === 'Requesting' || booking.status === 'Approved');
-  const bookingFormSchema = createBookingFormSchema(bookings, vehicle.id, booking?.id, isRequestingEdit);
+  const bookingFormSchema = createBookingFormSchema(bookings, vehicle.id, booking?.id);
   
   const defaultValues = useMemo(() => {
     if (isEditMode && booking) {
@@ -326,7 +323,7 @@ export function BookingForm({
                             mode="single"
                             selected={field.value}
                             onSelect={field.onChange}
-                            disabled={(date) => isBefore(date, startOfDay(new Date())) && !isRequestingEdit}
+                            disabled={(date) => isBefore(date, startOfDay(new Date()))}
                             initialFocus
                           />
                         </PopoverContent>
