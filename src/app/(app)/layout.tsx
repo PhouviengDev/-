@@ -39,7 +39,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </div>
         </main>
         <div className="md:hidden">
-          <MobileNav />
+          {isClient && <MobileNav />}
         </div>
       </div>
     </AppProvider>
