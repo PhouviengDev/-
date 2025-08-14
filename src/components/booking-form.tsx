@@ -51,7 +51,8 @@ import { Badge } from "./ui/badge"
 const createBookingFormSchema = (
   bookings: Booking[],
   vehicleId: string,
-  bookingId: string | undefined
+  bookingId: string | undefined,
+  isEditMode: boolean
 ) => z.object({
   date: z.date({ required_error: "A booking date is required." }),
   returnDate: z.date({ required_error: "A return date is required." }),
@@ -63,23 +64,21 @@ const createBookingFormSchema = (
   attendees: z.array(z.string()).optional(),
   driver: z.string().min(1, "Driver selection is required."),
 }).refine(data => {
-  if (!data.date || !data.goingTime) return true; // Let other validators handle missing fields
+  if (!data.date || !data.goingTime || isEditMode) return true; 
   try {
       const bookingDateTime = parse(
         `${format(data.date, 'yyyy-MM-dd')} ${data.goingTime}`,
         'yyyy-MM-dd HH:mm',
         new Date()
       );
-      // Allow booking if it's in the future
       return !isBefore(bookingDateTime, new Date());
   } catch {
-      return true; // Don't block if parsing fails
+      return true;
   }
 }, {
   message: "Booking time cannot be in the past.",
   path: ["goingTime"],
 }).superRefine((data, ctx) => {
-  // Date validation
   if (isBefore(startOfDay(data.returnDate), startOfDay(data.date))) {
     ctx.addIssue({
       code: z.ZodIssueCode.custom,
@@ -103,7 +102,6 @@ const createBookingFormSchema = (
     }
   }
 
-  // Overlap validation
   const vehicleBookings = bookings.filter(b => 
     b.vehicleId === vehicleId && 
     b.id !== bookingId &&
@@ -118,14 +116,7 @@ const createBookingFormSchema = (
   };
 
   for (const existingBooking of vehicleBookings) {
-    const existingBookingForCheck = {
-      startDate: existingBooking.startDate,
-      endDate: existingBooking.endDate,
-      goingTime: existingBooking.goingTime,
-      comebackTime: existingBooking.comebackTime
-    };
-
-    if (checkOverlap(existingBookingForCheck, newBooking)) {
+    if (checkOverlap(existingBooking, newBooking)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         message: `Overlaps with existing booking: ${format(parseISO(existingBooking.startDate), 'MMM d')} ${existingBooking.goingTime}-${existingBooking.comebackTime}`,
@@ -163,7 +154,7 @@ export function BookingForm({
   const [attendeeSearch, setAttendeeSearch] = useState("");
   
   const isEditMode = !!booking;
-  const bookingFormSchema = createBookingFormSchema(bookings, vehicle.id, booking?.id);
+  const bookingFormSchema = createBookingFormSchema(bookings, vehicle.id, booking?.id, isEditMode);
   
   const defaultValues = useMemo(() => {
     if (isEditMode && booking) {
@@ -423,9 +414,9 @@ export function BookingForm({
                     name="fromDestination"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>ต้นทาง</FormLabel>
+                        <FormLabel>ຕົ້ນທາງ</FormLabel>
                         <FormControl>
-                            <Input placeholder="เช่น สำนักงานใหญ่" {...field} />
+                            <Input placeholder="ຕົວຢ່າງ: ສູນໃຫຍ່" {...field} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
@@ -436,9 +427,9 @@ export function BookingForm({
                     name="toDestination"
                     render={({ field }) => (
                         <FormItem>
-                        <FormLabel>ปลายทาง</FormLabel>
+                        <FormLabel>ປາຍທາງ</FormLabel>
                         <FormControl>
-                            <Input placeholder="เช่น ธนาคารกรุงเทพ" {...field} />
+                            <Input placeholder="ຕົວຢ່າງ: ທະນາຄານ XYZ" {...field} />
                         </FormControl>
                         <FormMessage />
                         </FormItem>
@@ -466,7 +457,7 @@ export function BookingForm({
                                         ? driverOptions.find(
                                             (option) => option.name === field.value
                                             )?.name
-                                        : "เลือกคนขับ"}
+                                        : "ເລືອກຄົນຂັບ"}
                                         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                     </Button>
                                     </FormControl>
