@@ -97,45 +97,24 @@ const createBookingFormSchema = (bookings: Booking[], vehicleId: string, booking
         }
     }
 
-    const vehicleBookingsOnDate = bookings.filter(b => 
+    const vehicleBookings = bookings.filter(b => 
         b.vehicleId === vehicleId && 
         b.id !== bookingId &&
         (b.status === 'Approved' || b.status === 'Ongoing' || b.status === 'Requesting')
     );
     
-    for (const existingBooking of vehicleBookingsOnDate) {
-      const existingStart = parseISO(existingBooking.startDate);
-      const existingEnd = parseISO(existingBooking.endDate);
-      const newStart = data.date;
-      const newEnd = data.returnDate;
-
-      // Check for date range overlap
-      if (isBefore(newStart, existingEnd) && isAfter(newEnd, existingStart)) {
-        // If date ranges overlap, check time if it's a single day booking
-        if (existingBooking.startDate === existingBooking.endDate && format(newStart, 'yyyy-MM-dd') === format(newEnd, 'yyyy-MM-dd')) {
-            const newBookingStart = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.goingTime}`, 'yyyy-MM-dd HH:mm', new Date());
-            const newBookingEnd = parse(`${format(data.returnDate, 'yyyy-MM-dd')} ${data.comebackTime}`, 'yyyy-MM-dd HH:mm', new Date());
-            const existingStartTime = parse(`${existingBooking.startDate} ${existingBooking.goingTime}`, 'yyyy-MM-dd HH:mm', new Date());
-            const existingEndTime = parse(`${existingBooking.endDate} ${existingBooking.comebackTime}`, 'yyyy-MM-dd HH:mm', new Date());
-            
-            const timeOverlaps = isBefore(newBookingStart, existingEndTime) && isAfter(newBookingEnd, existingStartTime);
-
-            if (timeOverlaps) {
-                 ctx.addIssue({
-                    code: z.ZodIssueCode.custom,
-                    message: `This time slot overlaps with an existing booking.`,
-                    path: ["goingTime"],
-                });
-                break;
-            }
-        } else {
-             ctx.addIssue({
-                code: z.ZodIssueCode.custom,
-                message: `This date range overlaps with an existing booking.`,
-                path: ["date"],
-            });
-            break;
-        }
+    for (const existingBooking of vehicleBookings) {
+      if (checkOverlap(existingBooking, {
+        ...data,
+        startDate: format(data.date, "yyyy-MM-dd"),
+        endDate: format(data.returnDate, "yyyy-MM-dd"),
+      } as any)) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `This time slot overlaps with an existing booking from ${existingBooking.goingTime} to ${existingBooking.comebackTime}.`,
+          path: ["goingTime"],
+        });
+        break; // Found an overlap, no need to check further
       }
     }
 });
