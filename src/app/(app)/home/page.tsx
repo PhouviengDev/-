@@ -22,7 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 function VehicleDisplay() {
-    const { vehicles, bookings, addBooking, loadingVehicles, user } = useAppContext();
+    const { vehicles, bookings, addBooking, loadingVehicles, user, isAttendee, isApprover } = useAppContext();
     const { toast } = useToast();
     const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
     const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
@@ -109,6 +109,8 @@ function VehicleDisplay() {
         ...bookings.approved,
         ...bookings.ongoing
     ];
+
+    const canSubmitRequest = isAttendee || isApprover;
 
     return (
         <div>
@@ -232,14 +234,16 @@ function VehicleDisplay() {
                     bookings={activeBookings}
                 />
             )}
-             <Button
-                onClick={handleQuickBook}
-                className="fixed bottom-20 right-6 h-12 w-12 rounded-full shadow-lg md:bottom-8"
-                size="icon"
-            >
-                <Plus className="h-6 w-6" />
-                <span className="sr-only">Book a Vehicle</span>
-            </Button>
+             {canSubmitRequest && (
+                <Button
+                    onClick={handleQuickBook}
+                    className="fixed bottom-20 right-6 h-12 w-12 rounded-full shadow-lg md:bottom-8"
+                    size="icon"
+                >
+                    <Plus className="h-6 w-6" />
+                    <span className="sr-only">Book a Vehicle</span>
+                </Button>
+            )}
         </div>
     );
 }
@@ -267,5 +271,3 @@ export default function HomePage() {
     </div>
   );
 }
-
-    

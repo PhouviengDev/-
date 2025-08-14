@@ -61,10 +61,10 @@ export default function WelcomePage() {
                         <Logo />
                     </div>
                     <h1 className="text-3xl font-bold text-gray-800 font-headline mb-2">
-                        Welcome Back
+                        ລະບົບຈອງລົດ
                     </h1>
                     <p className="text-gray-500 mb-8 font-body">
-                        Transforming Your Digital Future
+                        ທ່ານສາມາດຈອງໄດ້ເລີຍ
                     </p>
 
                     <button
@@ -72,7 +72,7 @@ export default function WelcomePage() {
                         className="w-full bg-white flex items-center justify-center gap-3 text-gray-700 font-semibold py-3 px-4 rounded-lg border border-gray-200 shadow-sm hover:shadow-md hover:scale-105 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
                     >
                         <GoogleIcon />
-                        Continue with Google
+                        ເຂົ້າສູ່ລະບົບ
                     </button>
 
                     <div className="my-6">
@@ -82,21 +82,21 @@ export default function WelcomePage() {
                             </div>
                             <div className="relative flex justify-center text-sm">
                                 <span className="px-2 bg-white/0 text-gray-400 font-medium tracking-wider">
-                                    SECURE & PRIVATE
+                                    ບໍລິການວ່ອງໄວທັນໃຈ
                                 </span>
                             </div>
                         </div>
                     </div>
 
-                    <div className="flex justify-center items-center text-xs text-gray-400 space-x-4">
+                    {/* <div className="flex justify-center items-center text-xs text-gray-400 space-x-4">
                         <a href="#" className="hover:text-primary transition-colors">Privacy Policy</a>
                         <div className="h-4 border-l border-gray-300"></div>
                         <a href="#" className="hover:text-primary transition-colors">Terms of Service</a>
-                    </div>
+                    </div> */}
                 </div>
 
                 <footer className="mt-8 text-gray-400 text-sm">
-                    Join thousands of users worldwide
+                    CSE
                 </footer>
             </main>
         </div>

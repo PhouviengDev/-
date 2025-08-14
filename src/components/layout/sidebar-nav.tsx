@@ -12,16 +12,13 @@ import { Button } from "@/components/ui/button"
 
 import { cn } from "@/lib/utils"
 
-const navItems = [
-  { href: "/home", label: "ໜ້າຫຼັກ", icon: Home, requiresAuth: true },
-  { href: "/activity", label: "ກິດຈະກໍາ", icon: History, requiresAuth: true },
-  { href: "/trip-management", label: "ການຮັບສົ່ງ", icon: ClipboardList, requiresAuth: true },
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, requiresAuth: true },
+const allNavItems = [
+    { href: "/home", label: "ໜ້າຫຼັກ", icon: Home, roles: ['attendee', 'driver', 'reporter', 'approver'] },
+    { href: "/activity", label: "ກິດຈະກໍາ", icon: History, roles: ['attendee', 'approver'] },
+    { href: "/trip-management", label: "ການຮັບສົ່ງ", icon: ClipboardList, roles: ['driver', 'approver'] },
+    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ['reporter', 'approver'] },
+    { href: "/admin", label: "Admin", icon: Shield, roles: ['approver'] },
 ]
-
-const adminNavItem = { href: "/admin", label: "Admin", icon: Shield, requiresAuth: true };
-const welcomeNavItem = { href: "/welcome", label: "Welcome", icon: Hand, requiresAuth: false };
-
 
 type SidebarNavProps = {
   isCollapsed: boolean;
@@ -30,19 +27,27 @@ type SidebarNavProps = {
 
 export function SidebarNav({ isCollapsed, onToggle }: SidebarNavProps) {
   const pathname = usePathname()
-  const { user, isApprover } = useAppContext();
+  const { user, isApprover, isAttendee, isDriver, isReporter } = useAppContext();
 
-  const getNavItems = () => {
-    let items = user ? [...navItems] : [welcomeNavItem];
-    if (user && isApprover) {
-        if (!items.some(item => item.href === adminNavItem.href)) {
-            items.push(adminNavItem);
-        }
+  const getVisibleNavItems = () => {
+    if (!user) {
+        return [{ href: "/welcome", label: "Welcome", icon: Hand, roles:[] }];
     }
-    return items;
-  }
 
-  const allNavItems = getNavItems();
+    const userRoles: string[] = [];
+    if (isApprover) userRoles.push('approver');
+    if (isAttendee) userRoles.push('attendee');
+    if (isDriver) userRoles.push('driver');
+    if (isReporter) userRoles.push('reporter');
+    
+    if (isApprover) {
+       return allNavItems.filter(item => item.roles.some(role => userRoles.includes(role)));
+    }
+    
+    return allNavItems.filter(item => item.roles.some(role => userRoles.includes(role) && role !== 'approver'));
+  };
+
+  const visibleNavItems = getVisibleNavItems();
 
   return (
     <div className={cn(
@@ -63,9 +68,8 @@ export function SidebarNav({ isCollapsed, onToggle }: SidebarNavProps) {
           </Link>
         </div>
         <nav className={cn("flex-1 space-y-2 p-2", isCollapsed && "p-4")}>
-          {allNavItems.map((item) => {
+          {visibleNavItems.map((item) => {
             const isActive = pathname.startsWith(item.href)
-            if((item.requiresAuth && !user) || (!item.requiresAuth && user)) return null;
             return (
               <Link
                 key={item.href}

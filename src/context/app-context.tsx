@@ -1,5 +1,4 @@
 
-
 "use client"
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
@@ -18,6 +17,9 @@ interface AppContextType {
     user: User | null;
     loadingAuth: boolean;
     isApprover: boolean;
+    isAttendee: boolean;
+    isDriver: boolean;
+    isReporter: boolean;
     signIn: () => Promise<void>;
     signOut: () => Promise<void>;
     vehicles: Vehicle[];
@@ -154,6 +156,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const [user, setUser] = useState<User | null>(null);
     const [loadingAuth, setLoadingAuth] = useState(true);
     const [isApprover, setIsApprover] = useState(false);
+    const [isAttendee, setIsAttendee] = useState(false);
+    const [isDriver, setIsDriver] = useState(false);
+    const [isReporter, setIsReporter] = useState(false);
     const [vehicles, setVehicles] = useState<Vehicle[]>([]);
     const [loadingVehicles, setLoadingVehicles] = useState(true);
     const [drivers, setDrivers] = useState<Driver[]>([]);
@@ -184,6 +189,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                 });
             } else {
                 setUser(null);
+                // Reset roles on sign out
+                setIsApprover(false);
+                setIsAttendee(false);
+                setIsDriver(false);
+                setIsReporter(false);
             }
             setLoadingAuth(false);
         });
@@ -192,15 +202,35 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }, []);
 
     useEffect(() => {
-        if (!loadingAuth && !loadingApprovers) {
-            if (user) {
-                const matchingApprover = approvers.find(approver => approver.email === user.email && approver.status === 'Active');
-                setIsApprover(!!matchingApprover);
-            } else {
+        if (!user || loadingApprovers || loadingAttendees || loadingDrivers || loadingReporters) {
+            // If there's no user or data is still loading, we can't determine roles yet.
+            if (!user) { // Clear roles if user logs out
                 setIsApprover(false);
+                setIsAttendee(false);
+                setIsDriver(false);
+                setIsReporter(false);
             }
+            return;
         }
-    }, [user, approvers, loadingAuth, loadingApprovers]);
+    
+        // Check for Approver role
+        const matchingApprover = approvers.find(approver => approver.email === user.email && approver.status === 'Active');
+        setIsApprover(!!matchingApprover);
+    
+        // Check for Attendee role
+        const matchingAttendee = attendees.find(attendee => attendee.email === user.email && attendee.status === 'Active');
+        setIsAttendee(!!matchingAttendee);
+    
+        // Check for Driver role
+        const activeDriverStatuses: Driver['status'][] = ['Available', 'Ongoing', 'Approved'];
+        const matchingDriver = drivers.find(driver => driver.email === user.email && activeDriverStatuses.includes(driver.status));
+        setIsDriver(!!matchingDriver);
+    
+        // Check for Reporter role
+        const matchingReporter = reporters.find(reporter => reporter.email === user.email && reporter.status === 'Active');
+        setIsReporter(!!matchingReporter);
+    
+    }, [user, approvers, attendees, drivers, reporters, loadingApprovers, loadingAttendees, loadingDrivers, loadingReporters]);
 
     useEffect(() => {
         const fetchData = async () => {
@@ -599,6 +629,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         user,
         loadingAuth,
         isApprover,
+        isAttendee,
+        isDriver,
+        isReporter,
         signIn,
         signOut,
         vehicles,
@@ -650,5 +683,3 @@ export const useAppContext = () => {
     }
     return context;
 };
-
-    
