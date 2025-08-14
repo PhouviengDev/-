@@ -7,11 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import type { Vehicle, Driver, Attendee, Approver, Booking } from "@/lib/types";
+import type { Vehicle, Driver, Attendee, Approver, Booking, Reporter } from "@/lib/types";
 import { AddVehicleForm } from "@/components/add-vehicle-form";
 import { AddDriverForm } from "@/components/add-driver-form";
 import { AddAttendeeForm } from "@/components/add-attendee-form";
 import { AddApproverForm } from "@/components/add-approver-form";
+import { AddReporterForm } from "@/components/add-reporter-form";
 import { BookingForm } from "@/components/booking-form";
 import { PlusCircle, Pencil, FileDown, Shield, Users, FileBarChart } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -30,14 +31,17 @@ export default function AdminPage() {
         drivers, loadingDrivers, 
         attendees, loadingAttendees,
         approvers, loadingApprovers,
+        reporters, loadingReporters,
         addVehicle: addVehicleToContext, 
         addDriver: addDriverToContext,
         addAttendee: addAttendeeToContext,
         addApprover: addApproverToContext,
+        addReporter: addReporterToContext,
         updateVehicle: updateVehicleInContext,
         updateDriver: updateDriverInContext,
         updateAttendee: updateAttendeeInContext,
         updateApprover: updateApproverInContext,
+        updateReporter: updateReporterInContext,
         updateBooking: contextUpdateBooking,
         bookings,
     } = useAppContext();
@@ -55,6 +59,9 @@ export default function AdminPage() {
     
     const [isAddApproverOpen, setIsAddApproverOpen] = useState(false);
     const [editingApprover, setEditingApprover] = useState<Approver | null>(null);
+    
+    const [isAddReporterOpen, setIsAddReporterOpen] = useState(false);
+    const [editingReporter, setEditingReporter] = useState<Reporter | null>(null);
 
     const [isBookingFormOpen, setIsBookingFormOpen] = useState(false);
     const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
@@ -111,6 +118,14 @@ export default function AdminPage() {
         updateApproverInContext(updatedApprover);
     }
 
+    const handleReporterAdded = (newReporter: Omit<Reporter, 'id'>) => {
+        addReporterToContext(newReporter);
+    };
+
+    const handleReporterEdited = (updatedReporter: Reporter) => {
+        updateReporterInContext(updatedReporter);
+    }
+
     const openVehicleForm = (vehicle: Vehicle | null = null) => {
         setEditingVehicle(vehicle);
         setIsAddVehicleOpen(true);
@@ -129,6 +144,11 @@ export default function AdminPage() {
     const openApproverForm = (approver: Approver | null = null) => {
         setEditingApprover(approver);
         setIsAddApproverOpen(true);
+    }
+    
+    const openReporterForm = (reporter: Reporter | null = null) => {
+        setEditingReporter(reporter);
+        setIsAddReporterOpen(true);
     }
 
     const getStatusVariant = (status: Vehicle['status'] | Vehicle['bookingStatus']) => {
@@ -163,7 +183,7 @@ export default function AdminPage() {
         }
     }
     
-    const getApproverStatusVariant = (status: Approver['status'] | Attendee['status']) => {
+    const getApproverStatusVariant = (status: Approver['status'] | Attendee['status'] | Reporter['status']) => {
         switch (status) {
             case 'Active':
                 return 'default';
@@ -454,6 +474,59 @@ export default function AdminPage() {
                 </CardContent>
             </Card>
 
+            {/* Manage Reporters Section */}
+            <Card>
+                <CardHeader className="flex-row items-center justify-between">
+                     <div>
+                        <CardTitle className="font-headline text-2xl">Manage Reporters</CardTitle>
+                        <CardDescription>Add or edit reporter details.</CardDescription>
+                    </div>
+                    <Button onClick={() => openReporterForm()}>
+                        <PlusCircle className="mr-2 h-4 w-4" />
+                        Add Reporter
+                    </Button>
+                </CardHeader>
+                <CardContent className="p-0">
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Name</TableHead>
+                                <TableHead>Email</TableHead>
+                                <TableHead>Status</TableHead>
+                                <TableHead>Actions</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            {loadingReporters ? (
+                                Array.from({ length: 2 }).map((_, i) => (
+                                <TableRow key={i}>
+                                    <TableCell><Skeleton className="h-4 w-32" /></TableCell>
+                                    <TableCell><Skeleton className="h-4 w-40" /></TableCell>
+                                    <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>
+                                    <TableCell><Skeleton className="h-8 w-8 rounded-md" /></TableCell>
+                                </TableRow>
+                                ))
+                            ) : (
+                                reporters.map((reporter) => (
+                                    <TableRow key={reporter.id}>
+                                        <TableCell className="font-medium">{reporter.name}</TableCell>
+                                        <TableCell>{reporter.email}</TableCell>
+                                        <TableCell>
+                                            <Badge variant={getApproverStatusVariant(reporter.status)}>{reporter.status}</Badge>
+                                        </TableCell>
+                                        <TableCell>
+                                            <Button variant="ghost" size="icon" onClick={() => openReporterForm(reporter)}>
+                                                <Pencil className="h-4 w-4" />
+                                            </Button>
+                                        </TableCell>
+                                    </TableRow>
+                                ))
+                            )}
+                        </TableBody>
+                    </Table>
+                </CardContent>
+            </Card>
+
             {/* Manage Attendees Section */}
             <Card>
                 <CardHeader className="flex-row items-center justify-between">
@@ -544,6 +617,14 @@ export default function AdminPage() {
                 approver={editingApprover}
             />
 
+            <AddReporterForm
+                isOpen={isAddReporterOpen}
+                onOpenChange={setIsAddReporterOpen}
+                onReporterAdded={handleReporterAdded}
+                onReporterEdited={handleReporterEdited}
+                reporter={editingReporter}
+            />
+
             <AddAttendeeForm
                 isOpen={isAddAttendeeOpen}
                 onOpenChange={setIsAddAttendeeOpen}
@@ -569,3 +650,5 @@ export default function AdminPage() {
         </div>
     );
 } 
+
+    

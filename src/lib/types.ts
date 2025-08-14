@@ -92,9 +92,18 @@ export type Approver = {
     status: 'Active' | 'Inactive';
 };
 
+export type Reporter = {
+    id: string;
+    name: string;
+    email: string;
+    status: 'Active' | 'Inactive';
+};
+
 export type User = {
     uid: string;
     displayName: string | null;
     email: string | null;
     photoURL: string | null;
 };
+
+    

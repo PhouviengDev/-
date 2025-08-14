@@ -2,13 +2,14 @@
 
 import { db } from './firebase';
 import { collection, addDoc, getDocs, doc, setDoc, updateDoc, deleteField } from 'firebase/firestore';
-import type { Vehicle, Driver, Booking, Attendee, Approver } from './types';
+import type { Vehicle, Driver, Booking, Attendee, Approver, Reporter } from './types';
 
 const VEHICLES_COLLECTION = 'vehicles';
 const DRIVERS_COLLECTION = 'drivers';
 const BOOKINGS_COLLECTION = 'bookings';
 const ATTENDEES_COLLECTION = 'attendees';
 const APPROVERS_COLLECTION = 'approvers';
+const REPORTERS_COLLECTION = 'reporters';
 
 // Add a new vehicle to Firestore
 export const addVehicle = async (vehicleData: Omit<Vehicle, 'id'>): Promise<string> => {
@@ -200,3 +201,42 @@ export const updateApprover = async (approverId: string, approverData: Partial<A
         throw new Error("Could not update approver");
     }
 };
+
+// Get all reporters from Firestore
+export const getReporters = async (): Promise<Reporter[]> => {
+    try {
+        const querySnapshot = await getDocs(collection(db, REPORTERS_COLLECTION));
+        const reporters: Reporter[] = [];
+        querySnapshot.forEach((doc) => {
+            reporters.push({ id: doc.id, ...doc.data() } as Reporter);
+        });
+        return reporters;
+    } catch (e) {
+        console.error("Error getting documents: ", e);
+        return [];
+    }
+};
+
+// Add a new reporter to Firestore
+export const addReporter = async (reporterData: Omit<Reporter, 'id'>): Promise<string> => {
+    try {
+        const docRef = await addDoc(collection(db, REPORTERS_COLLECTION), reporterData);
+        return docRef.id;
+    } catch (e) {
+        console.error("Error adding document: ", e);
+        throw new Error("Could not add reporter");
+    }
+};
+
+// Update a reporter in Firestore
+export const updateReporter = async (reporterId: string, reporterData: Partial<Reporter>) => {
+    try {
+        const reporterRef = doc(db, REPORTERS_COLLECTION, reporterId);
+        await updateDoc(reporterRef, reporterData);
+    } catch (e) {
+        console.error("Error updating document: ", e);
+        throw new Error("Could not update reporter");
+    }
+};
+
+    
