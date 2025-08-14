@@ -14,7 +14,7 @@ import { useAppContext } from "@/context/app-context"
 const navItems = [
     { href: "/home", label: "ໜ້າຫຼັກ", icon: Home, requiresAuth: true },
     { href: "/activity", label: "ກິດຈະກໍາ", icon: History, requiresAuth: true },
-    { href: "/trip-management", label: "ການເດີນລົດ", icon: ClipboardList, requiresAuth: true },
+    { href: "/trip-management", label: "ການຮັບສົ່ງ", icon: ClipboardList, requiresAuth: true },
     { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, requiresAuth: true },
 ]
   
