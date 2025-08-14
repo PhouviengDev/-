@@ -33,6 +33,8 @@ function VehicleDisplay() {
     const [searchTerm, setSearchTerm] = useState("");
     const [seatFilter, setSeatFilter] = useState<string>("");
     const [statusFilter, setStatusFilter] = useState<string>("all");
+    
+    const canSubmitRequest = isAttendee || isApprover;
 
     const filteredVehicles = useMemo(() => {
         return vehicles.filter(vehicle => {
@@ -58,6 +60,14 @@ function VehicleDisplay() {
             });
             return;
         }
+        if (!canSubmitRequest) {
+            toast({
+                variant: "destructive",
+                title: "Permission Denied",
+                description: "You do not have permission to book a vehicle.",
+            });
+            return;
+        }
         setSelectedVehicle(vehicle);
         setSelectedBooking(null);
         setSelectedTime(time || null);
@@ -80,6 +90,14 @@ function VehicleDisplay() {
     };
 
     const handleEditBooking = (booking: Booking, vehicle: Vehicle) => {
+        if (!canSubmitRequest) {
+            toast({
+                variant: "destructive",
+                title: "Permission Denied",
+                description: "You do not have permission to edit bookings.",
+            });
+            return;
+        }
         setSelectedBooking(booking);
         setSelectedVehicle(vehicle);
         setIsBookingFormOpen(true);
@@ -110,7 +128,6 @@ function VehicleDisplay() {
         ...bookings.ongoing
     ];
 
-    const canSubmitRequest = isAttendee || isApprover;
 
     return (
         <div>
@@ -218,7 +235,13 @@ function VehicleDisplay() {
                                 ))}
                             </div>
                         ) : (
-                            <VehicleTimeline vehicles={vehicles} bookings={activeBookings} onBookNow={handleBookVehicle} onEditBooking={handleEditBooking} />
+                            <VehicleTimeline 
+                                vehicles={vehicles} 
+                                bookings={activeBookings} 
+                                onBookNow={handleBookVehicle} 
+                                onEditBooking={handleEditBooking} 
+                                canBook={canSubmitRequest}
+                            />
                         )}
                     </div>
                 )}

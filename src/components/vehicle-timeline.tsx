@@ -44,13 +44,14 @@ type VehicleTimelineProps = {
   bookings: Booking[];
   onBookNow: (vehicle: Vehicle, time: string) => void;
   onEditBooking: (booking: Booking, vehicle: Vehicle) => void;
+  canBook: boolean;
 };
 
 const timeSlots = Array.from({ length: 24 }, (_, i) =>
   `${i.toString().padStart(2, "0")}:00`
 );
 
-export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking }: VehicleTimelineProps) {
+export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, canBook }: VehicleTimelineProps) {
   const todayString = useMemo(() => format(new Date(), "yyyy-MM-dd"), []);
   const now = useMemo(() => new Date(), []);
   
@@ -99,25 +100,31 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking }
     booking: Booking | undefined,
     isPastSlot: boolean,
     vehicleStatus: Vehicle["status"],
-    firestoreStatus: Vehicle["firestoreStatus"]
+    firestoreStatus: Vehicle["firestoreStatus"],
+    canBookSlot: boolean
   ) => {
-    if (isPastSlot && !booking) return "bg-muted/30 cursor-not-allowed";
-    if (firestoreStatus === "Maintenance" && !booking)
-      return "bg-destructive/10 cursor-not-allowed";
+    const baseClass = "h-full border-l border-r border-dashed min-h-8 w-full transition-colors";
 
     if (booking) {
-      switch (booking.status) {
-        case "Approved":
-          return "cursor-pointer bg-blue-300 hover:bg-blue-400";
-        case "Ongoing":
-          return "cursor-pointer bg-orange-300 hover:bg-orange-400";
-        case "Requesting":
-          return "cursor-pointer bg-yellow-300 hover:bg-yellow-400";
-        default:
-          return "bg-accent hover:bg-accent/80";
-      }
+        let bookingClass = "cursor-pointer";
+        switch (booking.status) {
+            case "Approved": bookingClass += " bg-blue-300 hover:bg-blue-400"; break;
+            case "Ongoing": bookingClass += " bg-orange-300 hover:bg-orange-400"; break;
+            case "Requesting": bookingClass += " bg-yellow-300 hover:bg-yellow-400"; break;
+            default: bookingClass += " bg-accent hover:bg-accent/80"; break;
+        }
+        return cn(baseClass, bookingClass);
     }
-    return "cursor-pointer bg-green-100 hover:bg-green-200";
+    
+    if (isPastSlot || firestoreStatus === "Maintenance" || !canBookSlot) {
+        let disabledClass = "cursor-not-allowed";
+        if (isPastSlot) disabledClass += " bg-muted/30";
+        else if (firestoreStatus === "Maintenance") disabledClass += " bg-destructive/10";
+        else disabledClass += " bg-muted/50";
+        return cn(baseClass, disabledClass);
+    }
+
+    return cn(baseClass, "cursor-pointer bg-green-100 hover:bg-green-200");
   };
   
   const gridTemplateColumns = `minmax(120px, 1.5fr) repeat(${timeSlots.length}, minmax(40px, 1fr))`;
@@ -168,7 +175,8 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking }
                   const isDisabled =
                     !!booking ||
                     isPastSlot ||
-                    vehicle.firestoreStatus === "Maintenance";
+                    vehicle.firestoreStatus === "Maintenance" ||
+                    !canBook;
 
                   return (
                     <TooltipProvider key={slot} delayDuration={100}>
@@ -182,15 +190,13 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking }
                                     onBookNow(vehicle, slot);
                                 }
                            }}
-                           disabled={isPastSlot && !booking}
-                            className={cn(
-                              "h-full border-l border-r border-dashed min-h-8 w-full transition-colors",
-                              getSlotClass(
+                           disabled={isPastSlot && !booking || !canBook && !booking}
+                            className={getSlotClass(
                                 booking,
                                 isPastSlot,
                                 vehicle.status,
-                                vehicle.firestoreStatus
-                              )
+                                vehicle.firestoreStatus,
+                                canBook
                             )}
                           ></button>
                         </TooltipTrigger>
@@ -210,6 +216,8 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking }
                             <p>Time slot has passed</p>
                           ) : vehicle.firestoreStatus === "Maintenance" ? (
                             <p>Vehicle is under maintenance</p>
+                          ) : !canBook ? (
+                            <p>You do not have permission to book</p>
                           ) : (
                             <p>
                               Click to book at{" "}
