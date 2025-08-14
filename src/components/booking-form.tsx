@@ -438,63 +438,6 @@ export function BookingForm({
                 </div>
                  <FormField
                     control={form.control}
-                    name="driver"
-                    render={({ field }) => (
-                        <FormItem className="flex flex-col">
-                            <FormLabel>ຄົນຂັບ</FormLabel>
-                            <Popover open={driverComboboxOpen} onOpenChange={setDriverComboboxOpen}>
-                                <PopoverTrigger asChild>
-                                    <FormControl>
-                                    <Button
-                                        variant="outline"
-                                        role="combobox"
-                                        className={cn(
-                                        "w-full justify-between",
-                                        !field.value && "text-muted-foreground"
-                                        )}
-                                    >
-                                        {field.value
-                                        ? driverOptions.find(
-                                            (option) => option.name === field.value
-                                            )?.name
-                                        : "ເລືອກຄົນຂັບ"}
-                                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                                    </Button>
-                                    </FormControl>
-                                </PopoverTrigger>
-                                <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-                                    <Command>
-                                    <CommandGroup>
-                                        {driverOptions.map((option) => (
-                                        <CommandItem
-                                            value={option.name}
-                                            key={option.id}
-                                            onSelect={() => {
-                                                form.setValue("driver", option.name)
-                                                setDriverComboboxOpen(false);
-                                            }}
-                                        >
-                                            <Check
-                                            className={cn(
-                                                "mr-2 h-4 w-4",
-                                                option.name === field.value
-                                                ? "opacity-100"
-                                                : "opacity-0"
-                                            )}
-                                            />
-                                            {option.name}
-                                        </CommandItem>
-                                        ))}
-                                    </CommandGroup>
-                                    </Command>
-                                </PopoverContent>
-                            </Popover>
-                            <FormMessage />
-                        </FormItem>
-                    )}
-                />
-                 <FormField
-                    control={form.control}
                     name="attendees"
                     render={({ field }) => (
                         <FormItem className="flex flex-col">
@@ -562,6 +505,63 @@ export function BookingForm({
                                             ))}
                                         </CommandGroup>
                                         </CommandList>
+                                    </Command>
+                                </PopoverContent>
+                            </Popover>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+                 <FormField
+                    control={form.control}
+                    name="driver"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-col">
+                            <FormLabel>ຄົນຂັບ</FormLabel>
+                            <Popover open={driverComboboxOpen} onOpenChange={setDriverComboboxOpen}>
+                                <PopoverTrigger asChild>
+                                    <FormControl>
+                                    <Button
+                                        variant="outline"
+                                        role="combobox"
+                                        className={cn(
+                                        "w-full justify-between",
+                                        !field.value && "text-muted-foreground"
+                                        )}
+                                    >
+                                        {field.value
+                                        ? driverOptions.find(
+                                            (option) => option.name === field.value
+                                            )?.name
+                                        : "ເລືອກຄົນຂັບ"}
+                                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                    </Button>
+                                    </FormControl>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                                    <Command>
+                                    <CommandGroup>
+                                        {driverOptions.map((option) => (
+                                        <CommandItem
+                                            value={option.name}
+                                            key={option.id}
+                                            onSelect={() => {
+                                                form.setValue("driver", option.name)
+                                                setDriverComboboxOpen(false);
+                                            }}
+                                        >
+                                            <Check
+                                            className={cn(
+                                                "mr-2 h-4 w-4",
+                                                option.name === field.value
+                                                ? "opacity-100"
+                                                : "opacity-0"
+                                            )}
+                                            />
+                                            {option.name}
+                                        </CommandItem>
+                                        ))}
+                                    </CommandGroup>
                                     </Command>
                                 </PopoverContent>
                             </Popover>
