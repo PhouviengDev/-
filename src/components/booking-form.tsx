@@ -89,15 +89,19 @@ const createBookingFormSchema = (
       path: ["returnDate"],
     });
   } else if (format(data.date, 'yyyy-MM-dd') === format(data.returnDate, 'yyyy-MM-dd')) {
-    const newBookingStart = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.goingTime}`, 'yyyy-MM-dd HH:mm', new Date());
-    const newBookingEnd = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.comebackTime}`, 'yyyy-MM-dd HH:mm', new Date());
-
-    if (isBefore(newBookingEnd, newBookingStart)) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        message: "Comeback time cannot be before going time.",
-        path: ["comebackTime"],
-      });
+    try {
+        const newBookingStart = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.goingTime}`, 'yyyy-MM-dd HH:mm', new Date());
+        const newBookingEnd = parse(`${format(data.date, 'yyyy-MM-dd')} ${data.comebackTime}`, 'yyyy-MM-dd HH:mm', new Date());
+    
+        if (isBefore(newBookingEnd, newBookingStart)) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            message: "Comeback time cannot be before going time.",
+            path: ["comebackTime"],
+          });
+        }
+    } catch (e) {
+        // ignore parse error if time is not fully entered
     }
   }
 
@@ -161,9 +165,8 @@ export function BookingForm({
   const [attendeeSearch, setAttendeeSearch] = useState("");
   
   const isEditMode = !!booking;
-  const isRequestingEdit = isEditMode && booking.status === 'Requesting';
-  const isApprovedEdit = isEditMode && booking.status === 'Approved';
-  const bookingFormSchema = createBookingFormSchema(bookings, vehicle.id, booking?.id, isRequestingEdit || isApprovedEdit);
+  const isRequestingEdit = isEditMode && (booking.status === 'Requesting' || booking.status === 'Approved');
+  const bookingFormSchema = createBookingFormSchema(bookings, vehicle.id, booking?.id, isRequestingEdit);
   
   const defaultValues = useMemo(() => {
     if (isEditMode && booking) {
@@ -323,7 +326,7 @@ export function BookingForm({
                             mode="single"
                             selected={field.value}
                             onSelect={field.onChange}
-                            disabled={(date) => isBefore(date, startOfDay(new Date()))}
+                            disabled={(date) => isBefore(date, startOfDay(new Date())) && !isRequestingEdit}
                             initialFocus
                           />
                         </PopoverContent>
