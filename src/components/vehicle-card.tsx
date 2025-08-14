@@ -86,9 +86,9 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
     <Card className={cn(
         "overflow-hidden shadow-lg transition-transform duration-300 flex flex-col", 
         !isUnavailable && "hover:scale-105 hover:shadow-xl cursor-pointer",
-        isUnavailable && "bg-muted/50"
+        isUnavailable && "bg-muted/50 cursor-not-allowed"
     )}
-    onClick={() => !isUnavailable && onBookNow(vehicle)}
+    onClick={() => !isUnavailable ? onBookNow(vehicle) : undefined}
     >
       <CardHeader className="p-0">
         <div className="relative h-40 w-full md:h-48">
@@ -178,5 +178,3 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
     </Card>
   );
 }
-
-    
