@@ -24,11 +24,13 @@ export default function TripManagementPage() {
     
     return (
         <div>
-            <div className="bg-gradient-to-r from-primary to-accent text-primary-foreground p-6 rounded-lg shadow-md">
-                <h1 className="font-headline text-xl md:text-2xl font-bold">ການຮັບສົ່ງ</h1>
-                <p className="mt-1 text-primary-foreground/80">
-                    ໜ້າຈັດການການເດີນທາງຂອງໂຊເຟີ
-                </p>
+            <div className="bg-gradient-to-r from-primary to-accent text-primary-foreground p-6 rounded-lg shadow-md flex justify-center items-center">
+                <div className="text-center">
+                    <h1 className="font-headline text-xl md:text-2xl font-bold">ການຮັບສົ່ງ</h1>
+                    <p className="mt-1 text-primary-foreground/80">
+                        ໜ້າຈັດການການເດີນທາງຂອງໂຊເຟີ
+                    </p>
+                </div>
             </div>
 
             <div className="border-b">

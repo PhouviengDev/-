@@ -3,7 +3,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import type { Booking, Driver, Coordinates } from "@/lib/types";
+import type { Booking, Driver, Coordinates, Vehicle } from "@/lib/types";
 import Image from "next/image";
 import { useAppContext } from "@/context/app-context";
 import {
@@ -117,11 +117,13 @@ export default function ActivityPage() {
 
     return (
         <div>
-            <div className="bg-gradient-to-r from-primary to-accent text-primary-foreground p-6 rounded-lg shadow-md">
-                <h1 className="font-headline text-xl md:text-2xl font-bold">ກິດຈະກຳການຈອງລົດ</h1>
-                <p className="mt-1 text-primary-foreground/80">
-                    ຕິດຕາມສະຖານະການຈອງລົດຂອງທ່ານໄດ້ທີ່ນີ້
-                </p>
+            <div className="bg-gradient-to-r from-primary to-accent text-primary-foreground p-6 rounded-lg shadow-md flex justify-center items-center">
+                <div className="text-center">
+                    <h1 className="font-headline text-xl md:text-2xl font-bold">ກິດຈະກຳການຈອງລົດ</h1>
+                    <p className="mt-1 text-primary-foreground/80">
+                        ຕິດຕາມສະຖານະການຈອງລົດຂອງທ່ານໄດ້ທີ່ນີ້
+                    </p>
+                </div>
             </div>
             <div className="space-y-4">
                 <div className="border-b">
