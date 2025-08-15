@@ -37,9 +37,9 @@ const getStatusInfo = (driver: Driver, bookingsForDriverToday: Booking[]) => {
     const hasOngoing = bookingsForDriverToday.some(b => b.status === "Ongoing");
     const hasApproved = bookingsForDriverToday.some(b => b.status === "Approved");
 
-    if (hasOngoing) return { text: "ກຳລັງເດີນທາງ", icon: Car, color: 'text-white', bg: 'bg-blue-500' };
+    if (hasOngoing) return { text: "ກຳລັງເດີນທາງ", icon: Car, color: 'text-white', bg: 'bg-orange-500' };
     if (driver.status === 'Take leave') return { text: "ລາພັກ", icon: Moon, color: 'text-gray-500', bg: 'bg-gray-100' };
-    if (hasApproved) return { text: "ມີຄິວ", icon: CheckCircle, color: 'text-yellow-800', bg: 'bg-yellow-100' };
+    if (hasApproved) return { text: "ມີຄິວ", icon: CheckCircle, color: 'text-white', bg: 'bg-blue-500' };
     return { text: "ວ່າງ", icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-100' };
 }
 
