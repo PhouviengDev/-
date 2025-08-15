@@ -119,7 +119,7 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
       </div>
       <CardContent className="p-0">
         <ScrollArea className="w-full whitespace-nowrap">
-          <div className="relative min-w-[1400px] p-4 md:p-6">
+          <div className="relative min-w-[1600px] p-4 md:p-6">
             <div className="grid grid-cols-[200px_repeat(18,1fr)] sticky top-0 bg-card z-10 pb-2">
               <div className="text-sm font-semibold text-muted-foreground pl-2">Drivers ({filteredDrivers.length})</div>
               {timeSlots.map((hour) => (
@@ -173,15 +173,14 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                                             <TooltipTrigger asChild>
                                                 <div
                                                     className={cn(
-                                                        "absolute rounded-lg text-white text-xs flex flex-col justify-center px-2 overflow-hidden shadow-md",
-                                                        "h-[calc(100%-8px)]",
+                                                        "absolute rounded-lg text-white text-xs flex flex-col justify-center px-2 overflow-hidden shadow-md h-full",
                                                         getBookingColor(booking.status)
                                                     )}
                                                     style={{ left, width, top: '50%', transform: 'translateY(-50%)' }}
                                                 >
                                                    <div className="flex items-center gap-1.5 whitespace-nowrap">
                                                         <Clock className="h-3 w-3 shrink-0" />
-                                                        <span className="font-medium">{booking.goingTime}-{booking.comebackTime}</span>
+                                                        <span className="font-medium whitespace-nowrap">{booking.goingTime}-{booking.comebackTime}</span>
                                                     </div>
                                                     <div className="flex items-center gap-1.5">
                                                         <MapPin className="h-3 w-3 shrink-0" />
