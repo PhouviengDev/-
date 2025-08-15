@@ -64,17 +64,16 @@ const createBookingFormSchema = (
   driver: z.string().min(1, "Driver selection is required."),
 }).refine(data => {
     if (!data.date || !data.goingTime) return true;
-    // Only check for past time on new bookings, not edits
-    if (bookingId) return true;
     try {
         const bookingDateTime = parse(
           `${format(data.date, 'yyyy-MM-dd')} ${data.goingTime}`,
           'yyyy-MM-dd HH:mm',
           new Date()
         );
+        // Prevent booking in the past, applies to both new and edited bookings.
         return !isBefore(bookingDateTime, new Date());
     } catch {
-        return true;
+        return true; // Ignore parse errors if time is incomplete
     }
 }, {
   message: "Booking time cannot be in the past.",
@@ -315,7 +314,7 @@ export function BookingForm({
                             mode="single"
                             selected={field.value}
                             onSelect={field.onChange}
-                            disabled={(date) => isEditMode ? false : isBefore(date, startOfDay(new Date()))}
+                            disabled={(date) => isBefore(date, startOfDay(new Date()))}
                             initialFocus
                           />
                         </PopoverContent>
@@ -585,3 +584,5 @@ export function BookingForm({
     </Dialog>
   )
 }
+
+    
