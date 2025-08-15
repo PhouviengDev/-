@@ -51,8 +51,7 @@ import { Badge } from "./ui/badge"
 const createBookingFormSchema = (
   bookings: Booking[],
   vehicleId: string,
-  bookingId: string | undefined,
-  isEditMode: boolean
+  bookingId: string | undefined
 ) => z.object({
   date: z.date({ required_error: "A booking date is required." }),
   returnDate: z.date({ required_error: "A return date is required." }),
@@ -64,17 +63,19 @@ const createBookingFormSchema = (
   attendees: z.array(z.string()).optional(),
   driver: z.string().min(1, "Driver selection is required."),
 }).refine(data => {
-  if (!data.date || !data.goingTime || isEditMode) return true;
-  try {
-      const bookingDateTime = parse(
-        `${format(data.date, 'yyyy-MM-dd')} ${data.goingTime}`,
-        'yyyy-MM-dd HH:mm',
-        new Date()
-      );
-      return !isBefore(bookingDateTime, new Date());
-  } catch {
-      return true;
-  }
+    if (!data.date || !data.goingTime) return true;
+    // Only check for past time on new bookings, not edits
+    if (bookingId) return true;
+    try {
+        const bookingDateTime = parse(
+          `${format(data.date, 'yyyy-MM-dd')} ${data.goingTime}`,
+          'yyyy-MM-dd HH:mm',
+          new Date()
+        );
+        return !isBefore(bookingDateTime, new Date());
+    } catch {
+        return true;
+    }
 }, {
   message: "Booking time cannot be in the past.",
   path: ["goingTime"],
@@ -154,7 +155,7 @@ export function BookingForm({
   const [attendeeSearch, setAttendeeSearch] = useState("");
   
   const isEditMode = !!booking;
-  const bookingFormSchema = createBookingFormSchema(bookings, vehicle.id, booking?.id, isEditMode);
+  const bookingFormSchema = createBookingFormSchema(bookings, vehicle.id, booking?.id);
   
   const defaultValues = useMemo(() => {
     if (isEditMode && booking) {
@@ -314,7 +315,7 @@ export function BookingForm({
                             mode="single"
                             selected={field.value}
                             onSelect={field.onChange}
-                            disabled={(date) => isBefore(date, startOfDay(new Date()))}
+                            disabled={(date) => isEditMode ? false : isBefore(date, startOfDay(new Date()))}
                             initialFocus
                           />
                         </PopoverContent>
