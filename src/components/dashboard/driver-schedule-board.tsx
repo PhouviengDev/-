@@ -24,7 +24,7 @@ import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Calendar as CalendarIcon, Clock, MapPin, Search, Star, Car, CheckCircle, Moon } from "lucide-react";
+import { Calendar as CalendarIcon, Clock, MapPin, Search, Star, Car, CheckCircle, Moon, Flag, Users } from "lucide-react";
 
 type DriverScheduleBoardProps = {
   drivers: Driver[];
@@ -149,7 +149,7 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                                 <p className="font-semibold text-sm truncate">{index + 1}. {driver.name}</p>
                                  <Badge variant="outline" className={cn(status.bg, status.color, 'border-none text-xs font-normal mt-1')}>
                                     {status.text}
-                                    {driver.bookings.length > 0 && <span className="ml-1.5 font-semibold">({driver.bookings.length} Trips)</span>}
+                                    {driver.bookings.length > 0 && <span className="ml-1.5 font-semibold">({driver.bookings.length} ຖ້ຽວ)</span>}
                                 </Badge>
                             </div>
                         </div>
@@ -173,13 +173,17 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                                                     )}
                                                     style={{ left, width, top: '50%', transform: 'translateY(-50%)' }}
                                                 >
-                                                    <div className="flex items-center gap-1 text-white/90">
-                                                        <Clock className="h-3 w-3 flex-shrink-0" />
-                                                        <p className="font-medium truncate">{booking.goingTime}-{booking.comebackTime}</p>
+                                                   <div className="flex items-center gap-1.5">
+                                                        <Clock className="h-3 w-3 shrink-0" />
+                                                        <span className="font-medium truncate">{booking.goingTime}-{booking.comebackTime}</span>
                                                     </div>
-                                                    <div className="flex items-center gap-1 text-white/90">
-                                                        <MapPin className="h-3 w-3 flex-shrink-0" />
-                                                        <p className="truncate">{booking.toDestination}</p>
+                                                    <div className="flex items-center gap-1.5">
+                                                        <MapPin className="h-3 w-3 shrink-0" />
+                                                        <span className="truncate">{booking.toDestination}</span>
+                                                    </div>
+                                                     <div className="flex items-center gap-1.5">
+                                                        <Flag className="h-3 w-3 shrink-0" />
+                                                        <span className="truncate">{booking.purpose}</span>
                                                     </div>
                                                 </div>
                                             </TooltipTrigger>
@@ -209,4 +213,3 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
     </div>
   );
 }
-
