@@ -119,7 +119,7 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
       </div>
       <CardContent className="p-0">
         <ScrollArea className="w-full whitespace-nowrap">
-          <div className="relative min-w-[2000px] p-4 md:p-6">
+          <div className="relative min-w-[2200px] p-4 md:p-6">
             <div className="grid grid-cols-[200px_repeat(18,1fr)] sticky top-0 bg-card z-10 pb-2">
               <div className="text-sm font-semibold text-muted-foreground pl-2">Drivers ({filteredDrivers.length})</div>
               {timeSlots.map((hour) => (
@@ -129,87 +129,87 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
               ))}
             </div>
             
-            <div className="grid grid-cols-[200px_1fr] mt-2">
-                <div></div>
-                 <div className="relative h-full grid grid-cols-18">
-                    {timeSlots.map((_, index) => (
-                    <div key={index} className="border-r h-full border-border"></div>
-                    ))}
+            <div className="relative mt-2">
+                <div className="absolute inset-0 grid grid-cols-[200px_1fr]">
+                    <div></div>
+                     <div className="grid grid-cols-18 h-full">
+                        {timeSlots.map((_, index) => (
+                        <div key={index} className="border-r h-full border-gray-200 dark:border-gray-700"></div>
+                        ))}
+                    </div>
                 </div>
-            </div>
 
-            <div className="space-y-2">
-              {driverSchedules.map((driver, index) => {
-                const status = getStatusInfo(driver, driver.bookings);
-                const StatusIcon = status.icon;
-                return (
-                    <div key={driver.id} className="grid grid-cols-[200px_1fr] items-center min-h-[72px] border-t first:border-t-0">
-                         <div className="flex items-center gap-3 pl-2">
-                            <div className="relative flex-shrink-0">
-                                <Avatar className="h-10 w-10">
-                                    <AvatarImage src={driver.imageUrl} alt={driver.name} />
-                                    <AvatarFallback>{driver.name.charAt(0)}</AvatarFallback>
-                                </Avatar>
-                                <div className={cn("absolute -bottom-1 -right-1 rounded-full p-0.5", status.bg)}>
-                                    <StatusIcon className={cn("h-3.5 w-3.5", status.color)} />
+                <div className="space-y-2 relative">
+                {driverSchedules.map((driver, index) => {
+                    const status = getStatusInfo(driver, driver.bookings);
+                    const StatusIcon = status.icon;
+                    return (
+                        <div key={driver.id} className="grid grid-cols-[200px_1fr] items-center min-h-[72px] border-t first:border-t-0">
+                            <div className="flex items-center gap-3 pl-2">
+                                <div className="relative flex-shrink-0">
+                                    <Avatar className="h-10 w-10">
+                                        <AvatarImage src={driver.imageUrl} alt={driver.name} />
+                                        <AvatarFallback>{driver.name.charAt(0)}</AvatarFallback>
+                                    </Avatar>
+                                    <div className={cn("absolute -bottom-1 -right-1 rounded-full p-0.5", status.bg)}>
+                                        <StatusIcon className={cn("h-3.5 w-3.5", status.color)} />
+                                    </div>
+                                </div>
+                                <div className="truncate">
+                                    <p className="font-semibold text-sm truncate">{index + 1}. {driver.name}</p>
+                                    <Badge variant="outline" className={cn(status.bg, status.color, 'border-none text-xs font-normal mt-1')}>
+                                        {status.text}
+                                        {driver.bookings.length > 0 && <span className="ml-1.5 font-semibold">({driver.bookings.length} ຖ້ຽວ)</span>}
+                                    </Badge>
                                 </div>
                             </div>
-                            <div className="truncate">
-                                <p className="font-semibold text-sm truncate">{index + 1}. {driver.name}</p>
-                                 <Badge variant="outline" className={cn(status.bg, status.color, 'border-none text-xs font-normal mt-1')}>
-                                    {status.text}
-                                    {driver.bookings.length > 0 && <span className="ml-1.5 font-semibold">({driver.bookings.length} ຖ້ຽວ)</span>}
-                                </Badge>
+                            <div className="relative h-full">
+                                <div className="relative h-[72px] pr-1">
+                                    {driver.bookings.length > 0 ? driver.bookings.map((booking) => {
+                                        const { left, width } = calculateBookingPosition(booking);
+                                        return (
+                                            <TooltipProvider key={booking.id} delayDuration={100}>
+                                                <Tooltip>
+                                                <TooltipTrigger asChild>
+                                                    <div
+                                                        className={cn(
+                                                            "absolute rounded-lg text-white text-xs flex flex-col justify-center px-2 overflow-hidden shadow-md h-[calc(100%-8px)]",
+                                                            getBookingColor(booking.status)
+                                                        )}
+                                                        style={{ left, width, top: '50%', transform: 'translateY(-50%)' }}
+                                                    >
+                                                    <div className="flex items-center gap-1.5 whitespace-nowrap">
+                                                            <Clock className="h-3 w-3 shrink-0" />
+                                                            <span className="font-medium whitespace-nowrap">{booking.goingTime}-{booking.comebackTime}</span>
+                                                        </div>
+                                                        <div className="flex items-center gap-1.5">
+                                                            <MapPin className="h-3 w-3 shrink-0" />
+                                                            <span className="truncate">{booking.toDestination}</span>
+                                                        </div>
+                                                        <div className="flex items-center gap-1.5">
+                                                            <Flag className="h-3 w-3 shrink-0" />
+                                                            <span className="truncate">{booking.purpose}</span>
+                                                        </div>
+                                                    </div>
+                                                </TooltipTrigger>
+                                                <TooltipContent>
+                                                    <p className="font-bold">{booking.status}: {booking.purpose}</p>
+                                                    <p>Vehicle: {booking.vehicle}</p>
+                                                    {booking.attendees && <p>With: {booking.attendees.join(', ')}</p>}
+                                                </TooltipContent>
+                                                </Tooltip>
+                                            </TooltipProvider>
+                                        )
+                                    }) : (
+                                        <div className="h-full flex items-center justify-center">
+                                        </div>
+                                    )}
+                                </div>
                             </div>
                         </div>
-                        <div className="relative h-full">
-                           
-                            <div className="relative h-[72px] pr-1">
-                                {driver.bookings.length > 0 ? driver.bookings.map((booking) => {
-                                    const { left, width } = calculateBookingPosition(booking);
-                                    return (
-                                        <TooltipProvider key={booking.id} delayDuration={100}>
-                                            <Tooltip>
-                                            <TooltipTrigger asChild>
-                                                <div
-                                                    className={cn(
-                                                        "absolute rounded-lg text-white text-xs flex flex-col justify-center px-2 overflow-hidden shadow-md h-[calc(100%-8px)]",
-                                                        getBookingColor(booking.status)
-                                                    )}
-                                                    style={{ left, width, top: '50%', transform: 'translateY(-50%)' }}
-                                                >
-                                                   <div className="flex items-center gap-1.5 whitespace-nowrap">
-                                                        <Clock className="h-3 w-3 shrink-0" />
-                                                        <span className="font-medium">{booking.goingTime}-{booking.comebackTime}</span>
-                                                    </div>
-                                                    <div className="flex items-center gap-1.5">
-                                                        <MapPin className="h-3 w-3 shrink-0" />
-                                                        <span className="truncate">{booking.toDestination}</span>
-                                                    </div>
-                                                     <div className="flex items-center gap-1.5">
-                                                        <Flag className="h-3 w-3 shrink-0" />
-                                                        <span className="truncate">{booking.purpose}</span>
-                                                    </div>
-                                                </div>
-                                            </TooltipTrigger>
-                                            <TooltipContent>
-                                                <p className="font-bold">{booking.status}: {booking.purpose}</p>
-                                                <p>Vehicle: {booking.vehicle}</p>
-                                                {booking.attendees && <p>With: {booking.attendees.join(', ')}</p>}
-                                            </TooltipContent>
-                                            </Tooltip>
-                                        </TooltipProvider>
-                                    )
-                                }) : (
-                                    <div className="h-full flex items-center justify-center">
-                                       
-                                    </div>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-                )
-              })}
+                    )
+                })}
+                </div>
             </div>
           </div>
           <ScrollBar orientation="horizontal" />
