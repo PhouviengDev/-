@@ -62,10 +62,10 @@ const calculateBookingPosition = (booking: Booking) => {
         const endHour = endTime.getHours() + endTime.getMinutes() / 60;
 
         const gridStartHour = 6;
-        const totalHours = timeSlots.length;
+        const totalGridHours = 18; // The number of hours displayed in the grid (6 AM to midnight)
         
-        const left = ((startHour - gridStartHour) / totalHours) * 100;
-        const width = ((endHour - startHour) / totalHours) * 100;
+        const left = ((startHour - gridStartHour) / totalGridHours) * 100;
+        const width = ((endHour - startHour) / totalGridHours) * 100;
         
         return {
             left: `${Math.max(0, left)}%`,
