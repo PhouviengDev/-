@@ -37,10 +37,10 @@ const getStatusInfo = (driver: Driver, bookingsForDriverToday: Booking[]) => {
     const hasOngoing = bookingsForDriverToday.some(b => b.status === "Ongoing");
     const hasApproved = bookingsForDriverToday.some(b => b.status === "Approved");
 
-    if (hasOngoing) return { text: "Driving", icon: Car, color: 'text-white', bg: 'bg-blue-500' };
-    if (driver.status === 'Take leave') return { text: "On Leave", icon: Moon, color: 'text-gray-500', bg: 'bg-gray-100' };
-    if (hasApproved) return { text: "Scheduled", icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-100' };
-    return { text: "Available", icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-100' };
+    if (hasOngoing) return { text: "ກຳລັງເດີນທາງ", icon: Car, color: 'text-white', bg: 'bg-blue-500' };
+    if (driver.status === 'Take leave') return { text: "ລາພັກ", icon: Moon, color: 'text-gray-500', bg: 'bg-gray-100' };
+    if (hasApproved) return { text: "ມີຄິວ", icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-100' };
+    return { text: "ວ່າງ", icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-100' };
 }
 
 const getBookingColor = (status: Booking["status"]) => {
@@ -63,7 +63,7 @@ const calculateBookingPosition = (booking: Booking) => {
         const endHour = endTime.getHours() + endTime.getMinutes() / 60;
 
         const gridStartHour = 6;
-        const totalGridHours = 18; // 6 AM to 12 AM (midnight)
+        const totalGridHours = 24 - gridStartHour;
         
         const left = ((startHour - gridStartHour) / totalGridHours) * 100;
         const width = ((endHour - startHour) / totalGridHours) * 100;
@@ -128,13 +128,22 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                 </div>
               ))}
             </div>
+            
+            <div className="grid grid-cols-[200px_1fr] mt-2">
+                <div></div>
+                 <div className="relative h-full grid grid-cols-18">
+                    {timeSlots.map((_, index) => (
+                    <div key={index} className="border-r h-full border-border/50"></div>
+                    ))}
+                </div>
+            </div>
 
-            <div className="space-y-2 mt-2">
+            <div className="space-y-2">
               {driverSchedules.map((driver, index) => {
                 const status = getStatusInfo(driver, driver.bookings);
                 const StatusIcon = status.icon;
                 return (
-                    <div key={driver.id} className="grid grid-cols-[200px_1fr] items-center min-h-[64px] py-1 border-b last:border-b-0">
+                    <div key={driver.id} className="grid grid-cols-[200px_1fr] items-center min-h-[64px] border-t first:border-t-0">
                          <div className="flex items-center gap-3 pl-2">
                             <div className="relative flex-shrink-0">
                                 <Avatar className="h-10 w-10">
@@ -154,12 +163,8 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                             </div>
                         </div>
                         <div className="relative h-full">
-                            <div className="absolute inset-0 grid grid-cols-18">
-                                {timeSlots.map((_, index) => (
-                                <div key={index} className="border-r border-border/50"></div>
-                                ))}
-                            </div>
-                            <div className="relative h-full py-1 pr-1">
+                           
+                            <div className="relative h-[64px] pr-1">
                                 {driver.bookings.length > 0 ? driver.bookings.map((booking) => {
                                     const { left, width } = calculateBookingPosition(booking);
                                     return (
@@ -168,7 +173,8 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                                             <TooltipTrigger asChild>
                                                 <div
                                                     className={cn(
-                                                        "absolute h-12 rounded-lg text-white text-xs flex flex-col justify-center px-2 overflow-hidden shadow-md",
+                                                        "absolute rounded-lg text-white text-xs flex flex-col justify-center px-2 overflow-hidden shadow-md",
+                                                        "h-[calc(100%-8px)]",
                                                         getBookingColor(booking.status)
                                                     )}
                                                     style={{ left, width, top: '50%', transform: 'translateY(-50%)' }}
