@@ -122,7 +122,7 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
             <div className="grid grid-cols-[200px_repeat(18,1fr)] sticky top-0 bg-card z-10 pb-2">
               <div className="text-sm font-semibold text-muted-foreground pl-2">Drivers ({filteredDrivers.length})</div>
               {timeSlots.map((hour) => (
-                <div key={hour} className="text-center text-xs text-muted-foreground">
+                <div key={hour} className="text-center text-xs text-muted-foreground border-l border-border">
                   {format(setMinutes(setHours(new Date(), hour), 0), "ha")}
                 </div>
               ))}
@@ -133,10 +133,10 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                 const status = getStatusInfo(driver, driver.bookings);
                 const StatusIcon = status.icon;
                 return (
-                    <div key={driver.id} className="grid grid-cols-[200px_1fr] items-center min-h-[60px] py-2 border-b last:border-b-0">
+                    <div key={driver.id} className="grid grid-cols-[200px_1fr] items-center min-h-[56px] py-1 border-b last:border-b-0">
                          <div className="flex items-center gap-3 pl-2">
                             <div className="relative flex-shrink-0">
-                                <Avatar className="h-10 w-10">
+                                <Avatar className="h-9 w-9">
                                     <AvatarImage src={driver.imageUrl} alt={driver.name} />
                                     <AvatarFallback>{driver.name.charAt(0)}</AvatarFallback>
                                 </Avatar>
@@ -155,7 +155,7 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                         <div className="relative h-full">
                             <div className="absolute inset-0 grid grid-cols-18">
                                 {timeSlots.map((_, index) => (
-                                <div key={index} className="border-r border-dashed"></div>
+                                <div key={index} className="border-r border-border"></div>
                                 ))}
                             </div>
                             <div className="relative h-full py-1 pr-1">
@@ -167,7 +167,7 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                                             <TooltipTrigger asChild>
                                                 <div
                                                     className={cn(
-                                                        "absolute h-12 rounded-lg text-white text-xs flex flex-col justify-center px-2 overflow-hidden shadow",
+                                                        "absolute h-full rounded-lg text-white text-xs flex flex-col justify-center px-2 overflow-hidden shadow",
                                                         getBookingColor(booking.status)
                                                     )}
                                                     style={{ left, width }}
@@ -191,7 +191,7 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                                         </TooltipProvider>
                                     )
                                 }) : (
-                                    <div className="h-12 flex items-center justify-center">
+                                    <div className="h-full flex items-center justify-center">
                                        
                                     </div>
                                 )}
