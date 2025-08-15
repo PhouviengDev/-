@@ -119,7 +119,7 @@ const createBookingFormSchema = (
     if (checkOverlap(existingBooking, newBooking)) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
-        message: `Overlaps with existing booking: ${format(parseISO(existingBooking.startDate), 'MMM d')} ${existingBooking.goingTime}-${existingBooking.comebackTime}`,
+        message: `ຊ່ວງເວລານີ້ຊ້ຳກັບການຈອງອື່ນ: ${format(parseISO(existingBooking.startDate), 'MMM d')} ${existingBooking.goingTime}-${existingBooking.comebackTime}`,
         path: ["goingTime"],
       });
       break;
@@ -584,5 +584,4 @@ export function BookingForm({
     </Dialog>
   )
 }
-
     
