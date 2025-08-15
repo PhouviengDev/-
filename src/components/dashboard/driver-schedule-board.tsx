@@ -63,7 +63,7 @@ const calculateBookingPosition = (booking: Booking) => {
         const endHour = endTime.getHours() + endTime.getMinutes() / 60;
 
         const gridStartHour = 6;
-        const totalGridHours = 24 - gridStartHour;
+        const totalGridHours = 18;
         
         const left = ((startHour - gridStartHour) / totalGridHours) * 100;
         const width = ((endHour - startHour) / totalGridHours) * 100;
@@ -179,9 +179,9 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                                                     )}
                                                     style={{ left, width, top: '50%', transform: 'translateY(-50%)' }}
                                                 >
-                                                   <div className="flex items-center gap-1.5">
+                                                   <div className="flex items-center gap-1.5 whitespace-nowrap">
                                                         <Clock className="h-3 w-3 shrink-0" />
-                                                        <span className="font-medium truncate">{booking.goingTime}-{booking.comebackTime}</span>
+                                                        <span className="font-medium">{booking.goingTime}-{booking.comebackTime}</span>
                                                     </div>
                                                     <div className="flex items-center gap-1.5">
                                                         <MapPin className="h-3 w-3 shrink-0" />
