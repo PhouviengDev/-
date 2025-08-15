@@ -62,7 +62,7 @@ const calculateBookingPosition = (booking: Booking) => {
         const endHour = endTime.getHours() + endTime.getMinutes() / 60;
 
         const gridStartHour = 6;
-        const totalGridHours = 18; // The number of hours displayed in the grid (6 AM to midnight)
+        const totalGridHours = 24 - gridStartHour;
         
         const left = ((startHour - gridStartHour) / totalGridHours) * 100;
         const width = ((endHour - startHour) / totalGridHours) * 100;
@@ -133,10 +133,10 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                 const status = getStatusInfo(driver, driver.bookings);
                 const StatusIcon = status.icon;
                 return (
-                    <div key={driver.id} className="grid grid-cols-[200px_1fr] items-center min-h-[50px] py-2 border-b last:border-b-0">
+                    <div key={driver.id} className="grid grid-cols-[200px_1fr] items-center min-h-[60px] py-2 border-b last:border-b-0">
                          <div className="flex items-center gap-3 pl-2">
                             <div className="relative flex-shrink-0">
-                                <Avatar className="h-8 w-8">
+                                <Avatar className="h-10 w-10">
                                     <AvatarImage src={driver.imageUrl} alt={driver.name} />
                                     <AvatarFallback>{driver.name.charAt(0)}</AvatarFallback>
                                 </Avatar>
@@ -167,7 +167,7 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                                             <TooltipTrigger asChild>
                                                 <div
                                                     className={cn(
-                                                        "absolute h-8 rounded-lg text-white text-xs flex flex-col justify-center px-2 overflow-hidden shadow",
+                                                        "absolute h-12 rounded-lg text-white text-xs flex flex-col justify-center px-2 overflow-hidden shadow",
                                                         getBookingColor(booking.status)
                                                     )}
                                                     style={{ left, width }}
@@ -191,7 +191,7 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                                         </TooltipProvider>
                                     )
                                 }) : (
-                                    <div className="h-8 flex items-center justify-center">
+                                    <div className="h-12 flex items-center justify-center">
                                        
                                     </div>
                                 )}
