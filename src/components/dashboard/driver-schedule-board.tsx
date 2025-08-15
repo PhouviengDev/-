@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import type { Driver, Booking } from "@/lib/types";
@@ -167,7 +168,7 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                                             <TooltipTrigger asChild>
                                                 <div
                                                     className={cn(
-                                                        "absolute h-[48px] rounded-lg text-white text-xs flex flex-col justify-center px-2 overflow-hidden shadow",
+                                                        "absolute h-12 rounded-lg text-white text-xs flex flex-col justify-center px-2 overflow-hidden shadow-md",
                                                         getBookingColor(booking.status)
                                                     )}
                                                     style={{ left, width, top: '50%', transform: 'translateY(-50%)' }}
@@ -208,3 +209,4 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
     </div>
   );
 }
+
