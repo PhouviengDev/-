@@ -119,7 +119,7 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
       </div>
       <CardContent className="p-0">
         <ScrollArea className="w-full whitespace-nowrap">
-          <div className="relative min-w-[1600px] p-4 md:p-6">
+          <div className="relative min-w-[2000px] p-4 md:p-6">
             <div className="grid grid-cols-[200px_repeat(18,1fr)] sticky top-0 bg-card z-10 pb-2">
               <div className="text-sm font-semibold text-muted-foreground pl-2">Drivers ({filteredDrivers.length})</div>
               {timeSlots.map((hour) => (
@@ -133,7 +133,7 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                 <div></div>
                  <div className="relative h-full grid grid-cols-18">
                     {timeSlots.map((_, index) => (
-                    <div key={index} className="border-r h-full border-border/50"></div>
+                    <div key={index} className="border-r h-full border-border"></div>
                     ))}
                 </div>
             </div>
@@ -143,7 +143,7 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                 const status = getStatusInfo(driver, driver.bookings);
                 const StatusIcon = status.icon;
                 return (
-                    <div key={driver.id} className="grid grid-cols-[200px_1fr] items-center min-h-[64px] border-t first:border-t-0">
+                    <div key={driver.id} className="grid grid-cols-[200px_1fr] items-center min-h-[72px] border-t first:border-t-0">
                          <div className="flex items-center gap-3 pl-2">
                             <div className="relative flex-shrink-0">
                                 <Avatar className="h-10 w-10">
@@ -164,7 +164,7 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                         </div>
                         <div className="relative h-full">
                            
-                            <div className="relative h-[64px] pr-1">
+                            <div className="relative h-[72px] pr-1">
                                 {driver.bookings.length > 0 ? driver.bookings.map((booking) => {
                                     const { left, width } = calculateBookingPosition(booking);
                                     return (
@@ -173,14 +173,14 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                                             <TooltipTrigger asChild>
                                                 <div
                                                     className={cn(
-                                                        "absolute rounded-lg text-white text-xs flex flex-col justify-center px-2 overflow-hidden shadow-md h-full",
+                                                        "absolute rounded-lg text-white text-xs flex flex-col justify-center px-2 overflow-hidden shadow-md h-[calc(100%-8px)]",
                                                         getBookingColor(booking.status)
                                                     )}
                                                     style={{ left, width, top: '50%', transform: 'translateY(-50%)' }}
                                                 >
                                                    <div className="flex items-center gap-1.5 whitespace-nowrap">
                                                         <Clock className="h-3 w-3 shrink-0" />
-                                                        <span className="font-medium whitespace-nowrap">{booking.goingTime}-{booking.comebackTime}</span>
+                                                        <span className="font-medium">{booking.goingTime}-{booking.comebackTime}</span>
                                                     </div>
                                                     <div className="flex items-center gap-1.5">
                                                         <MapPin className="h-3 w-3 shrink-0" />
