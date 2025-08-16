@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useAppContext } from "@/context/app-context";
 import { ApprovedTrips } from "@/components/dashboard/approved-trips";
 import { OngoingTrips } from "@/components/dashboard/ongoing-trips";
@@ -17,11 +17,33 @@ export default function TripManagementPage() {
         startBooking, 
         addArrival, 
         finishBooking, 
-        cancelBooking 
+        cancelBooking,
+        user,
+        isDriver,
     } = useAppContext();
 
     const [activeTab, setActiveTab] = useState<'unassigned' | 'approved' | 'ongoing' | 'drivingList'>('unassigned');
     
+    const driverApprovedBookings = useMemo(() => {
+        if (isDriver && user && user.email) {
+            const driverDetails = drivers.find(d => d.email === user.email);
+            if (driverDetails) {
+                 return bookings.approved.filter(b => b.driver === driverDetails.name);
+            }
+        }
+        return bookings.approved;
+    }, [bookings.approved, isDriver, user, drivers]);
+
+    const driverOngoingBookings = useMemo(() => {
+        if (isDriver && user && user.email) {
+            const driverDetails = drivers.find(d => d.email === user.email);
+             if (driverDetails) {
+                return bookings.ongoing.filter(b => b.driver === driverDetails.name);
+            }
+        }
+        return bookings.ongoing;
+    }, [bookings.ongoing, isDriver, user, drivers]);
+
     return (
         <div className="space-y-6">
             <div className="bg-gradient-to-r from-primary to-accent text-primary-foreground p-6 rounded-lg shadow-md flex justify-center items-center">
@@ -89,7 +111,7 @@ export default function TripManagementPage() {
                 {activeTab === 'approved' && (
                     <div className="space-y-6">
                         <ApprovedTrips 
-                            approvedBookings={bookings.approved}
+                            approvedBookings={driverApprovedBookings}
                             vehicles={vehicles}
                             drivers={drivers}
                             onStartTrip={startBooking}
@@ -100,7 +122,7 @@ export default function TripManagementPage() {
                  {activeTab === 'ongoing' && (
                      <div className="space-y-6">
                         <OngoingTrips 
-                            ongoingBookings={bookings.ongoing}
+                            ongoingBookings={driverOngoingBookings}
                             vehicles={vehicles}
                             drivers={drivers}
                             onAddArrival={addArrival}
@@ -115,5 +137,3 @@ export default function TripManagementPage() {
         </div>
     );
 }
-
-    
