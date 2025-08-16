@@ -148,7 +148,7 @@ export function BookingForm({
   initialTime = null, 
   bookings = [] 
 }: BookingFormProps) {
-  const { attendees, updateBooking, addAttendee } = useAppContext();
+  const { user, attendees, updateBooking, addAttendee } = useAppContext();
   const [attendeeComboboxOpen, setAttendeeComboboxOpen] = useState(false);
   const [driverComboboxOpen, setDriverComboboxOpen] = useState(false);
   const [attendeeSearch, setAttendeeSearch] = useState("");
@@ -174,6 +174,10 @@ export function BookingForm({
     const goingTime = initialTime || format(new Date(), 'HH:mm');
     const comebackTime = initialTime ? format(addHours(parse(initialTime, 'HH:mm', new Date()), 1), 'HH:mm') : '';
 
+    const isMotorcycle = vehicle.type === 'ລົດຈັກ';
+    const initialAttendees = (isMotorcycle && user?.displayName) ? [user.displayName] : [];
+    const initialDriver = isMotorcycle ? 'ຂໍຂັບເອງ' : 'ກຳນົດໃຫ້ໂອໂຕ';
+
     return {
       date: new Date(),
       returnDate: new Date(),
@@ -182,10 +186,10 @@ export function BookingForm({
       purpose: '',
       fromDestination: '',
       toDestination: '',
-      attendees: [],
-      driver: 'ກຳນົດໃຫ້ໂອໂຕ',
+      attendees: initialAttendees,
+      driver: initialDriver,
     };
-  }, [isEditMode, booking, initialTime]);
+  }, [isEditMode, booking, initialTime, vehicle.type, user]);
 
   const form = useForm<BookingFormValues>({
     resolver: zodResolver(bookingFormSchema),
