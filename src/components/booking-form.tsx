@@ -337,7 +337,7 @@ export function BookingForm({
                         role="combobox"
                         className="w-[250px] justify-between"
                     >
-                        <span className="truncate">{currentVehicle.name}</span>
+                        <span className="truncate">{currentVehicle.name} ({currentVehicle.licensePlate})</span>
                         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                     </Button>
                 </PopoverTrigger>
@@ -350,7 +350,7 @@ export function BookingForm({
                             {availableVehiclesForBooking.map((v) => (
                                 <CommandItem
                                     key={v.id}
-                                    value={v.name}
+                                    value={`${v.name} ${v.licensePlate}`}
                                     onSelect={() => {
                                         setCurrentVehicle(v);
                                         setVehicleComboboxOpen(false);
@@ -362,7 +362,7 @@ export function BookingForm({
                                             currentVehicle.id === v.id ? "opacity-100" : "opacity-0"
                                         )}
                                     />
-                                    {v.name}
+                                    {v.name} ({v.licensePlate})
                                 </CommandItem>
                             ))}
                         </CommandGroup>
