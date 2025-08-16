@@ -340,7 +340,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
   const hasSubmittedFeedback = !!booking.rating;
   const arrivalPoints = booking.arrivalPoints || [];
   
-  const isSelfDrive = booking.driver === 'ຂໍຂັບເອງ' && user?.displayName && booking.attendees?.includes(user.displayName);
+  const isSelfDrive = booking.driver === user?.displayName;
 
 
   const getStatusDisplay = (status: Booking['status']) => {
@@ -587,3 +587,5 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     </div>
   )
 }
+
+    
