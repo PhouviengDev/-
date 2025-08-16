@@ -143,7 +143,6 @@ export function UnassignedTrips() {
              <Card>
                 <CardHeader>
                     <CardTitle className="font-headline text-lg flex items-center gap-2">
-                        <Hand className="w-6 h-6" />
                         ລາຍການຈອງລົດ
                     </CardTitle>
                     <CardDescription>
@@ -164,7 +163,6 @@ export function UnassignedTrips() {
         <Card>
             <CardHeader>
                 <CardTitle className="font-headline text-lg flex items-center gap-2">
-                    <Hand className="w-6 h-6" />
                     ລາຍການຈອງລົດ
                 </CardTitle>
                 <CardDescription>
