@@ -563,7 +563,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                 <FinishSelfTripDialog booking={booking} onFinishTrip={onFinish} />
             )}
           </div>
-           {showFeedback && booking.status === 'Completed' && (
+           {showFeedback && booking.status === 'Completed' && !isSelfDrive && (
             <div className="mt-4 space-y-2">
                 <p className="text-sm font-medium">ຄຳຕິຊົມຂອງໂຊເຟີ</p>
                 <div className="flex items-center gap-1">
