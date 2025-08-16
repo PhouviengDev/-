@@ -9,7 +9,7 @@ import { useAppContext } from "@/context/app-context";
 import { Skeleton } from "@/components/ui/skeleton";
 import { VehicleTimeline } from "@/components/vehicle-timeline";
 import { cn } from "@/lib/utils";
-import { Car, GanttChartSquare, Search, Plus } from "lucide-react";
+import { Car, GanttChartSquare, Search, Plus, Motorcycle } from "lucide-react";
 import { TimeSlotView } from "@/components/time-slot-view";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -28,7 +28,7 @@ function VehicleDisplay() {
     const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
     const [isBookingFormOpen, setIsBookingFormOpen] = useState(false);
     const [selectedTime, setSelectedTime] = useState<string | null>(null);
-    const [activeTab, setActiveTab] = useState<'vehicles' | 'timeline'>('vehicles');
+    const [activeTab, setActiveTab] = useState<'vehicles' | 'motorcycles' | 'timeline'>('vehicles');
 
     const [searchTerm, setSearchTerm] = useState("");
     const [seatFilter, setSeatFilter] = useState<string>("");
@@ -132,7 +132,7 @@ function VehicleDisplay() {
     return (
         <div>
             <div className="border-b">
-                <div className="grid grid-cols-2">
+                <div className="grid grid-cols-3">
                     <button
                         onClick={() => setActiveTab('vehicles')}
                         className={cn(
@@ -145,6 +145,18 @@ function VehicleDisplay() {
                         <Car className="h-4 w-4" />
                         ລົດໃຫ່ຍ
                         <Badge variant={activeTab === 'vehicles' ? "default" : "secondary"} className="rounded-full">{filteredVehicles.length}</Badge>
+                    </button>
+                    <button
+                        onClick={() => setActiveTab('motorcycles')}
+                        className={cn(
+                            "flex items-center justify-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors text-center",
+                            activeTab === 'motorcycles'
+                                ? 'border-b-2 border-primary text-primary font-bold'
+                                : 'text-muted-foreground hover:text-foreground'
+                        )}
+                    >
+                        <Motorcycle className="h-4 w-4" />
+                        ລົດຈັກ
                     </button>
                     <button
                         onClick={() => setActiveTab('timeline')}
@@ -221,6 +233,12 @@ function VehicleDisplay() {
                                 </div>
                             )}
                         </div>
+                    </div>
+                )}
+                 {activeTab === 'motorcycles' && (
+                    <div className="col-span-full flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
+                        <h3 className="text-xl font-medium">Motorcycles Not Available</h3>
+                        <p className="text-sm text-muted-foreground">This feature is coming soon.</p>
                     </div>
                 )}
                 {activeTab === 'timeline' && (
