@@ -194,7 +194,7 @@ function VehicleDisplay() {
                 {(activeTab === 'vehicles' || activeTab === 'motorcycles') && (
                     <div className="space-y-4">
                         <Card>
-                            <CardContent className="p-4 flex flex-col md:flex-row gap-4">
+                            <CardContent className="p-4 flex flex-row gap-4">
                                 <div className="relative flex-grow">
                                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                     <Input
@@ -315,3 +315,5 @@ export default function HomePage() {
     </div>
   );
 }
+
+    
