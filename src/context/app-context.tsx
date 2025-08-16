@@ -114,6 +114,7 @@ const updateAppState = (
                 comebackTime: booking.comebackTime, 
                 toDestination: booking.toDestination, 
                 attendees: booking.attendees,
+                driver: booking.driver,
                 startDate: booking.startDate // Pass start date
             };
         }
@@ -127,6 +128,7 @@ const updateAppState = (
             comebackTime: undefined, 
             toDestination: undefined, 
             attendees: undefined,
+            driver: undefined,
             startDate: undefined
         };
     });

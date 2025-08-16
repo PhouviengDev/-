@@ -107,7 +107,8 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                 vehicle.bookingStatus === 'Approved' && "bg-blue-900/60"
             )}>
                 <p className="font-bold text-lg">{isOngoing ? 'ກຳລັງເດີນທາງ' : isRequesting ? 'ລໍຖ້າອະນຸມັດ' : 'ອະນຸມັດແລ້ວ'}</p>
-                {vehicle.attendees && <p className="text-sm truncate">{vehicle.attendees.join(', ')}</p>}
+                {vehicle.driver && <p className="text-sm truncate">ໂຊເຟີ: {vehicle.driver}</p>}
+                {vehicle.attendees && <p className="text-sm truncate">ຜູ້ເດີນທາງ: {vehicle.attendees.join(', ')}</p>}
                 {vehicle.goingTime && (
                     <div className="mt-2 text-xs flex items-center gap-1">
                         <Clock className="h-3 w-3" />

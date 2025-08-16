@@ -14,6 +14,7 @@ export type Vehicle = {
   goingTime?: string;
   comebackTime?: string;
   toDestination?: string;
+  driver?: string;
   attendees?: string[];
   startDate?: string;
 };
