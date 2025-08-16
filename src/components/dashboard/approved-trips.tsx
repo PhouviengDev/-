@@ -432,7 +432,7 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
                                                 </AlertDialogFooter>
                                             </AlertDialogContent>
                                         </AlertDialog>
-                                        <TransferDriverDialog booking={booking} />
+                                        {booking.driver !== 'ຂໍຂັບເອງ' && <TransferDriverDialog booking={booking} />}
                                         <StartTripDialog booking={booking} onStartTrip={onStartTrip} />
                                     </div>
                                 </div>

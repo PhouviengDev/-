@@ -36,14 +36,77 @@ import {
 } from "@/components/ui/select"
 import { useState, useEffect, useMemo } from "react";
 import { format, parseISO } from 'date-fns';
-import { Star, MapPin, ArrowRight, UserPlus, Pencil, History, ShieldCheck, Clock, CheckCircle, Hourglass, Shield, ListVideo, Pin, Users } from "lucide-react";
+import { Star, MapPin, ArrowRight, UserPlus, Pencil, History, ShieldCheck, Clock, CheckCircle, Hourglass, Shield, ListVideo, Pin, Users, Gauge } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { BookingForm } from "@/components/booking-form";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 
 type TabKey = "requesting" | "approved" | "ongoing" | "history";
+
+function StartSelfTripDialog({ booking, onStartTrip }: { booking: Booking, onStartTrip: (booking: Booking, coordinates: Coordinates, startKilometers: number) => void }) {
+    const [kilometers, setKilometers] = useState<string>("");
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+    const handleStartTrip = () => {
+        const startKilometers = parseFloat(kilometers);
+        if (isNaN(startKilometers) || startKilometers < 0) {
+            toast({ variant: "destructive", title: "Invalid Input", description: "Please enter a valid kilometer value." });
+            return;
+        }
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const { latitude, longitude } = position.coords;
+                    onStartTrip(booking, { lat: latitude, lng: longitude }, startKilometers);
+                    setIsDialogOpen(false);
+                    toast({ title: "Trip Started", description: `Location and kilometers captured for ${booking.vehicle}.` });
+                },
+                (error) => {
+                    toast({ variant: "destructive", title: "Location Error", description: "Could not get location. Please enable location services." });
+                }
+            );
+        } else {
+            toast({ variant: "destructive", title: "Location Error", description: "Geolocation is not supported by your browser." });
+        }
+    };
+
+    return (
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <DialogTrigger asChild>
+                <Button size="xs" variant="default">Start Trip</Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Confirm Start Trip</DialogTitle>
+                    <DialogDescription>
+                        Please enter the starting kilometers before beginning your trip.
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-2">
+                    <Label htmlFor="start-kilometers">Starting Kilometers</Label>
+                    <Input
+                        id="start-kilometers"
+                        type="number"
+                        placeholder="e.g. 15000"
+                        value={kilometers}
+                        onChange={(e) => setKilometers(e.target.value)}
+                    />
+                </div>
+                <DialogFooter>
+                    <DialogClose asChild>
+                         <Button variant="ghost">Cancel</Button>
+                    </DialogClose>
+                    <Button onClick={handleStartTrip}>Confirm Start</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    );
+}
 
 export default function ActivityPage() {
     const { user, isAttendee, vehicles, bookings, approveBooking, startBooking, finishBooking, cancelBooking, submitFeedback, assignDriver, availableDrivers, updateBooking: contextUpdateBooking } = useAppContext();
@@ -59,9 +122,9 @@ export default function ActivityPage() {
             const userName = user.displayName;
             return {
                 requesting: requesting.filter(b => b.attendees?.includes(userName) || b.user === userName),
-                approved: approved.filter(b => b.attendees?.includes(userName) || b.user === userName),
-                ongoing: ongoing.filter(b => b.attendees?.includes(userName) || b.user === userName),
-                completed: completed.filter(b => b.attendees?.includes(userName) || b.user === userName),
+                approved: approved.filter(b => b.attendees?.includes(userName) || b.user === userName || b.driver === userName),
+                ongoing: ongoing.filter(b => b.attendees?.includes(userName) || b.user === userName || b.driver === userName),
+                completed: completed.filter(b => b.attendees?.includes(userName) || b.user === userName || b.driver === userName),
             };
         }
         return { requesting, approved, ongoing, completed };
@@ -98,7 +161,7 @@ export default function ActivityPage() {
             navigator.geolocation.getCurrentPosition(
                 (position) => {
                     const { latitude, longitude } = position.coords;
-                    startBooking(booking, { lat: latitude, lng: longitude });
+                    startBooking(booking, { lat: latitude, lng: longitude }, 0); // Start km is handled in dialog
                     toast({ title: "Trip Started", description: `Location captured for ${booking.vehicle}.` });
                 },
                 (error) => {
@@ -116,7 +179,7 @@ export default function ActivityPage() {
             navigator.geolocation.getCurrentPosition(
                 (position) => {
                     const { latitude, longitude } = position.coords;
-                    finishBooking(booking, { lat: latitude, lng: longitude });
+                    finishBooking(booking, { lat: latitude, lng: longitude }, 0); // Assuming end km is handled elsewhere
                     toast({ title: "Trip Finished", description: `Final location captured for ${booking.vehicle}.` });
                 },
                 (error) => {
@@ -174,6 +237,11 @@ export default function ActivityPage() {
                      {activeTab === "approved" && (
                         <BookingList 
                             bookings={filteredBookings.approved}
+                            showStart
+                            onStart={startBooking}
+                            showCancel
+                            onCancel={cancelBooking}
+                            onEdit={handleEditBooking}
                         />
                     )}
                      {activeTab === "ongoing" && (
@@ -212,7 +280,7 @@ type BookingListProps = {
   showAssign?: boolean;
   availableDrivers?: Driver[];
   onApprove?: (booking: Booking) => void;
-  onStart?: (booking: Booking) => void;
+  onStart?: (booking: Booking, coordinates: Coordinates, startKilometers: number) => void;
   onFinish?: (booking: Booking) => void;
   onCancel?: (booking: Booking) => void;
   onAssign?: (booking: Booking, newDriver: string) => void;
@@ -248,7 +316,7 @@ type BookingCardProps = {
   showAssign?: boolean;
   availableDrivers?: Driver[];
   onApprove?: (booking: Booking) => void;
-  onStart?: (booking: Booking) => void;
+  onStart?: (booking: Booking, coordinates: Coordinates, startKilometers: number) => void;
   onFinish?: (booking: Booking) => void;
   onCancel?: (booking: Booking) => void;
   onAssign?: (booking: Booking, newDriver: string) => void;
@@ -258,6 +326,7 @@ type BookingCardProps = {
 
 
 function BookingCard({ booking, showCancel = false, showApprove = false, showStart = false, showFinish = false, showFeedback = false, showAssign = false, onApprove, onStart, onFinish, onCancel, onAssign, onEdit, onSubmitFeedback, availableDrivers = [] }: BookingCardProps) {
+  const { user } = useAppContext();
   const [isCancelAlertOpen, setIsCancelAlertOpen] = useState(false);
   const [isApproveAlertOpen, setIsApproveAlertOpen] = useState(false);
   const [isStartAlertOpen, setIsStartAlertOpen] = useState(false);
@@ -270,6 +339,9 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
 
   const hasSubmittedFeedback = !!booking.rating;
   const arrivalPoints = booking.arrivalPoints || [];
+  
+  const isSelfDrive = booking.driver === 'ຂໍຂັບເອງ' && user?.displayName && booking.attendees?.includes(user.displayName);
+
 
   const getStatusDisplay = (status: Booking['status']) => {
     switch (status) {
@@ -456,26 +528,8 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                 </AlertDialogContent>
               </AlertDialog>
             )}
-            {showStart && booking.status === 'Approved' && onStart && (
-                <AlertDialog open={isStartAlertOpen} onOpenChange={setIsStartAlertOpen}>
-                    <AlertDialogTrigger asChild>
-                        <Button variant="default" size="xs">Start Trip</Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                        <AlertDialogHeader>
-                            <AlertDialogTitle>Confirm Start</AlertDialogTitle>
-                            <AlertDialogDescription>
-                                Are you sure you want to start this trip?
-                            </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                            <AlertDialogCancel>Close</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => onStart(booking)}>
-                                Confirm
-                            </AlertDialogAction>
-                        </AlertDialogFooter>
-                    </AlertDialogContent>
-                </AlertDialog>
+            {showStart && isSelfDrive && booking.status === 'Approved' && onStart && (
+               <StartSelfTripDialog booking={booking} onStartTrip={onStart} />
             )}
             {showFinish && booking.status === 'Ongoing' && onFinish && (
                 <AlertDialog open={isFinishAlertOpen} onOpenChange={setIsFinishAlertOpen}>
