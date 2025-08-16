@@ -54,6 +54,24 @@ function VehicleDisplay() {
         });
     }, [vehicles, searchTerm, seatFilter, statusFilter]);
 
+    const filteredMotorcycles = useMemo(() => {
+        return vehicles.filter(vehicle => {
+            if (vehicle.type !== 'ລົດຈັກ') {
+                return false;
+            }
+            const matchesSearch = searchTerm === "" ||
+                vehicle.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                vehicle.licensePlate.toLowerCase().includes(searchTerm.toLowerCase());
+
+            const matchesSeats = seatFilter === "" || vehicle.seats >= parseInt(seatFilter);
+            
+            const currentStatus = vehicle.bookingStatus || vehicle.status;
+            const matchesStatus = statusFilter === "all" || currentStatus === statusFilter;
+
+            return matchesSearch && matchesSeats && matchesStatus;
+        });
+    }, [vehicles, searchTerm, seatFilter, statusFilter]);
+
     const handleBookVehicle = (vehicle: Vehicle, time?: string) => {
         if (!user) {
             toast({
@@ -160,6 +178,7 @@ function VehicleDisplay() {
                     >
                         <Bike className="h-4 w-4" />
                         ລົດຈັກ
+                        <Badge variant={activeTab === 'motorcycles' ? "default" : "secondary"} className="rounded-full">{filteredMotorcycles.length}</Badge>
                     </button>
                     <button
                         onClick={() => setActiveTab('timeline')}
@@ -177,7 +196,7 @@ function VehicleDisplay() {
             </div>
 
             <div className="pt-4">
-                {activeTab === 'vehicles' && (
+                {(activeTab === 'vehicles' || activeTab === 'motorcycles') && (
                     <div className="space-y-4">
                         <Card>
                             <CardContent className="p-4 flex flex-col sm:flex-row gap-4">
@@ -215,7 +234,7 @@ function VehicleDisplay() {
                                 </div>
                             </CardContent>
                         </Card>
-                        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                             {loadingVehicles ? (
                                 Array.from({ length: 8 }).map((_, i) => (
                                     <div key={i} className="space-y-2">
@@ -225,23 +244,17 @@ function VehicleDisplay() {
                                         <Skeleton className="h-9 w-full rounded-md" />
                                     </div>
                                 ))
-                            ) : filteredVehicles.length > 0 ? (
-                                filteredVehicles.map((vehicle) => (
+                            ) : (activeTab === 'vehicles' ? filteredVehicles : filteredMotorcycles).length > 0 ? (
+                                (activeTab === 'vehicles' ? filteredVehicles : filteredMotorcycles).map((vehicle) => (
                                     <VehicleCard key={vehicle.id} vehicle={vehicle} onBookNow={() => handleBookVehicle(vehicle)} />
                                 ))
                             ) : (
                                 <div className="col-span-full flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
-                                    <h3 className="text-xl font-medium">No Vehicles Found</h3>
+                                    <h3 className="text-xl font-medium">No {activeTab === 'vehicles' ? 'Vehicles' : 'Motorcycles'} Found</h3>
                                     <p className="text-sm text-muted-foreground">Try adjusting your search or filter criteria.</p>
                                 </div>
                             )}
                         </div>
-                    </div>
-                )}
-                 {activeTab === 'motorcycles' && (
-                    <div className="col-span-full flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
-                        <h3 className="text-xl font-medium">Motorcycles Not Available</h3>
-                        <p className="text-sm text-muted-foreground">This feature is coming soon.</p>
                     </div>
                 )}
                 {activeTab === 'timeline' && (
@@ -315,3 +328,5 @@ export default function HomePage() {
     </div>
   );
 }
+
+    
