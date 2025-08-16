@@ -219,10 +219,10 @@ export default function ActivityPage() {
 
     return (
         <div>
-            <div className="bg-gradient-to-r from-primary to-accent text-primary-foreground p-6 rounded-lg shadow-md flex justify-center items-center">
+            <div className="bg-gradient-to-r from-primary to-accent text-primary-foreground p-1 rounded-lg shadow-md flex justify-center items-center mb-6">
                 <div className="text-center">
                     <h1 className="font-headline text-xl md:text-2xl font-bold">ກິດຈະກຳການຈອງລົດ</h1>
-                    <p className="mt-1 text-primary-foreground/80">
+                    <p className="mt-1 text-sm text-primary-foreground/80">
                         ຕິດຕາມສະຖານະການຈອງລົດຂອງທ່ານໄດ້ທີ່ນີ້
                     </p>
                 </div>
