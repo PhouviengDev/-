@@ -53,7 +53,7 @@ interface AppContextType {
     updateReporter: (reporter: Reporter) => void;
     addBooking: (booking: Omit<Booking, 'id' | 'status'>) => void;
     updateBooking: (bookingId: string, bookingData: Partial<Booking>) => void;
-    approveBooking: (booking: Booking) => void;
+    approveBooking: (booking: Booking, user?: User | null) => void;
     startBooking: (booking: Booking, coordinates: Coordinates, startKilometers: number) => void;
     addArrival: (booking: Booking, coordinates: Coordinates) => void;
     finishBooking: (booking: Booking, coordinates: Coordinates, endKilometers: number) => void;
@@ -533,7 +533,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         await updateVehicleFs(bookingToCancel.vehicleId, {status: 'Available'});
     };
 
-    const approveBooking = async (bookingToApprove: Booking) => {
+    const approveBooking = async (bookingToApprove: Booking, approverUser: User | null = user) => {
         const activeBookings = allBookings.filter(b => (b.status === 'Approved' || b.status === 'Ongoing') && b.id !== bookingToApprove.id);
         let assignedDriver = bookingToApprove.driver;
 
@@ -547,16 +547,21 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         }
 
         if (assignedDriver === "ກຳນົດໃຫ້ໂອໂຕ") {
-            const autoAssignedDriver = findAvailableDriver();
-            if (autoAssignedDriver) {
-                assignedDriver = autoAssignedDriver;
+            const { displayName } = approverUser || {};
+            if (displayName) {
+                assignedDriver = displayName;
             } else {
-                toast({
-                    variant: "destructive",
-                    title: "Auto-Assign Failed",
-                    description: "No available drivers for the selected time slot.",
-                });
-                return;
+                 const autoAssignedDriver = findAvailableDriver();
+                if (autoAssignedDriver) {
+                    assignedDriver = autoAssignedDriver;
+                } else {
+                    toast({
+                        variant: "destructive",
+                        title: "Auto-Assign Failed",
+                        description: "No available drivers for the selected time slot.",
+                    });
+                    return;
+                }
             }
         } else if (assignedDriver === "ຂໍຂັບເອງ") {
             assignedDriver = bookingToApprove.user;
@@ -692,4 +697,5 @@ export const useAppContext = () => {
 };
 
     
+
 

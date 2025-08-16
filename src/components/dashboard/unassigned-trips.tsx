@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import {
@@ -21,7 +22,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { cn } from "@/lib/utils"
 
 function UnassignedTripItem({ booking }: { booking: Booking }) {
-    const { user, approveBooking, updateBooking, vehicles, allBookings } from useAppContext();
+    const { user, approveBooking, updateBooking, vehicles, allBookings } = useAppContext();
     const [popoverOpen, setPopoverOpen] = useState(false);
 
     const getAvailableVehiclesForBooking = (booking: Booking): Vehicle[] => {
@@ -58,11 +59,8 @@ function UnassignedTripItem({ booking }: { booking: Booking }) {
             toast({ variant: "destructive", title: "Error", description: "You must be logged in to accept a trip." });
             return;
         }
-
-        // The booking is auto-assign, so we assign the current user as driver before approving.
-        const bookingToApprove = { ...booking, driver: user.displayName };
-
-        approveBooking(bookingToApprove);
+        
+        approveBooking(booking, user);
         toast({ title: "Trip Approved", description: `You have approved the trip for ${booking.vehicle}.`});
     };
 
@@ -183,3 +181,4 @@ export function UnassignedTrips() {
         </Card>
     )
 }
+
