@@ -137,88 +137,87 @@ export function DashboardClientPage() {
                 ))}
                 </div>
             ) : (
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-3">
-                        <Card>
-                            <CardHeader>
-                                <CardTitle className="text-base font-semibold">ຈຳນວນກິດຈະກຳ ແຕ່ລະປະເພດ</CardTitle>
-                            </CardHeader>
-                            <CardContent className="space-y-4">
-                                <BookingStatusCard
-                                    title="ລໍຖ້າອະນຸມັດ"
-                                    subtitle="ລໍຖ້າການອະນຸມັດ"
-                                    count={bookings.requesting.length}
-                                    icon={Hourglass}
-                                    variant="requesting"
-                                    items={requestingBookingsList}
-                                />
-                                <BookingStatusCard
-                                    title="ອະນຸມັດແລ້ວ"
-                                    subtitle="ພ້ອມອອກເດີນທາງ"
-                                    count={bookings.approved.length}
-                                    icon={ShieldCheck}
-                                    variant="approved"
-                                    items={approvedBookingsList}
-                                />
-                                <BookingStatusCard
-                                    title="ກຳລັງເດີນທາງ"
-                                    subtitle="ກຳລັງໄປສົ່ງ"
-                                    count={bookings.ongoing.length}
-                                    icon={Clock}
-                                    variant="ongoing"
-                                    items={ongoingBookingsList}
-                                />
-                            </CardContent>
-                        </Card>
-                        <Card>
-                            <CardHeader>
-                                <CardTitle className="text-base font-semibold">ສະຖານະລົດ</CardTitle>
-                            </CardHeader>
-                            <CardContent className="space-y-4 !pb-0">
-                                <BookingStatusCard
-                                    title="ວ່າງ"
-                                    subtitle="ພ້ອມໃຫ້ຈອງ"
-                                    count={availableCars}
-                                    icon={CheckCircle}
-                                    variant="available"
-                                    items={availableCarsList.map(v => `${v.name} (${v.licensePlate})`)}
-                                />
-                                <BookingStatusCard
-                                    title="ສ້ອມແປງ"
-                                    subtitle="ບໍ່ສາມາດໃຊ້ງານຊົ່ວຄາວ"
-                                    count={maintenanceCars}
-                                    icon={Wrench}
-                                    variant="maintenance"
-                                    items={maintenanceCarsList.map(v => `${v.name} (${v.licensePlate})`)}
-                                />
-                            </CardContent>
-                        </Card>
-                        <Card>
-                            <CardHeader>
-                                <CardTitle className="text-base font-semibold">ສະຖານະໂຊເຟີ</CardTitle>
-                            </CardHeader>
-                            <CardContent className="space-y-4">
-                                <BookingStatusCard
-                                    title="ວ່າງ"
-                                    subtitle="ພ້ອມສຳລັບຖ້ຽວໃໝ່"
-                                    count={availableDrivers}
-                                    icon={UserCheck}
-                                    variant="available"
-                                    items={availableDriversList.map(d => d.name)}
-                                />
-                                <BookingStatusCard
-                                    title="ລາພັກ"
-                                    subtitle="ບໍ່ສາມາດປະຕິບັດວຽກໄດ້ຊົ່ວຄາວ"
-                                    count={onLeaveDrivers}
-                                    icon={UserX}
-                                    variant="maintenance"
-                                    items={onLeaveDriversList.map(d => d.name)}
-                                />
-                            </CardContent>
-                        </Card>
-                    </div>
-                     <div className="lg:col-span-1">
-                        <CarUtilizationGauge vehicles={vehicles} />
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    <div className="lg:col-span-3">
+                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle className="text-base font-semibold">ຈຳນວນກິດຈະກຳ ແຕ່ລະປະເພດ</CardTitle>
+                                </CardHeader>
+                                <CardContent className="space-y-4">
+                                    <BookingStatusCard
+                                        title="ລໍຖ້າອະນຸມັດ"
+                                        subtitle="ລໍຖ້າການອະນຸມັດ"
+                                        count={bookings.requesting.length}
+                                        icon={Hourglass}
+                                        variant="requesting"
+                                        items={requestingBookingsList}
+                                    />
+                                    <BookingStatusCard
+                                        title="ອະນຸມັດແລ້ວ"
+                                        subtitle="ພ້ອມອອກເດີນທາງ"
+                                        count={bookings.approved.length}
+                                        icon={ShieldCheck}
+                                        variant="approved"
+                                        items={approvedBookingsList}
+                                    />
+                                    <BookingStatusCard
+                                        title="ກຳລັງເດີນທາງ"
+                                        subtitle="ກຳລັງໄປສົ່ງ"
+                                        count={bookings.ongoing.length}
+                                        icon={Clock}
+                                        variant="ongoing"
+                                        items={ongoingBookingsList}
+                                    />
+                                </CardContent>
+                            </Card>
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle className="text-base font-semibold">ສະຖານະລົດ</CardTitle>
+                                </CardHeader>
+                                <CardContent className="space-y-4 !pb-0">
+                                    <BookingStatusCard
+                                        title="ວ່າງ"
+                                        subtitle="ພ້ອມໃຫ້ຈອງ"
+                                        count={availableCars}
+                                        icon={CheckCircle}
+                                        variant="available"
+                                        items={availableCarsList.map(v => `${v.name} (${v.licensePlate})`)}
+                                    />
+                                    <BookingStatusCard
+                                        title="ສ້ອມແປງ"
+                                        subtitle="ບໍ່ສາມາດໃຊ້ງານຊົ່ວຄາວ"
+                                        count={maintenanceCars}
+                                        icon={Wrench}
+                                        variant="maintenance"
+                                        items={maintenanceCarsList.map(v => `${v.name} (${v.licensePlate})`)}
+                                    />
+                                </CardContent>
+                            </Card>
+                            <Card>
+                                <CardHeader>
+                                    <CardTitle className="text-base font-semibold">ສະຖານະໂຊເຟີ</CardTitle>
+                                </CardHeader>
+                                <CardContent className="space-y-4">
+                                    <BookingStatusCard
+                                        title="ວ່າງ"
+                                        subtitle="ພ້ອມສຳລັບຖ້ຽວໃໝ່"
+                                        count={availableDrivers}
+                                        icon={UserCheck}
+                                        variant="available"
+                                        items={availableDriversList.map(d => d.name)}
+                                    />
+                                    <BookingStatusCard
+                                        title="ລາພັກ"
+                                        subtitle="ບໍ່ສາມາດປະຕິບັດວຽກໄດ້ຊົ່ວຄາວ"
+                                        count={onLeaveDrivers}
+                                        icon={UserX}
+                                        variant="maintenance"
+                                        items={onLeaveDriversList.map(d => d.name)}
+                                    />
+                                </CardContent>
+                            </Card>
+                        </div>
                     </div>
                 </div>
             )}
@@ -238,6 +237,9 @@ export function DashboardClientPage() {
             
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="md:col-span-1">
+                    <CarUtilizationGauge vehicles={vehicles} />
+                </div>
+                 <div className="md:col-span-1">
                     <DriverUtilizationGauge drivers={drivers} />
                 </div>
             </div>
