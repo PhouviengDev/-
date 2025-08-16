@@ -9,7 +9,7 @@ import { useAppContext } from "@/context/app-context";
 import { Skeleton } from "@/components/ui/skeleton";
 import { VehicleTimeline } from "@/components/vehicle-timeline";
 import { cn } from "@/lib/utils";
-import { Car, GanttChartSquare, Search, Plus, Bike } from "lucide-react";
+import { Search, Plus } from "lucide-react";
 import { TimeSlotView } from "@/components/time-slot-view";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -292,7 +292,7 @@ function VehicleDisplay() {
 export default function HomePage() {
   return (
     <div>
-        <div className="relative bg-gradient-to-r from-primary to-accent text-primary-foreground p-6 rounded-lg shadow-md flex justify-center items-center">
+        <div className="relative bg-gradient-to-r from-primary to-accent text-primary-foreground p-4 rounded-lg shadow-md flex justify-center items-center">
             <Link href="https://community.cselao.la" target="_blank" rel="noopener noreferrer" className="md:hidden absolute left-4 top-1/2 -translate-y-1/2">
                 <Image src="https://res.cloudinary.com/dde9imf5w/image/upload/v1754448818/CSE_Logo_none_Letter_h4iy8i.jpg" alt="Logo" width={32} height={32} className="rounded-full" />
             </Link>
