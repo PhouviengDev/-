@@ -152,7 +152,7 @@ export function UnassignedTrips() {
                 </CardHeader>
                 <CardContent>
                     <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
-                        <h3 className="text-xl font-medium">ບໍ່ມີຖ້ຽວວ່າງ</h3>
+                        <h3 className="text-xl font-medium">ບໍ່ມີຖ້ຽວຈອງ</h3>
                         <p className="text-sm text-muted-foreground">ບໍ່ມີລາຍການຈອງທີ່ຕ້ອງການຄົນຂັບໃນຕອນນີ້.</p>
                     </div>
                 </CardContent>
