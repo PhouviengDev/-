@@ -9,7 +9,7 @@ import { useAppContext } from "@/context/app-context";
 import { Skeleton } from "@/components/ui/skeleton";
 import { VehicleTimeline } from "@/components/vehicle-timeline";
 import { cn } from "@/lib/utils";
-import { Car, GanttChartSquare, Search, Plus, Motorcycle } from "lucide-react";
+import { Car, GanttChartSquare, Search, Plus, Bike } from "lucide-react";
 import { TimeSlotView } from "@/components/time-slot-view";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -155,7 +155,7 @@ function VehicleDisplay() {
                                 : 'text-muted-foreground hover:text-foreground'
                         )}
                     >
-                        <Motorcycle className="h-4 w-4" />
+                        <Bike className="h-4 w-4" />
                         ລົດຈັກ
                     </button>
                     <button
