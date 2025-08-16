@@ -143,7 +143,7 @@ function VehicleDisplay() {
                         )}
                     >
                         <Car className="h-4 w-4" />
-                        ລົດທັງໝົດ
+                        ລົດໃຫ່ຍ
                         <Badge variant={activeTab === 'vehicles' ? "default" : "secondary"} className="rounded-full">{filteredVehicles.length}</Badge>
                     </button>
                     <button
