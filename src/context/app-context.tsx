@@ -536,7 +536,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const approveBooking = async (bookingToApprove: Booking, approverUser: User | null = user) => {
         const activeBookings = allBookings.filter(b => (b.status === 'Approved' || b.status === 'Ongoing') && b.id !== bookingToApprove.id);
         let assignedDriver = bookingToApprove.driver;
-
+    
         const findAvailableDriver = () => {
             const availableDriversForSlot = drivers.filter(d => {
                 if (d.status === 'Take leave' || d.status === 'Ongoing') return false;
@@ -545,11 +545,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             });
             return availableDriversForSlot.length > 0 ? availableDriversForSlot[0].name : null;
         }
-
+    
         if (assignedDriver === "ກຳນົດໃຫ້ໂອໂຕ") {
-            const { displayName } = approverUser || {};
-            if (displayName) {
-                assignedDriver = displayName;
+            const driverInfo = drivers.find(d => d.email === approverUser?.email);
+            if (driverInfo) {
+                assignedDriver = driverInfo.name;
             } else {
                  const autoAssignedDriver = findAvailableDriver();
                 if (autoAssignedDriver) {
@@ -566,9 +566,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         } else if (assignedDriver === "ຂໍຂັບເອງ") {
             assignedDriver = bookingToApprove.user;
         } else {
+            // This case handles when an approver manually assigns a driver
             const driverBookings = activeBookings.filter(b => b.driver === assignedDriver);
             const hasConflict = driverBookings.some(b => checkOverlap(b, bookingToApprove));
-
+    
             if (hasConflict) {
                 toast({
                     variant: "destructive",
@@ -697,5 +698,6 @@ export const useAppContext = () => {
 };
 
     
+
 
 
