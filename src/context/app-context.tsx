@@ -559,7 +559,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                 return;
             }
         } else if (assignedDriver === "ຂໍຂັບເອງ") {
-            // Assign the person who made the booking as the driver
             assignedDriver = bookingToApprove.user;
         } else {
             const driverBookings = activeBookings.filter(b => b.driver === assignedDriver);
@@ -693,3 +692,4 @@ export const useAppContext = () => {
 };
 
     
+
