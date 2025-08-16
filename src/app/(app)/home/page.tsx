@@ -208,11 +208,11 @@ function VehicleDisplay() {
                                         </SelectTrigger>
                                         <SelectContent>
                                             <SelectItem value="all">ທຸກສະຖານະ</SelectItem>
-                                            <SelectItem value="Available">Available</SelectItem>
+                                            <SelectItem value="Available">ວ່າງ</SelectItem>
                                             <SelectItem value="Requesting">ລໍຖ້າອະນຸມັດ</SelectItem>
-                                            <SelectItem value="Approved">Approved</SelectItem>
-                                            <SelectItem value="Ongoing">Ongoing</SelectItem>
-                                            <SelectItem value="Maintenance">Maintenance</SelectItem>
+                                            <SelectItem value="Approved">ອະນຸມັດແລ້ວ</SelectItem>
+                                            <SelectItem value="Ongoing">ກຳລັງເດີນທາງ</SelectItem>
+                                            <SelectItem value="Maintenance">ສ້ອມແປງ</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
