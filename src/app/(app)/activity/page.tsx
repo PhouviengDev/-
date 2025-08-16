@@ -108,6 +108,67 @@ function StartSelfTripDialog({ booking, onStartTrip }: { booking: Booking, onSta
     );
 }
 
+function FinishSelfTripDialog({ booking, onFinishTrip }: { booking: Booking, onFinishTrip: (booking: Booking, coordinates: Coordinates, endKilometers: number) => void }) {
+    const [kilometers, setKilometers] = useState<string>("");
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+    const handleFinishTrip = () => {
+        const endKilometers = parseFloat(kilometers);
+        if (isNaN(endKilometers) || endKilometers <= (booking.startKilometers || 0)) {
+            toast({ variant: "destructive", title: "Invalid Input", description: `Please enter a valid kilometer value greater than the start (${booking.startKilometers || 0} km).` });
+            return;
+        }
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const { latitude, longitude } = position.coords;
+                    onFinishTrip(booking, { lat: latitude, lng: longitude }, endKilometers);
+                    setIsDialogOpen(false);
+                    toast({ title: "Trip Finished", description: `Final location and kilometers captured for ${booking.vehicle}.` });
+                },
+                (error) => {
+                    toast({ variant: "destructive", title: "Location Error", description: "Could not get location. Please enable location services." });
+                }
+            );
+        } else {
+            toast({ variant: "destructive", title: "Location Error", description: "Geolocation is not supported by your browser." });
+        }
+    };
+
+    return (
+        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <DialogTrigger asChild>
+                <Button size="xs" variant="outline">End Trip</Button>
+            </DialogTrigger>
+            <DialogContent>
+                <DialogHeader>
+                    <DialogTitle>Confirm End Trip</DialogTitle>
+                    <DialogDescription>
+                        Please enter the ending kilometers to finish your trip.
+                    </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-2">
+                    <Label htmlFor="end-kilometers">Ending Kilometers</Label>
+                    <Input
+                        id="end-kilometers"
+                        type="number"
+                        placeholder={`e.g. > ${booking.startKilometers || 'start'}`}
+                        value={kilometers}
+                        onChange={(e) => setKilometers(e.target.value)}
+                    />
+                </div>
+                <DialogFooter>
+                    <DialogClose asChild>
+                         <Button variant="ghost">Cancel</Button>
+                    </DialogClose>
+                    <Button onClick={handleFinishTrip}>Confirm End</Button>
+                </DialogFooter>
+            </DialogContent>
+        </Dialog>
+    );
+}
+
 export default function ActivityPage() {
     const { user, isAttendee, vehicles, bookings, approveBooking, startBooking, finishBooking, cancelBooking, submitFeedback, assignDriver, availableDrivers, updateBooking: contextUpdateBooking } = useAppContext();
     const { requesting, approved, ongoing, completed } = bookings;
@@ -154,41 +215,6 @@ export default function ActivityPage() {
     
     const handleUpdateBooking = (updatedBooking: Booking) => {
         contextUpdateBooking(updatedBooking.id, updatedBooking);
-    };
-
-    const handleStartTrip = (booking: Booking) => {
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    const { latitude, longitude } = position.coords;
-                    startBooking(booking, { lat: latitude, lng: longitude }, 0); // Start km is handled in dialog
-                    toast({ title: "Trip Started", description: `Location captured for ${booking.vehicle}.` });
-                },
-                (error) => {
-                    toast({ variant: "destructive", title: "Location Error", description: "Could not get location. Please enable location services." });
-                    console.error("Geolocation error:", error);
-                }
-            );
-        } else {
-            toast({ variant: "destructive", title: "Location Error", description: "Geolocation is not supported by your browser." });
-        }
-    };
-
-    const handleFinishTrip = (booking: Booking) => {
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    const { latitude, longitude } = position.coords;
-                    finishBooking(booking, { lat: latitude, lng: longitude }, 0); // Assuming end km is handled elsewhere
-                    toast({ title: "Trip Finished", description: `Final location captured for ${booking.vehicle}.` });
-                },
-                (error) => {
-                    toast({ variant: "destructive", title: "Location Error", description: "Could not get location. Please enable location services." });
-                }
-            );
-        } else {
-            toast({ variant: "destructive", title: "Location Error", description: "Geolocation is not supported by your browser." });
-        }
     };
 
     return (
@@ -245,7 +271,11 @@ export default function ActivityPage() {
                         />
                     )}
                      {activeTab === "ongoing" && (
-                        <BookingList bookings={filteredBookings.ongoing} />
+                        <BookingList 
+                            bookings={filteredBookings.ongoing}
+                            showFinish
+                            onFinish={finishBooking}
+                        />
                     )}
                      {activeTab === "history" && (
                          <BookingList bookings={filteredBookings.completed} showFeedback onSubmitFeedback={submitFeedback} />
@@ -281,7 +311,7 @@ type BookingListProps = {
   availableDrivers?: Driver[];
   onApprove?: (booking: Booking) => void;
   onStart?: (booking: Booking, coordinates: Coordinates, startKilometers: number) => void;
-  onFinish?: (booking: Booking) => void;
+  onFinish?: (booking: Booking, coordinates: Coordinates, endKilometers: number) => void;
   onCancel?: (booking: Booking) => void;
   onAssign?: (booking: Booking, newDriver: string) => void;
   onEdit?: (booking: Booking) => void;
@@ -317,7 +347,7 @@ type BookingCardProps = {
   availableDrivers?: Driver[];
   onApprove?: (booking: Booking) => void;
   onStart?: (booking: Booking, coordinates: Coordinates, startKilometers: number) => void;
-  onFinish?: (booking: Booking) => void;
+  onFinish?: (booking: Booking, coordinates: Coordinates, endKilometers: number) => void;
   onCancel?: (booking: Booking) => void;
   onAssign?: (booking: Booking, newDriver: string) => void;
   onEdit?: (booking: Booking) => void;
@@ -329,8 +359,6 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
   const { user } = useAppContext();
   const [isCancelAlertOpen, setIsCancelAlertOpen] = useState(false);
   const [isApproveAlertOpen, setIsApproveAlertOpen] = useState(false);
-  const [isStartAlertOpen, setIsStartAlertOpen] = useState(false);
-  const [isFinishAlertOpen, setIsFinishAlertOpen] = useState(false);
   const [isAssignDialogOpen, setIsAssignDialogOpen] = useState(false);
   const [selectedDriver, setSelectedDriver] = useState<string>("");
 
@@ -531,26 +559,8 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
             {showStart && isSelfDrive && booking.status === 'Approved' && onStart && (
                <StartSelfTripDialog booking={booking} onStartTrip={onStart} />
             )}
-            {showFinish && booking.status === 'Ongoing' && onFinish && (
-                <AlertDialog open={isFinishAlertOpen} onOpenChange={setIsFinishAlertOpen}>
-                    <AlertDialogTrigger asChild>
-                        <Button variant="outline" size="xs">Finish</Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                        <AlertDialogHeader>
-                            <AlertDialogTitle>Confirm Finish</AlertDialogTitle>
-                            <AlertDialogDescription>
-                                Are you sure you want to finish this trip?
-                            </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                            <AlertDialogCancel>Close</AlertDialogCancel>
-                            <AlertDialogAction onClick={() => onFinish(booking)}>
-                                Confirm
-                            </AlertDialogAction>
-                        </AlertDialogFooter>
-                    </AlertDialogContent>
-                </AlertDialog>
+            {showFinish && isSelfDrive && booking.status === 'Ongoing' && onFinish && (
+                <FinishSelfTripDialog booking={booking} onFinishTrip={onFinish} />
             )}
           </div>
            {showFeedback && booking.status === 'Completed' && (
@@ -587,5 +597,3 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     </div>
   )
 }
-
-    
