@@ -116,7 +116,7 @@ export function DashboardClientPage() {
             <div className="text-center">
                 <h1 className="font-headline text-xl md:text-2xl font-bold">Dashboard</h1>
                 <p className="mt-1 text-sm text-primary-foreground/80">
-                    ສະແດງພາບລວມ ແລະ  ອຳນວຍຄວາມສະດວກໃນການບໍລິຫານຈັດການລົດ ແລະ ໂຊເຟີ ຢ່າງມີປະສິດທິພາບ
+                    ເຄື່ອງມືໃນການບໍລິຫານຈັດການລົດ ແລະ ໂຊເຟີ ຢ່າງມີປະສິດທິພາບ
                 </p>
             </div>
        </div>
