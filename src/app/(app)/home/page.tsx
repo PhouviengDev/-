@@ -158,7 +158,6 @@ function VehicleDisplay() {
                                 : 'text-muted-foreground hover:text-foreground'
                         )}
                     >
-                        <Car className="h-4 w-4" />
                         ລົດໃຫ່ຍ
                         <Badge variant={activeTab === 'vehicles' ? "default" : "secondary"} className="rounded-full">{filteredVehicles.length}</Badge>
                     </button>
@@ -171,7 +170,6 @@ function VehicleDisplay() {
                                 : 'text-muted-foreground hover:text-foreground'
                         )}
                     >
-                        <Bike className="h-4 w-4" />
                         ລົດຈັກ
                         <Badge variant={activeTab === 'motorcycles' ? "default" : "secondary"} className="rounded-full">{filteredMotorcycles.length}</Badge>
                     </button>
@@ -184,7 +182,6 @@ function VehicleDisplay() {
                                 : 'text-muted-foreground hover:text-foreground'
                         )}
                     >
-                        <GanttChartSquare className="h-4 w-4" />
                         ຈອງຕາມຊ່ວງເວລາ
                     </button>
                 </div>
@@ -315,5 +312,7 @@ export default function HomePage() {
     </div>
   );
 }
+
+    
 
     

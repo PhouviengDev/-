@@ -191,11 +191,11 @@ export default function ActivityPage() {
         return { requesting, approved, ongoing, completed };
     }, [isAttendee, user, requesting, approved, ongoing, completed]);
 
-    const tabItems: { key: TabKey, label: string, data: Booking[], icon: React.ElementType }[] = [
-        { key: "requesting", label: "ລໍຖ້າອະນຸມັດ", data: filteredBookings.requesting, icon: Hourglass },
-        { key: "approved", label: "ອະນຸມັດແລ້ວ", data: filteredBookings.approved, icon: Shield },
-        { key: "ongoing", label: "ກຳລັງເດີນທາງ", data: filteredBookings.ongoing, icon: Clock },
-        { key: "history", label: "ປະຫວັດ", data: filteredBookings.completed, icon: ListVideo },
+    const tabItems: { key: TabKey, label: string }[] = [
+        { key: "requesting", label: "ລໍຖ້າອະນຸມັດ" },
+        { key: "approved", label: "ອະນຸມັດແລ້ວ" },
+        { key: "ongoing", label: "ກຳລັງເດີນທາງ" },
+        { key: "history", label: "ປະຫວັດ" },
     ];
 
     const handleEditBooking = (booking: Booking) => {
@@ -241,7 +241,6 @@ export default function ActivityPage() {
                                     : 'text-muted-foreground hover:text-foreground'
                                 )}
                             >
-                                <item.icon className="h-4 w-4" />
                                 {item.label}
                             </button>
                         ))}
@@ -597,3 +596,5 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     </div>
   )
 }
+
+    

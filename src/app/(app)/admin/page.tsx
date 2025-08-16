@@ -240,7 +240,6 @@ export default function AdminPage() {
                         : 'text-muted-foreground hover:text-foreground'
                     )}
                     >
-                        <Shield className="h-4 w-4" />
                         ລາຍການອະນຸມັດ
                     </button>
                     <button
@@ -252,7 +251,6 @@ export default function AdminPage() {
                         : 'text-muted-foreground hover:text-foreground'
                     )}
                     >
-                        <Users className="h-4 w-4" />
                         ຈັດການລົດ&ໂຊເຟີ
                     </button>
                     <button
@@ -264,7 +262,6 @@ export default function AdminPage() {
                         : 'text-muted-foreground hover:text-foreground'
                     )}
                     >
-                        <FileBarChart className="h-4 w-4" />
                         ລາຍງານ
                     </button>
                 </div>
@@ -645,4 +642,6 @@ export default function AdminPage() {
         </div>
     );
 } 
+    
+
     

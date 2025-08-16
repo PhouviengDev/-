@@ -32,9 +32,9 @@ export default function DashboardPage() {
   const [activeTab, setActiveTab] = useState<Tab>("overview");
 
 
-  const tabItems: { key: Tab, label: string, icon: React.ElementType }[] = [
-    { key: "overview", label: "Overview", icon: BarChartIcon },
-    { key: "trip-management", label: "Trip Management", icon: ClipboardList },
+  const tabItems: { key: Tab, label: string }[] = [
+    { key: "overview", label: "Overview" },
+    { key: "trip-management", label: "Trip Management" },
   ];
 
   const allBookings = useMemo(() => [
@@ -135,7 +135,6 @@ export default function DashboardPage() {
                             : 'text-muted-foreground hover:text-foreground'
                         )}
                     >
-                        <item.icon className="h-4 w-4" />
                         {item.label}
                     </button>
                 ))}
@@ -277,3 +276,4 @@ export default function DashboardPage() {
     </div>
   );
 }
+    
