@@ -148,13 +148,19 @@ export function BookingForm({
   initialTime = null, 
   bookings = [] 
 }: BookingFormProps) {
-  const { user, attendees, updateBooking, addAttendee } = useAppContext();
+  const { user, attendees, updateBooking, addAttendee, vehicles: allVehicles } = useAppContext();
   const [attendeeComboboxOpen, setAttendeeComboboxOpen] = useState(false);
   const [driverComboboxOpen, setDriverComboboxOpen] = useState(false);
+  const [vehicleComboboxOpen, setVehicleComboboxOpen] = useState(false);
   const [attendeeSearch, setAttendeeSearch] = useState("");
+  const [currentVehicle, setCurrentVehicle] = useState<Vehicle>(vehicle);
   
+  useEffect(() => {
+    setCurrentVehicle(vehicle);
+  }, [vehicle]);
+
   const isEditMode = !!booking;
-  const bookingFormSchema = createBookingFormSchema(bookings, vehicle.id, booking?.id);
+  const bookingFormSchema = createBookingFormSchema(bookings, currentVehicle.id, booking?.id);
   
   const defaultValues = useMemo(() => {
     if (isEditMode && booking) {
@@ -174,7 +180,7 @@ export function BookingForm({
     const goingTime = initialTime || format(new Date(), 'HH:mm');
     const comebackTime = initialTime ? format(addHours(parse(initialTime, 'HH:mm', new Date()), 1), 'HH:mm') : '';
 
-    const isMotorcycle = vehicle.type === 'ລົດຈັກ';
+    const isMotorcycle = currentVehicle.type === 'ລົດຈັກ';
     const initialAttendees = (isMotorcycle && user?.displayName) ? [user.displayName] : [];
     const initialDriver = isMotorcycle ? 'ຂໍຂັບເອງ' : 'ກຳນົດໃຫ້ໂອໂຕ';
 
@@ -189,12 +195,37 @@ export function BookingForm({
       attendees: initialAttendees,
       driver: initialDriver,
     };
-  }, [isEditMode, booking, initialTime, vehicle.type, user]);
+  }, [isEditMode, booking, initialTime, currentVehicle.type, user]);
 
   const form = useForm<BookingFormValues>({
     resolver: zodResolver(bookingFormSchema),
     defaultValues,
   });
+  
+  const availableVehiclesForBooking = useMemo(() => {
+    const newBookingData = form.getValues();
+    const newBooking = {
+      startDate: format(newBookingData.date, "yyyy-MM-dd"),
+      endDate: format(newBookingData.returnDate, "yyyy-MM-dd"),
+      goingTime: newBookingData.goingTime,
+      comebackTime: newBookingData.comebackTime
+    };
+
+    if (!newBookingData.goingTime || !newBookingData.comebackTime) {
+      return allVehicles.filter(v => v.firestoreStatus !== 'Maintenance');
+    }
+
+    const otherBookings = bookings.filter(
+        b => b.id !== booking?.id && (b.status === 'Approved' || b.status === 'Ongoing')
+    );
+
+    return allVehicles.filter(v => {
+      if (v.firestoreStatus === 'Maintenance') return false;
+      const vehicleBookings = otherBookings.filter(b => b.vehicleId === v.id);
+      return !vehicleBookings.some(b => checkOverlap(b, newBooking));
+    });
+}, [form.watch('date'), form.watch('returnDate'), form.watch('goingTime'), form.watch('comebackTime'), allVehicles, bookings, booking]);
+
 
   useEffect(() => {
     if (isOpen) {
@@ -211,6 +242,20 @@ export function BookingForm({
       }
     }
   }, [isOpen, defaultValues, form, isEditMode, booking]);
+  
+  useEffect(() => {
+    const isMotorcycle = currentVehicle.type === 'ລົດຈັກ';
+    if (!isEditMode) {
+      if (isMotorcycle) {
+        if (user?.displayName) {
+          form.setValue("attendees", [user.displayName]);
+        }
+        form.setValue("driver", 'ຂໍຂັບເອງ');
+      } else {
+        form.setValue("driver", 'ກຳນົດໃຫ້ໂອໂຕ');
+      }
+    }
+  }, [currentVehicle, isEditMode, user, form]);
 
   function onSubmit(data: BookingFormValues) {
     if (isEditMode && booking) {
@@ -218,15 +263,19 @@ export function BookingForm({
         ...booking,
         startDate: format(data.date, "yyyy-MM-dd"),
         endDate: format(data.returnDate, "yyyy-MM-dd"),
+        vehicleId: currentVehicle.id,
+        vehicle: currentVehicle.name,
+        imageUrl: currentVehicle.imageUrl,
+        dataAiHint: currentVehicle.dataAiHint,
         ...data
       });
       toast({
         title: "Booking Updated",
-        description: `Your booking for ${vehicle.name} has been updated.`,
+        description: `Your booking for ${currentVehicle.name} has been updated.`,
       });
     } else {
       onBookingCreated({
-        vehicle: vehicle,
+        vehicle: currentVehicle,
         startDate: format(data.date, "yyyy-MM-dd"),
         endDate: format(data.returnDate, "yyyy-MM-dd"),
         goingTime: data.goingTime,
@@ -239,7 +288,7 @@ export function BookingForm({
       });
       toast({
         title: "Booking Requested",
-        description: `Your request for ${vehicle.name} has been submitted.`,
+        description: `Your request for ${currentVehicle.name} has been submitted.`,
       });
     }
     onOpenChange(false);
@@ -279,7 +328,49 @@ export function BookingForm({
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-lg max-h-[90vh] flex flex-col">
         <DialogHeader>
-          <DialogTitle>{isEditMode ? 'ແກ້ໄຂການຈອງ' : `ຈອງ ${vehicle.name}`}</DialogTitle>
+          <div className="flex items-center gap-4">
+            <DialogTitle>{isEditMode ? 'ແກ້ໄຂການຈອງ' : 'ຈອງລົດ'}</DialogTitle>
+             <Popover open={vehicleComboboxOpen} onOpenChange={setVehicleComboboxOpen}>
+                <PopoverTrigger asChild>
+                    <Button
+                        variant="outline"
+                        role="combobox"
+                        className="w-[250px] justify-between"
+                    >
+                        <span className="truncate">{currentVehicle.name}</span>
+                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                    <Command>
+                        <CommandInput placeholder="ຄົ້ນຫາລົດ..." />
+                        <CommandList>
+                        <CommandEmpty>No vehicle found.</CommandEmpty>
+                        <CommandGroup>
+                            {availableVehiclesForBooking.map((v) => (
+                                <CommandItem
+                                    key={v.id}
+                                    value={v.name}
+                                    onSelect={() => {
+                                        setCurrentVehicle(v);
+                                        setVehicleComboboxOpen(false);
+                                    }}
+                                >
+                                    <Check
+                                        className={cn(
+                                            "mr-2 h-4 w-4",
+                                            currentVehicle.id === v.id ? "opacity-100" : "opacity-0"
+                                        )}
+                                    />
+                                    {v.name}
+                                </CommandItem>
+                            ))}
+                        </CommandGroup>
+                        </CommandList>
+                    </Command>
+                </PopoverContent>
+            </Popover>
+          </div>
           <DialogDescription>
             {isEditMode ? 'ອັບເດດລາຍລະອຽດສຳລັບການຈອງນີ້.' : 'ກະລຸນາຕື່ມແບບຟອມຂ້າງລຸ່ມນີ້ເພື່ອຂໍຈອງລົດຄັນນີ້.'}
           </DialogDescription>
