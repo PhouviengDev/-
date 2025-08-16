@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import { useState } from "react";
@@ -210,8 +211,6 @@ export default function AdminPage() {
             Name: d.name,
             'Mobile Phone': d.mobile,
             Email: d.email,
-            'License Number': d.licenseNumber,
-            'License Expiry': d.licenseExpiry,
             Status: d.status,
         })));
         const workbook = XLSX.utils.book_new();
@@ -373,8 +372,6 @@ export default function AdminPage() {
                                 <TableHead>Name</TableHead>
                                 <TableHead>Mobile Phone</TableHead>
                                 <TableHead>Email</TableHead>
-                                <TableHead>License Number</TableHead>
-                                <TableHead>License Expiry</TableHead>
                                 <TableHead>Status</TableHead>
                                 <TableHead>Actions</TableHead>
                             </TableRow>
@@ -387,8 +384,6 @@ export default function AdminPage() {
                                     <TableCell><Skeleton className="h-4 w-32" /></TableCell>
                                     <TableCell><Skeleton className="h-4 w-24" /></TableCell>
                                     <TableCell><Skeleton className="h-4 w-40" /></TableCell>
-                                    <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-                                    <TableCell><Skeleton className="h-4 w-24" /></TableCell>
                                     <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>
                                     <TableCell><Skeleton className="h-8 w-8 rounded-md" /></TableCell>
                                 </TableRow>
@@ -402,8 +397,6 @@ export default function AdminPage() {
                                         <TableCell className="font-medium">{driver.name}</TableCell>
                                         <TableCell>{driver.mobile}</TableCell>
                                         <TableCell>{driver.email}</TableCell>
-                                        <TableCell>{driver.licenseNumber}</TableCell>
-                                        <TableCell>{driver.licenseExpiry}</TableCell>
                                         <TableCell>
                                             <Badge variant={getDriverStatusVariant(driver.status)}>{driver.status}</Badge>
                                         </TableCell>

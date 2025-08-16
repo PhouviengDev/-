@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -32,8 +33,6 @@ const addDriverFormSchema = z.object({
   name: z.string().min(1, "Driver name is required."),
   mobile: z.string().min(1, "Mobile phone is required."),
   email: z.string().email("Please enter a valid email address."),
-  licenseNumber: z.string().min(1, "License number is required."),
-  licenseExpiry: z.string().min(1, "License expiry date is required."),
   imageUrl: z.string().url("Please enter a valid image URL."),
   status: z.enum(['Available', 'Take leave', 'Ongoing', 'Approved']),
 })
@@ -55,8 +54,6 @@ export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded, onDriverEdi
       name: "",
       mobile: "",
       email: "",
-      licenseNumber: "",
-      licenseExpiry: "",
       imageUrl: "https://placehold.co/100x100.png",
       status: "Available",
     }
@@ -70,8 +67,6 @@ export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded, onDriverEdi
             name: "",
             mobile: "",
             email: "",
-            licenseNumber: "",
-            licenseExpiry: "",
             imageUrl: "https://placehold.co/100x100.png",
             status: "Available" as const,
         };
@@ -155,32 +150,6 @@ export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded, onDriverEdi
                   <FormLabel>Email</FormLabel>
                   <FormControl>
                     <Input placeholder="e.g. driver@example.com" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-             <FormField
-              control={form.control}
-              name="licenseNumber"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>License Number</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g. D123456" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <FormField
-              control={form.control}
-              name="licenseExpiry"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>License Expiry</FormLabel>
-                  <FormControl>
-                    <Input type="date" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

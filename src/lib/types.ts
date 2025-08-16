@@ -70,8 +70,6 @@ export type Driver = {
     name: string;
     mobile: string;
     email: string;
-    licenseNumber: string;
-    licenseExpiry: string;
     imageUrl: string;
     status: 'Available' | 'Take leave' | 'Ongoing' | 'Approved';
     experience?: number;
@@ -106,5 +104,3 @@ export type User = {
     email: string | null;
     photoURL: string | null;
 };
-
-    
