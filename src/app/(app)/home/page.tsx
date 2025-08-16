@@ -31,7 +31,6 @@ function VehicleDisplay() {
     const [activeTab, setActiveTab] = useState<'vehicles' | 'motorcycles' | 'timeline'>('vehicles');
 
     const [searchTerm, setSearchTerm] = useState("");
-    const [seatFilter, setSeatFilter] = useState<string>("");
     const [statusFilter, setStatusFilter] = useState<string>("all");
     
     const canSubmitRequest = isAttendee || isApprover;
@@ -45,14 +44,12 @@ function VehicleDisplay() {
                 vehicle.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                 vehicle.licensePlate.toLowerCase().includes(searchTerm.toLowerCase());
 
-            const matchesSeats = seatFilter === "" || vehicle.seats >= parseInt(seatFilter);
-
             const currentStatus = vehicle.bookingStatus || vehicle.status;
             const matchesStatus = statusFilter === "all" || currentStatus === statusFilter;
 
-            return matchesSearch && matchesSeats && matchesStatus;
+            return matchesSearch && matchesStatus;
         });
-    }, [vehicles, searchTerm, seatFilter, statusFilter]);
+    }, [vehicles, searchTerm, statusFilter]);
 
     const filteredMotorcycles = useMemo(() => {
         return vehicles.filter(vehicle => {
@@ -63,14 +60,12 @@ function VehicleDisplay() {
                 vehicle.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                 vehicle.licensePlate.toLowerCase().includes(searchTerm.toLowerCase());
 
-            const matchesSeats = seatFilter === "" || vehicle.seats >= parseInt(seatFilter);
-            
             const currentStatus = vehicle.bookingStatus || vehicle.status;
             const matchesStatus = statusFilter === "all" || currentStatus === statusFilter;
 
-            return matchesSearch && matchesSeats && matchesStatus;
+            return matchesSearch && matchesStatus;
         });
-    }, [vehicles, searchTerm, seatFilter, statusFilter]);
+    }, [vehicles, searchTerm, statusFilter]);
 
     const handleBookVehicle = (vehicle: Vehicle, time?: string) => {
         if (!user) {
@@ -209,15 +204,7 @@ function VehicleDisplay() {
                                         onChange={e => setSearchTerm(e.target.value)}
                                     />
                                 </div>
-                                <div className="grid grid-cols-2 sm:flex sm:flex-row gap-4">
-                                    <Input
-                                        type="number"
-                                        placeholder="ບ່ອນນັ່ງ"
-                                        value={seatFilter}
-                                        onChange={e => setSeatFilter(e.target.value)}
-                                        min="1"
-                                        className="w-full sm:w-24"
-                                    />
+                                <div className="flex sm:flex-row gap-4">
                                     <Select value={statusFilter} onValueChange={setStatusFilter}>
                                         <SelectTrigger className="w-full sm:w-40">
                                             <SelectValue placeholder="ທຸກສະຖານະ" />
