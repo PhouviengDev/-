@@ -38,6 +38,9 @@ function VehicleDisplay() {
 
     const filteredVehicles = useMemo(() => {
         return vehicles.filter(vehicle => {
+            if (vehicle.type === 'ລົດຈັກ') {
+                return false;
+            }
             const matchesSearch = searchTerm === "" ||
                 vehicle.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                 vehicle.licensePlate.toLowerCase().includes(searchTerm.toLowerCase());
