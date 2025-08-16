@@ -144,7 +144,7 @@ export function UnassignedTrips() {
                 <CardHeader>
                     <CardTitle className="font-headline text-lg flex items-center gap-2">
                         <Hand className="w-6 h-6" />
-                        ລາຍການຖ້ຽວທີ່ຍັງບໍ່ມີຄົນຂັບ
+                        ລາຍການຈອງລົດ
                     </CardTitle>
                     <CardDescription>
                         ລາຍການຈອງທີ່ຍັງບໍ່ທັນມີຄົນຂັບ. ກົດເພື່ອຮັບຖ້ຽວ.
@@ -165,7 +165,7 @@ export function UnassignedTrips() {
             <CardHeader>
                 <CardTitle className="font-headline text-lg flex items-center gap-2">
                     <Hand className="w-6 h-6" />
-                    ລາຍການຖ້ຽວທີ່ຍັງບໍ່ມີຄົນຂັບ
+                    ລາຍການຈອງລົດ
                 </CardTitle>
                 <CardDescription>
                     ລາຍການຈອງທີ່ຍັງບໍ່ທັນມີຄົນຂັບ. ກົດເພື່ອຮັບຖ້ຽວ.
@@ -181,4 +181,3 @@ export function UnassignedTrips() {
         </Card>
     )
 }
-
