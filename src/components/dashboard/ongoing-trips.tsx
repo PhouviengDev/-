@@ -271,10 +271,10 @@ function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip 
                             </AlertDialogTrigger>
                             <AlertDialogContent>
                                 <AlertDialogHeader>
-                                    <AlertDialogTitle>ບັນທຶກການມາຮອດ</AlertDialogTitle>
-                                    <AlertDialogDescription>
+                                    <DialogTitle>ບັນທຶກການມາຮອດ</DialogTitle>
+                                    <DialogDescription>
                                         ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການບັນທຶກການມາຮອດສະຖານທີ່ປັດຈຸບັນຂອງທ່ານ? ຈຸດມາຮອດໃໝ່ຈະຖືກບັນທຶກ.
-                                    </AlertDialogDescription>
+                                    </DialogDescription>
                                 </AlertDialogHeader>
                                 <AlertDialogFooter>
                                     <AlertDialogCancel>ຍົກເລີກ</AlertDialogCancel>
@@ -320,9 +320,6 @@ export function OngoingTrips({ ongoingBookings, vehicles, drivers, onAddArrival,
                 <CardTitle className="font-headline text-lg flex items-center gap-2">
                     ລາຍການທີ່ກຳລັງເດີນທາງ
                 </CardTitle>
-                <CardDescription>
-                ລາຍການການເດີນທາງທັງໝົດທີ່ກຳລັງດຳເນີນໃນເວລາຈິງ.
-                </CardDescription>
             </CardHeader>
             <CardContent>
                 <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
@@ -362,9 +359,6 @@ export function OngoingTrips({ ongoingBookings, vehicles, drivers, onAddArrival,
         <CardTitle className="font-headline text-lg flex items-center gap-2">
             ລາຍການທີ່ກຳລັງເດີນທາງ
         </CardTitle>
-        <CardDescription>
-          ລາຍການການເດີນທາງທັງໝົດທີ່ກຳລັງດຳເນີນໃນເວລາຈິງ.
-        </CardDescription>
       </CardHeader>
       <CardContent>
          <div className="space-y-6">
