@@ -153,7 +153,7 @@ export function DashboardClientPage() {
                             />
                             <BookingStatusCard
                                 title="ອະນຸມັດແລ້ວ"
-                                subtitle="ພ້ອມອອກເດີນທາງ"
+                                subtitle=""
                                 count={bookings.approved.length}
                                 icon={ShieldCheck}
                                 variant="approved"
