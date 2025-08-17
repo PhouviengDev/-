@@ -64,28 +64,28 @@ export function BookingStatusCard({
   const styles = variantStyles[variant]
 
   return (
-    <Card className={cn("p-4 rounded-lg shadow-sm flex flex-col", styles.bg)}>
+    <Card className={cn("p-3 rounded-lg shadow-sm flex flex-col", styles.bg)}>
       <CardContent className="p-0 flex items-center justify-between">
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <div
             className={cn(
-              "flex h-10 w-10 items-center justify-center rounded-lg",
+              "flex h-8 w-8 items-center justify-center rounded-md",
               styles.iconBg
             )}
           >
-            <Icon className={cn("h-6 w-6", styles.iconColor)} />
+            <Icon className={cn("h-5 w-5", styles.iconColor)} />
           </div>
           <div>
-            <p className="font-semibold text-card-foreground">{title}</p>
-            <p className={cn("text-sm", styles.subtitleColor)}>{subtitle}</p>
+            <p className="font-semibold text-sm text-card-foreground">{title}</p>
+            <p className={cn("text-xs", styles.subtitleColor)}>{subtitle}</p>
           </div>
         </div>
-        <p className={cn("text-3xl font-bold", styles.countColor)}>
+        <p className={cn("text-2xl font-bold", styles.countColor)}>
           {count}
         </p>
       </CardContent>
       {items.length > 0 && (
-        <ScrollArea className="h-20 mt-3 pt-2 border-t">
+        <ScrollArea className="h-16 mt-2 pt-2 border-t">
           <ul className="list-disc list-inside text-xs text-muted-foreground space-y-1 pr-2">
             {items.map((item, index) => (
               <li key={index} className="truncate">{item}</li>
