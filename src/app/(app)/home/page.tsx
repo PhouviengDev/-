@@ -208,7 +208,7 @@ function VehicleDisplay() {
                                         </SelectTrigger>
                                         <SelectContent>
                                             <SelectItem value="all">ທຸກສະຖານະ</SelectItem>
-                                            <SelectItem value="Available">ວ່າງ</SelectItem>
+                                            <SelectItem value="Available">ຫວ່າງ</SelectItem>
                                             <SelectItem value="Requesting">ລໍຖ້າອະນຸມັດ</SelectItem>
                                             <SelectItem value="Approved">ອະນຸມັດແລ້ວ</SelectItem>
                                             <SelectItem value="Ongoing">ກຳລັງເດີນທາງ</SelectItem>
