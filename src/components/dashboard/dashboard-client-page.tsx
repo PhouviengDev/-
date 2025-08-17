@@ -173,7 +173,7 @@ export function DashboardClientPage() {
                         <CardHeader>
                             <CardTitle className="text-base font-semibold">ສະຖານະລົດ</CardTitle>
                         </CardHeader>
-                        <CardContent className="space-y-2.5 pb-0 !important;">
+                        <CardContent className="space-y-2.5">
                             <BookingStatusCard
                                 title="ວ່າງ"
                                 subtitle="ພ້ອມໃຫ້ຈອງ"
@@ -222,25 +222,23 @@ export function DashboardClientPage() {
                 <div className="lg:col-span-2">
                     <DriverUtilizationGauge drivers={drivers} />
                 </div>
-                <div className="md:col-span-2 lg:col-span-4">
-                    <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
-                </div>
                 <div className="lg:col-span-2">
                     <CarUtilizationGauge vehicles={vehicles} />
-                </div>
-                 <div className="lg:col-span-2">
-                    <CarWorkloadChart bookings={completedBookings} />
                 </div>
                 <div className="md:col-span-2 lg:col-span-4">
                     <PeakUtilizationChart bookings={activeBookingsForChart} vehicles={vehicles} drivers={drivers} />
                 </div>
                 <div className="lg:col-span-2">
+                    <CarWorkloadChart bookings={completedBookings} />
+                </div>
+                <div className="lg:col-span-2">
                     <DriverWorkloadChart bookings={allBookings} drivers={drivers} />
+                </div>
+                <div className="md:col-span-2 lg:col-span-4">
+                    <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
                 </div>
             </div>
         </div>
     </div>
   );
 }
-
-    
