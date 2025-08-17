@@ -77,7 +77,7 @@ export function BookingStatusCard({
           </div>
           <div>
             <p className="font-semibold text-xs text-card-foreground">{title}</p>
-            <p className={cn("text-[11px]", styles.subtitleColor)}>{subtitle}</p>
+            {subtitle && <p className={cn("text-[11px]", styles.subtitleColor)}>{subtitle}</p>}
           </div>
         </div>
         <p className={cn("text-lg font-bold", styles.countColor)}>
