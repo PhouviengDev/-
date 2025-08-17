@@ -220,16 +220,10 @@ export function DashboardClientPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="lg:col-span-2">
-                    <DriverWorkloadChart bookings={allBookings} drivers={drivers} />
-                </div>
-                <div className="lg:col-span-2">
                     <DriverUtilizationGauge drivers={drivers} />
                 </div>
                 <div className="md:col-span-2 lg:col-span-4">
                     <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
-                </div>
-                <div className="md:col-span-2 lg:col-span-4">
-                    <PeakUtilizationChart bookings={activeBookingsForChart} vehicles={vehicles} drivers={drivers} />
                 </div>
                 <div className="lg:col-span-2">
                     <CarUtilizationGauge vehicles={vehicles} />
@@ -237,8 +231,16 @@ export function DashboardClientPage() {
                  <div className="lg:col-span-2">
                     <CarWorkloadChart bookings={completedBookings} />
                 </div>
+                <div className="md:col-span-2 lg:col-span-4">
+                    <PeakUtilizationChart bookings={activeBookingsForChart} vehicles={vehicles} drivers={drivers} />
+                </div>
+                <div className="lg:col-span-2">
+                    <DriverWorkloadChart bookings={allBookings} drivers={drivers} />
+                </div>
             </div>
         </div>
     </div>
   );
 }
+
+    
