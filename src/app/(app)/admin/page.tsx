@@ -220,7 +220,7 @@ export default function AdminPage() {
 
     return (
         <div className="space-y-6">
-            <div className="bg-gradient-to-r from-primary to-accent text-primary-foreground p-1 rounded-lg shadow-md flex justify-center items-center mb-6">
+            <div className="relative bg-gradient-to-r from-primary to-accent text-primary-foreground p-1 rounded-lg shadow-md flex justify-center items-center mb-6">
                 <div className="text-center">
                     <h1 className="font-headline text-xl md:text-2xl font-bold">ໜ້າ Admin</h1>
                     <p className="mt-1 text-sm text-primary-foreground/80">
