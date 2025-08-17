@@ -148,7 +148,7 @@ export function BookingForm({
   initialTime = null, 
   bookings = [] 
 }: BookingFormProps) {
-  const { user, attendees, updateBooking, addAttendee, vehicles: allVehicles } = useAppContext();
+  const { user, attendees, updateBooking, addAttendee, vehicles: allVehicles, isAttendee } = useAppContext();
   const [attendeeComboboxOpen, setAttendeeComboboxOpen] = useState(false);
   const [driverComboboxOpen, setDriverComboboxOpen] = useState(false);
   const [vehicleComboboxOpen, setVehicleComboboxOpen] = useState(false);
@@ -181,7 +181,7 @@ export function BookingForm({
     const comebackTime = initialTime ? format(addHours(parse(initialTime, 'HH:mm', new Date()), 1), 'HH:mm') : '';
 
     const isMotorcycle = currentVehicle.type === 'ລົດຈັກ';
-    const initialAttendees = (isMotorcycle && user?.displayName) ? [user.displayName] : [];
+    const initialAttendees = ((isMotorcycle || isAttendee) && user?.displayName) ? [user.displayName] : [];
     const initialDriver = isMotorcycle ? 'ຂໍຂັບເອງ' : 'ກຳນົດໃຫ້ໂອໂຕ';
 
     return {
@@ -195,7 +195,7 @@ export function BookingForm({
       attendees: initialAttendees,
       driver: initialDriver,
     };
-  }, [isEditMode, booking, initialTime, currentVehicle.type, user]);
+  }, [isEditMode, booking, initialTime, currentVehicle.type, user, isAttendee]);
 
   const form = useForm<BookingFormValues>({
     resolver: zodResolver(bookingFormSchema),
@@ -252,10 +252,13 @@ export function BookingForm({
         }
         form.setValue("driver", 'ຂໍຂັບເອງ');
       } else {
+        if (isAttendee && user?.displayName) {
+          form.setValue("attendees", [user.displayName]);
+        }
         form.setValue("driver", 'ກຳນົດໃຫ້ໂອໂຕ');
       }
     }
-  }, [currentVehicle, isEditMode, user, form]);
+  }, [currentVehicle, isEditMode, user, form, isAttendee]);
 
   function onSubmit(data: BookingFormValues) {
     if (isEditMode && booking) {
@@ -679,4 +682,5 @@ export function BookingForm({
     </Dialog>
   )
 }
+    
     
