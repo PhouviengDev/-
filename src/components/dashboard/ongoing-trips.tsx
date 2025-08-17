@@ -259,7 +259,7 @@ function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip 
                     )}
                 </CardContent>
                 <CardFooter className="bg-secondary/50 p-3 border-t mt-auto">
-                    <div className="flex items-center justify-center w-full gap-2">
+                    <div className="flex items-center justify-between w-full">
                         <TripDuration updatedAt={booking.updatedAt} />
                         <div className="flex items-center gap-2">
                             <AlertDialog open={isArrivalAlertOpen} onOpenChange={setIsArrivalAlertOpen}>
@@ -384,3 +384,5 @@ export function OngoingTrips({ ongoingBookings, vehicles, drivers, onAddArrival,
     </Card>
   )
 }
+
+    
