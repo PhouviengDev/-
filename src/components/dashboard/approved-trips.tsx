@@ -274,7 +274,7 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
         <Card>
             <CardHeader>
                 <CardTitle className="font-headline text-lg flex items-center gap-2">
-                    ລາຍການເດີນທາງທີ່ອະນຸມັດແລ້ວ
+                    ລາຍການທີ່ກຽມພ້ອມອອກເດີນທາງ
                 </CardTitle>
                 <CardDescription>
                 ລາຍການຈອງທີ່ໄດ້ຮັບການຢືນຢັນທັງໝົດທີ່ພ້ອມອອກເດີນທາງ.
@@ -324,7 +324,7 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
     <Card>
       <CardHeader>
         <CardTitle className="font-headline text-lg flex items-center gap-2">
-            ລາຍການເດີນທາງທີ່ອະນຸມັດແລ້ວ
+            ລາຍການທີ່ກຽມພ້ອມອອກເດີນທາງ
         </CardTitle>
         <CardDescription>
           ລາຍການຈອງທີ່ໄດ້ຮັບການຢືນຢັນທັງໝົດທີ່ພ້ອມອອກເດີນທາງ.
