@@ -137,6 +137,7 @@ type BookingFormProps = {
   onBookingCreated: (booking: Omit<Booking, 'id' | 'status' | 'imageUrl' | 'dataAiHint' | 'vehicleId' | 'user' | 'vehicle'> & { vehicle: Vehicle }) => void;
   initialTime?: string | null;
   bookings: Booking[];
+  activeTab?: 'vehicles' | 'motorcycles' | 'timeline';
 }
 
 export function BookingForm({ 
@@ -146,7 +147,8 @@ export function BookingForm({
   onOpenChange, 
   onBookingCreated, 
   initialTime = null, 
-  bookings = [] 
+  bookings = [],
+  activeTab = 'vehicles'
 }: BookingFormProps) {
   const { user, attendees, updateBooking, addAttendee, vehicles: allVehicles, isAttendee } = useAppContext();
   const [attendeeComboboxOpen, setAttendeeComboboxOpen] = useState(false);
@@ -181,7 +183,7 @@ export function BookingForm({
     const comebackTime = initialTime ? format(addHours(parse(initialTime, 'HH:mm', new Date()), 1), 'HH:mm') : '';
 
     const isMotorcycle = currentVehicle.type === 'ລົດຈັກ';
-    const initialAttendees = ((isMotorcycle || isAttendee) && user?.displayName) ? [user.displayName] : [];
+    const initialAttendees = ((isMotorcycle || (isAttendee && user?.displayName)) ? [user?.displayName] : []).filter(Boolean) as string[];
     const initialDriver = isMotorcycle ? 'ຂໍຂັບເອງ' : 'ກຳນົດໃຫ້ໂອໂຕ';
 
     return {
@@ -211,20 +213,27 @@ export function BookingForm({
       comebackTime: newBookingData.comebackTime
     };
 
+    let filtered = allVehicles;
+    if (activeTab === 'vehicles') {
+      filtered = allVehicles.filter(v => v.type !== 'ລົດຈັກ');
+    } else if (activeTab === 'motorcycles') {
+      filtered = allVehicles.filter(v => v.type === 'ລົດຈັກ');
+    }
+
     if (!newBookingData.goingTime || !newBookingData.comebackTime) {
-      return allVehicles.filter(v => v.firestoreStatus !== 'Maintenance');
+      return filtered.filter(v => v.firestoreStatus !== 'Maintenance');
     }
 
     const otherBookings = bookings.filter(
         b => b.id !== booking?.id && (b.status === 'Approved' || b.status === 'Ongoing')
     );
 
-    return allVehicles.filter(v => {
+    return filtered.filter(v => {
       if (v.firestoreStatus === 'Maintenance') return false;
       const vehicleBookings = otherBookings.filter(b => b.vehicleId === v.id);
       return !vehicleBookings.some(b => checkOverlap(b, newBooking));
     });
-}, [form.watch('date'), form.watch('returnDate'), form.watch('goingTime'), form.watch('comebackTime'), allVehicles, bookings, booking]);
+}, [form.watch('date'), form.watch('returnDate'), form.watch('goingTime'), form.watch('comebackTime'), allVehicles, bookings, booking, activeTab]);
 
 
   useEffect(() => {

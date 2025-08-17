@@ -273,6 +273,7 @@ function VehicleDisplay() {
                     onBookingCreated={handleBookingCreated}
                     initialTime={selectedTime}
                     bookings={activeBookings}
+                    activeTab={activeTab}
                 />
             )}
              {canSubmitRequest && (
