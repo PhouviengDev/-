@@ -41,6 +41,7 @@ import { useEffect, useState, useMemo } from "react"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useAppContext } from "@/context/app-context"
+import { cn } from "@/lib/utils"
 
 type OngoingTripsProps = {
   ongoingBookings: Booking[]
@@ -81,7 +82,7 @@ function TripDuration({ updatedAt }: { updatedAt?: string }) {
     }, [updatedAt]);
 
     return (
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
              <Clock className="h-4 w-4" />
             <span>ເລີ່ມ {duration}</span>
         </div>
@@ -118,7 +119,7 @@ function FinishTripDialog({ booking, onFinishTrip }: { booking: Booking, onFinis
     return (
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-                <Button size="sm" variant="outline">
+                <Button size="xs" variant="outline">
                     ສິ້ນສຸດການເດີນທາງ
                 </Button>
             </DialogTrigger>
@@ -264,7 +265,7 @@ function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip 
                         <div className="flex items-center gap-2">
                             <AlertDialog open={isArrivalAlertOpen} onOpenChange={setIsArrivalAlertOpen}>
                                 <AlertDialogTrigger asChild>
-                                    <Button size="sm" variant="secondary">
+                                    <Button size="xs" variant="secondary">
                                         <Pin className="h-4 w-4 mr-2" />
                                         ມາຮອດ
                                     </Button>
