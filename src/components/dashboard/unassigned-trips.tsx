@@ -146,7 +146,7 @@ export function UnassignedTrips() {
                         ລາຍການຈອງລົດ
                     </CardTitle>
                     <CardDescription>
-                        ລາຍການຈອງທີ່ຍັງບໍ່ທັນມີຄົນຂັບ. ເລືອກລົດ ແລະ ກົດຮັບຖ້ຽວ.
+                        ສາມາດປ່ຽນລົດ ແລະ ກົດຮັບຖ້ຽວ
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
@@ -166,7 +166,7 @@ export function UnassignedTrips() {
                     ລາຍການຈອງລົດ
                 </CardTitle>
                 <CardDescription>
-                    ລາຍການຈອງທີ່ຍັງບໍ່ທັນມີຄົນຂັບ. ເລືອກລົດ ແລະ ກົດຮັບຖ້ຽວ.
+                    ສາມາດປ່ຽນລົດ ແລະ ກົດຮັບຖ້ຽວ
                 </CardDescription>
             </CardHeader>
             <CardContent>
