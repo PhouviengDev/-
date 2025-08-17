@@ -69,13 +69,13 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
   const isUnavailable = isOngoing || isMaintenance || approvedState === 'in_use' || approvedState === 'departing_soon' || isRequesting;
 
   const getStatusInfo = () => {
-    if (isMaintenance) return { text: 'ກຳລັງສ້ອມແປງ', icon: Wrench, variant: 'destructive' as const };
-    if (isOngoing) return { text: 'ກຳລັງເດີນທາງ', icon: Clock, variant: 'secondary' as const };
-    if (isRequesting) return { text: 'ລໍຖ້າອະນຸມັດ', icon: Hourglass, variant: 'outline' as const };
-    if (approvedState === 'in_use') return { text: 'ກຳລັງໃຊ້ງານ', icon: Clock, variant: 'secondary' as const };
-    if (approvedState === 'departing_soon') return { text: 'ກຽມອອກເດີນທາງ', icon: AlertTriangle, variant: 'secondary' as const };
-    if (approvedState === 'in_use_soon') return { text: 'ຈະຖືກໃຊ້ງານໃນໄວໆນີ້', icon: ShieldCheck, variant: 'secondary' as const };
-    return { text: 'ຫວ່າງ', icon: CheckCircle, variant: 'default' as const };
+    if (isMaintenance) return { text: 'ກຳລັງສ້ອມແປງ', icon: Wrench, variant: 'destructive' as const, className: '' };
+    if (isOngoing) return { text: 'ກຳລັງເດີນທາງ', icon: Clock, variant: 'destructive' as const, className: 'bg-yellow-500 hover:bg-yellow-600' };
+    if (isRequesting) return { text: 'ລໍຖ້າອະນຸມັດ', icon: Hourglass, variant: 'outline' as const, className: '' };
+    if (approvedState === 'in_use') return { text: 'ກຳລັງໃຊ້ງານ', icon: Clock, variant: 'secondary' as const, className: '' };
+    if (approvedState === 'departing_soon') return { text: 'ກຽມອອກເດີນທາງ', icon: AlertTriangle, variant: 'secondary' as const, className: '' };
+    if (approvedState === 'in_use_soon') return { text: 'ຈະຖືກໃຊ້ງານໃນໄວໆນີ້', icon: ShieldCheck, variant: 'secondary' as const, className: '' };
+    return { text: 'ຫວ່າງ', icon: CheckCircle, variant: 'default' as const, className: '' };
   };
 
   const statusInfo = getStatusInfo();
@@ -128,7 +128,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                     </div>
                 </div>
             </div>
-            <Badge variant={statusInfo.variant} className="w-full justify-center mt-2 text-xs">
+            <Badge variant={statusInfo.variant} className={cn("w-full justify-center mt-2 text-xs", statusInfo.className)}>
                 <StatusIcon className="h-3 w-3 mr-1.5" />
                 {statusInfo.text}
             </Badge>
