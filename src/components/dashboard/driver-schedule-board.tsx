@@ -34,10 +34,14 @@ type DriverScheduleBoardProps = {
 const timeSlots = Array.from({ length: 18 }, (_, i) => i + 6); // 6 AM to 11 PM (23:00)
 
 const getStatusInfo = (driver: Driver, bookingsForDriverToday: Booking[]) => {
-    const hasOngoing = bookingsForDriverToday.some(b => b.status === "Ongoing");
+    const ongoingBooking = bookingsForDriverToday.find(b => b.status === "Ongoing");
     const hasApproved = bookingsForDriverToday.some(b => b.status === "Approved");
 
-    if (hasOngoing) return { text: "ກຳລັງເດີນທາງ", icon: Car, color: 'text-white', bg: 'bg-orange-500' };
+    if (ongoingBooking) {
+        const isMultiDay = ongoingBooking.startDate !== ongoingBooking.endDate;
+        const text = isMultiDay ? "ກຳລັງເດີນທາງ ຕ່າງແຂວງ" : "ກຳລັງເດີນທາງ";
+        return { text, icon: Car, color: 'text-white', bg: 'bg-orange-500' };
+    }
     if (driver.status === 'Take leave') return { text: "ລາພັກ", icon: Moon, color: 'text-gray-500', bg: 'bg-gray-100' };
     if (hasApproved) return { text: "ມີຄິວ", icon: Car, color: 'text-white', bg: 'bg-blue-500' };
     return { text: "ຫວ່າງ", icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-100' };
