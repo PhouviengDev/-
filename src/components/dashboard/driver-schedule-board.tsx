@@ -77,6 +77,15 @@ const calculateBookingPosition = (booking: Booking) => {
     }
 };
 
+const translateBookingStatus = (status: Booking['status']) => {
+    switch (status) {
+        case 'Approved': return 'ອະນຸມັດແລ້ວ';
+        case 'Ongoing': return 'ກຳລັງເດີນທາງ';
+        case 'Requesting': return 'ລໍຖ້າອະນຸມັດ';
+        default: return status;
+    }
+}
+
 export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const todayString = useMemo(() => format(new Date(), "yyyy-MM-dd"), []);
@@ -193,9 +202,9 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                                                     </div>
                                                 </TooltipTrigger>
                                                 <TooltipContent>
-                                                    <p className="font-bold">{booking.status}: {booking.purpose}</p>
-                                                    <p>Vehicle: {booking.vehicle}</p>
-                                                    {booking.attendees && <p>With: {booking.attendees.join(', ')}</p>}
+                                                    <p className="font-bold">{translateBookingStatus(booking.status)}: {booking.purpose}</p>
+                                                    <p>ລົດ: {booking.vehicle}</p>
+                                                    {booking.attendees && <p>ຜູ້ຮ່ວມເດີນທາງ: {booking.attendees.join(', ')}</p>}
                                                 </TooltipContent>
                                                 </Tooltip>
                                             </TooltipProvider>
