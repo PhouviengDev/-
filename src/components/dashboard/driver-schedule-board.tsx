@@ -168,9 +168,9 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                                         <StatusIcon className={cn("h-3.5 w-3.5", status.color)} />
                                     </div>
                                 </div>
-                                <div className="truncate">
+                                <div className="overflow-hidden">
                                     <p className="font-semibold text-sm truncate">{index + 1}. {driver.name}</p>
-                                    <Badge variant="outline" className={cn(status.bg, status.color, 'border-none text-xs font-normal mt-1')}>
+                                    <Badge variant="outline" className={cn(status.bg, status.color, 'border-none text-xs font-normal mt-1 whitespace-normal h-auto text-left')}>
                                         {status.text}
                                         {driver.bookings.length > 0 && <span className="ml-1.5 font-semibold">({driver.bookings.length} ຖ້ຽວ)</span>}
                                     </Badge>
