@@ -384,5 +384,3 @@ export function OngoingTrips({ ongoingBookings, vehicles, drivers, onAddArrival,
     </Card>
   )
 }
-
-    
