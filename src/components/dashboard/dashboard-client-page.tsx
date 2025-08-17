@@ -142,7 +142,7 @@ export function DashboardClientPage() {
                         <CardHeader>
                             <CardTitle className="text-base font-semibold">ຈຳນວນກິດຈະກຳ ແຕ່ລະປະເພດ</CardTitle>
                         </CardHeader>
-                        <CardContent className="space-y-4">
+                        <CardContent className="space-y-2.5">
                             <BookingStatusCard
                                 title="ລໍຖ້າອະນຸມັດ"
                                 subtitle="ລໍຖ້າການອະນຸມັດ"
@@ -173,7 +173,7 @@ export function DashboardClientPage() {
                         <CardHeader>
                             <CardTitle className="text-base font-semibold">ສະຖານະລົດ</CardTitle>
                         </CardHeader>
-                        <CardContent className="space-y-4">
+                        <CardContent className="space-y-2.5">
                             <BookingStatusCard
                                 title="ວ່າງ"
                                 subtitle="ພ້ອມໃຫ້ຈອງ"
@@ -196,7 +196,7 @@ export function DashboardClientPage() {
                         <CardHeader>
                             <CardTitle className="text-base font-semibold">ສະຖານະໂຊເຟີ</CardTitle>
                         </CardHeader>
-                        <CardContent className="space-y-4">
+                        <CardContent className="space-y-2.5">
                             <BookingStatusCard
                                 title="ວ່າງ"
                                 subtitle="ພ້ອມສຳລັບຖ້ຽວໃໝ່"
@@ -218,16 +218,24 @@ export function DashboardClientPage() {
                 </div>
             )}
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                <div className="lg:col-span-3">
-                    <PeakUtilizationChart bookings={activeBookingsForChart} vehicles={vehicles} drivers={drivers} />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div className="lg:col-span-2">
+                    <CarWorkloadChart bookings={completedBookings} />
                 </div>
-                <CarWorkloadChart bookings={completedBookings} />
-                <DriverWorkloadChart bookings={allBookings} drivers={drivers} />
-                <CarUtilizationGauge vehicles={vehicles} />
-                <DriverUtilizationGauge drivers={drivers} />
-                <div className="md:col-span-2 lg:col-span-3">
+                <div className="lg:col-span-2">
+                    <DriverWorkloadChart bookings={allBookings} drivers={drivers} />
+                </div>
+                <div className="lg:col-span-2">
+                    <CarUtilizationGauge vehicles={vehicles} />
+                </div>
+                <div className="lg:col-span-2">
+                    <DriverUtilizationGauge drivers={drivers} />
+                </div>
+                <div className="md:col-span-2 lg:col-span-4">
                     <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
+                </div>
+                <div className="md:col-span-2 lg:col-span-4">
+                    <PeakUtilizationChart bookings={activeBookingsForChart} vehicles={vehicles} drivers={drivers} />
                 </div>
             </div>
         </div>
