@@ -74,7 +74,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
     if (isRequesting) return { text: 'ລໍຖ້າອະນຸມັດ', icon: Hourglass, variant: 'outline' as const, className: '' };
     if (approvedState === 'in_use') return { text: 'ກຳລັງໃຊ້ງານ', icon: Clock, variant: 'secondary' as const, className: '' };
     if (approvedState === 'departing_soon') return { text: 'ກຽມອອກເດີນທາງ', icon: AlertTriangle, variant: 'secondary' as const, className: '' };
-    if (approvedState === 'in_use_soon') return { text: 'ຈະຖືກໃຊ້ງານໃນໄວໆນີ້', icon: ShieldCheck, variant: 'secondary' as const, className: '' };
+    if (approvedState === 'in_use_soon') return { text: 'ຈະຖືກໃຊ້ງານໃນໄວໆນີ້', icon: ShieldCheck, variant: 'default' as const, className: 'bg-blue-500 hover:bg-blue-600' };
     return { text: 'ຫວ່າງ', icon: CheckCircle, variant: 'default' as const, className: '' };
   };
 
