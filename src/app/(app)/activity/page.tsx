@@ -453,7 +453,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
 
   return (
     <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
-      <div className="flex flex-col md:flex-row items-start gap-4 p-4">
+      <div className="flex flex-row items-start gap-4 p-4">
         <div className="relative h-24 w-24 flex-shrink-0">
           <Image 
             src={imageUrl} 
@@ -596,5 +596,3 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     </div>
   )
 }
-
-    
