@@ -66,7 +66,7 @@ const calculateBookingPosition = (booking: Booking) => {
         const totalGridHours = 18;
         
         const left = ((startHour - gridStartHour) / totalGridHours) * 100;
-        const width = ((endHour - startHour) / totalGridHours) * 105;
+        const width = ((endHour - startHour) / totalGridHours) * 100;
         
         return {
             left: `${Math.max(0, left)}%`,
