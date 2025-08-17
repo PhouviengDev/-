@@ -66,7 +66,7 @@ export function DashboardClientPage() {
   const requestingBookingsList = useMemo(() => {
     return bookings.requesting.map(b => {
         const vehicle = vehicles.find(v => v.id === b.vehicleId);
-        return `${b.vehicle} (${vehicle?.licensePlate || 'N/A'}) - requested by ${b.user}`;
+        return `${b.user} - ${b.vehicle}`;
     });
   }, [bookings.requesting, vehicles]);
 
@@ -173,7 +173,7 @@ export function DashboardClientPage() {
                         <CardHeader>
                             <CardTitle className="text-base font-semibold">ສະຖານະລົດ</CardTitle>
                         </CardHeader>
-                        <CardContent className="space-y-2.5">
+                        <CardContent className="space-y-2.5 pb-0 !important;">
                             <BookingStatusCard
                                 title="ວ່າງ"
                                 subtitle="ພ້ອມໃຫ້ຈອງ"
@@ -220,13 +220,7 @@ export function DashboardClientPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="lg:col-span-2">
-                    <CarWorkloadChart bookings={completedBookings} />
-                </div>
-                <div className="lg:col-span-2">
                     <DriverWorkloadChart bookings={allBookings} drivers={drivers} />
-                </div>
-                <div className="lg:col-span-2">
-                    <CarUtilizationGauge vehicles={vehicles} />
                 </div>
                 <div className="lg:col-span-2">
                     <DriverUtilizationGauge drivers={drivers} />
@@ -236,6 +230,12 @@ export function DashboardClientPage() {
                 </div>
                 <div className="md:col-span-2 lg:col-span-4">
                     <PeakUtilizationChart bookings={activeBookingsForChart} vehicles={vehicles} drivers={drivers} />
+                </div>
+                <div className="lg:col-span-2">
+                    <CarUtilizationGauge vehicles={vehicles} />
+                </div>
+                 <div className="lg:col-span-2">
+                    <CarWorkloadChart bookings={completedBookings} />
                 </div>
             </div>
         </div>
