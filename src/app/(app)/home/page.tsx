@@ -191,7 +191,7 @@ function VehicleDisplay() {
                 {(activeTab === 'vehicles' || activeTab === 'motorcycles') && (
                     <div className="space-y-4">
                         <Card>
-                            <CardContent className="p-4 flex flex-row gap-4">
+                            <CardContent className="p-2 flex flex-row gap-4">
                                 <div className="relative flex-grow">
                                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                     <Input
@@ -292,7 +292,7 @@ function VehicleDisplay() {
 export default function HomePage() {
   return (
     <div>
-        <div className="relative bg-gradient-to-r from-primary to-accent text-primary-foreground p-1 rounded-lg shadow-md flex justify-center items-center">
+        <div className="relative bg-gradient-to-r from-primary to-accent text-primary-foreground p-1 rounded-lg shadow-md flex justify-center items-center mb-6">
             <Link href="https://community.cselao.la" target="_blank" rel="noopener noreferrer" className="md:hidden absolute left-4 top-1/2 -translate-y-1/2">
                 <Image src="https://res.cloudinary.com/dde9imf5w/image/upload/v1754448818/CSE_Logo_none_Letter_h4iy8i.jpg" alt="Logo" width={32} height={32} className="rounded-full" />
             </Link>
