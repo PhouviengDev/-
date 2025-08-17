@@ -103,7 +103,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                     isRequesting && "bg-gray-500/70",
                     vehicle.bookingStatus === 'Approved' && "bg-blue-900/70"
                 )}>
-                    <p className="font-bold">{isOngoing ? 'Ongoing' : isRequesting ? 'Requesting' : 'Approved'}</p>
+                    <p className="font-bold">{isOngoing ? 'ກຳລັງເດີນທາງ' : isRequesting ? 'ລໍຖ້າອະນຸມັດ' : 'ອະນຸມັດແລ້ວ'}</p>
                     {vehicle.goingTime && (
                         <div className="mt-1 flex items-center gap-1">
                             <Clock className="h-3 w-3" />
