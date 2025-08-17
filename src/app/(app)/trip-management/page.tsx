@@ -66,7 +66,7 @@ export default function TripManagementPage() {
                             : 'text-muted-foreground hover:text-foreground'
                         )}
                     >
-                        ລາຍການຈອງລົດ
+                        ລາຍການຈອງ
                     </button>
                     <button
                         onClick={() => setActiveTab('approved')}
