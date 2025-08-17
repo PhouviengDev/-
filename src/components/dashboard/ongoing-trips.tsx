@@ -258,37 +258,37 @@ function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip 
                         </div>
                     )}
                 </CardContent>
-                <CardFooter className="p-4 pt-0 border-t mt-auto">
-                <div className="flex items-center justify-center w-full gap-2">
-                    <TripDuration updatedAt={booking.updatedAt} />
-                    <div className="flex items-center gap-2">
-                        <AlertDialog open={isArrivalAlertOpen} onOpenChange={setIsArrivalAlertOpen}>
-                            <AlertDialogTrigger asChild>
-                                <Button size="sm" variant="secondary">
-                                    <Pin className="h-4 w-4 mr-2" />
-                                    ມາຮອດ
-                                </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                                <AlertDialogHeader>
-                                    <DialogTitle>ບັນທຶກການມາຮອດ</DialogTitle>
-                                    <DialogDescription>
-                                        ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການບັນທຶກການມາຮອດສະຖານທີ່ປັດຈຸບັນຂອງທ່ານ? ຈຸດມາຮອດໃໝ່ຈະຖືກບັນທຶກ.
-                                    </DialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                    <AlertDialogCancel>ຍົກເລີກ</AlertDialogCancel>
-                                    <AlertDialogAction onClick={handleAddArrival}>
-                                        ຢືນຢັນການມາຮອດ
-                                    </AlertDialogAction>
-                                </AlertDialogFooter>
-                            </AlertDialogContent>
-                        </AlertDialog>
+                <CardFooter className="bg-secondary/50 p-3 border-t mt-auto">
+                    <div className="flex items-center justify-center w-full gap-2">
+                        <TripDuration updatedAt={booking.updatedAt} />
+                        <div className="flex items-center gap-2">
+                            <AlertDialog open={isArrivalAlertOpen} onOpenChange={setIsArrivalAlertOpen}>
+                                <AlertDialogTrigger asChild>
+                                    <Button size="sm" variant="secondary">
+                                        <Pin className="h-4 w-4 mr-2" />
+                                        ມາຮອດ
+                                    </Button>
+                                </AlertDialogTrigger>
+                                <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                        <DialogTitle>ບັນທຶກການມາຮອດ</DialogTitle>
+                                        <DialogDescription>
+                                            ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການບັນທຶກການມາຮອດສະຖານທີ່ປັດຈຸບັນຂອງທ່ານ? ຈຸດມາຮອດໃໝ່ຈະຖືກບັນທຶກ.
+                                        </DialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                        <AlertDialogCancel>ຍົກເລີກ</AlertDialogCancel>
+                                        <AlertDialogAction onClick={handleAddArrival}>
+                                            ຢືນຢັນການມາຮອດ
+                                        </AlertDialogAction>
+                                    </AlertDialogFooter>
+                                </AlertDialogContent>
+                            </AlertDialog>
 
-                        <FinishTripDialog booking={booking} onFinishTrip={onFinishTrip} />
+                            <FinishTripDialog booking={booking} onFinishTrip={onFinishTrip} />
 
+                        </div>
                     </div>
-                </div>
                 </CardFooter>
             </div>
         </Card>
