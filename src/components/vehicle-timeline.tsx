@@ -135,7 +135,7 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
         <div className="relative p-2 sm:p-4 min-w-[800px]">
           <div className="grid" style={{ gridTemplateColumns }}>
             <div className="font-semibold text-muted-foreground sticky left-0 z-10 bg-background text-xs sm:text-sm pr-2">
-              Vehicle
+              ລົດ
             </div>
             {timeSlots.map((slot) => (
               <div
