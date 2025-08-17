@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Car, Users, CalendarCheck, CheckCircle, XCircle, Wrench, ShieldCheck, UserCheck, UserX, Clock, ThumbsUp, Truck, Activity, ChevronLeft, ChevronRight, Calendar, User, LineChart, Star, BarChart as BarChartIcon, ClipboardList, PlaneTakeoff, Hourglass } from "lucide-react";
@@ -22,6 +23,7 @@ import { DriverUtilizationGauge } from "@/components/dashboard/driver-utilizatio
 import { BookingStatusCard } from "@/components/dashboard/booking-status-card";
 import { PeakUtilizationChart } from "@/components/dashboard/peak-utilization-chart";
 import { DriverWorkloadChart } from "@/components/dashboard/driver-workload-chart";
+import { Separator } from "../ui/separator";
 
 type View = 'Today' | 'Week' | 'Month' | 'Year';
 
@@ -136,7 +138,7 @@ export function DashboardClientPage() {
                 ))}
                 </div>
             ) : (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                     <Card>
                         <CardHeader>
                             <CardTitle className="text-base font-semibold">ຈຳນວນກິດຈະກຳ ແຕ່ລະປະເພດ</CardTitle>
@@ -170,43 +172,37 @@ export function DashboardClientPage() {
                     </Card>
                     <Card>
                         <CardHeader>
-                            <CardTitle className="text-base font-semibold">ສະຖານະລົດ</CardTitle>
+                            <CardTitle className="text-base font-semibold">Fleet &amp; Driver Status</CardTitle>
                         </CardHeader>
                         <CardContent className="space-y-2.5">
-                            <BookingStatusCard
-                                title="ຫວ່າງ"
-                                subtitle="ພ້ອມໃຫ້ຈອງ"
+                             <BookingStatusCard
+                                title="ລົດຫວ່າງ"
+                                subtitle=""
                                 count={availableCars}
                                 icon={CheckCircle}
                                 variant="available"
                                 items={availableCarsList.map(v => `${v.name} (${v.licensePlate})`)}
                             />
                             <BookingStatusCard
-                                title="ສ້ອມແປງ"
-                                subtitle="ບໍ່ສາມາດໃຊ້ງານຊົ່ວຄາວ"
+                                title="ລົດກຳລັງສ້ອມແປງ"
+                                subtitle=""
                                 count={maintenanceCars}
                                 icon={Wrench}
                                 variant="maintenance"
                                 items={maintenanceCarsList.map(v => `${v.name} (${v.licensePlate})`)}
                             />
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="text-base font-semibold">ສະຖານະໂຊເຟີ</CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-2.5">
+                            <Separator className="my-2.5" />
                             <BookingStatusCard
-                                title="ຫວ່າງ"
-                                subtitle="ພ້ອມສຳລັບຖ້ຽວໃໝ່"
+                                title="ໂຊເຟີຫວ່າງ"
+                                subtitle=""
                                 count={availableDrivers}
                                 icon={UserCheck}
                                 variant="available"
                                 items={availableDriversList.map(d => d.name)}
                             />
                             <BookingStatusCard
-                                title="ລາພັກ"
-                                subtitle="ບໍ່ສາມາດປະຕິບັດວຽກໄດ້ຊົ່ວຄາວ"
+                                title="ໂຊເຟີລາພັກ"
+                                subtitle=""
                                 count={onLeaveDrivers}
                                 icon={UserX}
                                 variant="maintenance"
