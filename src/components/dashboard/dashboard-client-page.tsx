@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Car, Users, CalendarCheck, CheckCircle, XCircle, Wrench, ShieldCheck, UserCheck, UserX, Clock, ThumbsUp, Truck, Activity, ChevronLeft, ChevronRight, Calendar, User, LineChart, Star, BarChart as BarChartIcon, ClipboardList, PlaneTakeoff, Hourglass } from "lucide-react";
@@ -161,7 +160,7 @@ export function DashboardClientPage() {
                             />
                             <BookingStatusCard
                                 title="ກຳລັງເດີນທາງ"
-                                subtitle="ກຳລັງໄປສົ່ງ"
+                                subtitle=""
                                 count={bookings.ongoing.length}
                                 icon={Clock}
                                 variant="ongoing"
