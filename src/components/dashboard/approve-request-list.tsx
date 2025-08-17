@@ -44,6 +44,8 @@ type ApproveRequestItemProps = {
 function ApproveRequestItem({ booking, onEdit, onApprove, onCancel, onVehicleChange, getAvailableVehiclesForBooking }: ApproveRequestItemProps) {
     const [popoverOpen, setPopoverOpen] = useState(false);
     const availableVehicles = getAvailableVehiclesForBooking(booking);
+    const { vehicles } = useAppContext();
+    const currentVehicle = vehicles.find(v => v.id === booking.vehicleId);
 
     return (
         <div key={booking.id} className="flex flex-col md:flex-row items-start md:items-center justify-between p-3 rounded-lg border bg-card shadow-sm gap-4">
@@ -64,13 +66,13 @@ function ApproveRequestItem({ booking, onEdit, onApprove, onCancel, onVehicleCha
                                 variant="outline"
                                 role="combobox"
                                 aria-expanded={popoverOpen}
-                                className="w-[200px] justify-between"
+                                className="w-[250px] justify-between"
                                 >
-                                <span className="truncate">{booking.vehicle}</span>
+                                <span className="truncate">{currentVehicle ? `${currentVehicle.name} (${currentVehicle.licensePlate})` : booking.vehicle}</span>
                                 <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                 </Button>
                             </PopoverTrigger>
-                            <PopoverContent className="w-[200px] p-0">
+                            <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
                                 <Command>
                                 <CommandInput placeholder="Search vehicle..." />
                                 <CommandList>
@@ -79,7 +81,7 @@ function ApproveRequestItem({ booking, onEdit, onApprove, onCancel, onVehicleCha
                                         {availableVehicles.map((vehicle) => (
                                             <CommandItem
                                             key={vehicle.id}
-                                            value={vehicle.name}
+                                            value={`${vehicle.name} ${vehicle.licensePlate}`}
                                             onSelect={() => {
                                                 onVehicleChange(booking, vehicle.id);
                                                 setPopoverOpen(false);
@@ -91,7 +93,7 @@ function ApproveRequestItem({ booking, onEdit, onApprove, onCancel, onVehicleCha
                                                 booking.vehicleId === vehicle.id ? "opacity-100" : "opacity-0"
                                                 )}
                                             />
-                                            {vehicle.name}
+                                            {vehicle.name} ({vehicle.licensePlate})
                                             </CommandItem>
                                         ))}
                                     </CommandGroup>

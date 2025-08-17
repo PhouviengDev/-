@@ -24,6 +24,8 @@ import { cn } from "@/lib/utils"
 function UnassignedTripItem({ booking }: { booking: Booking }) {
     const { user, approveBooking, updateBooking, vehicles, allBookings } = useAppContext();
     const [popoverOpen, setPopoverOpen] = useState(false);
+    const currentVehicle = vehicles.find(v => v.id === booking.vehicleId);
+
 
     const getAvailableVehiclesForBooking = (booking: Booking): Vehicle[] => {
         const otherBookings = allBookings.filter(
@@ -74,13 +76,13 @@ function UnassignedTripItem({ booking }: { booking: Booking }) {
                             variant="outline"
                             role="combobox"
                             aria-expanded={popoverOpen}
-                            className="w-[200px] justify-between"
+                            className="w-[250px] justify-between"
                             >
-                            <span className="truncate">{booking.vehicle}</span>
+                            <span className="truncate">{currentVehicle ? `${currentVehicle.name} (${currentVehicle.licensePlate})` : booking.vehicle}</span>
                             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                             </Button>
                         </PopoverTrigger>
-                        <PopoverContent className="w-[200px] p-0">
+                        <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
                             <Command>
                             <CommandInput placeholder="Search vehicle..." />
                             <CommandList>
@@ -89,7 +91,7 @@ function UnassignedTripItem({ booking }: { booking: Booking }) {
                                     {availableVehicles.map((vehicle) => (
                                         <CommandItem
                                         key={vehicle.id}
-                                        value={vehicle.name}
+                                        value={`${vehicle.name} ${vehicle.licensePlate}`}
                                         onSelect={() => handleVehicleChange(vehicle.id)}
                                         >
                                         <Check
@@ -98,7 +100,7 @@ function UnassignedTripItem({ booking }: { booking: Booking }) {
                                             booking.vehicleId === vehicle.id ? "opacity-100" : "opacity-0"
                                             )}
                                         />
-                                        {vehicle.name}
+                                        {vehicle.name} ({vehicle.licensePlate})
                                         </CommandItem>
                                     ))}
                                 </CommandGroup>
