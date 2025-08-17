@@ -110,7 +110,7 @@ function TripCountdown({ startDate, goingTime }: { startDate: string, goingTime:
     return (
         <div className={cn("flex items-center gap-2", urgencyStyles[urgency])}>
              <AlertTriangle className={cn("h-4 w-4", urgency === 'low' && 'text-muted-foreground')} />
-            <span className="text-sm">{countdown}</span>
+            <span className="text-xs">{countdown}</span>
         </div>
     );
 }
@@ -146,7 +146,7 @@ function StartTripDialog({ booking, onStartTrip }: { booking: Booking, onStartTr
     return (
         <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <DialogTrigger asChild>
-                <Button size="sm">ເລີ່ມເດີນທາງ</Button>
+                <Button size="xs">ເລີ່ມເດີນທາງ</Button>
             </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
@@ -196,7 +196,7 @@ function TransferDriverDialog({ booking }: { booking: Booking }) {
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogTrigger asChild>
-                <Button size="sm" variant="outline">ໂອນຖ້ຽວ</Button>
+                <Button size="xs" variant="outline">ໂອນຖ້ຽວ</Button>
             </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
@@ -404,7 +404,7 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
                                     <TripCountdown startDate={booking.startDate} goingTime={booking.goingTime} />
                                     <AlertDialog>
                                         <AlertDialogTrigger asChild>
-                                            <Button size="sm" variant="destructive">
+                                            <Button size="xs" variant="destructive">
                                                 ຍົກເລີກ
                                             </Button>
                                         </AlertDialogTrigger>
