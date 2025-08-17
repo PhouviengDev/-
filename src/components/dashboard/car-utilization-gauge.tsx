@@ -64,8 +64,8 @@ export function CarUtilizationGauge({ vehicles }: CarUtilizationGaugeProps) {
             <CardDescription>ການນຳໃຊ້ລົດໃນປັດຈຸບັນ</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col items-center justify-center flex-grow">
-             <div className="relative h-14 w-14">
-              <PieChart width={56} height={56}>
+             <div className="relative h-28 w-28">
+              <PieChart width={112} height={112}>
                 <Tooltip content={<CustomTooltip />} />
                 <Pie
                   data={chartData}
@@ -73,8 +73,8 @@ export function CarUtilizationGauge({ vehicles }: CarUtilizationGaugeProps) {
                   nameKey="name"
                   cx="50%"
                   cy="50%"
-                  innerRadius={18}
-                  outerRadius={25}
+                  innerRadius={35}
+                  outerRadius={50}
                   startAngle={90}
                   endAngle={-270}
                   stroke="none"
@@ -85,7 +85,7 @@ export function CarUtilizationGauge({ vehicles }: CarUtilizationGaugeProps) {
                 </Pie>
               </PieChart>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-xl font-bold">{Math.round(utilizationPercentage)}%</span>
+                <span className="text-2xl font-bold">{Math.round(utilizationPercentage)}%</span>
               </div>
             </div>
              <p className="mt-2 text-xs text-muted-foreground text-center px-2">
