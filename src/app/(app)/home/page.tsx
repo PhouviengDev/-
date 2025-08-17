@@ -91,16 +91,27 @@ function VehicleDisplay() {
     };
 
     const handleQuickBook = () => {
-        const availableVehicles = vehicles.filter(v => v.status === 'Available');
+        let availableVehicles;
+        let vehicleType = 'Vehicle';
+
+        if (activeTab === 'motorcycles') {
+            availableVehicles = filteredMotorcycles.filter(v => v.status === 'Available');
+            vehicleType = 'Motorcycle';
+        } else {
+            // Default to vehicles, including timeline view
+            availableVehicles = filteredVehicles.filter(v => v.status === 'Available');
+            vehicleType = 'Vehicle';
+        }
+
         if (availableVehicles.length === 0) {
             toast({
                 variant: "destructive",
-                title: "No Available Vehicles",
-                description: "There are currently no vehicles available for booking.",
+                title: `No Available ${vehicleType}s`,
+                description: `There are currently no ${vehicleType.toLowerCase()}s available for booking.`,
             });
             return;
         }
-        // Select a random available vehicle
+        // Select a random available vehicle from the filtered list
         const randomVehicle = availableVehicles[Math.floor(Math.random() * availableVehicles.length)];
         handleBookVehicle(randomVehicle);
     };
@@ -313,6 +324,8 @@ export default function HomePage() {
     </div>
   );
 }
+
+    
 
     
 
