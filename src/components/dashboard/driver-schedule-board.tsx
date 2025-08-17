@@ -130,7 +130,7 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
         <ScrollArea className="w-full whitespace-nowrap">
           <div className="relative min-w-[2400px] p-4 md:p-6">
             <div className="grid grid-cols-[200px_repeat(18,1fr)] sticky top-0 bg-card z-10 pb-2">
-              <div className="text-sm font-semibold text-muted-foreground pl-2">Drivers ({filteredDrivers.length})</div>
+              <div className="text-sm font-semibold text-muted-foreground pl-2">ໂຊເຟີ ({filteredDrivers.length})</div>
               {timeSlots.map((hour) => (
                 <div key={hour} className="text-center text-xs text-muted-foreground border-l">
                   {format(setMinutes(setHours(new Date(), hour), 0), "ha")}
