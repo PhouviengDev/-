@@ -399,34 +399,32 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
                                         </div>
                                     </div>
                                 </CardContent>
-                                <CardFooter className="p-4 pt-0 border-t mt-auto">
-                                <div className="flex items-center justify-between w-full">
+                                <CardFooter className="p-3 border-t mt-auto">
+                                <div className="flex items-center justify-center w-full gap-2">
                                     <TripCountdown startDate={booking.startDate} goingTime={booking.goingTime} />
-                                    <div className="flex items-center gap-2">
-                                        <AlertDialog>
-                                            <AlertDialogTrigger asChild>
-                                                <Button size="sm" variant="destructive">
-                                                    ຍົກເລີກ
-                                                </Button>
-                                            </AlertDialogTrigger>
-                                            <AlertDialogContent>
-                                                <AlertDialogHeader>
-                                                    <AlertDialogTitle>ທ່ານແນ່ໃຈບໍ່?</AlertDialogTitle>
-                                                    <AlertDialogDescription>
-                                                        ຍົກເລີກການຈອງ ແລະ ປ່ອຍລົດ ແລະ ຄົນຂັບ.
-                                                    </AlertDialogDescription>
-                                                </AlertDialogHeader>
-                                                <AlertDialogFooter>
-                                                    <AlertDialogCancel>ປິດ</AlertDialogCancel>
-                                                    <AlertDialogAction onClick={() => handleCancelTrip(booking)}>
-                                                        ຢືນຢັນການຍົກເລີກ
-                                                    </AlertDialogAction>
-                                                </AlertDialogFooter>
-                                            </AlertDialogContent>
-                                        </AlertDialog>
-                                        {booking.driver !== 'ຂໍຂັບເອງ' && <TransferDriverDialog booking={booking} />}
-                                        <StartTripDialog booking={booking} onStartTrip={onStartTrip} />
-                                    </div>
+                                    <AlertDialog>
+                                        <AlertDialogTrigger asChild>
+                                            <Button size="sm" variant="destructive">
+                                                ຍົກເລີກ
+                                            </Button>
+                                        </AlertDialogTrigger>
+                                        <AlertDialogContent>
+                                            <AlertDialogHeader>
+                                                <AlertDialogTitle>ທ່ານແນ່ໃຈບໍ່?</AlertDialogTitle>
+                                                <AlertDialogDescription>
+                                                    ຍົກເລີກການຈອງ ແລະ ປ່ອຍລົດ ແລະ ຄົນຂັບ.
+                                                </AlertDialogDescription>
+                                            </AlertDialogHeader>
+                                            <AlertDialogFooter>
+                                                <AlertDialogCancel>ປິດ</AlertDialogCancel>
+                                                <AlertDialogAction onClick={() => handleCancelTrip(booking)}>
+                                                    ຢືນຢັນການຍົກເລີກ
+                                                </AlertDialogAction>
+                                            </AlertDialogFooter>
+                                        </AlertDialogContent>
+                                    </AlertDialog>
+                                    {booking.driver !== 'ຂໍຂັບເອງ' && <TransferDriverDialog booking={booking} />}
+                                    <StartTripDialog booking={booking} onStartTrip={onStartTrip} />
                                 </div>
                                 </CardFooter>
                             </div>
