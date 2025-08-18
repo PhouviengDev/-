@@ -118,21 +118,10 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                   <p className="text-muted-foreground">ການມອບໝາຍວຽກ ແລະ ການຈັດການຖ້ຽວ</p>
               </div>
           </div>
-          <div className="mt-4 flex flex-col md:flex-row md:items-center gap-4">
-              <div className="relative flex-1">
-                  <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                  <Input 
-                      placeholder="ຄົ້ນຫາໂຊເຟີ..." 
-                      className="pl-10"
-                      value={searchTerm}
-                      onChange={(e) => setSearchTerm(e.target.value)}
-                  />
-              </div>
-          </div>
       </div>
       <CardContent className="p-0">
         <ScrollArea className="w-full whitespace-nowrap">
-          <div className="relative min-w-[2400px] p-4 md:p-6">
+          <div className="relative min-w-[2000px] p-4 md:p-6">
             <div className="grid grid-cols-[200px_repeat(18,1fr)] sticky top-0 bg-card z-10 pb-2">
               <div className="text-sm font-semibold text-muted-foreground pl-2">ໂຊເຟີ ({filteredDrivers.length})</div>
               {timeSlots.map((hour) => (
@@ -157,7 +146,7 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                     const status = getStatusInfo(driver, driver.bookings);
                     const StatusIcon = status.icon;
                     return (
-                        <div key={driver.id} className="grid grid-cols-[200px_1fr] items-center min-h-[60px] border-t first:border-t-0">
+                        <div key={driver.id} className="grid grid-cols-[200px_1fr] items-center min-h-[60px]">
                             <div className="flex items-center gap-3 pl-2">
                                 <div className="relative flex-shrink-0">
                                     <Avatar className="h-10 w-10">
