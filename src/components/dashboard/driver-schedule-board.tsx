@@ -114,7 +114,7 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
       <div className="p-4 md:p-6 border-b">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div>
-                  <h1 className="text-2xl font-bold font-headline">ຕາຕະລາງປະຈຳວັນ</h1>
+                  <h1 className="text-lg font-bold font-headline">ຕາຕະລາງປະຈຳວັນ</h1>
               </div>
           </div>
       </div>
