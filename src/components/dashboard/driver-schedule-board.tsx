@@ -152,12 +152,12 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                     </div>
                 </div>
 
-                <div className="space-y-1 relative">
+                <div className="space-y-0.5 relative">
                 {driverSchedules.map((driver, index) => {
                     const status = getStatusInfo(driver, driver.bookings);
                     const StatusIcon = status.icon;
                     return (
-                        <div key={driver.id} className="grid grid-cols-[200px_1fr] items-center min-h-[80px] border-t first:border-t-0">
+                        <div key={driver.id} className="grid grid-cols-[200px_1fr] items-center min-h-[60px] border-t first:border-t-0">
                             <div className="flex items-center gap-3 pl-2">
                                 <div className="relative flex-shrink-0">
                                     <Avatar className="h-10 w-10">
@@ -177,7 +177,7 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                                 </div>
                             </div>
                             <div className="relative h-full">
-                                <div className="relative h-[80px] pr-1">
+                                <div className="relative h-[60px] pr-1">
                                     {driver.bookings.length > 0 ? driver.bookings.map((booking) => {
                                         const { left, width } = calculateBookingPosition(booking);
                                         return (
@@ -186,7 +186,7 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                                                 <TooltipTrigger asChild>
                                                     <div
                                                         className={cn(
-                                                            "absolute rounded-lg text-white text-xs flex flex-col justify-center px-2 overflow-hidden shadow-md h-[calc(100%-8px)]",
+                                                            "absolute rounded-lg text-white text-xs flex flex-col justify-center px-2 overflow-hidden shadow-md h-[calc(100%-4px)]",
                                                             getBookingColor(booking.status)
                                                         )}
                                                         style={{ left, width, top: '50%', transform: 'translateY(-50%)' }}
