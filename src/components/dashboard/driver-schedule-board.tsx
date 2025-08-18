@@ -145,7 +145,7 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                     const status = getStatusInfo(driver, driver.bookings);
                     const StatusIcon = status.icon;
                     return (
-                        <div key={driver.id} className="grid grid-cols-[200px_1fr] items-center min-h-[50px]">
+                        <div key={driver.id} className="grid grid-cols-[200px_1fr] items-center min-h-[50px] border-b">
                             <div className="flex items-center gap-3 pl-2">
                                 <div className="relative flex-shrink-0">
                                     <Avatar className="h-10 w-10">
