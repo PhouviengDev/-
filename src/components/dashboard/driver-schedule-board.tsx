@@ -152,7 +152,7 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                     </div>
                 </div>
 
-                <div className="space-y-2 relative">
+                <div className="space-y-1 relative">
                 {driverSchedules.map((driver, index) => {
                     const status = getStatusInfo(driver, driver.bookings);
                     const StatusIcon = status.icon;
