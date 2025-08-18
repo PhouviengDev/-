@@ -115,13 +115,12 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div>
                   <h1 className="text-2xl font-bold font-headline">ຕາຕະລາງປະຈຳວັນ</h1>
-                  <p className="text-muted-foreground">ການມອບໝາຍວຽກ ແລະ ການຈັດການຖ້ຽວ</p>
               </div>
           </div>
       </div>
       <CardContent className="p-0">
         <ScrollArea className="w-full whitespace-nowrap">
-          <div className="relative min-w-[2000px] p-4 md:p-6">
+          <div className="relative min-w-[1700px] p-4 md:p-6">
             <div className="grid grid-cols-[200px_repeat(18,1fr)] sticky top-0 bg-card z-10 pb-2">
               <div className="text-sm font-semibold text-muted-foreground pl-2">ໂຊເຟີ ({filteredDrivers.length})</div>
               {timeSlots.map((hour) => (
@@ -141,12 +140,12 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                     </div>
                 </div>
 
-                <div className="space-y-0.5 relative">
+                <div className="space-y-0 relative">
                 {driverSchedules.map((driver, index) => {
                     const status = getStatusInfo(driver, driver.bookings);
                     const StatusIcon = status.icon;
                     return (
-                        <div key={driver.id} className="grid grid-cols-[200px_1fr] items-center min-h-[60px]">
+                        <div key={driver.id} className="grid grid-cols-[200px_1fr] items-center min-h-[50px]">
                             <div className="flex items-center gap-3 pl-2">
                                 <div className="relative flex-shrink-0">
                                     <Avatar className="h-10 w-10">
@@ -166,7 +165,7 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                                 </div>
                             </div>
                             <div className="relative h-full">
-                                <div className="relative h-[60px] pr-1">
+                                <div className="relative h-[50px] pr-1">
                                     {driver.bookings.length > 0 ? driver.bookings.map((booking) => {
                                         const { left, width } = calculateBookingPosition(booking);
                                         return (
