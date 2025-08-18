@@ -83,86 +83,6 @@ const sortBookings = (a: Booking, b: Booking) => {
     return dateB.getTime() - dateA.getTime();
 };
 
-const updateAppState = (
-    allBookings: Booking[],
-    allVehicles: Vehicle[],
-    allDrivers: Driver[],
-    setVehicles: React.Dispatch<React.SetStateAction<Vehicle[]>>,
-    setDrivers: React.Dispatch<React.SetStateAction<Driver[]>>,
-    setAvailableDrivers: React.Dispatch<React.SetStateAction<Driver[]>>
-) => {
-    const activeBookings = allBookings.filter(b => b.status === 'Approved' || b.status === 'Ongoing' || b.status === 'Requesting');
-
-    const updatedVehicles = allVehicles.map(v => {
-        const vehicleBookings = activeBookings
-            .filter(b => b.vehicleId === v.id)
-            .sort((a, b) => {
-                const dateA = new Date(`${a.startDate}T${a.goingTime}`);
-                const dateB = new Date(`${b.startDate}T${b.goingTime}`);
-                return dateA.getTime() - dateB.getTime();
-            });
-
-        const booking = vehicleBookings[0];
-
-        if (booking) {
-            return { 
-                ...v, 
-                status: 'Booked' as const, 
-                bookingStatus: booking.status, 
-                bookedBy: booking.user, 
-                goingTime: booking.goingTime, 
-                comebackTime: booking.comebackTime, 
-                toDestination: booking.toDestination, 
-                attendees: booking.attendees,
-                driver: booking.driver,
-                startDate: booking.startDate // Pass start date
-            };
-        }
-        // Use the status from the DB if not booked
-        return { 
-            ...v, 
-            status: v.firestoreStatus, // Use the original firestore status
-            bookingStatus: undefined, 
-            bookedBy: undefined, 
-            goingTime: undefined, 
-            comebackTime: undefined, 
-            toDestination: undefined, 
-            attendees: undefined,
-            driver: undefined,
-            startDate: undefined
-        };
-    });
-    setVehicles(updatedVehicles);
-
-    const updatedDrivers = allDrivers.map(driver => {
-        if (driver.status === 'Take leave') {
-            return driver;
-        }
-        const now = new Date();
-        const ongoingBooking = allBookings.find(b => {
-            if (b.driver !== driver.name || b.status !== 'Ongoing') return false;
-            try {
-                const start = parse(`${b.startDate} ${b.goingTime}`, 'yyyy-MM-dd HH:mm', new Date());
-                const end = parse(`${b.endDate} ${b.comebackTime}`, 'yyyy-MM-dd HH:mm', new Date());
-                return isBefore(start, now) && isBefore(now, end);
-            } catch { return false; }
-        });
-        if (ongoingBooking) {
-            return { ...driver, status: 'Ongoing' as const };
-        }
-        const approvedBooking = allBookings.find(b => b.driver === driver.name && b.status === 'Approved');
-        if (approvedBooking) {
-            return { ...driver, status: 'Approved' as const };
-        }
-        return { ...driver, status: 'Available' as const };
-    });
-    setDrivers(updatedDrivers);
-
-    const availableDriversList = updatedDrivers.filter(d => d.status === 'Available' || d.status === 'Approved');
-    setAvailableDrivers(availableDriversList);
-};
-
-
 export const AppProvider = ({ children }: { children: ReactNode }) => {
     const [user, setUser] = useState<User | null>(null);
     const [loadingAuth, setLoadingAuth] = useState(true);
@@ -170,23 +90,31 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const [isAttendee, setIsAttendee] = useState(false);
     const [isDriver, setIsDriver] = useState(false);
     const [isReporter, setIsReporter] = useState(false);
+    
+    // Raw data from Firestore
+    const [rawVehicles, setRawVehicles] = useState<Vehicle[]>([]);
+    const [rawDrivers, setRawDrivers] = useState<Driver[]>([]);
+    const [rawBookings, setRawBookings] = useState<Booking[]>([]);
+    const [rawAttendees, setRawAttendees] = useState<Attendee[]>([]);
+    const [rawApprovers, setRawApprovers] = useState<Approver[]>([]);
+    const [rawReporters, setRawReporters] = useState<Reporter[]>([]);
+    
+    // Processed and derived state
     const [vehicles, setVehicles] = useState<Vehicle[]>([]);
-    const [loadingVehicles, setLoadingVehicles] = useState(true);
     const [drivers, setDrivers] = useState<Driver[]>([]);
     const [availableDrivers, setAvailableDrivers] = useState<Driver[]>([]);
-    const [loadingDrivers, setLoadingDrivers] = useState(true);
-    const [attendees, setAttendees] = useState<Attendee[]>([]);
-    const [loadingAttendees, setLoadingAttendees] = useState(true);
-    const [approvers, setApprovers] = useState<Approver[]>([]);
-    const [loadingApprovers, setLoadingApprovers] = useState(true);
-    const [reporters, setReporters] = useState<Reporter[]>([]);
-    const [loadingReporters, setLoadingReporters] = useState(true);
     
     const [requestingBookings, setRequestingBookings] = useState<Booking[]>([]);
     const [approvedBookings, setApprovedBookings] = useState<Booking[]>([]);
     const [ongoingBookings, setOngoingBookings] = useState<Booking[]>([]);
     const [completedBookings, setCompletedBookings] = useState<Booking[]>([]);
-    const [allBookings, setAllBookings] = useState<Booking[]>([]);
+
+    const [loadingVehicles, setLoadingVehicles] = useState(true);
+    const [loadingDrivers, setLoadingDrivers] = useState(true);
+    const [loadingAttendees, setLoadingAttendees] = useState(true);
+    const [loadingApprovers, setLoadingApprovers] = useState(true);
+    const [loadingReporters, setLoadingReporters] = useState(true);
+
     const router = useRouter();
 
     useEffect(() => {
@@ -212,9 +140,50 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         return () => unsubscribe();
     }, []);
 
+    // Listen to all raw data collections from Firestore
+    useEffect(() => {
+        const unsubscribers = [
+            onSnapshot(query(collection(db, 'vehicles')), (snapshot) => {
+                const vehiclesFromDb = snapshot.docs.map(doc => ({ 
+                    id: doc.id, 
+                    ...doc.data(),
+                    firestoreStatus: doc.data().status
+                } as Vehicle));
+                setRawVehicles(vehiclesFromDb);
+                setLoadingVehicles(false);
+            }),
+            onSnapshot(query(collection(db, 'drivers')), (snapshot) => {
+                const driversFromDb = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Driver));
+                setRawDrivers(driversFromDb);
+                setLoadingDrivers(false);
+            }),
+            onSnapshot(query(collection(db, 'bookings')), (snapshot) => {
+                const bookingsFromDb = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Booking));
+                setRawBookings(bookingsFromDb);
+            }),
+            onSnapshot(query(collection(db, 'attendees')), (snapshot) => {
+                const attendeesFromDb = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Attendee));
+                setRawAttendees(attendeesFromDb);
+                setLoadingAttendees(false);
+            }),
+            onSnapshot(query(collection(db, 'approvers')), (snapshot) => {
+                const approversFromDb = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Approver));
+                setRawApprovers(approversFromDb);
+                setLoadingApprovers(false);
+            }),
+            onSnapshot(query(collection(db, 'reporters')), (snapshot) => {
+                const reportersFromDb = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Reporter));
+                setRawReporters(reportersFromDb);
+                setLoadingReporters(false);
+            }),
+        ];
+
+        return () => unsubscribers.forEach(unsub => unsub());
+    }, []);
+
+    // Effect to determine user roles based on raw data
     useEffect(() => {
         if (!user || loadingApprovers || loadingAttendees || loadingDrivers || loadingReporters) {
-            // If there's no user or data is still loading, we can't determine roles yet.
             if (!user) { // Clear roles if user logs out
                 setIsApprover(false);
                 setIsAttendee(false);
@@ -223,154 +192,88 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             }
             return;
         }
-    
-        // Check for Approver role
-        const matchingApprover = approvers.find(approver => approver.email === user.email && approver.status === 'Active');
-        setIsApprover(!!matchingApprover);
-    
-        // Check for Attendee role
-        const matchingAttendee = attendees.find(attendee => attendee.email === user.email && attendee.status === 'Active');
-        setIsAttendee(!!matchingAttendee);
-    
-        // Check for Driver role
-        const activeDriverStatuses: Driver['status'][] = ['Available', 'Ongoing', 'Approved'];
-        const matchingDriver = drivers.find(driver => driver.email === user.email && activeDriverStatuses.includes(driver.status));
-        setIsDriver(!!matchingDriver);
-    
-        // Check for Reporter role
-        const matchingReporter = reporters.find(reporter => reporter.email === user.email && reporter.status === 'Active');
-        setIsReporter(!!matchingReporter);
-    
-    }, [user, approvers, attendees, drivers, reporters, loadingApprovers, loadingAttendees, loadingDrivers, loadingReporters]);
+        setIsApprover(rawApprovers.some(a => a.email === user.email && a.status === 'Active'));
+        setIsAttendee(rawAttendees.some(a => a.email === user.email && a.status === 'Active'));
+        setIsDriver(rawDrivers.some(d => d.email === user.email && ['Available', 'Ongoing', 'Approved'].includes(d.status)));
+        setIsReporter(rawReporters.some(r => r.email === user.email && r.status === 'Active'));
+    }, [user, rawApprovers, rawAttendees, rawDrivers, rawReporters, loadingApprovers, loadingAttendees, loadingDrivers, loadingReporters]);
 
+    // Effect to process and categorize bookings
     useEffect(() => {
-        // Setup listeners for all collections
-        const unsubscribers = [
-            onSnapshot(query(collection(db, 'vehicles')), (snapshot) => {
-                const vehiclesFromDb = snapshot.docs.map(doc => ({ 
-                    id: doc.id, 
-                    ...doc.data(),
-                    firestoreStatus: doc.data().status
-                } as Vehicle));
-                setVehicles(vehiclesFromDb);
-                setLoadingVehicles(false);
-            }),
-            onSnapshot(query(collection(db, 'drivers')), (snapshot) => {
-                const driversFromDb = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Driver));
-                setDrivers(driversFromDb);
-                setLoadingDrivers(false);
-            }),
-            onSnapshot(query(collection(db, 'bookings')), (snapshot) => {
-                const bookingsFromDb = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Booking));
-                setAllBookings(bookingsFromDb.sort(sortBookings));
-            }),
-            onSnapshot(query(collection(db, 'attendees')), (snapshot) => {
-                const attendeesFromDb = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Attendee));
-                setAttendees(attendeesFromDb);
-                setLoadingAttendees(false);
-            }),
-            onSnapshot(query(collection(db, 'approvers')), (snapshot) => {
-                const approversFromDb = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Approver));
-                setApprovers(approversFromDb);
-                setLoadingApprovers(false);
-            }),
-            onSnapshot(query(collection(db, 'reporters')), (snapshot) => {
-                const reportersFromDb = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Reporter));
-                setReporters(reportersFromDb);
-                setLoadingReporters(false);
-            }),
-        ];
-
-        // Cleanup listeners on component unmount
-        return () => unsubscribers.forEach(unsub => unsub());
-    }, []);
-
-    useEffect(() => {
-        // This effect reacts to changes in allBookings, vehicles, or drivers
-        // and re-calculates derived states.
         const now = new Date();
-        const updatedBookingsPromises = allBookings.map(booking => {
-            if (booking.status === 'Requesting') {
+        const updatedBookings = rawBookings.map(booking => {
+            if (booking.status === 'Requesting' || booking.status === 'Approved') {
                 try {
                     const comebackTime = parse(`${booking.endDate} ${booking.comebackTime}`, 'yyyy-MM-dd HH:mm', new Date());
                     if (isBefore(comebackTime, now)) {
-                        const updatedData = { status: "Don't Approve" as const, updatedAt: now.toISOString() };
+                        const newStatus = booking.status === 'Requesting' ? "Don't Approve" as const : "Completed" as const;
+                        const updatedData = { status: newStatus, updatedAt: now.toISOString() };
                         fbUpdateBooking(booking.id, updatedData);
+                        if (newStatus === "Completed") {
+                           updateVehicleFs(booking.vehicleId, {status: 'Available'});
+                        }
                         return { ...booking, ...updatedData };
                     }
                 } catch (error) {
-                    console.error("Error parsing date for booking", booking.id, error);
-                }
-            }
-            if (booking.status === 'Approved') {
-                try {
-                    const comebackTime = parse(`${booking.endDate} ${booking.comebackTime}`, 'yyyy-MM-dd HH:mm', new Date());
-                    if (isBefore(comebackTime, now)) {
-                        const updatedData = { status: "Completed" as const, updatedAt: now.toISOString() };
-                        fbUpdateBooking(booking.id, updatedData);
-                        updateVehicleFs(booking.vehicleId, {status: 'Available'});
-                        return { ...booking, ...updatedData };
-                    }
-                } catch (error) {
-                    console.error("Error parsing date for approved booking", booking.id, error);
+                     console.error("Error parsing date for booking", booking.id, error);
                 }
             }
             return booking;
         });
 
-        const bookingsWithUpdates = updatedBookingsPromises;
+        const sorted = updatedBookings.sort(sortBookings);
+        setRequestingBookings(sorted.filter(b => b.status === 'Requesting'));
+        setApprovedBookings(sorted.filter(b => b.status === 'Approved'));
+        setOngoingBookings(sorted.filter(b => b.status === 'Ongoing'));
+        setCompletedBookings(sorted.filter(b => b.status === 'Completed' || b.status === 'Cancelled' || b.status === "Don't Approve"));
+    }, [rawBookings]);
+    
+    // Effect to calculate derived vehicle and driver statuses
+    useEffect(() => {
+        const activeBookings = [
+            ...requestingBookings, 
+            ...approvedBookings, 
+            ...ongoingBookings
+        ];
 
-        setRequestingBookings(bookingsWithUpdates.filter(b => b.status === 'Requesting').sort(sortBookings));
-        setApprovedBookings(bookingsWithUpdates.filter(b => b.status === 'Approved').sort(sortBookings));
-        setOngoingBookings(bookingsWithUpdates.filter(b => b.status === 'Ongoing').sort(sortBookings));
-        setCompletedBookings(bookingsWithUpdates.filter(b => b.status === 'Completed' || b.status === 'Cancelled' || b.status === "Don't Approve").sort(sortBookings));
-
-        if (!loadingVehicles && !loadingDrivers) {
-            updateAppState(bookingsWithUpdates, vehicles, drivers, setVehicles, setDrivers, setAvailableDrivers);
-        }
-
-    }, [allBookings, vehicles, drivers, loadingVehicles, loadingDrivers]);
-
-
-    const signIn = async () => {
-        const provider = new GoogleAuthProvider();
-        try {
-            await signInWithPopup(auth, provider);
-        } catch (error: any) {
-            if (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/cancelled-popup-request') {
-                console.log("Sign-in popup closed by user.");
-                return;
+        const updatedVehicles = rawVehicles.map(v => {
+            const vehicleBookings = activeBookings
+                .filter(b => b.vehicleId === v.id)
+                .sort((a, b) => new Date(`${a.startDate}T${a.goingTime}`).getTime() - new Date(`${b.startDate}T${b.goingTime}`).getTime());
+            
+            const booking = vehicleBookings[0];
+            if (booking) {
+                return { 
+                    ...v, 
+                    status: 'Booked' as const, 
+                    bookingStatus: booking.status, 
+                    bookedBy: booking.user, 
+                    goingTime: booking.goingTime, 
+                    comebackTime: booking.comebackTime, 
+                    toDestination: booking.toDestination, 
+                    attendees: booking.attendees,
+                    driver: booking.driver,
+                    startDate: booking.startDate,
+                };
             }
-            console.error("Error signing in with Google: ", error);
-            toast({
-                variant: "destructive",
-                title: "Sign-in Failed",
-                description: `Could not sign in with Google. ${error.message}`,
-            });
-        }
-    };
+            return { 
+                ...v, 
+                status: v.firestoreStatus, 
+                bookingStatus: undefined,
+            };
+        });
+        setVehicles(updatedVehicles);
 
-    const signOut = async () => {
-        try {
-            await firebaseSignOut(auth);
-            router.push('/welcome');
-        } catch (error) {
-            console.error("Error signing out: ", error);
-            toast({
-                variant: "destructive",
-                title: "Sign-out Failed",
-                description: "Could not sign out. Please try again.",
-            });
-        }
-    };
+        const updatedDrivers = rawDrivers.map(driver => {
+            if (driver.status === 'Take leave') return driver;
+            if (ongoingBookings.some(b => b.driver === driver.name)) return { ...driver, status: 'Ongoing' as const };
+            if (approvedBookings.some(b => b.driver === driver.name)) return { ...driver, status: 'Approved' as const };
+            return { ...driver, status: 'Available' as const };
+        });
+        setDrivers(updatedDrivers);
+        setAvailableDrivers(updatedDrivers.filter(d => d.status === 'Available' || d.status === 'Approved'));
 
-    const refreshAppState = async () => {
-        // Data is now refreshed via onSnapshot listeners,
-        // but we might need a manual trigger if we want to force re-calculation
-        // of derived state without waiting for a data change.
-        // For now, onSnapshot handles this.
-    };
-
+    }, [requestingBookings, approvedBookings, ongoingBookings, rawVehicles, rawDrivers]);
 
     const addVehicle = async (vehicle: Omit<Vehicle, 'id' | 'dataAiHint'>) => {
         const newVehicleData = {
@@ -426,6 +329,38 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         await updateReporterFs(id, reporterData);
     };
 
+    const signIn = async () => {
+        const provider = new GoogleAuthProvider();
+        try {
+            await signInWithPopup(auth, provider);
+        } catch (error: any) {
+            if (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/cancelled-popup-request') {
+                console.log("Sign-in popup closed by user.");
+                return;
+            }
+            console.error("Error signing in with Google: ", error);
+            toast({
+                variant: "destructive",
+                title: "Sign-in Failed",
+                description: `Could not sign in with Google. ${error.message}`,
+            });
+        }
+    };
+
+    const signOut = async () => {
+        try {
+            await firebaseSignOut(auth);
+            router.push('/welcome');
+        } catch (error) {
+            console.error("Error signing out: ", error);
+            toast({
+                variant: "destructive",
+                title: "Sign-out Failed",
+                description: "Could not sign out. Please try again.",
+            });
+        }
+    };
+
     const addBooking = async (booking: Omit<Booking, 'id'| 'status'>) => {
         if (!user) {
             toast({
@@ -451,17 +386,15 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }
 
     const moveBooking = async (bookingId: string, newStatus: Booking['status'], updatedData: Partial<Booking> = {}) => {
-        const bookingToMove = allBookings.find(b => b.id === bookingId);
+        const bookingToMove = rawBookings.find(b => b.id === bookingId);
         
         if (bookingToMove) {
             const updatedAt = new Date().toISOString();
             const dataToUpdate: Partial<Booking> & { updatedAt: string } = { status: newStatus, updatedAt, ...updatedData };
             await fbUpdateBooking(bookingId, dataToUpdate);
             
-            const vehicleToUpdate = vehicles.find(v => v.id === bookingToMove.vehicleId);
-
-            if (vehicleToUpdate && (newStatus === 'Completed' || newStatus === 'Cancelled' || newStatus === "Don't Approve")) {
-                await updateVehicleFs(vehicleToUpdate.id, {status: 'Available'});
+            if ((newStatus === 'Completed' || newStatus === 'Cancelled' || newStatus === "Don't Approve")) {
+                await updateVehicleFs(bookingToMove.vehicleId, {status: 'Available'});
             }
         }
     };
@@ -469,7 +402,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const assignDriver = async (booking: Booking, newDriver: string) => {
         if (booking.status !== 'Requesting' && booking.status !== 'Approved') return;
 
-        const activeDriverBookings = allBookings.filter(b => (b.status === 'Approved' || b.status === 'Ongoing') && b.driver === newDriver && b.id !== booking.id);
+        const activeDriverBookings = rawBookings.filter(b => (b.status === 'Approved' || b.status === 'Ongoing') && b.driver === newDriver && b.id !== booking.id);
         const hasConflict = activeDriverBookings.some(b => checkOverlap(b, booking));
 
         if (hasConflict) {
@@ -495,11 +428,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const approveBooking = async (bookingToApprove: Booking, approverUser: User | null = user) => {
-        const activeBookings = allBookings.filter(b => (b.status === 'Approved' || b.status === 'Ongoing') && b.id !== bookingToApprove.id);
+        const activeBookings = rawBookings.filter(b => (b.status === 'Approved' || b.status === 'Ongoing') && b.id !== bookingToApprove.id);
         let assignedDriver = bookingToApprove.driver;
     
         const findAvailableDriver = () => {
-            const availableDriversForSlot = drivers.filter(d => {
+            const availableDriversForSlot = rawDrivers.filter(d => {
                 if (d.status === 'Take leave' || d.status === 'Ongoing') return false;
                 const driverBookings = activeBookings.filter(b => b.driver === d.name);
                 return !driverBookings.some(b => checkOverlap(b, bookingToApprove));
@@ -508,7 +441,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         }
     
         if (assignedDriver === "ກຳນົດໃຫ້ໂອໂຕ") {
-            const driverInfo = drivers.find(d => d.email === approverUser?.email);
+            const driverInfo = rawDrivers.find(d => d.email === approverUser?.email);
             if (driverInfo) {
                 assignedDriver = driverInfo.name;
             } else {
@@ -527,7 +460,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         } else if (assignedDriver === "ຂໍຂັບເອງ") {
             assignedDriver = bookingToApprove.user;
         } else {
-            // This case handles when an approver manually assigns a driver
             const driverBookings = activeBookings.filter(b => b.driver === assignedDriver);
             const hasConflict = driverBookings.some(b => checkOverlap(b, bookingToApprove));
     
@@ -604,13 +536,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         drivers,
         availableDrivers,
         loadingDrivers,
-        attendees,
+        attendees: rawAttendees,
         loadingAttendees,
-        approvers,
+        approvers: rawApprovers,
         loadingApprovers,
-        reporters,
+        reporters: rawReporters,
         loadingReporters,
-        allBookings,
+        allBookings: rawBookings,
         bookings: {
             requesting: requestingBookings,
             approved: approvedBookings,
@@ -648,5 +580,3 @@ export const useAppContext = () => {
     }
     return context;
 };
-
-    
