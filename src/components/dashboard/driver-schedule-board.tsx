@@ -119,14 +119,14 @@ export function DriverScheduleBoard({ drivers, bookings, vehicles }: DriverSched
       <div className="p-4 md:p-6 border-b">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div>
-                  <h1 className="text-lg font-bold font-headline">ຕາຕະລາງປະຈຳວັນ</h1>
+                  <h1 className="text-xl font-bold font-headline">ຕາຕະລາງປະຈຳວັນ</h1>
               </div>
           </div>
       </div>
       <CardContent className="p-0">
         <ScrollArea className="w-full whitespace-nowrap">
           <div className="relative min-w-[1700px] p-4 md:p-6">
-            <div className="grid grid-cols-[200px_repeat(18,1fr)] sticky top-0 bg-card z-10 pb-2">
+            <div className="grid grid-cols-[minmax(200px,auto)_repeat(18,1fr)] sticky top-0 bg-card z-10 pb-2">
               <div className="text-sm font-semibold text-muted-foreground pl-2">ໂຊເຟີ ({filteredDrivers.length})</div>
               {timeSlots.map((hour) => (
                 <div key={hour} className="text-center text-xs text-muted-foreground border-l">
@@ -136,7 +136,7 @@ export function DriverScheduleBoard({ drivers, bookings, vehicles }: DriverSched
             </div>
             
             <div className="relative mt-2">
-                <div className="absolute inset-0 grid grid-cols-[200px_1fr]">
+                <div className="absolute inset-0 grid grid-cols-[minmax(200px,auto)_1fr]">
                     <div></div>
                      <div className="grid grid-cols-18 h-full">
                         {timeSlots.map((_, index) => (
@@ -150,8 +150,8 @@ export function DriverScheduleBoard({ drivers, bookings, vehicles }: DriverSched
                     const status = getStatusInfo(driver, driver.bookings);
                     const StatusIcon = status.icon;
                     return (
-                        <div key={driver.id} className="grid grid-cols-[200px_1fr] items-center min-h-[50px] my-1">
-                            <div className="flex items-center gap-3 pl-2">
+                        <div key={driver.id} className="grid grid-cols-[minmax(200px,auto)_1fr] items-center min-h-[50px] border-b border-gray-200 dark:border-gray-700 last:border-b-0 py-1">
+                            <div className="flex items-center gap-3 pl-2 pr-2">
                                 <div className="relative flex-shrink-0">
                                     <Avatar className="h-10 w-10">
                                         <AvatarImage src={driver.imageUrl} alt={driver.name} />
@@ -162,7 +162,7 @@ export function DriverScheduleBoard({ drivers, bookings, vehicles }: DriverSched
                                     </div>
                                 </div>
                                 <div className="overflow-hidden flex-1">
-                                    <p className="font-semibold text-sm truncate">{index + 1}. {driver.name}</p>
+                                    <p className="font-semibold text-sm whitespace-normal">{index + 1}. {driver.name}</p>
                                     <Badge variant="outline" className={cn(status.bg, status.color, 'border-none text-xs font-normal mt-1 whitespace-normal h-auto text-left')}>
                                         {status.text}
                                         {driver.bookings.length > 0 && status.text !== "ກຳລັງເດີນທາງ ຕ່າງແຂວງ" && <span className="ml-1.5 font-semibold">({driver.bookings.length} ຖ້ຽວ)</span>}
