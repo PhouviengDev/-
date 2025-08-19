@@ -119,7 +119,7 @@ export function DriverScheduleBoard({ drivers, bookings, vehicles }: DriverSched
       <div className="p-4 md:p-6 border-b">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div>
-                  <h1 className="text-lg font-bold font-headline text-lg">ຕາຕະລາງປະຈຳວັນ</h1>
+                  <h1 className="text-lg font-bold font-headline">ຕາຕະລາງປະຈຳວັນ</h1>
               </div>
           </div>
       </div>
@@ -150,7 +150,7 @@ export function DriverScheduleBoard({ drivers, bookings, vehicles }: DriverSched
                     const status = getStatusInfo(driver, driver.bookings);
                     const StatusIcon = status.icon;
                     return (
-                        <div key={driver.id} className="grid grid-cols-[200px_1fr] items-center min-h-[50px] border-b border-gray-200 dark:border-gray-700 py-2 my-1">
+                        <div key={driver.id} className="grid grid-cols-[200px_1fr] items-center min-h-[50px] my-1">
                             <div className="flex items-center gap-3 pl-2">
                                 <div className="relative flex-shrink-0">
                                     <Avatar className="h-10 w-10">
@@ -161,8 +161,8 @@ export function DriverScheduleBoard({ drivers, bookings, vehicles }: DriverSched
                                         <StatusIcon className={cn("h-3.5 w-3.5", status.color)} />
                                     </div>
                                 </div>
-                                <div className="overflow-hidden">
-                                    <p className="font-semibold text-sm">{index + 1}. {driver.name}</p>
+                                <div className="overflow-hidden flex-1">
+                                    <p className="font-semibold text-sm truncate">{index + 1}. {driver.name}</p>
                                     <Badge variant="outline" className={cn(status.bg, status.color, 'border-none text-xs font-normal mt-1 whitespace-normal h-auto text-left')}>
                                         {status.text}
                                         {driver.bookings.length > 0 && status.text !== "ກຳລັງເດີນທາງ ຕ່າງແຂວງ" && <span className="ml-1.5 font-semibold">({driver.bookings.length} ຖ້ຽວ)</span>}
