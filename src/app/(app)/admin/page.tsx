@@ -17,7 +17,6 @@ import { BookingForm } from "@/components/booking-form";
 import { PlusCircle, Pencil, FileDown, Shield, Users, FileBarChart } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAppContext } from "@/context/app-context";
-import * as XLSX from 'xlsx';
 import { ApproveRequestList } from "@/components/dashboard/approve-request-list";
 import { toast } from "@/hooks/use-toast";
 import { format } from "date-fns";
@@ -192,18 +191,6 @@ export default function AdminPage() {
         }
     }
 
-    const handleDownloadDriverExcel = () => {
-        const worksheet = XLSX.utils.json_to_sheet(drivers.map(d => ({
-            Name: d.name,
-            'Mobile Phone': d.mobile,
-            Email: d.email,
-            Status: d.status,
-        })));
-        const workbook = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(workbook, worksheet, "Drivers");
-        XLSX.writeFile(workbook, "driver_data.xlsx");
-    };
-
     return (
         <div className="space-y-6">
             <div className="relative bg-gradient-to-r from-primary to-accent text-primary-foreground p-1 rounded-lg shadow-md flex justify-center items-center mb-6">
@@ -333,10 +320,6 @@ export default function AdminPage() {
                         <CardDescription>ເພີ່ມໂຊເຟີໃໝ່ ແລະ ຈັດການໂປຣໄຟລ໌ທີ່ມີຢູ່.</CardDescription>
                     </div>
                     <div className="flex items-center gap-2">
-                        <Button variant="outline" onClick={handleDownloadDriverExcel}>
-                            <FileDown className="mr-2 h-4 w-4" />
-                            Excel
-                        </Button>
                         <Button onClick={() => openDriverForm()}>
                             <PlusCircle className="mr-2 h-4 w-4" />
                             Add Driver
@@ -625,5 +608,8 @@ export default function AdminPage() {
     );
 } 
     
+
+    
+
 
     
