@@ -102,12 +102,17 @@ export function DriverScheduleBoard({ drivers, bookings, vehicles }: DriverSched
   }, [drivers, searchTerm]);
 
   const driverSchedules = useMemo(() => {
-    return filteredDrivers.map((driver) => ({
+    const schedules = filteredDrivers.map((driver) => ({
       ...driver,
       bookings: bookings.filter(
         (b) => b.driver === driver.name && b.startDate === todayString
       ),
     }));
+
+    // Sort drivers by the number of bookings in descending order
+    schedules.sort((a, b) => b.bookings.length - a.bookings.length);
+
+    return schedules;
   }, [filteredDrivers, bookings, todayString]);
 
   const getVehicleForBooking = (booking: Booking) => {
@@ -126,7 +131,7 @@ export function DriverScheduleBoard({ drivers, bookings, vehicles }: DriverSched
       <CardContent className="p-0">
         <ScrollArea className="w-full whitespace-nowrap">
           <div className="relative min-w-[1700px] p-4 md:p-6">
-            <div className="grid grid-cols-[minmax(200px,auto)_repeat(18,1fr)] sticky top-0 bg-card z-10 pb-2">
+            <div className="grid grid-cols-[minmax(250px,auto)_repeat(18,1fr)] sticky top-0 bg-card z-10 pb-2">
               <div className="text-sm font-semibold text-muted-foreground pl-2">ໂຊເຟີ ({filteredDrivers.length})</div>
               {timeSlots.map((hour) => (
                 <div key={hour} className="text-center text-xs text-muted-foreground border-l">
@@ -136,7 +141,7 @@ export function DriverScheduleBoard({ drivers, bookings, vehicles }: DriverSched
             </div>
             
             <div className="relative mt-2">
-                <div className="absolute inset-0 grid grid-cols-[minmax(200px,auto)_1fr]">
+                <div className="absolute inset-0 grid grid-cols-[minmax(250px,auto)_1fr]">
                     <div></div>
                      <div className="grid grid-cols-18 h-full">
                         {timeSlots.map((_, index) => (
@@ -150,7 +155,7 @@ export function DriverScheduleBoard({ drivers, bookings, vehicles }: DriverSched
                     const status = getStatusInfo(driver, driver.bookings);
                     const StatusIcon = status.icon;
                     return (
-                        <div key={driver.id} className="grid grid-cols-[minmax(200px,auto)_1fr] items-center min-h-[50px] border-b border-gray-200 dark:border-gray-700 last:border-b-0 py-1">
+                        <div key={driver.id} className="grid grid-cols-[minmax(250px,auto)_1fr] items-center min-h-[50px] border-b border-gray-200 dark:border-gray-700 last:border-b-0 py-2 my-1">
                             <div className="flex items-center gap-3 pl-2 pr-2">
                                 <div className="relative flex-shrink-0">
                                     <Avatar className="h-10 w-10">
