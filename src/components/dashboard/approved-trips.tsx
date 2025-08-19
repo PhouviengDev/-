@@ -254,14 +254,29 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
   const { user } = useAppContext();
 
   const groupedBookings = useMemo(() => {
-    return approvedBookings.reduce((acc, booking) => {
+    const acc: Record<string, Booking[]> = {};
+    approvedBookings.forEach(booking => {
         const date = booking.startDate;
         if (!acc[date]) {
             acc[date] = [];
         }
         acc[date].push(booking);
-        return acc;
-    }, {} as Record<string, Booking[]>);
+    });
+
+    // Sort bookings within each day by start time
+    for (const date in acc) {
+        acc[date].sort((a, b) => {
+            try {
+                const timeA = parse(a.goingTime, 'HH:mm', new Date());
+                const timeB = parse(b.goingTime, 'HH:mm', new Date());
+                return timeA.getTime() - timeB.getTime();
+            } catch {
+                return 0;
+            }
+        });
+    }
+    
+    return acc;
   }, [approvedBookings]);
 
   const sortedDates = useMemo(() => {
