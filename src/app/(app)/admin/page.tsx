@@ -1,5 +1,4 @@
 
-
 "use client"
 
 import { useState } from "react";
@@ -18,8 +17,6 @@ import { BookingForm } from "@/components/booking-form";
 import { PlusCircle, Pencil, FileDown, Shield, Users, FileBarChart } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAppContext } from "@/context/app-context";
-import jsPDF from "jspdf";
-import autoTable from 'jspdf-autotable';
 import * as XLSX from 'xlsx';
 import { ApproveRequestList } from "@/components/dashboard/approve-request-list";
 import { toast } from "@/hooks/use-toast";
@@ -195,17 +192,6 @@ export default function AdminPage() {
         }
     }
 
-    const handleDownloadPdf = () => {
-        const doc = new jsPDF();
-        doc.text("Vehicle Data", 14, 15);
-        autoTable(doc, {
-            startY: 20,
-            head: [['Model', 'License Plate', 'Seats', 'Type', 'Status']],
-            body: vehicles.map(v => [v.name, v.licensePlate, v.seats, v.type, v.bookingStatus || v.status]),
-        });
-        doc.save('vehicle_data.pdf');
-    }
-
     const handleDownloadDriverExcel = () => {
         const worksheet = XLSX.utils.json_to_sheet(drivers.map(d => ({
             Name: d.name,
@@ -281,10 +267,6 @@ export default function AdminPage() {
                         <CardDescription>ເພີ່ມ, ແກ້ໄຂ, ຫຼື ລຶບລົດອອກຈາກລະບົບ.</CardDescription>
                     </div>
                     <div className="flex items-center gap-2">
-                        <Button variant="outline" onClick={handleDownloadPdf}>
-                            <FileDown className="mr-2 h-4 w-4" />
-                            PDF
-                        </Button>
                         <Button onClick={() => openVehicleForm()}>
                             <PlusCircle className="mr-2 h-4 w-4" />
                             Add Vehicle
