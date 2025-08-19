@@ -96,7 +96,7 @@ export default function WelcomePage() {
                 </div>
 
                 <footer className="mt-8 text-gray-400 text-sm">
-                    CSE
+                    CSE Vehicle App
                 </footer>
             </main>
         </div>
