@@ -2,7 +2,7 @@
 
 "use client"
 
-import type { Driver, Booking } from "@/lib/types";
+import type { Driver, Booking, Vehicle } from "@/lib/types";
 import { useMemo, useState } from "react";
 import {
   Card,
@@ -29,6 +29,7 @@ import { Calendar as CalendarIcon, Clock, MapPin, Search, Star, Car, CheckCircle
 type DriverScheduleBoardProps = {
   drivers: Driver[];
   bookings: Booking[];
+  vehicles: Vehicle[];
 };
 
 const timeSlots = Array.from({ length: 18 }, (_, i) => i + 6); // 6 AM to 11 PM (23:00)
@@ -90,7 +91,7 @@ const translateBookingStatus = (status: Booking['status']) => {
     }
 }
 
-export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardProps) {
+export function DriverScheduleBoard({ drivers, bookings, vehicles }: DriverScheduleBoardProps) {
   const [searchTerm, setSearchTerm] = useState("");
   const todayString = useMemo(() => format(new Date(), "yyyy-MM-dd"), []);
 
@@ -109,12 +110,16 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
     }));
   }, [filteredDrivers, bookings, todayString]);
 
+  const getVehicleForBooking = (booking: Booking) => {
+    return vehicles.find(v => v.id === booking.vehicleId);
+  }
+
   return (
     <div className="bg-card rounded-xl border shadow-sm">
       <div className="p-4 md:p-6 border-b">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div>
-                  <h1 className="text-lg font-bold font-headline">ຕາຕະລາງປະຈຳວັນ</h1>
+                  <h1 className="text-lg font-bold font-headline text-lg">ຕາຕະລາງປະຈຳວັນ</h1>
               </div>
           </div>
       </div>
@@ -145,7 +150,7 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                     const status = getStatusInfo(driver, driver.bookings);
                     const StatusIcon = status.icon;
                     return (
-                        <div key={driver.id} className="grid grid-cols-[200px_1fr] items-center min-h-[50px] border-b py-1">
+                        <div key={driver.id} className="grid grid-cols-[200px_1fr] items-center min-h-[50px] border-b border-gray-200 dark:border-gray-700 py-2 my-1">
                             <div className="flex items-center gap-3 pl-2">
                                 <div className="relative flex-shrink-0">
                                     <Avatar className="h-10 w-10">
@@ -168,6 +173,7 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                                 <div className="relative h-[50px] pr-1">
                                     {driver.bookings.length > 0 ? driver.bookings.map((booking) => {
                                         const { left, width } = calculateBookingPosition(booking);
+                                        const vehicle = getVehicleForBooking(booking);
                                         return (
                                             <TooltipProvider key={booking.id} delayDuration={100}>
                                                 <Tooltip>
@@ -195,7 +201,7 @@ export function DriverScheduleBoard({ drivers, bookings }: DriverScheduleBoardPr
                                                 </TooltipTrigger>
                                                 <TooltipContent>
                                                     <p className="font-bold">{translateBookingStatus(booking.status)}: {booking.purpose}</p>
-                                                    <p>ລົດ: {booking.vehicle}</p>
+                                                    <p>ລົດ: {booking.vehicle} {vehicle ? `(${vehicle.licensePlate})` : ''}</p>
                                                     {booking.attendees && <p>ຜູ້ຮ່ວມເດີນທາງ: {booking.attendees.join(', ')}</p>}
                                                 </TooltipContent>
                                                 </Tooltip>

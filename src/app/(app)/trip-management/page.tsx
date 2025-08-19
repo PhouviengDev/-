@@ -131,7 +131,7 @@ export default function TripManagementPage() {
                     </div>
                 )}
                  {activeTab === 'drivingList' && (
-                     <DriverScheduleBoard drivers={drivers} bookings={bookings.approved.concat(bookings.ongoing)} />
+                     <DriverScheduleBoard drivers={drivers} bookings={bookings.approved.concat(bookings.ongoing)} vehicles={vehicles} />
                 )}
             </div>
         </div>
