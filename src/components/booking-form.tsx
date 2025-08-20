@@ -397,7 +397,7 @@ export function BookingForm({
                   render={({ field }) => (
                     <FormItem className="flex flex-col">
                       <FormLabel>ວັນທີເລີ່ມ</FormLabel>
-                      <Popover>
+                      <Popover modal={false}>
                         <PopoverTrigger asChild>
                           <FormControl>
                             <Button
@@ -436,7 +436,7 @@ export function BookingForm({
                   render={({ field }) => (
                     <FormItem className="flex flex-col">
                       <FormLabel>ວັນທີກັບ</FormLabel>
-                      <Popover>
+                      <Popover modal={false}>
                         <PopoverTrigger asChild>
                           <FormControl>
                             <Button
