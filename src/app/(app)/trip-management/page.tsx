@@ -8,6 +8,7 @@ import { OngoingTrips } from "@/components/dashboard/ongoing-trips";
 import { cn } from "@/lib/utils";
 import { UnassignedTrips } from "@/components/dashboard/unassigned-trips";
 import { DriverScheduleBoard } from "@/components/dashboard/driver-schedule-board";
+import { Badge } from "@/components/ui/badge";
 
 export default function TripManagementPage() {
     const { 
@@ -23,6 +24,10 @@ export default function TripManagementPage() {
     } = useAppContext();
 
     const [activeTab, setActiveTab] = useState<'unassigned' | 'approved' | 'ongoing' | 'drivingList'>('unassigned');
+    
+    const unassignedBookingsCount = useMemo(() => {
+        return bookings.requesting.filter(b => b.driver === 'ກຳນົດໃຫ້ໂອໂຕ').length;
+    }, [bookings.requesting]);
     
     const driverApprovedBookings = useMemo(() => {
         if (isDriver && user && user.email) {
@@ -67,6 +72,7 @@ export default function TripManagementPage() {
                         )}
                     >
                         ລາຍການຈອງ
+                        <Badge variant={activeTab === 'unassigned' ? "default" : "secondary"} className="rounded-full">{unassignedBookingsCount}</Badge>
                     </button>
                     <button
                         onClick={() => setActiveTab('approved')}
