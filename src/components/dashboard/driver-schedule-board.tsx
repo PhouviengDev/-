@@ -34,25 +34,20 @@ type DriverScheduleBoardProps = {
 
 const timeSlots = Array.from({ length: 18 }, (_, i) => i + 6); // 6 AM to 11 PM (23:00)
 
-const getStatusInfo = (driver: Driver, bookingsForDriver: Booking[], today: Date) => {
-    const bookingsForDriverToday = bookingsForDriver.filter(b => {
-        try {
-            const bookingStart = parseISO(`${b.startDate}T${b.goingTime}`);
-            const bookingEnd = parseISO(`${b.endDate}T${b.comebackTime}`);
-            return dateFnsIsWithinInterval(today, { start: bookingStart, end: bookingEnd });
-        } catch { return false; }
-    });
+const getStatusInfo = (driver: Driver, allDriverBookings: Booking[]) => {
+    const now = new Date();
+    const isOngoing = allDriverBookings.some(b => b.status === "Ongoing");
+    const hasApproved = allDriverBookings.some(b => b.status === "Approved");
 
-    const ongoingBooking = bookingsForDriverToday.find(b => b.status === "Ongoing");
-    const hasApproved = bookingsForDriverToday.some(b => b.status === "Approved");
-
-    if (ongoingBooking) {
-        const isMultiDay = ongoingBooking.startDate !== ongoingBooking.endDate;
+    if (isOngoing) {
+        const ongoingBooking = allDriverBookings.find(b => b.status === "Ongoing");
+        const isMultiDay = ongoingBooking ? ongoingBooking.startDate !== ongoingBooking.endDate : false;
         const text = isMultiDay ? "ກຳລັງເດີນທາງ ຕ່າງແຂວງ" : "ກຳລັງເດີນທາງ";
         return { text, icon: Car, color: 'text-white', bg: 'bg-orange-500' };
     }
     if (driver.status === 'Take leave') return { text: "ລາພັກ", icon: Moon, color: 'text-gray-500', bg: 'bg-gray-100' };
-    if (hasApproved || bookingsForDriver.length > 0) return { text: "ມີຄິວ", icon: Car, color: 'text-white', bg: 'bg-blue-500' };
+    if (hasApproved) return { text: "ມີຄິວ", icon: Car, color: 'text-white', bg: 'bg-blue-500' };
+    
     return { text: "ຫວ່າງ", icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-100' };
 }
 
@@ -125,7 +120,7 @@ export function DriverScheduleBoard({ drivers, bookings, vehicles }: DriverSched
   const driverSchedules = useMemo(() => {
     const schedules = filteredDrivers.map((driver) => ({
       ...driver,
-      bookings: bookings.filter((b) => b.driver === driver.name),
+      bookings: bookings.filter((b) => b.driver === driver.name && (b.status === "Approved" || b.status === "Ongoing")),
     }));
 
     schedules.sort((a, b) => {
@@ -177,7 +172,7 @@ export function DriverScheduleBoard({ drivers, bookings, vehicles }: DriverSched
 
                 <div className="relative">
                 {driverSchedules.map((driver, index) => {
-                    const status = getStatusInfo(driver, driver.bookings, today);
+                    const status = getStatusInfo(driver, driver.bookings);
                     const StatusIcon = status.icon;
                     return (
                         <div key={driver.id} className="grid grid-cols-[minmax(250px,auto)_1fr] items-center min-h-[50px] border-b border-gray-200 dark:border-gray-700 last:border-b-0 py-2 my-1">
