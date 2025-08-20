@@ -497,7 +497,7 @@ export function ApprovedTrips({ approvedBookings, onStartTrip, onCancelTrip, onU
                                                     <AlertDialogTitle>ທ່ານແນ່ໃຈບໍ່?</AlertDialogTitle>
                                                     <AlertDialogDescription>
                                                         ຍົກເລີກການຈອງ ແລະ ປ່ອຍລົດ ແລະ ຄົນຂັບ.
-                                                    </DialogDescription>
+                                                    </AlertDialogDescription>
                                                 </AlertDialogHeader>
                                                 <AlertDialogFooter>
                                                     <AlertDialogCancel>ປິດ</AlertDialogCancel>
