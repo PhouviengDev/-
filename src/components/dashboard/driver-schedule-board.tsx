@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-import { format, parse, setHours, setMinutes, startOfDay, endOfDay, isWithinInterval as dateFnsIsWithinInterval, parseISO } from "date-fns";
+import { format, parse, setHours, setMinutes, startOfDay, endOfDay, isWithinInterval as dateFnsIsWithinInterval, parseISO, isSameDay } from "date-fns";
 import {
   Tooltip,
   TooltipContent,
@@ -34,7 +34,15 @@ type DriverScheduleBoardProps = {
 
 const timeSlots = Array.from({ length: 18 }, (_, i) => i + 6); // 6 AM to 11 PM (23:00)
 
-const getStatusInfo = (driver: Driver, bookingsForDriverToday: Booking[]) => {
+const getStatusInfo = (driver: Driver, bookingsForDriver: Booking[], today: Date) => {
+    const bookingsForDriverToday = bookingsForDriver.filter(b => {
+        try {
+            const bookingStart = parseISO(`${b.startDate}T${b.goingTime}`);
+            const bookingEnd = parseISO(`${b.endDate}T${b.comebackTime}`);
+            return dateFnsIsWithinInterval(today, { start: bookingStart, end: bookingEnd });
+        } catch { return false; }
+    });
+
     const ongoingBooking = bookingsForDriverToday.find(b => b.status === "Ongoing");
     const hasApproved = bookingsForDriverToday.some(b => b.status === "Approved");
 
@@ -44,7 +52,7 @@ const getStatusInfo = (driver: Driver, bookingsForDriverToday: Booking[]) => {
         return { text, icon: Car, color: 'text-white', bg: 'bg-orange-500' };
     }
     if (driver.status === 'Take leave') return { text: "ລາພັກ", icon: Moon, color: 'text-gray-500', bg: 'bg-gray-100' };
-    if (hasApproved) return { text: "ມີຄິວ", icon: Car, color: 'text-white', bg: 'bg-blue-500' };
+    if (hasApproved || bookingsForDriver.length > 0) return { text: "ມີຄິວ", icon: Car, color: 'text-white', bg: 'bg-blue-500' };
     return { text: "ຫວ່າງ", icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-100' };
 }
 
@@ -67,6 +75,11 @@ const calculateBookingPosition = (booking: Booking, today: Date) => {
         const bookingStartDateTime = parseISO(`${booking.startDate}T${booking.goingTime}`);
         const bookingEndDateTime = parseISO(`${booking.endDate}T${booking.comebackTime}`);
 
+        // Only render if the booking is for today
+        if (!isSameDay(bookingStartDateTime, today)) {
+          return { left: '0%', width: '0%', visible: false };
+        }
+
         const viewStartDateTime = bookingStartDateTime < todayStart ? todayStart : bookingStartDateTime;
         const viewEndDateTime = bookingEndDateTime > todayEnd ? todayEnd : bookingEndDateTime;
         
@@ -82,9 +95,10 @@ const calculateBookingPosition = (booking: Booking, today: Date) => {
         return {
             left: `${Math.max(0, left)}%`,
             width: `${Math.min(100 - Math.max(0, left), width)}%`,
+            visible: true
         };
     } catch {
-        return { left: '0%', width: '0%' };
+        return { left: '0%', width: '0%', visible: false };
     }
 };
 
@@ -109,25 +123,9 @@ export function DriverScheduleBoard({ drivers, bookings, vehicles }: DriverSched
   }, [drivers, searchTerm]);
 
   const driverSchedules = useMemo(() => {
-    const todayStart = startOfDay(today);
-    const todayEnd = endOfDay(today);
-    
     const schedules = filteredDrivers.map((driver) => ({
       ...driver,
-      bookings: bookings.filter(
-        (b) => {
-            if (b.driver !== driver.name) return false;
-            try {
-                const bookingStart = parseISO(`${b.startDate}T${b.goingTime}`);
-                const bookingEnd = parseISO(`${b.endDate}T${b.comebackTime}`);
-                return dateFnsIsWithinInterval(todayStart, { start: bookingStart, end: bookingEnd }) ||
-                       dateFnsIsWithinInterval(todayEnd, { start: bookingStart, end: bookingEnd }) ||
-                       (bookingStart < todayStart && bookingEnd > todayEnd);
-            } catch {
-                return false;
-            }
-        }
-      ),
+      bookings: bookings.filter((b) => b.driver === driver.name),
     }));
 
     schedules.sort((a, b) => {
@@ -140,7 +138,7 @@ export function DriverScheduleBoard({ drivers, bookings, vehicles }: DriverSched
     });
     
     return schedules;
-  }, [filteredDrivers, bookings, today]);
+  }, [filteredDrivers, bookings]);
 
   const getVehicleForBooking = (booking: Booking) => {
     return vehicles.find(v => v.id === booking.vehicleId);
@@ -179,7 +177,7 @@ export function DriverScheduleBoard({ drivers, bookings, vehicles }: DriverSched
 
                 <div className="relative">
                 {driverSchedules.map((driver, index) => {
-                    const status = getStatusInfo(driver, driver.bookings);
+                    const status = getStatusInfo(driver, driver.bookings, today);
                     const StatusIcon = status.icon;
                     return (
                         <div key={driver.id} className="grid grid-cols-[minmax(250px,auto)_1fr] items-center min-h-[50px] border-b border-gray-200 dark:border-gray-700 last:border-b-0 py-2 my-1">
@@ -197,15 +195,16 @@ export function DriverScheduleBoard({ drivers, bookings, vehicles }: DriverSched
                                     <p className="font-semibold text-sm whitespace-normal">{index + 1}. {driver.name}</p>
                                     <Badge variant="outline" className={cn(status.bg, status.color, 'border-none text-xs font-normal mt-1 whitespace-normal h-auto text-left')}>
                                         {status.text}
-                                        {driver.bookings.length > 0 && status.text !== "ກຳລັງເດີນທາງ ຕ່າງແຂວງ" && <span className="ml-1.5 font-semibold">({driver.bookings.length} ຖ້ຽວ)</span>}
+                                        {driver.bookings.length > 0 && <span className="ml-1.5 font-semibold">({driver.bookings.length} ຖ້ຽວ)</span>}
                                     </Badge>
                                 </div>
                             </div>
                             <div className="relative h-full">
                                 <div className="relative h-[50px] pr-1">
                                     {driver.bookings.length > 0 ? driver.bookings.map((booking) => {
-                                        const { left, width } = calculateBookingPosition(booking, today);
+                                        const { left, width, visible } = calculateBookingPosition(booking, today);
                                         const vehicle = getVehicleForBooking(booking);
+                                        if (!visible) return null;
                                         return (
                                             <TooltipProvider key={booking.id} delayDuration={100}>
                                                 <Tooltip>
