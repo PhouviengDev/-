@@ -366,7 +366,6 @@ export function BookingForm({
     attendeeSearch &&
     !attendees.some((att) => att.name.toLowerCase() === attendeeSearch.toLowerCase())
 
-  // iOS-specific date input handling
   const renderDateField = (field: any, label: string, minDate?: Date) => {
     if (isIOSDevice) {
       return (
@@ -377,15 +376,18 @@ export function BookingForm({
               type="date"
               value={format(field.value, "yyyy-MM-dd")}
               onChange={(e) => {
-                const date = e.target.value ? new Date(e.target.value) : new Date()
-                field.onChange(date)
+                const dateString = e.target.value;
+                const [year, month, day] = dateString.split('-').map(Number);
+                // Create date in UTC to avoid timezone shifts from browser
+                const date = new Date(Date.UTC(year, month - 1, day));
+                field.onChange(date);
               }}
               min={minDate ? format(minDate, "yyyy-MM-dd") : undefined}
             />
           </FormControl>
           <FormMessage />
         </FormItem>
-      )
+      );
     }
 
     return (
@@ -418,8 +420,8 @@ export function BookingForm({
         </Popover>
         <FormMessage />
       </FormItem>
-    )
-  }
+    );
+  };
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
