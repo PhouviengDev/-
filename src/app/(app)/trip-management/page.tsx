@@ -19,6 +19,7 @@ export default function TripManagementPage() {
         addArrival, 
         finishBooking, 
         cancelBooking,
+        updateBooking,
         user,
         isDriver,
     } = useAppContext();
@@ -118,8 +119,6 @@ export default function TripManagementPage() {
                     <div className="space-y-6">
                         <ApprovedTrips 
                             approvedBookings={driverApprovedBookings}
-                            vehicles={vehicles}
-                            drivers={drivers}
                             onStartTrip={startBooking}
                             onCancelTrip={cancelBooking}
                         />
@@ -143,5 +142,3 @@ export default function TripManagementPage() {
         </div>
     );
 }
-
-    

@@ -137,7 +137,7 @@ function UnassignedTripItem({ booking }: { booking: Booking }) {
 }
 
 export function UnassignedTrips() {
-    const { bookings } = useAppContext();
+    const { bookings, approveBooking } = useAppContext();
     const unassignedBookings = bookings.requesting.filter(b => b.driver === 'ກຳນົດໃຫ້ໂອໂຕ');
     
     if (unassignedBookings.length === 0) {

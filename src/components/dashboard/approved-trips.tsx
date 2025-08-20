@@ -45,11 +45,10 @@ import { Label } from "../ui/label"
 import { useAppContext } from "@/context/app-context"
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "../ui/command"
+import { checkOverlap } from "@/lib/utils"
 
 type ApprovedTripsProps = {
   approvedBookings: Booking[]
-  vehicles: Vehicle[]
-  drivers: Driver[]
   onStartTrip: (booking: Booking, coordinates: Coordinates, startKilometers: number) => void
   onCancelTrip: (booking: Booking) => void
 }
@@ -250,8 +249,86 @@ function TransferDriverDialog({ booking }: { booking: Booking }) {
     )
 }
 
-export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip, onCancelTrip }: ApprovedTripsProps) {
-  const { user } = useAppContext();
+function VehicleSelector({ booking }: { booking: Booking }) {
+    const { vehicles, allBookings, updateBooking } = useAppContext();
+    const [popoverOpen, setPopoverOpen] = useState(false);
+    
+    const availableVehicles = useMemo(() => {
+        const otherBookings = allBookings.filter(
+            b => b.id !== booking.id && (b.status === 'Approved' || b.status === 'Ongoing')
+        );
+    
+        return vehicles.filter(vehicle => {
+            if (vehicle.firestoreStatus === 'Maintenance') {
+                return false;
+            }
+            const vehicleBookings = otherBookings.filter(b => b.vehicleId === vehicle.id);
+            return !vehicleBookings.some(b => checkOverlap(b, booking));
+        });
+    }, [allBookings, vehicles, booking]);
+
+    const currentVehicle = vehicles.find(v => v.id === booking.vehicleId);
+
+    const handleVehicleChange = (newVehicleId: string) => {
+        const newVehicle = vehicles.find(v => v.id === newVehicleId);
+        if (newVehicle) {
+            updateBooking(booking.id, {
+                vehicleId: newVehicle.id,
+                vehicle: newVehicle.name,
+                imageUrl: newVehicle.imageUrl,
+                dataAiHint: newVehicle.dataAiHint,
+            });
+            toast({
+                title: "Vehicle Updated",
+                description: `Booking reassigned to ${newVehicle.name}.`
+            });
+        }
+        setPopoverOpen(false);
+    };
+
+    return (
+        <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
+            <PopoverTrigger asChild>
+                <Button
+                    variant="ghost"
+                    role="combobox"
+                    className="w-auto h-auto p-0 font-semibold text-base"
+                >
+                    <span className="truncate">{currentVehicle?.name || booking.vehicle}</span>
+                    <ChevronsUpDown className="ml-1 h-4 w-4 shrink-0 opacity-50" />
+                </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-[250px] p-0">
+                <Command>
+                    <CommandInput placeholder="Search vehicle..." />
+                    <CommandList>
+                        <CommandEmpty>No vehicles found.</CommandEmpty>
+                        <CommandGroup>
+                            {availableVehicles.map((vehicle) => (
+                                <CommandItem
+                                    key={vehicle.id}
+                                    value={`${vehicle.name} ${vehicle.licensePlate}`}
+                                    onSelect={() => handleVehicleChange(vehicle.id)}
+                                >
+                                    <Check
+                                        className={cn(
+                                            "mr-2 h-4 w-4",
+                                            booking.vehicleId === vehicle.id ? "opacity-100" : "opacity-0"
+                                        )}
+                                    />
+                                    {vehicle.name} ({vehicle.licensePlate})
+                                </CommandItem>
+                            ))}
+                        </CommandGroup>
+                    </CommandList>
+                </Command>
+            </PopoverContent>
+        </Popover>
+    );
+}
+
+export function ApprovedTrips({ approvedBookings, onStartTrip, onCancelTrip }: ApprovedTripsProps) {
+  const { user, drivers, vehicles } = useAppContext();
 
   const groupedBookings = useMemo(() => {
     const acc: Record<string, Booking[]> = {};
@@ -315,20 +392,16 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
   }
 
   const getDriverInfo = (booking: Booking): Driver | undefined => {
-    // First, try to find a driver by exact name match.
     const directMatch = drivers.find(d => d.name === booking.driver);
     if (directMatch) {
       return directMatch;
     }
-    
-    // If no direct match, and booking user exists, try to find driver by user's email.
     if (user && booking.user === user.displayName) {
       const emailMatch = drivers.find(d => d.email === user.email);
       if (emailMatch) {
         return emailMatch;
       }
     }
-    
     return undefined;
   };
 
@@ -356,13 +429,7 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
                             <div className="flex flex-col flex-grow">
                                 <CardHeader className="bg-secondary/50 p-3 border-b flex-row items-center justify-between">
                                     <div className="flex items-center gap-3">
-                                        {vehicle && (
-                                            <Avatar className="h-8 w-8">
-                                                <AvatarImage src={vehicle.imageUrl} alt={vehicle.name} />
-                                                <AvatarFallback>{vehicle.name.charAt(0)}</AvatarFallback>
-                                            </Avatar>
-                                        )}
-                                        <CardTitle className="text-base font-semibold">{booking.vehicle}</CardTitle>
+                                        <VehicleSelector booking={booking} />
                                     </div>
                                     <Badge variant="outline">{vehicle?.licensePlate || "N/A"}</Badge>
                                 </CardHeader>
@@ -429,7 +496,7 @@ export function ApprovedTrips({ approvedBookings, vehicles, drivers, onStartTrip
                                                     <AlertDialogTitle>ທ່ານແນ່ໃຈບໍ່?</AlertDialogTitle>
                                                     <AlertDialogDescription>
                                                         ຍົກເລີກການຈອງ ແລະ ປ່ອຍລົດ ແລະ ຄົນຂັບ.
-                                                    </AlertDialogDescription>
+                                                    </DialogDescription>
                                                 </AlertDialogHeader>
                                                 <AlertDialogFooter>
                                                     <AlertDialogCancel>ປິດ</AlertDialogCancel>
