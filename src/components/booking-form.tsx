@@ -338,7 +338,7 @@ export function BookingForm({
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg max-h-[90vh] flex flex-col">
+      <DialogContent onOpenAutoFocus={(e) => e.preventDefault()} className="sm:max-w-lg max-h-[90vh] flex flex-col">
         <DialogHeader>
           <div className="flex items-center gap-4">
             <DialogTitle>{isEditMode ? 'ແກ້ໄຂການຈອງ' : 'ຈອງລົດ'}</DialogTitle>
