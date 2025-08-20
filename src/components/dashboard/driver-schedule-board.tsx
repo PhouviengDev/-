@@ -68,7 +68,7 @@ const calculateBookingPosition = (booking: Booking) => {
         const endHour = endTime.getHours() + endTime.getMinutes() / 60;
 
         const gridStartHour = 6;
-        const totalGridHours = 18;
+        const totalGridHours = 18; // 6 AM to midnight (24:00 - 6:00)
         
         const left = ((startHour - gridStartHour) / totalGridHours) * 100;
         const width = ((endHour - startHour) / totalGridHours) * 100;
