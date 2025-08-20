@@ -121,6 +121,7 @@ export default function TripManagementPage() {
                             approvedBookings={driverApprovedBookings}
                             onStartTrip={startBooking}
                             onCancelTrip={cancelBooking}
+                            onUpdateBooking={updateBooking}
                         />
                     </div>
                 )}
