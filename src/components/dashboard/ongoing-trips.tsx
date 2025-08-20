@@ -263,28 +263,30 @@ function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip 
                     <div className="flex items-center justify-between w-full">
                         <TripDuration updatedAt={booking.updatedAt} />
                         <div className="flex items-center gap-2">
-                            <AlertDialog open={isArrivalAlertOpen} onOpenChange={setIsArrivalAlertOpen}>
-                                <AlertDialogTrigger asChild>
+                            <Dialog open={isArrivalAlertOpen} onOpenChange={setIsArrivalAlertOpen}>
+                                <DialogTrigger asChild>
                                     <Button size="xs" variant="secondary">
                                         <Pin className="h-4 w-4 mr-2" />
                                         ມາຮອດ
                                     </Button>
-                                </AlertDialogTrigger>
-                                <AlertDialogContent>
-                                    <AlertDialogHeader>
+                                </DialogTrigger>
+                                <DialogContent>
+                                    <DialogHeader>
                                         <DialogTitle>ບັນທຶກການມາຮອດ</DialogTitle>
                                         <DialogDescription>
                                             ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການບັນທຶກການມາຮອດສະຖານທີ່ປັດຈຸບັນຂອງທ່ານ? ຈຸດມາຮອດໃໝ່ຈະຖືກບັນທຶກ.
                                         </DialogDescription>
-                                    </AlertDialogHeader>
-                                    <AlertDialogFooter>
-                                        <AlertDialogCancel>ຍົກເລີກ</AlertDialogCancel>
-                                        <AlertDialogAction onClick={handleAddArrival}>
+                                    </DialogHeader>
+                                    <DialogFooter>
+                                        <DialogClose asChild>
+                                            <Button variant="ghost">ຍົກເລີກ</Button>
+                                        </DialogClose>
+                                        <Button onClick={handleAddArrival}>
                                             ຢືນຢັນການມາຮອດ
-                                        </AlertDialogAction>
-                                    </AlertDialogFooter>
-                                </AlertDialogContent>
-                            </AlertDialog>
+                                        </Button>
+                                    </DialogFooter>
+                                </DialogContent>
+                            </Dialog>
 
                             <FinishTripDialog booking={booking} onFinishTrip={onFinishTrip} />
 
@@ -385,5 +387,3 @@ export function OngoingTrips({ ongoingBookings, vehicles, drivers, onAddArrival,
     </Card>
   )
 }
-
-    
