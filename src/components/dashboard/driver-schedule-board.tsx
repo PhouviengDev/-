@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-import { format, parse, setHours, setMinutes } from "date-fns";
+import { format, parse, setHours, setMinutes, startOfDay, endOfDay, isWithinInterval as dateFnsIsWithinInterval, parseISO } from "date-fns";
 import {
   Tooltip,
   TooltipContent,
@@ -59,14 +59,20 @@ const getBookingColor = (status: Booking["status"]) => {
   }
 };
 
-const calculateBookingPosition = (booking: Booking) => {
+const calculateBookingPosition = (booking: Booking, today: Date) => {
     try {
-        const startTime = parse(booking.goingTime, "HH:mm", new Date());
-        const endTime = parse(booking.comebackTime, "HH:mm", new Date());
+        const todayStart = startOfDay(today);
+        const todayEnd = endOfDay(today);
 
-        const startHour = startTime.getHours() + startTime.getMinutes() / 60;
-        const endHour = endTime.getHours() + endTime.getMinutes() / 60;
+        const bookingStartDateTime = parseISO(`${booking.startDate}T${booking.goingTime}`);
+        const bookingEndDateTime = parseISO(`${booking.endDate}T${booking.comebackTime}`);
 
+        const viewStartDateTime = bookingStartDateTime < todayStart ? todayStart : bookingStartDateTime;
+        const viewEndDateTime = bookingEndDateTime > todayEnd ? todayEnd : bookingEndDateTime;
+        
+        const startHour = viewStartDateTime.getHours() + viewStartDateTime.getMinutes() / 60;
+        const endHour = viewEndDateTime.getHours() + viewEndDateTime.getMinutes() / 60;
+        
         const gridStartHour = 6;
         const totalGridHours = 18; // 6 AM to midnight (24:00 - 6:00)
         
@@ -75,12 +81,13 @@ const calculateBookingPosition = (booking: Booking) => {
         
         return {
             left: `${Math.max(0, left)}%`,
-            width: `${Math.min(100 - left, width)}%`,
+            width: `${Math.min(100 - Math.max(0, left), width)}%`,
         };
     } catch {
         return { left: '0%', width: '0%' };
     }
 };
+
 
 const translateBookingStatus = (status: Booking['status']) => {
     switch (status) {
@@ -93,8 +100,8 @@ const translateBookingStatus = (status: Booking['status']) => {
 
 export function DriverScheduleBoard({ drivers, bookings, vehicles }: DriverScheduleBoardProps) {
   const [searchTerm, setSearchTerm] = useState("");
-  const todayString = useMemo(() => format(new Date(), "yyyy-MM-dd"), []);
-
+  const today = useMemo(() => new Date(), []);
+  
   const filteredDrivers = useMemo(() => {
     return drivers.filter(driver => 
       driver.name.toLowerCase().includes(searchTerm.toLowerCase())
@@ -102,18 +109,31 @@ export function DriverScheduleBoard({ drivers, bookings, vehicles }: DriverSched
   }, [drivers, searchTerm]);
 
   const driverSchedules = useMemo(() => {
+    const todayStart = startOfDay(today);
+    const todayEnd = endOfDay(today);
+    
     const schedules = filteredDrivers.map((driver) => ({
       ...driver,
       bookings: bookings.filter(
-        (b) => b.driver === driver.name && b.startDate === todayString
+        (b) => {
+            if (b.driver !== driver.name) return false;
+            try {
+                const bookingStart = parseISO(`${b.startDate}T${b.goingTime}`);
+                const bookingEnd = parseISO(`${b.endDate}T${b.comebackTime}`);
+                return dateFnsIsWithinInterval(todayStart, { start: bookingStart, end: bookingEnd }) ||
+                       dateFnsIsWithinInterval(todayEnd, { start: bookingStart, end: bookingEnd }) ||
+                       (bookingStart < todayStart && bookingEnd > todayEnd);
+            } catch {
+                return false;
+            }
+        }
       ),
     }));
 
-    // Sort drivers by the number of bookings in descending order
     schedules.sort((a, b) => b.bookings.length - a.bookings.length);
-
+    
     return schedules;
-  }, [filteredDrivers, bookings, todayString]);
+  }, [filteredDrivers, bookings, today]);
 
   const getVehicleForBooking = (booking: Booking) => {
     return vehicles.find(v => v.id === booking.vehicleId);
@@ -177,7 +197,7 @@ export function DriverScheduleBoard({ drivers, bookings, vehicles }: DriverSched
                             <div className="relative h-full">
                                 <div className="relative h-[50px] pr-1">
                                     {driver.bookings.length > 0 ? driver.bookings.map((booking) => {
-                                        const { left, width } = calculateBookingPosition(booking);
+                                        const { left, width } = calculateBookingPosition(booking, today);
                                         const vehicle = getVehicleForBooking(booking);
                                         return (
                                             <TooltipProvider key={booking.id} delayDuration={100}>
