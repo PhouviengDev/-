@@ -224,7 +224,11 @@ export function BookingForm({
   })
 
   const availableVehiclesForBooking = useMemo(() => {
-    const newBookingData = form.getValues()
+    const newBookingData = form.getValues();
+    if (!newBookingData.date || !newBookingData.returnDate) {
+        return allVehicles.filter((v) => v.firestoreStatus !== "Maintenance");
+    }
+
     const newBooking = {
       startDate: format(newBookingData.date, "yyyy-MM-dd"),
       endDate: format(newBookingData.returnDate, "yyyy-MM-dd"),
@@ -374,13 +378,17 @@ export function BookingForm({
           <FormControl>
             <Input
               type="date"
-              value={format(field.value, "yyyy-MM-dd")}
+              value={field.value ? format(field.value, "yyyy-MM-dd") : ""}
               onChange={(e) => {
                 const dateString = e.target.value;
-                const [year, month, day] = dateString.split('-').map(Number);
-                // Create date in UTC to avoid timezone shifts from browser
-                const date = new Date(Date.UTC(year, month - 1, day));
-                field.onChange(date);
+                if(dateString) {
+                    const [year, month, day] = dateString.split('-').map(Number);
+                    // Create date in UTC to avoid timezone shifts from browser
+                    const date = new Date(Date.UTC(year, month - 1, day));
+                    field.onChange(date);
+                } else {
+                    field.onChange(null);
+                }
               }}
               min={minDate ? format(minDate, "yyyy-MM-dd") : undefined}
             />
