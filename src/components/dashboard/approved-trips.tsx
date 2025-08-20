@@ -51,6 +51,7 @@ type ApprovedTripsProps = {
   approvedBookings: Booking[]
   onStartTrip: (booking: Booking, coordinates: Coordinates, startKilometers: number) => void
   onCancelTrip: (booking: Booking) => void
+  onUpdateBooking: (bookingId: string, bookingData: Partial<Booking>) => void;
 }
 
 function TripCountdown({ startDate, goingTime }: { startDate: string, goingTime: string }) {
@@ -249,8 +250,8 @@ function TransferDriverDialog({ booking }: { booking: Booking }) {
     )
 }
 
-function VehicleSelector({ booking }: { booking: Booking }) {
-    const { vehicles, allBookings, updateBooking } = useAppContext();
+function VehicleSelector({ booking, onUpdateBooking }: { booking: Booking; onUpdateBooking: (bookingId: string, bookingData: Partial<Booking>) => void }) {
+    const { vehicles, allBookings } = useAppContext();
     const [popoverOpen, setPopoverOpen] = useState(false);
     
     const availableVehicles = useMemo(() => {
@@ -272,7 +273,7 @@ function VehicleSelector({ booking }: { booking: Booking }) {
     const handleVehicleChange = (newVehicleId: string) => {
         const newVehicle = vehicles.find(v => v.id === newVehicleId);
         if (newVehicle) {
-            updateBooking(booking.id, {
+            onUpdateBooking(booking.id, {
                 vehicleId: newVehicle.id,
                 vehicle: newVehicle.name,
                 imageUrl: newVehicle.imageUrl,
@@ -327,7 +328,7 @@ function VehicleSelector({ booking }: { booking: Booking }) {
     );
 }
 
-export function ApprovedTrips({ approvedBookings, onStartTrip, onCancelTrip }: ApprovedTripsProps) {
+export function ApprovedTrips({ approvedBookings, onStartTrip, onCancelTrip, onUpdateBooking }: ApprovedTripsProps) {
   const { user, drivers, vehicles } = useAppContext();
 
   const groupedBookings = useMemo(() => {
@@ -429,7 +430,7 @@ export function ApprovedTrips({ approvedBookings, onStartTrip, onCancelTrip }: A
                             <div className="flex flex-col flex-grow">
                                 <CardHeader className="bg-secondary/50 p-3 border-b flex-row items-center justify-between">
                                     <div className="flex items-center gap-3">
-                                        <VehicleSelector booking={booking} />
+                                        <VehicleSelector booking={booking} onUpdateBooking={onUpdateBooking} />
                                     </div>
                                     <Badge variant="outline">{vehicle?.licensePlate || "N/A"}</Badge>
                                 </CardHeader>
