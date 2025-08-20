@@ -130,7 +130,14 @@ export function DriverScheduleBoard({ drivers, bookings, vehicles }: DriverSched
       ),
     }));
 
-    schedules.sort((a, b) => b.bookings.length - a.bookings.length);
+    schedules.sort((a, b) => {
+        const aTrips = a.bookings.length;
+        const bTrips = b.bookings.length;
+        if (aTrips !== bTrips) {
+            return bTrips - aTrips; // Sort by number of trips descending
+        }
+        return a.name.localeCompare(b.name); // Then alphabetically
+    });
     
     return schedules;
   }, [filteredDrivers, bookings, today]);
@@ -225,9 +232,13 @@ export function DriverScheduleBoard({ drivers, bookings, vehicles }: DriverSched
                                                     </div>
                                                 </TooltipTrigger>
                                                 <TooltipContent>
-                                                    <p className="font-bold">{translateBookingStatus(booking.status)}: {booking.purpose}</p>
-                                                    <p>ລົດ: {booking.vehicle} {vehicle ? `(${vehicle.licensePlate})` : ''}</p>
-                                                    {booking.attendees && <p>ຜູ້ຮ່ວມເດີນທາງ: {booking.attendees.join(', ')}</p>}
+                                                    <div className="space-y-1">
+                                                        <p className="font-bold">{translateBookingStatus(booking.status)}: {booking.purpose}</p>
+                                                        <p>ລົດ: {booking.vehicle} {vehicle ? `(${vehicle.licensePlate})` : ''}</p>
+                                                        {booking.attendees && <p>ຜູ້ຮ່ວມເດີນທາງ: {booking.attendees.join(', ')}</p>}
+                                                        <p>ວັນທີໄປ: {format(parseISO(booking.startDate), "dd/MM/yyyy")}</p>
+                                                        <p>ວັນທີກັບ: {format(parseISO(booking.endDate), "dd/MM/yyyy")}</p>
+                                                    </div>
                                                 </TooltipContent>
                                                 </Tooltip>
                                             </TooltipProvider>
