@@ -17,17 +17,6 @@ import { Car, User, MapPin, Clock, Calendar, Flag, Pin, ArrowRight, Users, Gauge
 import { format, parseISO, differenceInMinutes, parse } from "date-fns"
 import { toast } from "@/hooks/use-toast"
 import {
-    AlertDialog,
-    AlertDialogAction,
-    AlertDialogCancel,
-    AlertDialogContent,
-    AlertDialogDescription,
-    AlertDialogFooter,
-    AlertDialogHeader,
-    AlertDialogTitle,
-    AlertDialogTrigger,
-  } from "@/components/ui/alert-dialog"
-import {
     Dialog,
     DialogContent,
     DialogDescription,
@@ -47,7 +36,7 @@ type OngoingTripsProps = {
   ongoingBookings: Booking[]
   vehicles: Vehicle[]
   drivers: Driver[]
-  onAddArrival: (booking: Booking, coordinates: Coordinates) => void
+  onAddArrival: (booking: Booking, coordinates: Coordinates) => Promise<void>
   onFinishTrip: (booking: Booking, coordinates: Coordinates, endKilometers: number) => void
 }
 
@@ -156,17 +145,17 @@ function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip 
     booking: Booking;
     vehicle?: Vehicle;
     driver?: Driver;
-    onAddArrival: (booking: Booking, coordinates: Coordinates) => void;
+    onAddArrival: (booking: Booking, coordinates: Coordinates) => Promise<void>;
     onFinishTrip: (booking: Booking, coordinates: Coordinates, endKilometers: number) => void;
 }) {
     const [isArrivalAlertOpen, setIsArrivalAlertOpen] = useState(false);
 
-    const handleAddArrival = () => {
+    const handleAddArrival = async () => {
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
-                (position) => {
+                async (position) => {
                     const { latitude, longitude } = position.coords;
-                    onAddArrival(booking, { lat: latitude, lng: longitude });
+                    await onAddArrival(booking, { lat: latitude, lng: longitude });
                     setIsArrivalAlertOpen(false);
                 },
                 (error) => {
