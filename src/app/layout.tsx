@@ -1,3 +1,4 @@
+
 import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
@@ -6,6 +7,9 @@ import { RootProvider } from '@/components/layout/root-provider';
 export const metadata: Metadata = {
   title: 'Vehicle Booking',
   description: 'Manage your vehicle bookings with ease.',
+  icons: {
+    icon: 'https://res.cloudinary.com/dde9imf5w/image/upload/v1754448818/CSE_Logo_none_Letter_h4iy8i.jpg',
+  },
 };
 
 export default function RootLayout({
