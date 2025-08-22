@@ -246,135 +246,6 @@ export default function AdminPage() {
 
             {activeTab === 'administrator' && (
             <div className="space-y-8">
-            {/* Manage Vehicles Section */}
-            <Card>
-                <CardHeader className="flex-row items-center justify-between">
-                    <div>
-                        <CardTitle className="font-headline text-2xl">ຈັດການລົດ</CardTitle>
-                        <CardDescription>ເພີ່ມ, ແກ້ໄຂ, ຫຼື ລຶບລົດອອກຈາກລະບົບ.</CardDescription>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Button onClick={() => openVehicleForm()}>
-                            <PlusCircle className="mr-2 h-4 w-4" />
-                            Add Vehicle
-                        </Button>
-                    </div>
-                </CardHeader>
-                <CardContent className="p-0">
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Image</TableHead>
-                                <TableHead>Model</TableHead>
-                                <TableHead>License Plate</TableHead>
-                                <TableHead>Seats</TableHead>
-                                <TableHead>Type</TableHead>
-                                <TableHead>Status</TableHead>
-                                <TableHead>Actions</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {loadingVehicles ? (
-                                Array.from({ length: 3 }).map((_, i) => (
-                                <TableRow key={i}>
-                                    <TableCell><Skeleton className="h-16 w-16 rounded-md" /></TableCell>
-                                    <TableCell><Skeleton className="h-4 w-32" /></TableCell>
-                                    <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-                                    <TableCell><Skeleton className="h-4 w-12" /></TableCell>
-                                    <TableCell><Skeleton className="h-4 w-20" /></TableCell>
-                                    <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>
-                                    <TableCell><Skeleton className="h-8 w-8 rounded-md" /></TableCell>
-                                </TableRow>
-                                ))
-                            ) : (
-                                vehicles.map((vehicle) => (
-                                    <TableRow key={vehicle.id}>
-                                        <TableCell>
-                                            <Image src={vehicle.imageUrl} alt={vehicle.name} width={64} height={64} className="rounded-md object-cover" style={{ width: '64px', height: '64px' }} />
-                                        </TableCell>
-                                        <TableCell className="font-medium">{vehicle.name}</TableCell>
-                                        <TableCell>{vehicle.licensePlate}</TableCell>
-                                        <TableCell>{vehicle.seats}</TableCell>
-                                        <TableCell>{vehicle.type}</TableCell>
-                                        <TableCell>
-                                            <Badge variant={getStatusVariant(vehicle.bookingStatus || vehicle.status)}>{vehicle.bookingStatus || vehicle.status}</Badge>
-                                        </TableCell>
-                                        <TableCell>
-                                            <Button variant="ghost" size="icon" onClick={() => openVehicleForm(vehicle)}>
-                                                <Pencil className="h-4 w-4" />
-                                            </Button>
-                                        </TableCell>
-                                    </TableRow>
-                                ))
-                            )}
-                        </TableBody>
-                    </Table>
-                </CardContent>
-            </Card>
-
-            {/* Manage Drivers Section */}
-            <Card>
-                <CardHeader className="flex-row items-center justify-between">
-                     <div>
-                        <CardTitle className="font-headline text-2xl">ຈັດການໂຊເຟີ</CardTitle>
-                        <CardDescription>ເພີ່ມໂຊເຟີໃໝ່ ແລະ ຈັດການໂປຣໄຟລ໌ທີ່ມີຢູ່.</CardDescription>
-                    </div>
-                    <div className="flex items-center gap-2">
-                        <Button onClick={() => openDriverForm()}>
-                            <PlusCircle className="mr-2 h-4 w-4" />
-                            Add Driver
-                        </Button>
-                    </div>
-                </CardHeader>
-                <CardContent className="p-0">
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>Image</TableHead>
-                                <TableHead>Name</TableHead>
-                                <TableHead>Mobile Phone</TableHead>
-                                <TableHead>Email</TableHead>
-                                <TableHead>Status</TableHead>
-                                <TableHead>Actions</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {loadingDrivers ? (
-                                Array.from({ length: 2 }).map((_, i) => (
-                                <TableRow key={i}>
-                                    <TableCell><Skeleton className="h-10 w-10 rounded-full" /></TableCell>
-                                    <TableCell><Skeleton className="h-4 w-32" /></TableCell>
-                                    <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-                                    <TableCell><Skeleton className="h-4 w-40" /></TableCell>
-                                    <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>
-                                    <TableCell><Skeleton className="h-8 w-8 rounded-md" /></TableCell>
-                                </TableRow>
-                                ))
-                            ) : (
-                                drivers.map((driver) => (
-                                    <TableRow key={driver.id}>
-                                        <TableCell>
-                                            <Image src={driver.imageUrl} alt={driver.name} width={40} height={40} className="rounded-full object-cover" style={{ width: '40px', height: '40px' }} />
-                                        </TableCell>
-                                        <TableCell className="font-medium">{driver.name}</TableCell>
-                                        <TableCell>{driver.mobile}</TableCell>
-                                        <TableCell>{driver.email}</TableCell>
-                                        <TableCell>
-                                            <Badge variant={getDriverStatusVariant(driver.status)}>{driver.status}</Badge>
-                                        </TableCell>
-                                        <TableCell>
-                                            <Button variant="ghost" size="icon" onClick={() => openDriverForm(driver)}>
-                                                <Pencil className="h-4 w-4" />
-                                            </Button>
-                                        </TableCell>
-                                    </TableRow>
-                                ))
-                            )}
-                        </TableBody>
-                    </Table>
-                </CardContent>
-            </Card>
-
              {/* Manage Approvers Section */}
              <Card>
                 <CardHeader className="flex-row items-center justify-between">
@@ -543,9 +414,135 @@ export default function AdminPage() {
             )}
             
             {activeTab === 'manage' && (
-                 <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
-                    <h3 className="text-xl font-medium">Manage Page</h3>
-                    <p className="text-sm text-muted-foreground">Vehicle and driver management will be displayed here.</p>
+                <div className="space-y-8">
+                {/* Manage Vehicles Section */}
+                <Card>
+                    <CardHeader className="flex-row items-center justify-between">
+                        <div>
+                            <CardTitle className="font-headline text-2xl">ຈັດການລົດ</CardTitle>
+                            <CardDescription>ເພີ່ມ, ແກ້ໄຂ, ຫຼື ລຶບລົດອອກຈາກລະບົບ.</CardDescription>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <Button onClick={() => openVehicleForm()}>
+                                <PlusCircle className="mr-2 h-4 w-4" />
+                                Add Vehicle
+                            </Button>
+                        </div>
+                    </CardHeader>
+                    <CardContent className="p-0">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Image</TableHead>
+                                    <TableHead>Model</TableHead>
+                                    <TableHead>License Plate</TableHead>
+                                    <TableHead>Seats</TableHead>
+                                    <TableHead>Type</TableHead>
+                                    <TableHead>Status</TableHead>
+                                    <TableHead>Actions</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {loadingVehicles ? (
+                                    Array.from({ length: 3 }).map((_, i) => (
+                                    <TableRow key={i}>
+                                        <TableCell><Skeleton className="h-16 w-16 rounded-md" /></TableCell>
+                                        <TableCell><Skeleton className="h-4 w-32" /></TableCell>
+                                        <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+                                        <TableCell><Skeleton className="h-4 w-12" /></TableCell>
+                                        <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+                                        <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>
+                                        <TableCell><Skeleton className="h-8 w-8 rounded-md" /></TableCell>
+                                    </TableRow>
+                                    ))
+                                ) : (
+                                    vehicles.map((vehicle) => (
+                                        <TableRow key={vehicle.id}>
+                                            <TableCell>
+                                                <Image src={vehicle.imageUrl} alt={vehicle.name} width={64} height={64} className="rounded-md object-cover" style={{ width: '64px', height: '64px' }} />
+                                            </TableCell>
+                                            <TableCell className="font-medium">{vehicle.name}</TableCell>
+                                            <TableCell>{vehicle.licensePlate}</TableCell>
+                                            <TableCell>{vehicle.seats}</TableCell>
+                                            <TableCell>{vehicle.type}</TableCell>
+                                            <TableCell>
+                                                <Badge variant={getStatusVariant(vehicle.bookingStatus || vehicle.status)}>{vehicle.bookingStatus || vehicle.status}</Badge>
+                                            </TableCell>
+                                            <TableCell>
+                                                <Button variant="ghost" size="icon" onClick={() => openVehicleForm(vehicle)}>
+                                                    <Pencil className="h-4 w-4" />
+                                                </Button>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))
+                                )}
+                            </TableBody>
+                        </Table>
+                    </CardContent>
+                </Card>
+    
+                {/* Manage Drivers Section */}
+                <Card>
+                    <CardHeader className="flex-row items-center justify-between">
+                         <div>
+                            <CardTitle className="font-headline text-2xl">ຈັດການໂຊເຟີ</CardTitle>
+                            <CardDescription>ເພີ່ມໂຊເຟີໃໝ່ ແລະ ຈັດການໂປຣໄຟລ໌ທີ່ມີຢູ່.</CardDescription>
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <Button onClick={() => openDriverForm()}>
+                                <PlusCircle className="mr-2 h-4 w-4" />
+                                Add Driver
+                            </Button>
+                        </div>
+                    </CardHeader>
+                    <CardContent className="p-0">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Image</TableHead>
+                                    <TableHead>Name</TableHead>
+                                    <TableHead>Mobile Phone</TableHead>
+                                    <TableHead>Email</TableHead>
+                                    <TableHead>Status</TableHead>
+                                    <TableHead>Actions</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {loadingDrivers ? (
+                                    Array.from({ length: 2 }).map((_, i) => (
+                                    <TableRow key={i}>
+                                        <TableCell><Skeleton className="h-10 w-10 rounded-full" /></TableCell>
+                                        <TableCell><Skeleton className="h-4 w-32" /></TableCell>
+                                        <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+                                        <TableCell><Skeleton className="h-4 w-40" /></TableCell>
+                                        <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>
+                                        <TableCell><Skeleton className="h-8 w-8 rounded-md" /></TableCell>
+                                    </TableRow>
+                                    ))
+                                ) : (
+                                    drivers.map((driver) => (
+                                        <TableRow key={driver.id}>
+                                            <TableCell>
+                                                <Image src={driver.imageUrl} alt={driver.name} width={40} height={40} className="rounded-full object-cover" style={{ width: '40px', height: '40px' }} />
+                                            </TableCell>
+                                            <TableCell className="font-medium">{driver.name}</TableCell>
+                                            <TableCell>{driver.mobile}</TableCell>
+                                            <TableCell>{driver.email}</TableCell>
+                                            <TableCell>
+                                                <Badge variant={getDriverStatusVariant(driver.status)}>{driver.status}</Badge>
+                                            </TableCell>
+                                            <TableCell>
+                                                <Button variant="ghost" size="icon" onClick={() => openDriverForm(driver)}>
+                                                    <Pencil className="h-4 w-4" />
+                                                </Button>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))
+                                )}
+                            </TableBody>
+                        </Table>
+                    </CardContent>
+                </Card>
                 </div>
             )}
 
@@ -613,3 +610,4 @@ export default function AdminPage() {
 
 
     
+
