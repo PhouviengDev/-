@@ -354,62 +354,6 @@ export default function AdminPage() {
                     </Table>
                 </CardContent>
             </Card>
-
-            {/* Manage Attendees Section */}
-            <Card>
-                <CardHeader className="flex-row items-center justify-between">
-                     <div>
-                        <CardTitle className="font-headline text-2xl">ຈັດການຜູ້ເດີນທາງ</CardTitle>
-                        <CardDescription>ເພີ່ມ ຫຼື ແກ້ໄຂລາຍລະອຽດຜູ້ເດີນທາງ.</CardDescription>
-                    </div>
-                    <Button onClick={() => openAttendeeForm()}>
-                        <PlusCircle className="mr-2 h-4 w-4" />
-                        ເພີ່ມຜູ້ເດີນທາງ
-                    </Button>
-                </CardHeader>
-                <CardContent className="p-0">
-                    <Table>
-                        <TableHeader>
-                            <TableRow>
-                                <TableHead>ຊື່</TableHead>
-                                <TableHead>ເບີໂທ</TableHead>
-                                <TableHead>Email</TableHead>
-                                <TableHead>ສະຖານະ</TableHead>
-                                <TableHead>Actions</TableHead>
-                            </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                            {loadingAttendees ? (
-                                Array.from({ length: 2 }).map((_, i) => (
-                                <TableRow key={i}>
-                                    <TableCell><Skeleton className="h-4 w-32" /></TableCell>
-                                    <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-                                    <TableCell><Skeleton className="h-4 w-40" /></TableCell>
-                                    <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>
-                                    <TableCell><Skeleton className="h-8 w-8 rounded-md" /></TableCell>
-                                </TableRow>
-                                ))
-                            ) : (
-                                attendees.map((attendee) => (
-                                    <TableRow key={attendee.id}>
-                                        <TableCell className="font-medium">{attendee.name}</TableCell>
-                                        <TableCell>{attendee.mobile}</TableCell>
-                                        <TableCell>{attendee.email}</TableCell>
-                                        <TableCell>
-                                            <Badge variant={getApproverStatusVariant(attendee.status || 'Active')}>{attendee.status || 'Active'}</Badge>
-                                        </TableCell>
-                                        <TableCell>
-                                            <Button variant="ghost" size="icon" onClick={() => openAttendeeForm(attendee)}>
-                                                <Pencil className="h-4 w-4" />
-                                            </Button>
-                                        </TableCell>
-                                    </TableRow>
-                                ))
-                            )}
-                        </TableBody>
-                    </Table>
-                </CardContent>
-            </Card>
             </div>
             )}
             
@@ -543,6 +487,61 @@ export default function AdminPage() {
                         </Table>
                     </CardContent>
                 </Card>
+                {/* Manage Attendees Section */}
+                <Card>
+                    <CardHeader className="flex-row items-center justify-between">
+                        <div>
+                            <CardTitle className="font-headline text-2xl">ຈັດການຜູ້ເດີນທາງ</CardTitle>
+                            <CardDescription>ເພີ່ມ ຫຼື ແກ້ໄຂລາຍລະອຽດຜູ້ເດີນທາງ.</CardDescription>
+                        </div>
+                        <Button onClick={() => openAttendeeForm()}>
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            ເພີ່ມຜູ້ເດີນທາງ
+                        </Button>
+                    </CardHeader>
+                    <CardContent className="p-0">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>ຊື່</TableHead>
+                                    <TableHead>ເບີໂທ</TableHead>
+                                    <TableHead>Email</TableHead>
+                                    <TableHead>ສະຖານະ</TableHead>
+                                    <TableHead>Actions</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                {loadingAttendees ? (
+                                    Array.from({ length: 2 }).map((_, i) => (
+                                    <TableRow key={i}>
+                                        <TableCell><Skeleton className="h-4 w-32" /></TableCell>
+                                        <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+                                        <TableCell><Skeleton className="h-4 w-40" /></TableCell>
+                                        <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>
+                                        <TableCell><Skeleton className="h-8 w-8 rounded-md" /></TableCell>
+                                    </TableRow>
+                                    ))
+                                ) : (
+                                    attendees.map((attendee) => (
+                                        <TableRow key={attendee.id}>
+                                            <TableCell className="font-medium">{attendee.name}</TableCell>
+                                            <TableCell>{attendee.mobile}</TableCell>
+                                            <TableCell>{attendee.email}</TableCell>
+                                            <TableCell>
+                                                <Badge variant={getApproverStatusVariant(attendee.status || 'Active')}>{attendee.status || 'Active'}</Badge>
+                                            </TableCell>
+                                            <TableCell>
+                                                <Button variant="ghost" size="icon" onClick={() => openAttendeeForm(attendee)}>
+                                                    <Pencil className="h-4 w-4" />
+                                                </Button>
+                                            </TableCell>
+                                        </TableRow>
+                                    ))
+                                )}
+                            </TableBody>
+                        </Table>
+                    </CardContent>
+                </Card>
                 </div>
             )}
 
@@ -611,3 +610,6 @@ export default function AdminPage() {
 
     
 
+
+
+    
