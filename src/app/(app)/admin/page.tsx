@@ -43,7 +43,7 @@ export default function AdminPage() {
         bookings,
     } = useAppContext();
 
-    const [activeTab, setActiveTab] = useState<'approve' | 'manage' | 'report'>('approve');
+    const [activeTab, setActiveTab] = useState<'approve' | 'manage' | 'administrator'>('approve');
 
     const [isAddVehicleOpen, setIsAddVehicleOpen] = useState(false);
     const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
@@ -227,15 +227,15 @@ export default function AdminPage() {
                         ຈັດການລົດ&ໂຊເຟີ
                     </button>
                     <button
-                    onClick={() => setActiveTab('report')}
+                    onClick={() => setActiveTab('administrator')}
                     className={cn(
                         "flex items-center justify-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors text-center",
-                        activeTab === 'report'
+                        activeTab === 'administrator'
                         ? 'border-b-2 border-primary text-primary font-bold'
                         : 'text-muted-foreground hover:text-foreground'
                     )}
                     >
-                        ລາຍງານ
+                        Administrator
                     </button>
                 </div>
             </div>
@@ -244,7 +244,7 @@ export default function AdminPage() {
                 <ApproveRequestList onEdit={handleEditBooking} />
             )}
 
-            {activeTab === 'manage' && (
+            {activeTab === 'administrator' && (
             <div className="space-y-8">
             {/* Manage Vehicles Section */}
             <Card>
@@ -542,10 +542,10 @@ export default function AdminPage() {
             </div>
             )}
             
-            {activeTab === 'report' && (
-                <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
-                    <h3 className="text-xl font-medium">ໜ້າລາຍງານ</h3>
-                    <p className="text-sm text-muted-foreground">ລາຍງານ ແລະ ການວິເຄາະຈະສະແດງຢູ່ບ່ອນນີ້.</p>
+            {activeTab === 'manage' && (
+                 <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
+                    <h3 className="text-xl font-medium">Manage Page</h3>
+                    <p className="text-sm text-muted-foreground">Vehicle and driver management will be displayed here.</p>
                 </div>
             )}
 
