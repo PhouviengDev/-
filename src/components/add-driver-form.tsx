@@ -34,7 +34,7 @@ const addDriverFormSchema = z.object({
   mobile: z.string().min(1, "Mobile phone is required."),
   email: z.string().email("Please enter a valid email address."),
   imageUrl: z.string().url("Please enter a valid image URL."),
-  status: z.enum(['Available', 'Take leave', 'Ongoing', 'Approved']),
+  status: z.enum(['Active', 'Inactive']),
 })
 
 type AddDriverFormValues = z.infer<typeof addDriverFormSchema>
@@ -55,7 +55,7 @@ export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded, onDriverEdi
       mobile: "",
       email: "",
       imageUrl: "https://placehold.co/100x100.png",
-      status: "Available",
+      status: "Active",
     }
   })
 
@@ -68,7 +68,7 @@ export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded, onDriverEdi
             mobile: "",
             email: "",
             imageUrl: "https://placehold.co/100x100.png",
-            status: "Available" as const,
+            status: "Active" as const,
         };
 
         if (isEditMode && driver) {
@@ -181,10 +181,8 @@ export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded, onDriverEdi
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="Available">Available</SelectItem>
-                      <SelectItem value="Approved">Approved</SelectItem>
-                      <SelectItem value="Ongoing">Ongoing</SelectItem>
-                      <SelectItem value="Take leave">Take leave</SelectItem>
+                      <SelectItem value="Active">Active</SelectItem>
+                      <SelectItem value="Inactive">Inactive</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />

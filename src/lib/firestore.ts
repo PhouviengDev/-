@@ -258,17 +258,13 @@ export const saveFcmToken = async (userId: string, token: string, isDriver: bool
                 console.warn(`Could not find driver document for user ID: ${userId} to save token.`);
             }
         } else {
-            // Existing logic for non-drivers
-            const tokensRef = collection(db, FCM_TOKENS_COLLECTION);
-            const q = query(tokensRef, where("userId", "==", userId));
-            const querySnapshot = await getDocs(q);
-
-            if (querySnapshot.empty) {
-                await addDoc(tokensRef, { userId, token, createdAt: new Date() });
-            } else {
-                const docId = querySnapshot.docs[0].id;
-                await updateDoc(doc(db, FCM_TOKENS_COLLECTION, docId), { token, updatedAt: new Date() });
-            }
+            // Upsert logic for non-drivers
+            const tokenDocRef = doc(db, FCM_TOKENS_COLLECTION, userId);
+            await setDoc(tokenDocRef, { 
+                userId, 
+                token, 
+                updatedAt: new Date() 
+            }, { merge: true });
             console.log(`FCM token saved for non-driver user: ${userId}`);
         }
     } catch (e) {

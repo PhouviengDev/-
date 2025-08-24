@@ -12,7 +12,7 @@ import {
   Change,
   DocumentSnapshot,
 } from "firebase-functions/v2/firestore";
-import {getMessaging} from "firebase-admin/messaging";
+import {getMessaging, MessagingPayload} from "firebase-admin/messaging";
 
 admin.initializeApp();
 
@@ -25,21 +25,22 @@ const db = admin.firestore();
  */
 async function getTokensForRole(role: string): Promise<string[]> {
   if (role === "drivers") {
-    const driversQuery = db.collection("drivers")
-      .where("status", "in", ["Available", "Approved"]);
-
+    // Correctly query for drivers who are active.
+    const driversQuery = db.collection("drivers").where("status", "==", "Active");
     const driversSnapshot = await driversQuery.get();
+
     if (driversSnapshot.empty) {
       console.log("No users found with role: drivers");
       return [];
     }
     
-    // Collect all tokens from the fcmTokens array in each driver doc
+    // Collect all tokens from the fcmTokens array in each driver doc.
     const allTokens = driversSnapshot.docs.flatMap(doc => doc.data().fcmTokens || []);
+    console.log(`Found ${allTokens.length} tokens for role: ${role}`);
     return [...new Set(allTokens)]; // Return unique tokens
   }
   
-  // Existing logic for other roles (e.g., approvers)
+  // Logic for other roles (e.g., approvers)
   const usersQuery = db.collection(role).where("status", "==", "Active");
   const usersSnapshot = await usersQuery.get();
   if (usersSnapshot.empty) {
@@ -55,9 +56,10 @@ async function getTokensForRole(role: string): Promise<string[]> {
 
   const tokensSnapshot = await db.collection("fcmTokens")
     .where("userId", "in", userIds).get();
-  return tokensSnapshot.docs.map((doc) => doc.data().token);
+  const tokens = tokensSnapshot.docs.map((doc) => doc.data().token);
+  console.log(`Found ${tokens.length} tokens for role: ${role}`);
+  return tokens;
 }
-
 
 /**
  * Retrieves the FCM token for a specific user.
@@ -66,13 +68,12 @@ async function getTokensForRole(role: string): Promise<string[]> {
  * token or null if not found.
  */
 async function getUserToken(userId: string): Promise<string | null> {
-  const tokensSnapshot = await db.collection("fcmTokens")
-    .where("userId", "==", userId).get();
-  if (tokensSnapshot.empty) {
-    console.log(`No FCM token found for user: ${userId}`);
+  const tokenDoc = await db.collection("fcmTokens").doc(userId).get();
+  if (!tokenDoc.exists) {
+    console.log(`No FCM token document found for user: ${userId}`);
     return null;
   }
-  return tokensSnapshot.docs[0].data().token;
+  return tokenDoc.data()?.token || null;
 }
 
 /**
@@ -90,23 +91,28 @@ export const onbookingcreated = onDocumentCreated(
       console.log("Booking data is empty, skipping.");
       return;
     }
+    console.log(`New booking created: ${event.data.id}. Fetching driver tokens.`);
 
     const driverTokens = await getTokensForRole("drivers");
 
     if (!driverTokens.length) {
-      console.log("No driver tokens to send notification to.");
+      console.log("No driver tokens found to send notification to.");
       return;
     }
 
-    const payload = {
+    const payload: MessagingPayload = {
       notification: {
         title: "New Booking Request!",
         body:
           `${booking.user} has requested the ${booking.vehicle} ` +
           `for ${booking.purpose}.`,
         icon: "/icons/icon-192x192.png",
-        click_action: "/trip-management",
       },
+      webpush: {
+        fcmOptions: {
+            link: "/trip-management"
+        }
+      }
     };
 
     console.log("Sending new booking notification to drivers:", driverTokens);
@@ -140,6 +146,7 @@ export const onbookingupdated = onDocumentUpdated(
         console.log("Booking is missing a userId, cannot send notification.");
         return;
       }
+      console.log(`Booking ${event.data.after.id} approved. Sending notification to user: ${userId}`);
       const userToken = await getUserToken(userId);
 
       if (!userToken) {
@@ -147,15 +154,19 @@ export const onbookingupdated = onDocumentUpdated(
         return;
       }
 
-      const payload = {
+      const payload: MessagingPayload = {
         notification: {
           title: "Booking Approved!",
           body:
             `Your booking for the ${after.vehicle} has been approved by ` +
             `${after.driver}.`,
           icon: "/icons/icon-192x192.png",
-          click_action: "/activity",
         },
+        webpush: {
+          fcmOptions: {
+            link: "/activity"
+          }
+        }
       };
 
       console.log(`Sending approval notification to user ${userId}:`, userToken);
@@ -182,7 +193,14 @@ export const ondrivercreated = onDocumentCreated(
       return;
     }
 
+    // Prevent function from re-triggering itself on update
+    if (driverData.uid) {
+        console.log(`Driver ${driverDoc.id} already has a UID. Skipping.`);
+        return;
+    }
+
     try {
+      console.log(`Looking up user by email: ${driverData.email}`);
       const userRecord = await admin.auth().getUserByEmail(driverData.email);
       const uid = userRecord.uid;
 
