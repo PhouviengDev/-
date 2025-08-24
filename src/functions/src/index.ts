@@ -56,7 +56,7 @@ async function getDriverTokens(): Promise<string[]> {
         uniqueTokens.add(driverData.fcmToken);
         console.log(`Found token in driver document for: ${driverDoc.id}`);
       } else {
-        console.log(`No FCM token found for driver: ${driverDoc.id} (UID: ${driverUid})`);
+        console.log(`No FCM token document found for driver: ${driverDoc.id} (UID: ${driverUid})`);
       }
     } catch (error) {
       console.error(`Error getting token for driver ${driverDoc.id}:`, error);
