@@ -112,7 +112,7 @@ export const onbookingupdated = onDocumentUpdated(
 
     // Check if status changed to Approved
     if (before.status !== "Approved" && after.status === "Approved") {
-      const userId = after.userId;
+      const userId = after.user; // Assuming user who created is stored here
       const userToken = await getUserToken(userId);
 
       if (!userToken) {
