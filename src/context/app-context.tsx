@@ -78,7 +78,7 @@ const sortBookings = (a: Booking, b: Booking) => {
     if ((a.status === 'Completed' || a.status === 'Cancelled' || a.status === "Don't Approve") || (b.status === 'Completed' || b.status === 'Cancelled' || b.status === "Don't Approve")) {
         const dateA = a.updatedAt ? new Date(a.updatedAt) : new Date(`${a.startDate}T${a.goingTime}`);
         const dateB = b.updatedAt ? new Date(b.updatedAt) : new Date(`${b.startDate}T${b.goingTime}`);
-        return dateB.getTime() - a.getTime();
+        return dateB.getTime() - dateA.getTime();
     }
     // For other statuses, sort by start date and time desc
     const dateA = new Date(`${a.startDate}T${a.goingTime}`);
@@ -186,15 +186,16 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
     // Effect to determine user roles and save FCM token
     useEffect(() => {
-        if (!user || loadingApprovers || loadingAttendees || loadingDrivers || loadingReporters) {
-            if (!user) { // Clear roles if user logs out
-                setIsApprover(false);
-                setIsAttendee(false);
-                setIsDriver(false);
-                setIsReporter(false);
-            }
+        if (loadingAuth || loadingApprovers || loadingAttendees || loadingDrivers || loadingReporters) return;
+
+        if (!user) { // Clear roles if user logs out
+            setIsApprover(false);
+            setIsAttendee(false);
+            setIsDriver(false);
+            setIsReporter(false);
             return;
         }
+
         const userIsDriver = rawDrivers.some(d => d.email === user.email && d.status === 'Available');
         setIsDriver(userIsDriver);
         setIsApprover(rawApprovers.some(a => a.email === user.email && a.status === 'Active'));
@@ -230,7 +231,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
         saveUserFcmToken();
 
-    }, [user, rawApprovers, rawAttendees, rawDrivers, rawReporters, loadingApprovers, loadingAttendees, loadingDrivers, loadingReporters]);
+    }, [user, loadingAuth, rawApprovers, rawAttendees, rawDrivers, rawReporters, loadingApprovers, loadingAttendees, loadingDrivers, loadingReporters]);
 
     // Effect to process and categorize bookings
     useEffect(() => {
