@@ -24,15 +24,26 @@ const db = admin.firestore();
  * @return {Promise<string[]>} A promise that resolves with an array of tokens.
  */
 async function getTokensForRole(role: string): Promise<string[]> {
-  const usersSnapshot = await db.collection(role)
-    .where("status", "==", "Active").get();
+  let usersQuery;
+  if (role === "drivers") {
+    // Drivers are considered active if they are 'Available' or 'Approved'
+    usersQuery = db.collection(role)
+      .where("status", "in", ["Available", "Approved"]);
+  } else {
+    usersQuery = db.collection(role)
+      .where("status", "==", "Active");
+  }
+
+  const usersSnapshot = await usersQuery.get();
+
   if (usersSnapshot.empty) {
     console.log(`No users found with role: ${role}`);
     return [];
   }
 
-  const userIds = usersSnapshot.docs.map((doc) => doc.data().uid);
+  const userIds = usersSnapshot.docs.map((doc) => doc.data().uid).filter(Boolean);
   if (!userIds.length) {
+    console.log(`No UIDs found for users with role: ${role}`);
     return [];
   }
 
@@ -40,6 +51,7 @@ async function getTokensForRole(role: string): Promise<string[]> {
     .where("userId", "in", userIds).get();
   return tokensSnapshot.docs.map((doc) => doc.data().token);
 }
+
 
 /**
  * Retrieves the FCM token for a specific user.
@@ -117,7 +129,7 @@ export const onbookingupdated = onDocumentUpdated(
 
     // Check if status changed to Approved
     if (before.status !== "Approved" && after.status === "Approved") {
-      const userId = after.userId; // Correctly use userId field
+      const userId = after.userId;
       if (!userId) {
         console.log("Booking is missing a userId, cannot send notification.");
         return;
