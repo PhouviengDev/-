@@ -12,6 +12,7 @@ export const requestNotificationPermission = async (userId: string) => {
         const permission = await Notification.requestPermission();
         if (permission === 'granted') {
             console.log('Notification permission granted.');
+            // Pass the VAPID key here
             const currentToken = await getToken(messaging, { vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY });
             if (currentToken) {
                 console.log('FCM Token:', currentToken);
