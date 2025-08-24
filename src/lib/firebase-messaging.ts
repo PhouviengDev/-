@@ -20,7 +20,7 @@ export const getFCMToken = async (): Promise<string | null> => {
         return null;
     }
     try {
-        const token = await getToken(messaging, { vapidKey: VAPID_KEY });
+        const token = await getToken(messaging, { vapidKey: 'BHQv0HEkws2RJ_nv51Dx-9IaCm5pRwebksHmIENPLpod91bqZfF8lk6xF7RCIXvmLlUW7KnHWMXSeddQz7AJ9cc' });
         if (token) {
             console.log('FCM token obtained:', token);
             return token;

@@ -25,7 +25,7 @@ async function getDriverTokens(): Promise<string[]> {
 
   console.log(`Found ${driversSnapshot.size} available drivers`);
 
-  // Get tokens from both fcmTokens collection and driver documents
+  // Get tokens from fcmTokens collection using the driver's UID
   const tokens: string[] = [];
   const uniqueTokens = new Set<string>();
 
@@ -39,7 +39,7 @@ async function getDriverTokens(): Promise<string[]> {
     }
 
     try {
-      // First try to get from fcmTokens collection using UID
+      // Use the driver's UID to look up their token in the fcmTokens collection
       const tokenDoc = await db.collection("fcmTokens").doc(driverUid).get();
       
       if (tokenDoc.exists) {
@@ -47,14 +47,9 @@ async function getDriverTokens(): Promise<string[]> {
         if (tokenData && tokenData.token) {
           uniqueTokens.add(tokenData.token);
           console.log(`Found token in fcmTokens for driver UID: ${driverUid}`);
-          continue; // Found it, move to next driver
+        } else {
+            console.log(`FCM token document for UID ${driverUid} exists but has no token field.`);
         }
-      }
-
-      // Fallback: check if token is stored in driver document
-      if (driverData.fcmToken) {
-        uniqueTokens.add(driverData.fcmToken);
-        console.log(`Found token in driver document for: ${driverDoc.id}`);
       } else {
         console.log(`No FCM token document found for driver: ${driverDoc.id} (UID: ${driverUid})`);
       }
