@@ -312,7 +312,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const addDriver = async (driver: Omit<Driver, 'id' | 'uid'>) => {
-        await addDriverFs(driver);
+        // This function will now be responsible for getting the UID.
+        const driverDocId = await addDriverFs(driver);
+        // The onDriverCreated cloud function will handle adding the UID.
     };
     
     const updateDriver = async (driver: Driver) => {

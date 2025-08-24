@@ -23,12 +23,11 @@ const db = admin.firestore();
  * @return {Promise<string[]>} A promise that resolves with an array of tokens.
  */
 async function getDriverTokens(): Promise<string[]> {
-    // Changed from "Active" to "Available" to match your Firestore data
     const driversSnapshot = await db.collection("drivers")
-        .where("status", "==", "Available").get();
+        .where("status", "in", ["Available", "Approved"]).get();
 
     if (driversSnapshot.empty) {
-        console.log("No available drivers found");
+        console.log("No available drivers found with status 'Available' or 'Approved'.");
         return [];
     }
     
@@ -50,7 +49,7 @@ async function getDriverTokens(): Promise<string[]> {
         }
     }
     
-    return [...new Set(tokens)];
+    return [...new Set(tokens)]; // Return unique tokens
 }
 
 
