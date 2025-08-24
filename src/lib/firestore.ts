@@ -1,6 +1,7 @@
 
 
 
+
 import { db } from './firebase';
 import { collection, addDoc, getDocs, doc, setDoc, updateDoc, deleteField, where, query, arrayUnion, getDoc } from 'firebase/firestore';
 import type { Vehicle, Driver, Booking, Attendee, Approver, Reporter } from './types';
@@ -241,33 +242,20 @@ export const updateReporter = async (reporterId: string, reporterData: Partial<R
     }
 };
 
-// Save or update FCM token for a user
-export const saveFcmToken = async (userId: string, token: string, isDriver: boolean) => {
+// Save or update FCM token for any user in the unified fcmTokens collection
+export const saveFcmToken = async (userId: string, token: string) => {
+    if (!userId || !token) {
+        console.error("Missing userId or token for saveFcmToken");
+        return;
+    }
     try {
-        if (isDriver) {
-            const driversRef = collection(db, DRIVERS_COLLECTION);
-            const q = query(driversRef, where("uid", "==", userId));
-            const querySnapshot = await getDocs(q);
-
-            if (!querySnapshot.empty) {
-                const driverDoc = querySnapshot.docs[0];
-                await updateDoc(driverDoc.ref, {
-                    fcmTokens: arrayUnion(token)
-                });
-                 console.log(`FCM token saved for driver: ${userId}`);
-            } else {
-                console.warn(`Could not find driver document for user ID: ${userId} to save token.`);
-            }
-        } else {
-            // Upsert logic for non-drivers
-            const tokenDocRef = doc(db, FCM_TOKENS_COLLECTION, userId);
-            await setDoc(tokenDocRef, { 
-                userId, 
-                token, 
-                updatedAt: new Date() 
-            }, { merge: true });
-            console.log(`FCM token saved for non-driver user: ${userId}`);
-        }
+        const tokenDocRef = doc(db, FCM_TOKENS_COLLECTION, userId);
+        await setDoc(tokenDocRef, { 
+            uid: userId, 
+            token: token, 
+            updatedAt: new Date().toISOString() 
+        }, { merge: true });
+        console.log(`FCM token saved successfully for user: ${userId}`);
     } catch (e) {
         console.error("Error saving FCM token: ", e);
     }

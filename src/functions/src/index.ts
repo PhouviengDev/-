@@ -25,8 +25,7 @@ const db = admin.firestore();
  */
 async function getTokensForRole(role: string): Promise<string[]> {
   if (role === "drivers") {
-    // Correctly query for drivers who are available.
-    const driversQuery = db.collection("drivers").where("status", "==", "Available");
+    const driversQuery = db.collection("drivers").where("status", "in", ["Available", "Approved"]);
     const driversSnapshot = await driversQuery.get();
 
     if (driversSnapshot.empty) {
@@ -34,13 +33,22 @@ async function getTokensForRole(role: string): Promise<string[]> {
       return [];
     }
     
-    // Collect all tokens from the fcmTokens array in each driver doc.
-    const allTokens = driversSnapshot.docs.flatMap(doc => doc.data().fcmTokens || []);
-    console.log(`Found ${allTokens.length} tokens for role: ${role}`);
-    return [...new Set(allTokens)]; // Return unique tokens
+    const driverUids = driversSnapshot.docs.map(doc => doc.data().uid).filter(Boolean);
+    if (driverUids.length === 0) {
+        console.log("No drivers with UIDs found.");
+        return [];
+    }
+
+    const tokenPromises = driverUids.map(uid => getUserToken(uid));
+    const tokens = await Promise.all(tokenPromises);
+    const validTokens = tokens.filter((token): token is string => token !== null);
+
+    console.log(`Found ${validTokens.length} tokens for role: ${role}`);
+    return [...new Set(validTokens)];
+
   }
   
-  // Logic for other roles (e.g., approvers)
+  // Logic for other roles (e.g., approvers) remains the same if they use a similar structure
   const usersQuery = db.collection(role).where("status", "==", "Active");
   const usersSnapshot = await usersQuery.get();
   if (usersSnapshot.empty) {
@@ -53,28 +61,34 @@ async function getTokensForRole(role: string): Promise<string[]> {
     console.log(`No UIDs found for users with role: ${role}`);
     return [];
   }
-
-  const tokensSnapshot = await db.collection("fcmTokens")
-    .where("userId", "in", userIds).get();
-  const tokens = tokensSnapshot.docs.map((doc) => doc.data().token);
-  console.log(`Found ${tokens.length} tokens for role: ${role}`);
-  return tokens;
+  
+  const tokenPromises = userIds.map(uid => getUserToken(uid));
+  const tokens = await Promise.all(tokenPromises);
+  const validTokens = tokens.filter((token): token is string => token !== null);
+  
+  console.log(`Found ${validTokens.length} tokens for role: ${role}`);
+  return validTokens;
 }
 
 /**
- * Retrieves the FCM token for a specific user.
+ * Retrieves the FCM token for a specific user from the unified `fcmTokens` collection.
  * @param {string} userId The user's unique ID.
- * @return {Promise<string | null>} A promise that resolves with the user's
- * token or null if not found.
+ * @return {Promise<string | null>} A promise that resolves with the user's token or null if not found.
  */
 async function getUserToken(userId: string): Promise<string | null> {
-  const tokenDoc = await db.collection("fcmTokens").doc(userId).get();
-  if (!tokenDoc.exists) {
-    console.log(`No FCM token document found for user: ${userId}`);
+  try {
+    const tokenDoc = await db.collection("fcmTokens").doc(userId).get();
+    if (!tokenDoc.exists) {
+      console.log(`No FCM token document found for user: ${userId}`);
+      return null;
+    }
+    return tokenDoc.data()?.token || null;
+  } catch (error) {
+    console.error(`Error getting token for user ${userId}:`, error);
     return null;
   }
-  return tokenDoc.data()?.token || null;
 }
+
 
 /**
  * Sends a notification when a new booking is created.

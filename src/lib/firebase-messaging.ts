@@ -2,7 +2,7 @@ import { getMessaging, getToken, onMessage } from 'firebase/messaging';
 import { app, messaging } from './firebase';
 import { saveFcmToken } from './firestore';
 
-export const requestNotificationPermission = async (userId: string, isDriver: boolean) => {
+export const requestNotificationPermission = async (userId: string) => {
     if (!messaging) {
         console.log("Firebase Messaging is not available.");
         return;
@@ -16,7 +16,7 @@ export const requestNotificationPermission = async (userId: string, isDriver: bo
             const currentToken = await getToken(messaging, { vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY });
             if (currentToken) {
                 console.log('FCM Token:', currentToken);
-                await saveFcmToken(userId, currentToken, isDriver);
+                await saveFcmToken(userId, currentToken);
             } else {
                 console.log('No registration token available. Request permission to generate one.');
             }

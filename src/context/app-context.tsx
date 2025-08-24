@@ -144,7 +144,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     // Setup notifications
     useEffect(() => {
         if (user && 'Notification' in window) {
-            requestNotificationPermission(user.uid, isDriver);
+            requestNotificationPermission(user.uid);
             
             const unsubscribe = onForegroundMessage((payload) => {
                 toast({
@@ -155,7 +155,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
             return () => unsubscribe();
         }
-    }, [user, isDriver]);
+    }, [user]);
 
     // Listen to all raw data collections from Firestore
     useEffect(() => {
