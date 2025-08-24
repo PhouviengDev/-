@@ -10,12 +10,11 @@ import { toast } from '@/hooks/use-toast';
 import { isBefore, parse } from 'date-fns';
 import { checkOverlap, haversineDistance } from '@/lib/utils';
 import { reverseGeocode } from '@/ai/flows/reverse-geocode-flow';
-import { auth } from '@/lib/firebase';
+import { auth, messaging } from '@/lib/firebase';
 import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut as firebaseSignOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { requestNotificationPermission, saveTokenForCurrentUser, onForegroundMessage } from '@/lib/firebase-messaging';
-import { getMessaging, getToken } from 'firebase/messaging';
-import { messaging } from '@/lib/firebase';
+import { getToken } from 'firebase/messaging';
 
 interface AppContextType {
     user: User | null;
@@ -184,10 +183,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         return () => unsubscribers.forEach(unsub => unsub());
     }, []);
 
-    // Effect to determine user roles and save FCM token
+     // Effect to set up user roles and FCM token
     useEffect(() => {
-        const setupUser = async () => {
-            if (!user) { // Clear roles if user logs out
+        const setupUserAndNotifications = async () => {
+            if (!user) {
                 setIsApprover(false);
                 setIsAttendee(false);
                 setIsDriver(false);
@@ -195,25 +194,23 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                 return;
             }
 
-            // Determine user roles
-            const userIsDriver = rawDrivers.some(d => d.email === user.email && d.status === 'Available');
+            // Determine roles
+            const userIsDriver = rawDrivers.some(d => d.email === user.email);
             setIsDriver(userIsDriver);
             setIsApprover(rawApprovers.some(a => a.email === user.email && a.status === 'Active'));
             setIsAttendee(rawAttendees.some(a => a.email === user.email && a.status === 'Active'));
             setIsReporter(rawReporters.some(r => r.email === user.email && r.status === 'Active'));
-            
-            // Request permission and save FCM token
-            const permissionGranted = await requestNotificationPermission();
-            if (permissionGranted) {
-                await saveTokenForCurrentUser(user.uid);
-            }
+
+            // Request permission and save token
+            await requestNotificationPermission(); // Ask for permission
+            await saveTokenForCurrentUser(user.uid); // Try to get and save the token
         };
 
         if (!loadingAuth && !loadingApprovers && !loadingAttendees && !loadingDrivers && !loadingReporters) {
-            setupUser();
+            setupUserAndNotifications();
         }
-
     }, [user, loadingAuth, rawApprovers, rawAttendees, rawDrivers, rawReporters, loadingApprovers, loadingAttendees, loadingDrivers, loadingReporters]);
+
 
     // Effect to process and categorize bookings
     useEffect(() => {

@@ -14,16 +14,16 @@ const fcm = getMessaging();
  * @return {Promise<string[]>} A promise that resolves with an array of tokens.
  */
 async function getDriverTokens(): Promise<string[]> {
-  // Get all drivers with status "Available"
+  // Get all drivers with status "Available" or "Approved"
   const driversSnapshot = await db.collection("drivers")
-    .where("status", "==", "Available").get();
+    .where("status", "in", ["Available", "Approved"]).get();
 
   if (driversSnapshot.empty) {
-    console.log("No available drivers found");
+    console.log("No available or approved drivers found");
     return [];
   }
 
-  console.log(`Found ${driversSnapshot.size} available drivers`);
+  console.log(`Found ${driversSnapshot.size} available or approved drivers`);
 
   // Get tokens from fcmTokens collection using the driver's UID
   const tokens: string[] = [];
@@ -39,7 +39,6 @@ async function getDriverTokens(): Promise<string[]> {
     }
 
     try {
-      // Use the driver's UID to look up their token in the fcmTokens collection
       const tokenDoc = await db.collection("fcmTokens").doc(driverUid).get();
       
       if (tokenDoc.exists) {
@@ -51,7 +50,7 @@ async function getDriverTokens(): Promise<string[]> {
             console.log(`FCM token document for UID ${driverUid} exists but has no token field.`);
         }
       } else {
-        console.log(`No FCM token document found for driver: ${driverDoc.id} (UID: ${driverUid})`);
+        console.log(`No FCM token document found for driver UID: ${driverUid}`);
       }
     } catch (error) {
       console.error(`Error getting token for driver ${driverDoc.id}:`, error);
@@ -65,7 +64,7 @@ async function getDriverTokens(): Promise<string[]> {
 
 /**
  * Retrieves the FCM token for a specific user.
- * @param {string} userId The user's unique ID.
+ * @param {string} userId The user's unique ID (UID).
  * @return {Promise<string | null>} A promise that resolves with the user's
  * token or null if not found.
  */
