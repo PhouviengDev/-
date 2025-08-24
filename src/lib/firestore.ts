@@ -198,7 +198,7 @@ export const getApprovers = async (): Promise<Approver[]> => {
 // Add a new approver to Firestore
 export const addApprover = async (approverData: Omit<Approver, 'id'>): Promise<string> => {
     try {
-        const docRef = await addDoc(collection(db, APPROVERS_COLlection), approverData);
+        const docRef = await addDoc(collection(db, APPROVERS_COLLECTION), approverData);
         return docRef.id;
     } catch (e) {
         console.error("Error adding document: ", e);
