@@ -259,3 +259,4 @@ export const saveFcmToken = async (userId: string, token: string) => {
         console.error("Error saving FCM token: ", e);
     }
 };
+
