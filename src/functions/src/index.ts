@@ -64,10 +64,12 @@ export const onbookingcreated = onDocumentCreated(
   "bookings/{bookingId}",
   async (event: {data?: DocumentSnapshot}) => {
     if (!event.data) {
+      console.log("No data associated with the event, skipping.");
       return;
     }
     const booking = event.data.data();
     if (!booking) {
+      console.log("Booking data is empty, skipping.");
       return;
     }
 
@@ -89,6 +91,7 @@ export const onbookingcreated = onDocumentCreated(
       },
     };
 
+    console.log("Sending new booking notification to drivers:", driverTokens);
     await getMessaging().sendToDevice(driverTokens, payload);
   }
 );
@@ -100,6 +103,7 @@ export const onbookingupdated = onDocumentUpdated(
   "bookings/{bookingId}",
   async (event: {data?: Change<DocumentSnapshot>}) => {
     if (!event.data) {
+      console.log("No data associated with the event, skipping.");
       return;
     }
 
@@ -107,12 +111,17 @@ export const onbookingupdated = onDocumentUpdated(
     const after = event.data.after.data();
 
     if (!before || !after) {
+      console.log("Before or after data is missing, skipping.");
       return;
     }
 
     // Check if status changed to Approved
     if (before.status !== "Approved" && after.status === "Approved") {
-      const userId = after.user; // Assuming user who created is stored here
+      const userId = after.userId; // Correctly use userId field
+      if (!userId) {
+        console.log("Booking is missing a userId, cannot send notification.");
+        return;
+      }
       const userToken = await getUserToken(userId);
 
       if (!userToken) {
@@ -131,6 +140,7 @@ export const onbookingupdated = onDocumentUpdated(
         },
       };
 
+      console.log(`Sending approval notification to user ${userId}:`, userToken);
       await getMessaging().sendToDevice(userToken, payload);
     }
   }
