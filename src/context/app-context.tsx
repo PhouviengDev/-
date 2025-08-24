@@ -78,12 +78,12 @@ const sortBookings = (a: Booking, b: Booking) => {
     if ((a.status === 'Completed' || a.status === 'Cancelled' || a.status === "Don't Approve") || (b.status === 'Completed' || b.status === 'Cancelled' || b.status === "Don't Approve")) {
         const dateA = a.updatedAt ? new Date(a.updatedAt) : new Date(`${a.startDate}T${a.goingTime}`);
         const dateB = b.updatedAt ? new Date(b.updatedAt) : new Date(`${b.startDate}T${b.goingTime}`);
-        return dateB.getTime() - dateA.getTime();
+        return dateB.getTime() - a.getTime();
     }
     // For other statuses, sort by start date and time desc
     const dateA = new Date(`${a.startDate}T${a.goingTime}`);
     const dateB = new Date(`${b.startDate}T${b.goingTime}`);
-    return dateB.getTime() - dateA.getTime();
+    return dateB.getTime() - a.getTime();
 };
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
@@ -142,22 +142,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
         return () => unsubscribe();
     }, []);
-
-    // Setup notifications
-    useEffect(() => {
-        if (user && 'Notification' in window) {
-            requestNotificationPermission(user.uid);
-            
-            const unsubscribe = onForegroundMessage((payload) => {
-                toast({
-                    title: payload.notification?.title,
-                    description: payload.notification?.body,
-                });
-            });
-
-            return () => unsubscribe();
-        }
-    }, [user]);
 
     // Listen to all raw data collections from Firestore
     useEffect(() => {
