@@ -1,8 +1,4 @@
 
-
-
-
-
 import { db } from './firebase';
 import { collection, addDoc, getDocs, doc, setDoc, updateDoc, deleteField, where, query, arrayUnion, getDoc } from 'firebase/firestore';
 import type { Vehicle, Driver, Booking, Attendee, Approver, Reporter } from './types';
@@ -67,6 +63,21 @@ export const addDriver = async (driverData: Omit<Driver, 'id'>): Promise<string>
         throw new Error("Could not add driver");
     }
 };
+
+export const getDriverByEmail = async (email: string): Promise<(Driver & { id: string }) | null> => {
+    try {
+      const q = query(collection(db, DRIVERS_COLLECTION), where("email", "==", email));
+      const querySnapshot = await getDocs(q);
+      if (querySnapshot.empty) {
+        return null;
+      }
+      const driverDoc = querySnapshot.docs[0];
+      return { id: driverDoc.id, ...driverDoc.data() } as Driver & { id: string };
+    } catch (error) {
+      console.error("Error getting driver by email: ", error);
+      return null;
+    }
+  };
 
 // Get all drivers from Firestore
 export const getDrivers = async (): Promise<Driver[]> => {
@@ -187,7 +198,7 @@ export const getApprovers = async (): Promise<Approver[]> => {
 // Add a new approver to Firestore
 export const addApprover = async (approverData: Omit<Approver, 'id'>): Promise<string> => {
     try {
-        const docRef = await addDoc(collection(db, APPROVERS_COLLECTION), approverData);
+        const docRef = await addDoc(collection(db, APPROVERS_COLlection), approverData);
         return docRef.id;
     } catch (e) {
         console.error("Error adding document: ", e);

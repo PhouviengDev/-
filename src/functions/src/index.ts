@@ -19,87 +19,60 @@ admin.initializeApp();
 const db = admin.firestore();
 
 /**
- * Retrieves all FCM tokens for a specific user role.
- * This function is now more robust.
- * @param {string} role The user role (e.g., "drivers", "approvers").
+ * Retrieves all FCM tokens for available drivers
  * @return {Promise<string[]>} A promise that resolves with an array of tokens.
  */
-async function getTokensForRole(role: string): Promise<string[]> {
-  let userQuery;
+async function getDriverTokens(): Promise<string[]> {
+    // Changed from "Active" to "Available" to match your Firestore data
+    const driversSnapshot = await db.collection("drivers")
+        .where("status", "==", "Available").get();
 
-  // For drivers, we fetch all and filter in code to avoid indexing issues.
-  if (role === "drivers") {
-    userQuery = db.collection("drivers");
-    const driversSnapshot = await userQuery.get();
     if (driversSnapshot.empty) {
-      console.log("The 'drivers' collection is empty.");
-      return [];
+        console.log("No available drivers found");
+        return [];
     }
-    // Filter for drivers who are available or have approved trips.
-    const activeDrivers = driversSnapshot.docs.filter(doc => {
-        const status = doc.data().status;
-        return status === "Available" || status === "Approved";
-    });
+    
+    console.log(`Found ${driversSnapshot.size} available drivers`);
 
-    if (activeDrivers.length === 0) {
-        console.log("No drivers found with 'Available' or 'Approved' status.");
-        return [];
+    const tokens: string[] = [];
+    for (const driverDoc of driversSnapshot.docs) {
+        const driverData = driverDoc.data();
+        if (driverData.uid) {
+            const token = await getUserToken(driverData.uid);
+            if (token) {
+                tokens.push(token);
+            }
+        } else {
+             console.log(`Driver ${driverDoc.id} is missing UID.`);
+        }
     }
-    const driverUids = activeDrivers.map(doc => doc.data().uid).filter(Boolean);
-    if (driverUids.length === 0) {
-        console.log("No active drivers with UIDs found.");
-        return [];
-    }
-    const tokenPromises = driverUids.map(uid => getUserToken(uid));
-    const tokens = await Promise.all(tokenPromises);
-    const validTokens = tokens.filter((token): token is string => token !== null);
-    console.log(`Found ${validTokens.length} tokens for role: ${role}`);
-    return [...new Set(validTokens)]; // Remove duplicate tokens
-
-  } else {
-    // For other roles like 'approvers'
-    userQuery = db.collection(role).where("status", "==", "Active");
-    const usersSnapshot = await userQuery.get();
-    if (usersSnapshot.empty) {
-        console.log(`No users found with role: ${role} and status: Active`);
-        return [];
-    }
-    const userIds = usersSnapshot.docs.map((doc) => doc.data().uid).filter(Boolean);
-    if (!userIds.length) {
-        return [];
-    }
-    const tokenPromises = userIds.map(uid => getUserToken(uid));
-    const tokens = await Promise.all(tokenPromises);
-    const validTokens = tokens.filter((token): token is string => token !== null);
-    console.log(`Found ${validTokens.length} tokens for role: ${role}`);
-    return validTokens;
-  }
+    
+    return [...new Set(tokens)];
 }
 
+
 /**
- * Retrieves the FCM token for a specific user from the unified `fcmTokens` collection.
- * This now assumes the document ID in fcmTokens is the user's UID.
+ * Retrieves the FCM token for a specific user.
  * @param {string} userId The user's unique ID.
  * @return {Promise<string | null>} A promise that resolves with the user's token or null if not found.
  */
 async function getUserToken(userId: string): Promise<string | null> {
-  if (!userId) {
-    console.log("getUserToken called with no userId.");
-    return null;
-  }
-  try {
-    const tokenDocRef = db.collection("fcmTokens").doc(userId);
-    const tokenDoc = await tokenDocRef.get();
-
-    if (!tokenDoc.exists) {
-      console.log(`No FCM token document found for user: ${userId}`);
-      return null;
+    if (!userId) {
+        console.log("getUserToken called with no userId.");
+        return null;
     }
-    return tokenDoc.data()?.token || null;
-  } catch (error) {
-    console.error(`Error getting token for user ${userId}:`, error);
-    return null;
-  }
+    try {
+        const tokenDoc = await db.collection("fcmTokens").doc(userId).get();
+
+        if (!tokenDoc.exists) {
+            console.log(`No FCM token found for user: ${userId}`);
+            return null;
+        }
+        return tokenDoc.data()?.token || null;
+    } catch (error) {
+        console.error(`Error getting token for user ${userId}:`, error);
+        return null;
+    }
 }
 
 
@@ -118,12 +91,12 @@ export const onbookingcreated = onDocumentCreated(
       console.log("Booking data is empty, skipping.");
       return;
     }
-    console.log(`New booking created: ${event.data.id}. Fetching tokens for 'drivers'.`);
+    console.log(`New booking created by: ${booking.userId || booking.user}`);
 
-    const driverTokens = await getTokensForRole("drivers");
+    const driverTokens = await getDriverTokens();
 
     if (!driverTokens.length) {
-      console.log("No driver tokens found to send notification to.");
+      console.log("No driver tokens to send notification to.");
       return;
     }
 
@@ -142,7 +115,7 @@ export const onbookingcreated = onDocumentCreated(
       },
     };
 
-    console.log("Sending new booking notification to drivers:", driverTokens);
+    console.log(`Sending notification to ${driverTokens.length} drivers`);
     await getMessaging().sendToDevice(driverTokens, payload);
   }
 );
@@ -173,7 +146,6 @@ export const onbookingupdated = onDocumentUpdated(
         console.log("Booking is missing a userId, cannot send notification.");
         return;
       }
-      console.log(`Booking ${event.data.after.id} approved. Fetching token for user: ${userId}`);
       const userToken = await getUserToken(userId);
 
       if (!userToken) {
@@ -185,8 +157,7 @@ export const onbookingupdated = onDocumentUpdated(
         notification: {
           title: "Booking Approved!",
           body:
-            `Your booking for the ${after.vehicle} has been approved by ` +
-            `${after.driver}.`,
+            `Your booking for the ${after.vehicle} has been approved.`,
           icon: "/icons/icon-192x192.png",
         },
         webpush: {
@@ -196,7 +167,6 @@ export const onbookingupdated = onDocumentUpdated(
         },
       };
 
-      console.log(`Sending approval notification to user ${userId}:`, userToken);
       await getMessaging().sendToDevice(userToken, payload);
     }
   }
@@ -238,5 +208,3 @@ export const ondrivercreated = onDocumentCreated(
     }
   }
 );
-
-    

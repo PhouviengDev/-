@@ -3,7 +3,7 @@
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import type { Vehicle, Booking, Driver, Coordinates, ArrivalPoint, Attendee, Approver, User, Reporter } from '@/lib/types';
-import { getVehicles, updateVehicle as updateVehicleFs, getDrivers, getBookings, addBooking as addBookingFs, updateBooking as fbUpdateBooking, addVehicle as addVehicleFs, addDriver as addDriverFs, updateDriver as updateDriverFs, getAttendees, addAttendee as addAttendeeFs, updateAttendee as updateAttendeeFs, getApprovers, addApprover as addApproverFs, updateApprover as updateApproverFs, getReporters, addReporter as addReporterFs, updateReporter as updateReporterFs } from '@/lib/firestore';
+import { getVehicles, updateVehicle as updateVehicleFs, getDrivers, getBookings, addBooking as addBookingFs, updateBooking as fbUpdateBooking, addVehicle as addVehicleFs, addDriver as addDriverFs, updateDriver as updateDriverFs, getAttendees, addAttendee as addAttendeeFs, updateAttendee as updateAttendeeFs, getApprovers, addApprover as addApproverFs, updateApprover as updateApproverFs, getReporters, addReporter as addReporterFs, updateReporter as updateReporterFs, saveFcmToken, getDriverByEmail } from '@/lib/firestore';
 import { collection, onSnapshot, query } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { toast } from '@/hooks/use-toast';
@@ -44,7 +44,7 @@ interface AppContextType {
     };
     addVehicle: (vehicle: Omit<Vehicle, 'id' | 'dataAiHint'>) => void;
     updateVehicle: (vehicle: Vehicle) => void;
-    addDriver: (driver: Omit<Driver, 'id' | 'uid'>) => void;
+    addDriver: (driver: Omit<Driver, 'id'>) => Promise<void>;
     updateDriver: (driver: Driver) => void;
     addAttendee: (attendee: Omit<Attendee, 'id' | 'status'>) => void;
     updateAttendee: (attendee: Attendee) => void;
@@ -148,8 +148,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             
             const unsubscribe = onForegroundMessage((payload) => {
                 toast({
-                    title: payload.notification.title,
-                    description: payload.notification.body,
+                    title: payload.notification?.title,
+                    description: payload.notification?.body,
                 });
             });
 
@@ -311,7 +311,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         await updateVehicleFs(id, cleanVehicleData);
     };
 
-    const addDriver = async (driver: Omit<Driver, 'id' | 'uid'>) => {
+    const addDriver = async (driver: Omit<Driver, 'id'>) => {
         // The uid will be added by the onDriverCreated Cloud Function
         await addDriverFs(driver);
     };
