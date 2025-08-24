@@ -34,7 +34,7 @@ const addDriverFormSchema = z.object({
   mobile: z.string().min(1, "Mobile phone is required."),
   email: z.string().email("Please enter a valid email address."),
   imageUrl: z.string().url("Please enter a valid image URL."),
-  status: z.enum(['Active', 'Inactive']),
+  status: z.enum(['Available', 'Take leave']),
 })
 
 type AddDriverFormValues = z.infer<typeof addDriverFormSchema>
@@ -42,7 +42,7 @@ type AddDriverFormValues = z.infer<typeof addDriverFormSchema>
 type AddDriverFormProps = {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
-  onDriverAdded: (driver: Omit<Driver, 'id'>) => void
+  onDriverAdded: (driver: Omit<Driver, 'id' | 'uid'>) => void
   onDriverEdited: (driver: Driver) => void
   driver: Driver | null
 }
@@ -55,7 +55,7 @@ export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded, onDriverEdi
       mobile: "",
       email: "",
       imageUrl: "https://placehold.co/100x100.png",
-      status: "Active",
+      status: "Available",
     }
   })
 
@@ -68,7 +68,7 @@ export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded, onDriverEdi
             mobile: "",
             email: "",
             imageUrl: "https://placehold.co/100x100.png",
-            status: "Active" as const,
+            status: "Available" as const,
         };
 
         if (isEditMode && driver) {
@@ -181,8 +181,8 @@ export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded, onDriverEdi
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="Active">Active</SelectItem>
-                      <SelectItem value="Inactive">Inactive</SelectItem>
+                      <SelectItem value="Available">Available</SelectItem>
+                      <SelectItem value="Take leave">Take leave</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />

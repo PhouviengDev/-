@@ -73,7 +73,7 @@ export type Driver = {
     mobile: string;
     email: string;
     imageUrl: string;
-    status: 'Active' | 'Inactive'; // Simplified status
+    status: 'Available' | 'Take leave';
     experience?: number;
     fcmTokens?: string[];
 };

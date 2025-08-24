@@ -25,8 +25,8 @@ const db = admin.firestore();
  */
 async function getTokensForRole(role: string): Promise<string[]> {
   if (role === "drivers") {
-    // Correctly query for drivers who are active.
-    const driversQuery = db.collection("drivers").where("status", "==", "Active");
+    // Correctly query for drivers who are available.
+    const driversQuery = db.collection("drivers").where("status", "==", "Available");
     const driversSnapshot = await driversQuery.get();
 
     if (driversSnapshot.empty) {
