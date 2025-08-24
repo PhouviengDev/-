@@ -13,6 +13,7 @@ import { reverseGeocode } from '@/ai/flows/reverse-geocode-flow';
 import { auth } from '@/lib/firebase';
 import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut as firebaseSignOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
+import { requestNotificationPermission, onForegroundMessage } from '@/lib/firebase-messaging';
 
 interface AppContextType {
     user: User | null;
@@ -139,6 +140,22 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
         return () => unsubscribe();
     }, []);
+
+    // Setup notifications
+    useEffect(() => {
+        if (user && 'Notification' in window) {
+            requestNotificationPermission(user.uid);
+            
+            const unsubscribe = onForegroundMessage((payload) => {
+                toast({
+                    title: payload.notification.title,
+                    description: payload.notification.body,
+                });
+            });
+
+            return () => unsubscribe();
+        }
+    }, [user]);
 
     // Listen to all raw data collections from Firestore
     useEffect(() => {

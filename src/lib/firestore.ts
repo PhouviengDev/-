@@ -1,7 +1,7 @@
 
 
 import { db } from './firebase';
-import { collection, addDoc, getDocs, doc, setDoc, updateDoc, deleteField } from 'firebase/firestore';
+import { collection, addDoc, getDocs, doc, setDoc, updateDoc, deleteField, where, query } from 'firebase/firestore';
 import type { Vehicle, Driver, Booking, Attendee, Approver, Reporter } from './types';
 
 const VEHICLES_COLLECTION = 'vehicles';
@@ -10,6 +10,7 @@ const BOOKINGS_COLLECTION = 'bookings';
 const ATTENDEES_COLLECTION = 'attendees';
 const APPROVERS_COLLECTION = 'approvers';
 const REPORTERS_COLLECTION = 'reporters';
+const FCM_TOKENS_COLLECTION = 'fcmTokens';
 
 // Add a new vehicle to Firestore
 export const addVehicle = async (vehicleData: Omit<Vehicle, 'id'>): Promise<string> => {
@@ -239,4 +240,22 @@ export const updateReporter = async (reporterId: string, reporterData: Partial<R
     }
 };
 
-    
+// Save or update FCM token for a user
+export const saveFcmToken = async (userId: string, token: string) => {
+    try {
+        const tokensRef = collection(db, FCM_TOKENS_COLLECTION);
+        const q = query(tokensRef, where("userId", "==", userId));
+        const querySnapshot = await getDocs(q);
+
+        if (querySnapshot.empty) {
+            // No token found, add a new one
+            await addDoc(tokensRef, { userId, token, createdAt: new Date() });
+        } else {
+            // Token exists, update it to ensure it's fresh
+            const docId = querySnapshot.docs[0].id;
+            await updateDoc(doc(db, FCM_TOKENS_COLLECTION, docId), { token, updatedAt: new Date() });
+        }
+    } catch (e) {
+        console.error("Error saving FCM token: ", e);
+    }
+};
