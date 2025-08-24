@@ -219,7 +219,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         
         // Save FCM token logic
         const saveUserFcmToken = async () => {
-            if (!messaging) return;
+            if (!messaging || !user || Notification.permission !== 'granted') {
+                if (Notification.permission === 'denied') {
+                    console.log('Notification permission has been denied by the user.');
+                }
+                return;
+            }
             try {
                 const currentToken = await getToken(messaging, { vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY });
                 if (currentToken) {
