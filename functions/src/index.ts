@@ -13,7 +13,7 @@ const fcm = getMessaging();
  * @return {Promise<string[]>} A promise that resolves with an array of tokens.
  */
 async function getDriverTokens(): Promise<string[]> {
-  // Changed from "Active" to "Available" to match your Firestore data
+  // Get all drivers with status "Available"
   const driversSnapshot = await db.collection("drivers")
     .where("status", "==", "Available").get();
 
@@ -24,18 +24,29 @@ async function getDriverTokens(): Promise<string[]> {
 
   console.log(`Found ${driversSnapshot.size} available drivers`);
 
-  // Get tokens directly from driver documents
+  // Get driver IDs
+  const driverIds = driversSnapshot.docs.map((doc) => doc.id);
+
+  // Get tokens from fcmTokens collection
   const tokens: string[] = [];
 
-  for (const driverDoc of driversSnapshot.docs) {
-    const driverData = driverDoc.data();
+  for (const driverId of driverIds) {
+    try {
+      const tokenDoc = await db.collection("fcmTokens").doc(driverId).get();
 
-    // Check if driver has fcmToken field
-    if (driverData.fcmToken) {
-      tokens.push(driverData.fcmToken);
-      console.log(`Found token for driver: ${driverDoc.id}`);
-    } else {
-      console.log(`No FCM token found for driver: ${driverDoc.id}`);
+      if (tokenDoc.exists) {
+        const tokenData = tokenDoc.data();
+        if (tokenData && tokenData.token) {
+          tokens.push(tokenData.token);
+          console.log(`Found token for driver: ${driverId}`);
+        } else {
+          console.log(`No valid token data for driver: ${driverId}`);
+        }
+      } else {
+        console.log(`No FCM token document found for driver: ${driverId}`);
+      }
+    } catch (error) {
+      console.error(`Error getting token for driver ${driverId}:`, error);
     }
   }
 
@@ -50,18 +61,14 @@ async function getDriverTokens(): Promise<string[]> {
  */
 async function getUserToken(userId: string): Promise<string | null> {
   try {
-    // First try to get from user document
-    const userDoc = await db.collection("users").doc(userId).get();
-    if (userDoc.exists && userDoc.data()?.fcmToken) {
-      return userDoc.data()?.fcmToken;
-    }
+    // Try to get from fcmTokens collection
+    const tokenDoc = await db.collection("fcmTokens").doc(userId).get();
 
-    // Then try from fcmTokens collection (if it exists)
-    const tokensSnapshot = await db.collection("fcmTokens")
-      .where("userId", "==", userId).get();
-
-    if (!tokensSnapshot.empty) {
-      return tokensSnapshot.docs[0].data().token;
+    if (tokenDoc.exists) {
+      const tokenData = tokenDoc.data();
+      if (tokenData && tokenData.token) {
+        return tokenData.token;
+      }
     }
 
     console.log(`No FCM token found for user: ${userId}`);

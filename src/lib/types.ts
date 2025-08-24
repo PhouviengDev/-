@@ -75,7 +75,7 @@ export type Driver = {
     imageUrl: string;
     status: 'Available' | 'Take leave';
     experience?: number;
-    fcmTokens?: string[];
+    fcmToken?: string; // Fallback field
 };
 
 export type Attendee = {

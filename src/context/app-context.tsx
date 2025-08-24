@@ -14,6 +14,8 @@ import { auth } from '@/lib/firebase';
 import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut as firebaseSignOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { requestNotificationPermission, onForegroundMessage } from '@/lib/firebase-messaging';
+import { getMessaging, getToken } from 'firebase/messaging';
+import { messaging } from '@/lib/firebase';
 
 interface AppContextType {
     user: User | null;
@@ -198,7 +200,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         return () => unsubscribers.forEach(unsub => unsub());
     }, []);
 
-    // Effect to determine user roles based on raw data
+    // Effect to determine user roles and save FCM token
     useEffect(() => {
         if (!user || loadingApprovers || loadingAttendees || loadingDrivers || loadingReporters) {
             if (!user) { // Clear roles if user logs out
@@ -209,11 +211,36 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             }
             return;
         }
-        const userIsDriver = rawDrivers.some(d => d.email === user.email && ['Available', 'Ongoing', 'Approved'].includes(d.status));
+        const userIsDriver = rawDrivers.some(d => d.email === user.email && d.status === 'Available');
         setIsDriver(userIsDriver);
         setIsApprover(rawApprovers.some(a => a.email === user.email && a.status === 'Active'));
         setIsAttendee(rawAttendees.some(a => a.email === user.email && a.status === 'Active'));
         setIsReporter(rawReporters.some(r => r.email === user.email && r.status === 'Active'));
+        
+        // Save FCM token logic
+        const saveUserFcmToken = async () => {
+            if (!messaging) return;
+            try {
+                const currentToken = await getToken(messaging, { vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY });
+                if (currentToken) {
+                    await saveFcmToken(user.uid, currentToken);
+
+                    // If user is a driver, also save token to their driver document as a fallback
+                    if (userIsDriver) {
+                        const driverDoc = rawDrivers.find(d => d.email === user.email);
+                        if (driverDoc && driverDoc.id) {
+                            await updateDriverFs(driverDoc.id, { fcmToken: currentToken });
+                        }
+                    }
+                    console.log('FCM token saved for user:', user.uid);
+                }
+            } catch (error) {
+                console.error('Error saving FCM token:', error);
+            }
+        };
+
+        saveUserFcmToken();
+
     }, [user, rawApprovers, rawAttendees, rawDrivers, rawReporters, loadingApprovers, loadingAttendees, loadingDrivers, loadingReporters]);
 
     // Effect to process and categorize bookings
@@ -312,9 +339,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const addDriver = async (driver: Omit<Driver, 'id' | 'uid'>) => {
-        // This function will now be responsible for getting the UID.
         const driverDocId = await addDriverFs(driver);
-        // The onDriverCreated cloud function will handle adding the UID.
     };
     
     const updateDriver = async (driver: Driver) => {
