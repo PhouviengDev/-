@@ -34,6 +34,7 @@ export type Booking = {
   vehicleId: string;
   vehicle: string;
   user: string;
+  userId?: string;
   startDate: string;
   endDate: string;
   goingTime: string;

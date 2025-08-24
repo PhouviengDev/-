@@ -393,7 +393,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             ...booking, 
             status: 'Requesting' as const, 
             arrivalPoints: [],
-            user: user.displayName || 'Unknown User'
+            user: user.displayName || 'Unknown User',
+            userId: user.uid
         };
         await addBookingFs(newBookingData);
     };
