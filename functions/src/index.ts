@@ -1,11 +1,12 @@
-
-import * as functions from "firebase-functions";
+import * as functions from "firebase-functions/v2";
 import * as admin from "firebase-admin";
+import {getFirestore} from "firebase-admin/firestore";
+import {getMessaging} from "firebase-admin/messaging";
 
 admin.initializeApp();
 
-const db = admin.firestore();
-const fcm = admin.messaging();
+const db = getFirestore();
+const fcm = getMessaging();
 
 /**
  * Retrieves all FCM tokens for a specific user role.
@@ -47,8 +48,13 @@ async function getUserToken(userId: string): Promise<string | null> {
 }
 
 export const onBookingCreated = functions.firestore
-  .document("bookings/{bookingId}")
-  .onCreate(async (snapshot) => {
+  .onDocumentCreated("bookings/{bookingId}", async (event) => {
+    const snapshot = event.data;
+    if (!snapshot) {
+      console.log("No data associated with the event");
+      return;
+    }
+
     const booking = snapshot.data();
     const driverTokens = await getTokensForRole("drivers");
 
@@ -72,14 +78,21 @@ export const onBookingCreated = functions.firestore
   });
 
 export const onBookingUpdated = functions.firestore
-  .document("bookings/{bookingId}")
-  .onUpdate(async (change) => {
-    const before = change.before.data();
-    const after = change.after.data();
+  .onDocumentUpdated("bookings/{bookingId}", async (event) => {
+    const before = event.data?.before;
+    const after = event.data?.after;
+
+    if (!before || !after) {
+      console.log("No data associated with the event");
+      return;
+    }
+
+    const beforeData = before.data();
+    const afterData = after.data();
 
     // Check if status changed to Approved
-    if (before.status !== "Approved" && after.status === "Approved") {
-      const userId = after.userId;
+    if (beforeData.status !== "Approved" && afterData.status === "Approved") {
+      const userId = afterData.userId;
       const userToken = await getUserToken(userId);
 
       if (!userToken) {
@@ -91,8 +104,8 @@ export const onBookingUpdated = functions.firestore
         notification: {
           title: "Booking Approved!",
           body:
-            `Your booking for the ${after.vehicle} has been approved by ` +
-            `${after.driver}.`,
+            `Your booking for the ${afterData.vehicle} has been approved by ` +
+            `${afterData.driver}.`,
           icon: "/icons/icon-192x192.png",
           click_action: "/activity",
         },
