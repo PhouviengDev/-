@@ -41,6 +41,9 @@ async function getDriverTokens(): Promise<string[]> {
             const token = await getUserToken(driverData.uid);
             if (token) {
                 tokens.push(token);
+                console.log(`Found token for driver: ${driverDoc.id}`);
+            } else {
+                console.log(`No FCM token found for driver: ${driverDoc.id}`);
             }
         } else {
              console.log(`Driver ${driverDoc.id} is missing UID.`);

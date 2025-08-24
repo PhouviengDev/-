@@ -44,7 +44,7 @@ interface AppContextType {
     };
     addVehicle: (vehicle: Omit<Vehicle, 'id' | 'dataAiHint'>) => void;
     updateVehicle: (vehicle: Vehicle) => void;
-    addDriver: (driver: Omit<Driver, 'id'>) => Promise<void>;
+    addDriver: (driver: Omit<Driver, 'id' | 'uid'>) => Promise<void>;
     updateDriver: (driver: Driver) => void;
     addAttendee: (attendee: Omit<Attendee, 'id' | 'status'>) => void;
     updateAttendee: (attendee: Attendee) => void;
@@ -311,8 +311,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         await updateVehicleFs(id, cleanVehicleData);
     };
 
-    const addDriver = async (driver: Omit<Driver, 'id'>) => {
-        // The uid will be added by the onDriverCreated Cloud Function
+    const addDriver = async (driver: Omit<Driver, 'id' | 'uid'>) => {
         await addDriverFs(driver);
     };
     
