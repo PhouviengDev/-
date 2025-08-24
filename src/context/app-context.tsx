@@ -312,9 +312,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const addDriver = async (driver: Omit<Driver, 'id' | 'uid'>) => {
-        if (!user) return;
-        const driverDataWithUid = { ...driver, uid: user.uid };
-        await addDriverFs(driverDataWithUid);
+        // The uid will be added by the onDriverCreated Cloud Function
+        await addDriverFs(driver);
     };
     
     const updateDriver = async (driver: Driver) => {

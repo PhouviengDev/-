@@ -163,3 +163,33 @@ export const onbookingupdated = onDocumentUpdated(
     }
   }
 );
+
+
+/**
+ * Updates a driver document with their Firebase Auth UID after creation.
+ */
+export const ondrivercreated = onDocumentCreated(
+  "drivers/{driverId}",
+  async (event: {data?: DocumentSnapshot}) => {
+    if (!event.data) {
+      console.log("No driver data associated with the event, skipping.");
+      return;
+    }
+    const driverDoc = event.data;
+    const driverData = driverDoc.data();
+    if (!driverData || !driverData.email) {
+      console.log("Driver data or email is missing, skipping.");
+      return;
+    }
+
+    try {
+      const userRecord = await admin.auth().getUserByEmail(driverData.email);
+      const uid = userRecord.uid;
+
+      await driverDoc.ref.update({ uid: uid });
+      console.log(`Successfully updated driver ${driverDoc.id} with UID ${uid}.`);
+    } catch (error) {
+      console.error(`Error fetching user or updating driver for email ${driverData.email}:`, error);
+    }
+  }
+);
