@@ -24,18 +24,24 @@ const db = admin.firestore();
  * @return {Promise<string[]>} A promise that resolves with an array of tokens.
  */
 async function getTokensForRole(role: string): Promise<string[]> {
-  let usersQuery;
   if (role === "drivers") {
-    // Drivers are considered active if they are 'Available' or 'Approved'
-    usersQuery = db.collection(role)
+    const driversQuery = db.collection("drivers")
       .where("status", "in", ["Available", "Approved"]);
-  } else {
-    usersQuery = db.collection(role)
-      .where("status", "==", "Active");
+
+    const driversSnapshot = await driversQuery.get();
+    if (driversSnapshot.empty) {
+      console.log("No users found with role: drivers");
+      return [];
+    }
+    
+    // Collect all tokens from the fcmTokens array in each driver doc
+    const allTokens = driversSnapshot.docs.flatMap(doc => doc.data().fcmTokens || []);
+    return [...new Set(allTokens)]; // Return unique tokens
   }
-
+  
+  // Existing logic for other roles (e.g., approvers)
+  const usersQuery = db.collection(role).where("status", "==", "Active");
   const usersSnapshot = await usersQuery.get();
-
   if (usersSnapshot.empty) {
     console.log(`No users found with role: ${role}`);
     return [];

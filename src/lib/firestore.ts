@@ -1,7 +1,7 @@
 
 
 import { db } from './firebase';
-import { collection, addDoc, getDocs, doc, setDoc, updateDoc, deleteField, where, query } from 'firebase/firestore';
+import { collection, addDoc, getDocs, doc, setDoc, updateDoc, deleteField, where, query, arrayUnion, getDoc } from 'firebase/firestore';
 import type { Vehicle, Driver, Booking, Attendee, Approver, Reporter } from './types';
 
 const VEHICLES_COLLECTION = 'vehicles';
@@ -241,22 +241,37 @@ export const updateReporter = async (reporterId: string, reporterData: Partial<R
 };
 
 // Save or update FCM token for a user
-export const saveFcmToken = async (userId: string, token: string) => {
+export const saveFcmToken = async (userId: string, token: string, isDriver: boolean) => {
     try {
-        const tokensRef = collection(db, FCM_TOKENS_COLLECTION);
-        const q = query(tokensRef, where("userId", "==", userId));
-        const querySnapshot = await getDocs(q);
+        if (isDriver) {
+            const driversRef = collection(db, DRIVERS_COLLECTION);
+            const q = query(driversRef, where("uid", "==", userId));
+            const querySnapshot = await getDocs(q);
 
-        if (querySnapshot.empty) {
-            // No token found, add a new one
-            await addDoc(tokensRef, { userId, token, createdAt: new Date() });
+            if (!querySnapshot.empty) {
+                const driverDoc = querySnapshot.docs[0];
+                await updateDoc(driverDoc.ref, {
+                    fcmTokens: arrayUnion(token)
+                });
+                 console.log(`FCM token saved for driver: ${userId}`);
+            } else {
+                console.warn(`Could not find driver document for user ID: ${userId} to save token.`);
+            }
         } else {
-            // Token exists, update it to ensure it's fresh
-            const docId = querySnapshot.docs[0].id;
-            await updateDoc(doc(db, FCM_TOKENS_COLLECTION, docId), { token, updatedAt: new Date() });
+            // Existing logic for non-drivers
+            const tokensRef = collection(db, FCM_TOKENS_COLLECTION);
+            const q = query(tokensRef, where("userId", "==", userId));
+            const querySnapshot = await getDocs(q);
+
+            if (querySnapshot.empty) {
+                await addDoc(tokensRef, { userId, token, createdAt: new Date() });
+            } else {
+                const docId = querySnapshot.docs[0].id;
+                await updateDoc(doc(db, FCM_TOKENS_COLLECTION, docId), { token, updatedAt: new Date() });
+            }
+            console.log(`FCM token saved for non-driver user: ${userId}`);
         }
     } catch (e) {
         console.error("Error saving FCM token: ", e);
     }
 };
-

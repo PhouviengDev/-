@@ -44,7 +44,7 @@ interface AppContextType {
     };
     addVehicle: (vehicle: Omit<Vehicle, 'id' | 'dataAiHint'>) => void;
     updateVehicle: (vehicle: Vehicle) => void;
-    addDriver: (driver: Omit<Driver, 'id'>) => void;
+    addDriver: (driver: Omit<Driver, 'id' | 'uid'>) => void;
     updateDriver: (driver: Driver) => void;
     addAttendee: (attendee: Omit<Attendee, 'id' | 'status'>) => void;
     updateAttendee: (attendee: Attendee) => void;
@@ -144,7 +144,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     // Setup notifications
     useEffect(() => {
         if (user && 'Notification' in window) {
-            requestNotificationPermission(user.uid);
+            requestNotificationPermission(user.uid, isDriver);
             
             const unsubscribe = onForegroundMessage((payload) => {
                 toast({
@@ -155,7 +155,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
             return () => unsubscribe();
         }
-    }, [user]);
+    }, [user, isDriver]);
 
     // Listen to all raw data collections from Firestore
     useEffect(() => {
@@ -209,9 +209,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             }
             return;
         }
+        const userIsDriver = rawDrivers.some(d => d.email === user.email && ['Available', 'Ongoing', 'Approved'].includes(d.status));
+        setIsDriver(userIsDriver);
         setIsApprover(rawApprovers.some(a => a.email === user.email && a.status === 'Active'));
         setIsAttendee(rawAttendees.some(a => a.email === user.email && a.status === 'Active'));
-        setIsDriver(rawDrivers.some(d => d.email === user.email && ['Available', 'Ongoing', 'Approved'].includes(d.status)));
         setIsReporter(rawReporters.some(r => r.email === user.email && r.status === 'Active'));
     }, [user, rawApprovers, rawAttendees, rawDrivers, rawReporters, loadingApprovers, loadingAttendees, loadingDrivers, loadingReporters]);
 
@@ -310,8 +311,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         await updateVehicleFs(id, cleanVehicleData);
     };
 
-    const addDriver = async (driver: Omit<Driver, 'id'>) => {
-        await addDriverFs(driver);
+    const addDriver = async (driver: Omit<Driver, 'id' | 'uid'>) => {
+        if (!user) return;
+        const driverDataWithUid = { ...driver, uid: user.uid };
+        await addDriverFs(driverDataWithUid);
     };
     
     const updateDriver = async (driver: Driver) => {

@@ -68,12 +68,14 @@ export type Notification = {
 
 export type Driver = {
     id: string;
+    uid?: string;
     name: string;
     mobile: string;
     email: string;
     imageUrl: string;
     status: 'Available' | 'Take leave' | 'Ongoing' | 'Approved';
     experience?: number;
+    fcmTokens?: string[];
 };
 
 export type Attendee = {
