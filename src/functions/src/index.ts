@@ -20,64 +20,77 @@ const db = admin.firestore();
 
 /**
  * Retrieves all FCM tokens for a specific user role.
- * @param {string} role The user role (e.g., "drivers").
+ * This function is now more robust.
+ * @param {string} role The user role (e.g., "drivers", "approvers").
  * @return {Promise<string[]>} A promise that resolves with an array of tokens.
  */
 async function getTokensForRole(role: string): Promise<string[]> {
-  if (role === "drivers") {
-    const driversQuery = db.collection("drivers").where("status", "in", ["Available", "Approved"]);
-    const driversSnapshot = await driversQuery.get();
+  let userQuery;
 
+  // For drivers, we fetch all and filter in code to avoid indexing issues.
+  if (role === "drivers") {
+    userQuery = db.collection("drivers");
+    const driversSnapshot = await userQuery.get();
     if (driversSnapshot.empty) {
-      console.log("No users found with role: drivers");
+      console.log("The 'drivers' collection is empty.");
       return [];
     }
-    
-    const driverUids = driversSnapshot.docs.map(doc => doc.data().uid).filter(Boolean);
-    if (driverUids.length === 0) {
-        console.log("No drivers with UIDs found.");
+    // Filter for drivers who are available or have approved trips.
+    const activeDrivers = driversSnapshot.docs.filter(doc => {
+        const status = doc.data().status;
+        return status === "Available" || status === "Approved";
+    });
+
+    if (activeDrivers.length === 0) {
+        console.log("No drivers found with 'Available' or 'Approved' status.");
         return [];
     }
-
+    const driverUids = activeDrivers.map(doc => doc.data().uid).filter(Boolean);
+    if (driverUids.length === 0) {
+        console.log("No active drivers with UIDs found.");
+        return [];
+    }
     const tokenPromises = driverUids.map(uid => getUserToken(uid));
     const tokens = await Promise.all(tokenPromises);
     const validTokens = tokens.filter((token): token is string => token !== null);
-
     console.log(`Found ${validTokens.length} tokens for role: ${role}`);
-    return [...new Set(validTokens)];
+    return [...new Set(validTokens)]; // Remove duplicate tokens
 
+  } else {
+    // For other roles like 'approvers'
+    userQuery = db.collection(role).where("status", "==", "Active");
+    const usersSnapshot = await userQuery.get();
+    if (usersSnapshot.empty) {
+        console.log(`No users found with role: ${role} and status: Active`);
+        return [];
+    }
+    const userIds = usersSnapshot.docs.map((doc) => doc.data().uid).filter(Boolean);
+    if (!userIds.length) {
+        return [];
+    }
+    const tokenPromises = userIds.map(uid => getUserToken(uid));
+    const tokens = await Promise.all(tokenPromises);
+    const validTokens = tokens.filter((token): token is string => token !== null);
+    console.log(`Found ${validTokens.length} tokens for role: ${role}`);
+    return validTokens;
   }
-  
-  // Logic for other roles (e.g., approvers) remains the same if they use a similar structure
-  const usersQuery = db.collection(role).where("status", "==", "Active");
-  const usersSnapshot = await usersQuery.get();
-  if (usersSnapshot.empty) {
-    console.log(`No users found with role: ${role}`);
-    return [];
-  }
-
-  const userIds = usersSnapshot.docs.map((doc) => doc.data().uid).filter(Boolean);
-  if (!userIds.length) {
-    console.log(`No UIDs found for users with role: ${role}`);
-    return [];
-  }
-  
-  const tokenPromises = userIds.map(uid => getUserToken(uid));
-  const tokens = await Promise.all(tokenPromises);
-  const validTokens = tokens.filter((token): token is string => token !== null);
-  
-  console.log(`Found ${validTokens.length} tokens for role: ${role}`);
-  return validTokens;
 }
 
 /**
  * Retrieves the FCM token for a specific user from the unified `fcmTokens` collection.
+ * This now assumes the document ID in fcmTokens is the user's UID.
  * @param {string} userId The user's unique ID.
  * @return {Promise<string | null>} A promise that resolves with the user's token or null if not found.
  */
 async function getUserToken(userId: string): Promise<string | null> {
+  if (!userId) {
+    console.log("getUserToken called with no userId.");
+    return null;
+  }
   try {
-    const tokenDoc = await db.collection("fcmTokens").doc(userId).get();
+    const tokenDocRef = db.collection("fcmTokens").doc(userId);
+    const tokenDoc = await tokenDocRef.get();
+
     if (!tokenDoc.exists) {
       console.log(`No FCM token document found for user: ${userId}`);
       return null;
@@ -105,7 +118,7 @@ export const onbookingcreated = onDocumentCreated(
       console.log("Booking data is empty, skipping.");
       return;
     }
-    console.log(`New booking created: ${event.data.id}. Fetching driver tokens.`);
+    console.log(`New booking created: ${event.data.id}. Fetching tokens for 'drivers'.`);
 
     const driverTokens = await getTokensForRole("drivers");
 
@@ -124,9 +137,9 @@ export const onbookingcreated = onDocumentCreated(
       },
       webpush: {
         fcmOptions: {
-            link: "/trip-management"
-        }
-      }
+            link: "/trip-management",
+        },
+      },
     };
 
     console.log("Sending new booking notification to drivers:", driverTokens);
@@ -155,12 +168,12 @@ export const onbookingupdated = onDocumentUpdated(
 
     // Check if status changed to Approved
     if (before.status !== "Approved" && after.status === "Approved") {
-      const userId = after.userId;
+      const userId = after.userId; // This should be the UID of the user who made the booking
       if (!userId) {
         console.log("Booking is missing a userId, cannot send notification.");
         return;
       }
-      console.log(`Booking ${event.data.after.id} approved. Sending notification to user: ${userId}`);
+      console.log(`Booking ${event.data.after.id} approved. Fetching token for user: ${userId}`);
       const userToken = await getUserToken(userId);
 
       if (!userToken) {
@@ -178,9 +191,9 @@ export const onbookingupdated = onDocumentUpdated(
         },
         webpush: {
           fcmOptions: {
-            link: "/activity"
-          }
-        }
+            link: "/activity",
+          },
+        },
       };
 
       console.log(`Sending approval notification to user ${userId}:`, userToken);
@@ -225,3 +238,5 @@ export const ondrivercreated = onDocumentCreated(
     }
   }
 );
+
+    
