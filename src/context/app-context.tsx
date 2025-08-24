@@ -13,7 +13,7 @@ import { reverseGeocode } from '@/ai/flows/reverse-geocode-flow';
 import { auth } from '@/lib/firebase';
 import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut as firebaseSignOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
-import { requestNotificationPermission, onForegroundMessage } from '@/lib/firebase-messaging';
+import { requestNotificationPermission, saveTokenForCurrentUser, onForegroundMessage } from '@/lib/firebase-messaging';
 import { getMessaging, getToken } from 'firebase/messaging';
 import { messaging } from '@/lib/firebase';
 
@@ -83,7 +83,7 @@ const sortBookings = (a: Booking, b: Booking) => {
     // For other statuses, sort by start date and time desc
     const dateA = new Date(`${a.startDate}T${a.goingTime}`);
     const dateB = new Date(`${b.startDate}T${b.goingTime}`);
-    return dateB.getTime() - a.getTime();
+    return dateB.getTime() - dateA.getTime();
 };
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
@@ -186,50 +186,32 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
     // Effect to determine user roles and save FCM token
     useEffect(() => {
-        if (loadingAuth || loadingApprovers || loadingAttendees || loadingDrivers || loadingReporters) return;
-
-        if (!user) { // Clear roles if user logs out
-            setIsApprover(false);
-            setIsAttendee(false);
-            setIsDriver(false);
-            setIsReporter(false);
-            return;
-        }
-
-        const userIsDriver = rawDrivers.some(d => d.email === user.email && d.status === 'Available');
-        setIsDriver(userIsDriver);
-        setIsApprover(rawApprovers.some(a => a.email === user.email && a.status === 'Active'));
-        setIsAttendee(rawAttendees.some(a => a.email === user.email && a.status === 'Active'));
-        setIsReporter(rawReporters.some(r => r.email === user.email && r.status === 'Active'));
-        
-        // Save FCM token logic
-        const saveUserFcmToken = async () => {
-            if (!messaging || !user || Notification.permission !== 'granted') {
-                if (Notification.permission === 'denied') {
-                    console.log('Notification permission has been denied by the user.');
-                }
+        const setupUser = async () => {
+            if (!user) { // Clear roles if user logs out
+                setIsApprover(false);
+                setIsAttendee(false);
+                setIsDriver(false);
+                setIsReporter(false);
                 return;
             }
-            try {
-                const currentToken = await getToken(messaging, { vapidKey: process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY });
-                if (currentToken) {
-                    await saveFcmToken(user.uid, currentToken);
 
-                    // If user is a driver, also save token to their driver document as a fallback
-                    if (userIsDriver) {
-                        const driverDoc = rawDrivers.find(d => d.email === user.email);
-                        if (driverDoc && driverDoc.id) {
-                            await updateDriverFs(driverDoc.id, { fcmToken: currentToken });
-                        }
-                    }
-                    console.log('FCM token saved for user:', user.uid);
-                }
-            } catch (error) {
-                console.error('Error saving FCM token:', error);
+            // Determine user roles
+            const userIsDriver = rawDrivers.some(d => d.email === user.email && d.status === 'Available');
+            setIsDriver(userIsDriver);
+            setIsApprover(rawApprovers.some(a => a.email === user.email && a.status === 'Active'));
+            setIsAttendee(rawAttendees.some(a => a.email === user.email && a.status === 'Active'));
+            setIsReporter(rawReporters.some(r => r.email === user.email && r.status === 'Active'));
+            
+            // Request permission and save FCM token
+            const permissionGranted = await requestNotificationPermission();
+            if (permissionGranted) {
+                await saveTokenForCurrentUser(user.uid);
             }
         };
 
-        saveUserFcmToken();
+        if (!loadingAuth && !loadingApprovers && !loadingAttendees && !loadingDrivers && !loadingReporters) {
+            setupUser();
+        }
 
     }, [user, loadingAuth, rawApprovers, rawAttendees, rawDrivers, rawReporters, loadingApprovers, loadingAttendees, loadingDrivers, loadingReporters]);
 
@@ -329,7 +311,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const addDriver = async (driver: Omit<Driver, 'id' | 'uid'>) => {
-        const driverDocId = await addDriverFs(driver);
+        await addDriverFs(driver);
+        // We will now rely on the onDriverCreated cloud function to add the UID
     };
     
     const updateDriver = async (driver: Driver) => {
