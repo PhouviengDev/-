@@ -302,8 +302,9 @@ export function BookingForm({
 
   function onSubmit(data: BookingFormValues) {
     if (isEditMode && booking) {
+      const { vehicle, ...restOfBooking } = booking;
       updateBooking(booking.id, {
-        ...booking,
+        ...restOfBooking,
         startDate: format(data.date, "yyyy-MM-dd"),
         endDate: format(data.returnDate, "yyyy-MM-dd"),
         vehicleId: currentVehicle.id,
