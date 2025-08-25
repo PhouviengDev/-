@@ -201,9 +201,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             setIsAttendee(rawAttendees.some(a => a.email === user.email && a.status === 'Active'));
             setIsReporter(rawReporters.some(r => r.email === user.email && r.status === 'Active'));
 
-            // Request permission and save token
-            await requestNotificationPermission(); // Ask for permission
-            await saveTokenForCurrentUser(user.uid); // Try to get and save the token
+            // Request permission and save token only if permission is granted
+            const permissionGranted = await requestNotificationPermission();
+            if (permissionGranted) {
+                await saveTokenForCurrentUser(user.uid);
+            }
         };
 
         if (!loadingAuth && !loadingApprovers && !loadingAttendees && !loadingDrivers && !loadingReporters) {
