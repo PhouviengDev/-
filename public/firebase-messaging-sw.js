@@ -1,23 +1,38 @@
-// public/firebase-messaging-sw.js
-import { initializeApp } from 'firebase/app';
-import { getMessaging } from 'firebase/messaging/sw';
+// DO NOT USE import/export syntax in this file!
+// It is a service worker, which does not support ES modules.
 
-// NOTE: This file cannot use process.env, so the configuration is hardcoded.
-// These values are public and safe to be exposed in client-side code.
+// Import and configure the Firebase SDK
+// See: https://firebase.google.com/docs/web/setup#access-firebase
+self.importScripts('https://www.gstatic.com/firebasejs/10.12.3/firebase-app-compat.js');
+self.importScripts('https://www.gstatic.com/firebasejs/10.12.3/firebase-messaging-compat.js');
+
 const firebaseConfig = {
-    apiKey: "YOUR_API_KEY",
-    authDomain: "YOUR_AUTH_DOMAIN",
-    projectId: "YOUR_PROJECT_ID",
-    storageBucket: "YOUR_STORAGE_BUCKET",
-    messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-    appId: "YOUR_APP_ID"
+    apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
+    authDomain: process.env.NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN,
+    projectId: process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID,
+    storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
+    messagingSenderId: process.env.NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID,
+    appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID
 };
 
-// Initialize Firebase
-try {
-    const app = initializeApp(firebaseConfig);
-    const messaging = getMessaging(app);
-    console.log("Firebase Messaging Service Worker Initialized");
-} catch (error) {
-    console.error("Error initializing Firebase in Service Worker:", error);
-}
+firebase.initializeApp(firebaseConfig);
+
+// This is required to get the service worker messaging instance.
+const messaging = firebase.messaging();
+
+// Optional: If you want to handle background notifications here.
+// messaging.onBackgroundMessage((payload) => {
+//   console.log(
+//     '[firebase-messaging-sw.js] Received background message ',
+//     payload
+//   );
+//   // Customize notification here
+//   const notificationTitle = payload.notification.title;
+//   const notificationOptions = {
+//     body: payload.notification.body,
+//     icon: '/icon-192x192.png'
+//   };
+
+//   self.registration.showNotification(notificationTitle,
+//     notificationOptions);
+// });
