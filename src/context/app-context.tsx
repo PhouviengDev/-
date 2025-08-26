@@ -13,7 +13,7 @@ import { reverseGeocode } from '@/ai/flows/reverse-geocode-flow';
 import { auth, messaging } from '@/lib/firebase';
 import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut as firebaseSignOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
-import { requestNotificationPermission, saveTokenForCurrentUser, onForegroundMessage } from '@/lib/firebase-messaging';
+import { requestAndSaveToken, onForegroundMessage } from '@/lib/firebase-messaging';
 import { getToken } from 'firebase/messaging';
 
 interface AppContextType {
@@ -200,12 +200,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             setIsApprover(rawApprovers.some(a => a.email === user.email && a.status === 'Active'));
             setIsAttendee(rawAttendees.some(a => a.email === user.email && a.status === 'Active'));
             setIsReporter(rawReporters.some(r => r.email === user.email && r.status === 'Active'));
-
-            // Request permission and save token only if permission is granted
-            const permissionGranted = await requestNotificationPermission();
-            if (permissionGranted) {
-                await saveTokenForCurrentUser(user.uid);
-            }
+            
+            // Request permission and save token
+            await requestAndSaveToken(user.uid);
         };
 
         if (!loadingAuth && !loadingApprovers && !loadingAttendees && !loadingDrivers && !loadingReporters) {

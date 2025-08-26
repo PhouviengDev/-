@@ -43,7 +43,7 @@ export const getVehicles = async (): Promise<Vehicle[]> => {
 };
 
 // Update a vehicle in Firestore
-export const updateVehicle = async (vehicleId: string, vehicleData: Partial<Vehicle> | { bookedBy: any }) => {
+export const updateVehicle = async (vehicleId: string, vehicleData: Partial<Vehicle>) => {
     try {
         const vehicleRef = doc(db, VEHICLES_COLLECTION, vehicleId);
         await updateDoc(vehicleRef, vehicleData);
@@ -263,12 +263,11 @@ export const saveFcmToken = async (userId: string, token: string) => {
     try {
         const tokenDocRef = doc(db, FCM_TOKENS_COLLECTION, userId);
         await setDoc(tokenDocRef, { 
-            uid: userId, 
-            token: token, 
-            updatedAt: new Date().toISOString() 
-        }, { merge: true });
-        console.log(`FCM token saved successfully for user: ${userId}`);
+            token: token,
+            createdAt: new Date(),
+        });
+        console.log(`✅ FCM token saved to Firestore for user ${userId}:`, token);
     } catch (e) {
-        console.error("Error saving FCM token: ", e);
+        console.error("❌ Error saving FCM token:", e);
     }
 };
