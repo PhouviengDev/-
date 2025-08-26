@@ -1,16 +1,16 @@
-import { getMessaging, getToken, onMessage } from 'firebase/messaging';
-import { app, messaging } from './firebase';
-import { saveFcmToken as saveTokenToDb } from './firestore';
+import { getMessaging, getToken, onMessage } from "firebase/messaging";
+import { app, messaging } from "./firebase";
+import { saveFcmToken as saveTokenToDb } from "./firestore";
 
 const VAPID_KEY = process.env.NEXT_PUBLIC_FIREBASE_VAPID_KEY;
 
 // Helper to show instructions if permission is blocked
 const showPermissionInstructions = () => {
-    // In a real app, you'd show a modal or a more user-friendly message.
-    console.log('Please enable notifications in your browser settings to receive updates.');
-    if (confirm('Notifications are blocked. Would you like to learn how to enable them in Chrome?')) {
-        window.open('https://support.google.com/chrome/answer/3220216', '_blank');
-    }
+  // In a real app, you'd show a modal or a more user-friendly message.
+  console.log('Please enable notifications in your browser settings to receive updates.');
+  if (confirm('Notifications are blocked. Would you like to learn how to enable them in Chrome?')) {
+      window.open('https://support.google.com/chrome/answer/3220216', '_blank');
+  }
 };
 
 // Gets the FCM token.
@@ -75,21 +75,35 @@ export const requestNotificationPermission = async (): Promise<boolean> => {
 };
 
 // Saves the FCM token for the currently logged-in user.
-export const saveTokenForCurrentUser = async (userId: string): Promise<string | null> => {
+export const saveTokenForCurrentUser = async (userId: string): Promise<void> => {
     if (!userId) {
         console.error("Cannot save token without a user ID.");
-        return null;
+        return;
     }
-    
-    // This function should only be called after permission is confirmed to be granted.
-    const token = await getFCMToken();
-    if (token) {
-        await saveTokenToDb(userId, token);
-        console.log('FCM token saved to DB for user:', userId);
-        return token;
+
+    console.log(`[FCM] Attempting to save token for user: ${userId}`);
+    const hasPermission = await requestNotificationPermission();
+
+    if (!hasPermission) {
+        console.log("[FCM] Permission not granted. Aborting token save.");
+        return;
     }
-    return null;
+
+    try {
+        console.log("[FCM] Permission granted. Attempting to get token...");
+        const token = await getFCMToken();
+        if (token) {
+            console.log(`[FCM] Token found. Saving to Firestore for user ${userId}...`);
+            await saveTokenToDb(userId, token);
+            console.log(`[FCM] Token successfully saved for user: ${userId}`);
+        } else {
+            console.log("[FCM] Could not get token even though permission was granted.");
+        }
+    } catch (error) {
+        console.error('[FCM] Error getting or saving FCM token:', error);
+    }
 };
+
 
 export const onForegroundMessage = (callback: (payload: any) => void) => {
     if (!messaging) {
