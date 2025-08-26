@@ -190,33 +190,34 @@ export const onbookingupdated = functions.firestore
  */
 export const ondrivercreated = functions.firestore.onDocumentCreated(
     "drivers/{driverId}",
-    async (event: {data?: DocumentSnapshot}) => {
-      if (!event.data) {
-        console.log("No driver data associated with the event, skipping.");
-        return;
-      }
-      const driverDoc = event.data;
-      const driverData = driverDoc.data();
-      if (!driverData || !driverData.email) {
-        console.log("Driver data or email is missing, skipping.");
-        return;
-      }
-  
-      // Prevent function from re-triggering itself on update
-      if (driverData.uid) {
-          console.log(`Driver ${driverDoc.id} already has a UID. Skipping.`);
-          return;
-      }
-  
-      try {
-        console.log(`Looking up user by email: ${driverData.email}`);
-        const userRecord = await admin.auth().getUserByEmail(driverData.email);
-        const uid = userRecord.uid;
-  
-        await driverDoc.ref.update({ uid: uid });
-        console.log(`Successfully updated driver ${driverDoc.id} with UID ${uid}.`);
-      } catch (error) {
-        console.error(`Error fetching user or updating driver for email ${driverData.email}:`, error);
-      }
+    async (event) => {
+        const driverDoc = event.data;
+        if (!driverDoc) {
+            console.log("No driver data associated with the event, skipping.");
+            return;
+        }
+
+        const driverData = driverDoc.data();
+        if (!driverData || !driverData.email) {
+            console.log("Driver data or email is missing, skipping.");
+            return;
+        }
+
+        // Prevent function from re-triggering itself on update
+        if (driverData.uid) {
+            console.log(`Driver ${driverDoc.id} already has a UID. Skipping.`);
+            return;
+        }
+
+        try {
+            console.log(`Looking up user by email: ${driverData.email}`);
+            const userRecord = await admin.auth().getUserByEmail(driverData.email);
+            const uid = userRecord.uid;
+
+            await driverDoc.ref.update({ uid: uid });
+            console.log(`Successfully updated driver ${driverDoc.id} with UID ${uid}.`);
+        } catch (error) {
+            console.error(`Error fetching user or updating driver for email ${driverData.email}:`, error);
+        }
     }
-  );
+);

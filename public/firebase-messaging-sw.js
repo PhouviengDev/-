@@ -4,12 +4,12 @@ self.importScripts('https://www.gstatic.com/firebasejs/10.12.3/firebase-messagin
 
 // IMPORTANT: Replace these with your actual Firebase project configuration values.
 const firebaseConfig = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_AUTH_DOMAIN",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_STORAGE_BUCKET",
-  messagingSenderId: "YOUR_MESSAGING_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyDKEG4hk7jTEiGmHgEhoa7WM7j7xKTi03o",
+  authDomain: "vehicle-booking-defa7.firebaseapp.com",
+  projectId: "vehicle-booking-defa7",
+  storageBucket: "vehicle-booking-defa7.firebasestorage.app",
+  messagingSenderId: "676021112125",
+  appId: "1:676021112125:web:5728c14a5988ac86260954"
 };
 
 firebase.initializeApp(firebaseConfig);

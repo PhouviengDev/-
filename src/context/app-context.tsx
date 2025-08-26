@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
@@ -300,15 +301,23 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         const { id, ...vehicleData } = vehicle as Vehicle;
         
         const cleanVehicleData = Object.fromEntries(
-            Object.entries(vehicleData).filter(([key, v]) => v !== undefined && !['bookingStatus', 'bookedBy', 'goingTime', 'comebackTime', 'toDestination', 'attendees', 'startDate', 'firestoreStatus'].includes(key))
+            Object.entries(vehicleData).filter(([key, v]) => v !== undefined && !['bookingStatus', 'bookedBy', 'goingTime', 'comebackTime', 'toDestination', 'attendees', 'startDate'].includes(key))
         );
         
         await updateVehicleFs(id, cleanVehicleData);
     };
 
     const addDriver = async (driver: Omit<Driver, 'id' | 'uid'>) => {
-        await addDriverFs(driver);
-        // We will now rely on the onDriverCreated cloud function to add the UID
+        if (!user || !user.uid) {
+            toast({
+                variant: "destructive",
+                title: "Authentication Error",
+                description: "You must be logged in to add a driver.",
+            });
+            return;
+        }
+        const driverWithUid = { ...driver, uid: user.uid };
+        await addDriverFs(driverWithUid);
     };
     
     const updateDriver = async (driver: Driver) => {
