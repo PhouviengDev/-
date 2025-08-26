@@ -80,19 +80,15 @@ export const saveTokenForCurrentUser = async (userId: string): Promise<string | 
         console.error("Cannot save token without a user ID.");
         return null;
     }
-    try {
-        // This function should only be called after permission is confirmed to be granted.
-        const token = await getFCMToken();
-        if (token) {
-            await saveTokenToDb(userId, token);
-            console.log('FCM token saved to DB for user:', userId);
-            return token;
-        }
-        return null;
-    } catch (error) {
-        console.error('Error getting or saving FCM token:', error);
-        return null;
+    
+    // This function should only be called after permission is confirmed to be granted.
+    const token = await getFCMToken();
+    if (token) {
+        await saveTokenToDb(userId, token);
+        console.log('FCM token saved to DB for user:', userId);
+        return token;
     }
+    return null;
 };
 
 export const onForegroundMessage = (callback: (payload: any) => void) => {
