@@ -22,44 +22,38 @@ async function getDriverTokens(): Promise<string[]> {
     console.log("No available or approved drivers found");
     return [];
   }
-  
-  const driverUids = driversSnapshot.docs
-      .map((doc) => doc.data().uid)
-      .filter((uid) => !!uid);
 
-  if (driverUids.length === 0) {
-    console.log("Found available drivers, but none have a UID.");
-    return [];
-  }
+  console.log(`Found ${driversSnapshot.size} available drivers`);
 
-  console.log(`Found ${driverUids.length} available drivers with UIDs. Fetching tokens.`);
-
+  // Get tokens from fcmTokens collection
   const tokens: string[] = [];
-  // Use a single 'in' query to fetch all tokens at once.
-  const tokensSnapshot = await db.collection("fcmTokens")
-      .where(admin.firestore.FieldPath.documentId(), "in", driverUids)
-      .get();
-  
-  tokensSnapshot.forEach((doc) => {
-    const tokenData = doc.data();
-    if (tokenData && tokenData.token) {
-      tokens.push(tokenData.token);
+  const tokenPromises: Promise<void>[] = [];
+
+  driversSnapshot.forEach((doc) => {
+    // THIS IS THE FIX: Use the 'uid' field from the driver's document data, not the document ID.
+    const driverUid = doc.data().uid;
+
+    if (!driverUid) {
+      console.log(`Driver document ${doc.id} is missing a UID.`);
+      return; // Skip this driver
     }
+
+    const promise = getUserToken(driverUid).then((token) => {
+      if (token) {
+        tokens.push(token);
+        console.log(`Found token for driver UID: ${driverUid}`);
+      } else {
+        console.log(`No FCM token document found for driver UID: ${driverUid}`);
+      }
+    });
+    tokenPromises.push(promise);
   });
 
-  const uidsWithTokens = new Set(tokensSnapshot.docs.map(doc => doc.id));
-  driverUids.forEach(uid => {
-    if (!uidsWithTokens.has(uid)) {
-      console.log(`No FCM token document found for driver UID: ${uid}`);
-    }
-  });
-
-  if (tokens.length === 0) {
-    console.log("No driver tokens found for any of the driver UIDs.");
-  }
+  await Promise.all(tokenPromises);
 
   return tokens;
 }
+
 
 /**
  * Retrieves the FCM token for a specific user.
@@ -81,8 +75,6 @@ async function getUserToken(userId: string): Promise<string | null> {
         return tokenData.token;
       }
     }
-
-    console.log(`No FCM token found for user: ${userId}`);
     return null;
   } catch (error) {
     console.error(`Error getting token for user ${userId}:`, error);
@@ -187,7 +179,7 @@ export const onbookingupdated = functions.firestore
 /**
 * Updates a driver document with their Firebase Auth UID after creation.
 */
-export const ondrivercreated = functions.firestore.onDocumentCreated(
+export const ondrivercreated = functions.region("us-central1").firestore.onDocumentCreated(
     "drivers/{driverId}",
     async (event) => {
         const driverDoc = event.data;
@@ -197,14 +189,19 @@ export const ondrivercreated = functions.firestore.onDocumentCreated(
         }
 
         const driverData = driverDoc.data();
-        if (!driverData || !driverData.email) {
-            console.log("Driver data or email is missing, skipping.");
+        if (!driverData) {
+            console.log("Driver data is missing, skipping.");
             return;
         }
 
         // Prevent function from re-triggering itself on update
         if (driverData.uid) {
             console.log(`Driver ${driverDoc.id} already has a UID. Skipping.`);
+            return;
+        }
+
+        if (!driverData.email) {
+            console.log(`Driver ${driverDoc.id} is missing an email. Skipping.`);
             return;
         }
 
