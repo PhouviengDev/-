@@ -1,6 +1,5 @@
-// This file is intentionally left blank in the initial setup.
-// Firebase will automatically generate the necessary service worker logic.
-// For custom background message handling, you would add logic here.
+
+// Import the Firebase app and messaging services
 import { initializeApp } from 'firebase/app';
 import { getMessaging } from 'firebase/messaging/sw';
 
@@ -14,16 +13,11 @@ const firebaseConfig = {
     appId: process.env.NEXT_PUBLIC_FIREBASE_APP_ID
 };
 
+// Initialize Firebase
 const app = initializeApp(firebaseConfig);
 const messaging = getMessaging(app);
 
-// Background message handler (optional)
-// self.addEventListener('push', (event) => {
-//   const notification = event.data.json().notification;
-//   event.waitUntil(
-//     self.registration.showNotification(notification.title, {
-//       body: notification.body,
-//       icon: notification.icon,
-//     })
-//   );
-// });
+// The service worker doesn't need a complex background handler for this app's logic,
+// as the Cloud Functions trigger the notifications. But the file must exist and be valid.
+// You could add custom background logic here if needed in the future.
+console.log('Firebase Messaging Service Worker initialized');
