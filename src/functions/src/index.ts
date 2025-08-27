@@ -1,11 +1,11 @@
-
 import * as functions from "firebase-functions/v2";
 import * as admin from "firebase-admin";
 import {
-  getFirestore,
-  DocumentSnapshot,
+  FirestoreEvent,
+  QueryDocumentSnapshot,
   Change,
-} from "firebase-admin/firestore";
+} from "firebase-functions/v2/firestore";
+import {getFirestore} from "firebase-admin/firestore";
 import {getMessaging, MessagingPayload} from "firebase-admin/messaging";
 
 admin.initializeApp();
@@ -22,15 +22,15 @@ async function getDriverTokens(): Promise<string[]> {
     // Get all drivers who are not on leave
     const driversSnapshot = await db
       .collection("drivers")
-      .where("status", "in", ["Available", "Approved", "Ongoing"])
+      .where("status", "in", ["Available", "Approved"])
       .get();
 
     if (driversSnapshot.empty) {
-      console.log("No drivers with required status found.");
+      console.log("No available drivers found.");
       return [];
     }
 
-    console.log(`Found ${driversSnapshot.size} driver docs.`);
+    console.log(`Found ${driversSnapshot.size} available drivers.`);
 
     // Extract UIDs from driver documents, filtering out any that are missing a UID
     const driverUids = driversSnapshot.docs
@@ -100,7 +100,7 @@ async function getUserToken(userAuthUid: string): Promise<string | null> {
 
 export const onbookingcreated = functions.firestore.onDocumentCreated(
   "bookings/{bookingId}",
-  async (event: {data?: DocumentSnapshot}) => {
+  async (event: FirestoreEvent<QueryDocumentSnapshot | undefined, { bookingId: string }>) => {
     const snapshot = event.data;
     if (!snapshot) {
       console.log("No booking data found.");
@@ -119,7 +119,7 @@ export const onbookingcreated = functions.firestore.onDocumentCreated(
     const driverTokens = await getDriverTokens();
 
     if (!driverTokens.length) {
-      console.log("No driver tokens found.");
+      console.log("No driver tokens to send notification to.");
       return;
     }
 
@@ -134,7 +134,7 @@ export const onbookingcreated = functions.firestore.onDocumentCreated(
         body,
         icon: "/icons/icon-192x192.png",
       },
-      webpush: {
+      webpushConfig: {
         fcmOptions: {
           link: "/trip-management",
         },
@@ -168,17 +168,14 @@ export const onbookingcreated = functions.firestore.onDocumentCreated(
 
 export const onbookingupdated = functions.firestore.onDocumentUpdated(
   "bookings/{bookingId}",
-  async (event: {data?: Change<DocumentSnapshot>}) => {
-    const before = event.data?.before;
-    const after = event.data?.after;
-
-    if (!before || !after) {
+  async (event: FirestoreEvent<Change<QueryDocumentSnapshot> | undefined, { bookingId: string }>) => {
+    const change = event.data;
+    if (!change) {
       console.log("No booking update data.");
       return;
     }
-
-    const beforeData = before.data();
-    const afterData = after.data();
+    const beforeData = change.before.data();
+    const afterData = change.after.data();
 
     if (!beforeData || !afterData) {
       console.log("Missing before/after booking data.");
@@ -204,7 +201,7 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
           body,
           icon: "/icons/icon-192x192.png",
         },
-        webpush: {
+        webpushConfig: {
           fcmOptions: {
             link: "/activity",
           },
@@ -224,9 +221,8 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
   }
 );
 
-export const ondrivercreated = functions
-  .region("us-central1")
-  .firestore.onDocumentCreated("drivers/{driverId}", async (event) => {
+export const ondrivercreated = functions.firestore
+  .onDocumentCreated("drivers/{driverId}", async (event: FirestoreEvent<QueryDocumentSnapshot | undefined, { driverId: string }>) => {
     const driverDoc = event.data;
     if (!driverDoc) {
       console.log("No driver doc found.");

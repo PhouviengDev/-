@@ -1,4 +1,3 @@
-
 import * as functions from "firebase-functions/v2";
 import * as admin from "firebase-admin";
 import {
@@ -32,7 +31,7 @@ async function getDriverTokens(): Promise<string[]> {
 
     console.log(`Found ${driversSnapshot.size} driver docs.`);
 
-    // Extract UIDs from driver documents, filtering out any that are missing a UID
+    // Extract UIDs from driver documents
     const driverUids = driversSnapshot.docs
       .map((doc) => doc.data().uid)
       .filter((uid) => !!uid);
