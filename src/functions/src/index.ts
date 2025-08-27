@@ -11,6 +11,7 @@ const fcm = getMessaging();
 
 /**
  * Retrieves all FCM tokens for available drivers.
+ * This function is now corrected to use a single batch query for efficiency and reliability.
  * @return {Promise<string[]>} A promise that resolves with an array of tokens.
  */
 async function getDriverTokens(): Promise<string[]> {
@@ -23,18 +24,19 @@ async function getDriverTokens(): Promise<string[]> {
     return [];
   }
 
+  // Correctly extract the `uid` from each driver document.
   const driverUids = driversSnapshot.docs
     .map((doc) => doc.data().uid)
-    .filter((uid) => !!uid);
+    .filter((uid) => !!uid); // Filter out any documents that might be missing a UID.
 
   if (driverUids.length === 0) {
-    console.log("Found available drivers but none have a UID.");
+    console.log("Found available drivers but none have a valid UID to look up.");
     return [];
   }
 
-  console.log(`Found ${driverUids.length} drivers with UIDs to check for tokens:`, driverUids);
+  console.log(`Found ${driverUids.length} driver UIDs to check for tokens:`, driverUids);
 
-  // Use a single "in" query to fetch all tokens at once.
+  // Use a single "in" query to fetch all tokens at once. This is more efficient.
   const tokensSnapshot = await db.collection("fcmTokens")
       .where(admin.firestore.FieldPath.documentId(), "in", driverUids)
       .get();
