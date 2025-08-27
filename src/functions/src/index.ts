@@ -2,9 +2,7 @@
 import * as functions from "firebase-functions/v2";
 import * as admin from "firebase-admin";
 import {
-  FirestoreEvent,
-  QueryDocumentSnapshot,
-  Change,
+  FirestoreEvent, QueryDocumentSnapshot, Change,
 } from "firebase-functions/v2/firestore";
 import {getFirestore} from "firebase-admin/firestore";
 import {getMessaging, MessagingPayload} from "firebase-admin/messaging";
@@ -50,7 +48,7 @@ async function getDriverTokens(): Promise<string[]> {
     if (fcmTokensSnapshot.empty) {
       console.log(
         "No matching FCM token documents found for the driver UIDs:",
-        driverUids
+        driverUids,
       );
       return [];
     }
@@ -98,7 +96,7 @@ async function getUserToken(userAuthUid: string): Promise<string | null> {
 export const onbookingcreated = functions.firestore.onDocumentCreated(
   "bookings/{bookingId}",
   async (event: FirestoreEvent<QueryDocumentSnapshot | undefined,
-  { bookingId: string }>) => {
+  {bookingId: string}>) => {
     const snapshot = event.data;
     if (!snapshot) {
       console.log("No booking data found.");
@@ -153,7 +151,7 @@ export const onbookingcreated = functions.firestore.onDocumentCreated(
           if (result.error) {
             console.error(
               `Error sending to driver token ${index}:`,
-              result.error
+              result.error,
             );
           }
         });
@@ -161,13 +159,13 @@ export const onbookingcreated = functions.firestore.onDocumentCreated(
     } catch (error) {
       console.error("Error sending driver notifications:", error);
     }
-  }
+  },
 );
 
 export const onbookingupdated = functions.firestore.onDocumentUpdated(
   "bookings/{bookingId}",
   async (event: FirestoreEvent<Change<QueryDocumentSnapshot> | undefined,
-  { bookingId: string }>) => {
+  {bookingId: string}>) => {
     if (!event.data) {
       console.log("No booking update data.");
       return;
@@ -212,18 +210,18 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
       } catch (error) {
         console.error(
           `Error sending approval notification to UID ${userAuthUid}:`,
-          error
+          error,
         );
       }
     }
-  }
+  },
 );
 
 export const ondrivercreated = functions.firestore
   .onDocumentCreated(
     {document: "drivers/{driverId}", region: "us-central1"},
     async (event: FirestoreEvent<QueryDocumentSnapshot | undefined,
-    { driverId: string }>) => {
+    {driverId: string}>) => {
       const driverDoc = event.data;
       if (!driverDoc) {
         console.log("No driver doc found.");
@@ -257,7 +255,7 @@ export const ondrivercreated = functions.firestore
       } catch (error) {
         console.error(
           `Error finding user for driver ${driverDoc.id} (${email}):`,
-          error
+          error,
         );
       }
     });
