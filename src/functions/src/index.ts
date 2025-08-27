@@ -1,19 +1,18 @@
 
-import * as functions from "firebase-functions/v2";
+import * as functions from "firebase-functions";
 import * as admin from "firebase-admin";
 import {
-  onDocumentCreated,
-  onDocumentUpdated,
   QueryDocumentSnapshot,
   Change,
-} from "firebase-functions/v2/firestore";
+} from "firebase-functions/v1/firestore";
 import {getFirestore} from "firebase-admin/firestore";
 import {
   getMessaging,
   MulticastMessage,
+  Message,
 } from "firebase-admin/messaging";
 
-admin.initializeApp();
+admin.initializeApp({projectId: process.env.GCLOUD_PROJECT});
 
 const db = getFirestore();
 const fcm = getMessaging();
@@ -54,7 +53,7 @@ async function getDriverTokens(): Promise<string[]> {
     if (fcmTokensSnapshot.empty) {
       console.log(
         "No matching FCM token documents found for the driver UIDs:",
-        driverUids,
+        driverUids
       );
       return [];
     }
@@ -99,10 +98,9 @@ async function getUserToken(userAuthUid: string): Promise<string | null> {
   }
 }
 
-export const onbookingcreated = onDocumentCreated(
-  "bookings/{bookingId}",
-  async (event) => {
-    const snapshot = event.data;
+export const onbookingcreated = functions.firestore
+  .document("bookings/{bookingId}")
+  .onCreate(async (snapshot) => {
     if (!snapshot) {
       console.log("No booking data found.");
       return;
@@ -160,7 +158,7 @@ export const onbookingcreated = onDocumentCreated(
           if (result.error) {
             console.error(
               `Error sending to driver token ${index}:`,
-              result.error,
+              result.error
             );
           }
         });
@@ -168,18 +166,17 @@ export const onbookingcreated = onDocumentCreated(
     } catch (error) {
       console.error("Error sending driver notifications:", error);
     }
-  },
-);
+  });
 
-export const onbookingupdated = onDocumentUpdated(
-  "bookings/{bookingId}",
-  async (event) => {
-    if (!event.data) {
+export const onbookingupdated = functions.firestore
+  .document("bookings/{bookingId}")
+  .onUpdate(async (change) => {
+    if (!change) {
       console.log("No booking update data.");
       return;
     }
-    const before = event.data.before.data();
-    const after = event.data.after.data();
+    const before = change.before.data();
+    const after = change.after.data();
 
     if (!before || !after) {
       console.log("Missing before/after booking data.");
@@ -199,6 +196,7 @@ export const onbookingupdated = onDocumentUpdated(
       const vehicle = after.vehicle || "vehicle";
       const body = `Your booking for the ${vehicle} has been approved.`;
 
+      // Use Message for sending to a single device
       const message: MulticastMessage = {
         notification: {
           title: "Booking Approved!",
@@ -226,14 +224,14 @@ export const onbookingupdated = onDocumentUpdated(
                 `Failure sending notification to token ${
                   message.tokens[index]
                 }:`,
-                errorCode,
+                errorCode
               );
               if (
                 errorCode === "messaging/invalid-registration-token" ||
                 errorCode === "messaging/registration-token-not-registered"
               ) {
                 console.log(
-                  `Invalid token for UID ${userAuthUid}. Removing from DB.`,
+                  `Invalid token for UID ${userAuthUid}. Removing from DB.`
                 );
                 await db.collection("fcmTokens").doc(userAuthUid).delete();
               }
@@ -243,51 +241,50 @@ export const onbookingupdated = onDocumentUpdated(
       } catch (error) {
         console.error(
           `Error sending approval notification to UID ${userAuthUid}:`,
-          error,
+          error
         );
       }
     }
-  },
-);
+  });
 
-export const ondrivercreated = onDocumentCreated(
-    {document: "drivers/{driverId}", region: "us-central1"},
-    async (event) => {
-      const driverDoc = event.data;
-      if (!driverDoc) {
-        console.log("No driver doc found.");
-        return;
-      }
+export const ondrivercreated = functions
+  .region("us-central1")
+  .firestore.document("drivers/{driverId}")
+  .onCreate(async (snapshot) => {
+    const driverDoc = snapshot;
+    if (!driverDoc) {
+      console.log("No driver doc found.");
+      return;
+    }
 
-      const driverData = driverDoc.data();
-      if (!driverData) {
-        console.log("Driver doc empty.");
-        return;
-      }
+    const driverData = driverDoc.data();
+    if (!driverData) {
+      console.log("Driver doc empty.");
+      return;
+    }
 
-      // Skip if already has UID
-      if (driverData.uid) {
-        console.log(`Driver ${driverDoc.id} already has a UID, skipping.`);
-        return;
-      }
+    // Skip if already has UID
+    if (driverData.uid) {
+      console.log(`Driver ${driverDoc.id} already has a UID, skipping.`);
+      return;
+    }
 
-      const email = driverData.email;
-      if (!email) {
-        console.error(`Driver ${driverDoc.id} missing email.`);
-        return;
-      }
+    const email = driverData.email;
+    if (!email) {
+      console.error(`Driver ${driverDoc.id} missing email.`);
+      return;
+    }
 
-      try {
-        const userRecord = await admin.auth().getUserByEmail(email);
-        const uid = userRecord.uid;
+    try {
+      const userRecord = await admin.auth().getUserByEmail(email);
+      const uid = userRecord.uid;
 
-        await driverDoc.ref.update({uid});
-        console.log(`Driver ${driverDoc.id} updated with UID ${uid}.`);
-      } catch (error) {
-        console.error(
-          `Error finding user for driver ${driverDoc.id} (${email}):`,
-          error,
-        );
-      }
-    },
-  );
+      await driverDoc.ref.update({uid});
+      console.log(`Driver ${driverDoc.id} updated with UID ${uid}.`);
+    } catch (error) {
+      console.error(
+        `Error finding user for driver ${driverDoc.id} (${email}):`,
+        error
+      );
+    }
+  });
