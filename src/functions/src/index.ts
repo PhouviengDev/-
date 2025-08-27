@@ -15,7 +15,7 @@ const fcm = getMessaging();
  */
 async function getDriverTokens(): Promise<string[]> {
   try {
-    // Get all drivers who are not on leave
+    // Get all drivers who are not on leave, as they are all potential recipients.
     const driversSnapshot = await db.collection("drivers")
       .where("status", "in", ["Available", "Approved", "Ongoing"]).get();
 
@@ -25,46 +25,49 @@ async function getDriverTokens(): Promise<string[]> {
     }
     console.log(`Found ${driversSnapshot.size} potentially available drivers.`);
 
-    // Collect all valid Firebase Auth UIDs from the driver documents
+    // Collect all valid Firebase Auth UIDs from the driver documents.
     const driverUids = driversSnapshot.docs
       .map(doc => doc.data().uid)
-      .filter(uid => typeof uid === 'string' && uid); // Filter out any undefined or empty uids
+      .filter((uid): uid is string => !!uid); // Filter out any undefined/null UIDs.
 
     if (driverUids.length === 0) {
       console.log("No drivers with a valid Firebase Auth UID were found.");
       return [];
     }
 
-    console.log(`Found ${driverUids.length} driver UIDs. Querying fcmTokens collection...`);
+    console.log(`Querying FCM tokens for ${driverUids.length} UIDs:`, driverUids);
     
-    // Efficiently fetch all tokens in a single batch query
-    const tokensSnapshot = await db.collection("fcmTokens")
-      .where(admin.firestore.FieldPath.documentId(), "in", driverUids)
-      .get();
+    // Perform a single, efficient batch query for all tokens.
+    // Firestore's 'in' query is limited to 30 items per query in Node.js Admin SDK v7+
+    const batchSize = 30;
+    const allTokens: string[] = [];
+    
+    for (let i = 0; i < driverUids.length; i += batchSize) {
+      const batchUids = driverUids.slice(i, i + batchSize);
       
-    if (tokensSnapshot.empty) {
-      console.log("No FCM tokens found for any of the collected driver UIDs:", driverUids);
-      return [];
-    }
-
-    const tokens: string[] = [];
-    tokensSnapshot.forEach(doc => {
-      const tokenData = doc.data();
-      if (tokenData && tokenData.token) {
-        tokens.push(tokenData.token);
-        console.log(`✓ Found token for UID: ${doc.id}`);
+      const tokensSnapshot = await db.collection("fcmTokens")
+        .where(admin.firestore.FieldPath.documentId(), "in", batchUids)
+        .get();
+        
+      if (!tokensSnapshot.empty) {
+        tokensSnapshot.forEach(doc => {
+          const tokenData = doc.data();
+          if (tokenData && tokenData.token) {
+            allTokens.push(tokenData.token);
+            console.log(`✓ Found token for UID: ${doc.id}`);
+          }
+        });
       }
-    });
-
-    console.log(`Successfully retrieved ${tokens.length} FCM tokens.`);
-    return tokens;
+    }
+    
+    console.log(`Successfully retrieved ${allTokens.length} FCM tokens.`);
+    return allTokens;
 
   } catch (error) {
     console.error("Error in getDriverTokens:", error);
     return [];
   }
 }
-
 
 /**
  * Retrieves the FCM token for a specific user.
@@ -86,10 +89,12 @@ async function getUserToken(userAuthUid: string): Promise<string | null> {
       if (tokenData && tokenData.token) {
         console.log(`Found token for Firebase Auth UID: ${userAuthUid}`);
         return tokenData.token;
+      } else {
+        console.log(`FCM token document exists for UID ${userAuthUid} but no token field found`);
       }
     }
 
-    console.log(`No FCM token found for Firebase Auth UID: ${userAuthUid}`);
+    console.log(`No FCM token document found for Firebase Auth UID: ${userAuthUid}`);
     return null;
   } catch (error) {
     console.error(`Error getting token for Firebase Auth UID ${userAuthUid}:`, error);
