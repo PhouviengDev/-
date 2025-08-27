@@ -1,10 +1,12 @@
+
 import * as functions from "firebase-functions/v2";
 import * as admin from "firebase-admin";
 import {
-  getFirestore,
-  DocumentSnapshot,
+  FirestoreEvent,
+  QueryDocumentSnapshot,
   Change,
-} from "firebase-admin/firestore";
+} from "firebase-functions/v2/firestore";
+import {getFirestore} from "firebase-admin/firestore";
 import {getMessaging, MessagingPayload} from "firebase-admin/messaging";
 
 admin.initializeApp();
@@ -29,8 +31,6 @@ async function getDriverTokens(): Promise<string[]> {
       return [];
     }
 
-    console.log(`Found ${driversSnapshot.size} driver docs.`);
-
     // Extract UIDs from driver documents
     const driverUids = driversSnapshot.docs
       .map((doc) => doc.data().uid)
@@ -40,8 +40,6 @@ async function getDriverTokens(): Promise<string[]> {
       console.log("No drivers with UIDs found.");
       return [];
     }
-
-    console.log(`Found ${driverUids.length} driver UIDs to check for tokens.`);
 
     // Fetch all corresponding FCM tokens in a single batch query
     const fcmTokensSnapshot = await db
@@ -97,9 +95,10 @@ async function getUserToken(userAuthUid: string): Promise<string | null> {
   }
 }
 
-export const onBookingCreated = functions.firestore.onDocumentCreated(
+export const onbookingcreated = functions.firestore.onDocumentCreated(
   "bookings/{bookingId}",
-  async (event: {data?: DocumentSnapshot}) => {
+  async (event: FirestoreEvent<QueryDocumentSnapshot | undefined,
+  { bookingId: string }>) => {
     const snapshot = event.data;
     if (!snapshot) {
       console.log("No booking data found.");
@@ -133,7 +132,7 @@ export const onBookingCreated = functions.firestore.onDocumentCreated(
         body,
         icon: "/icons/icon-192x192.png",
       },
-      webpush: {
+      webpushConfig: {
         fcmOptions: {
           link: "/trip-management",
         },
@@ -165,28 +164,25 @@ export const onBookingCreated = functions.firestore.onDocumentCreated(
   }
 );
 
-export const onBookingUpdated = functions.firestore.onDocumentUpdated(
+export const onbookingupdated = functions.firestore.onDocumentUpdated(
   "bookings/{bookingId}",
-  async (event: {data?: Change<DocumentSnapshot>}) => {
-    const before = event.data?.before;
-    const after = event.data?.after;
-
-    if (!before || !after) {
+  async (event: FirestoreEvent<Change<QueryDocumentSnapshot> | undefined,
+  { bookingId: string }>) => {
+    if (!event.data) {
       console.log("No booking update data.");
       return;
     }
+    const before = event.data.before.data();
+    const after = event.data.after.data();
 
-    const beforeData = before.data();
-    const afterData = after.data();
-
-    if (!beforeData || !afterData) {
+    if (!before || !after) {
       console.log("Missing before/after booking data.");
       return;
     }
 
     // If status changed to Approved → notify user
-    if (beforeData.status !== "Approved" && afterData.status === "Approved") {
-      const userAuthUid = afterData.userId;
+    if (before.status !== "Approved" && after.status === "Approved") {
+      const userAuthUid = after.userId;
       const userToken = await getUserToken(userAuthUid);
 
       if (!userToken) {
@@ -194,7 +190,7 @@ export const onBookingUpdated = functions.firestore.onDocumentUpdated(
         return;
       }
 
-      const vehicle = afterData.vehicle || "vehicle";
+      const vehicle = after.vehicle || "vehicle";
       const body = `Your booking for the ${vehicle} has been approved.`;
 
       const payload: MessagingPayload = {
@@ -203,7 +199,7 @@ export const onBookingUpdated = functions.firestore.onDocumentUpdated(
           body,
           icon: "/icons/icon-192x192.png",
         },
-        webpush: {
+        webpushConfig: {
           fcmOptions: {
             link: "/activity",
           },
@@ -211,7 +207,7 @@ export const onBookingUpdated = functions.firestore.onDocumentUpdated(
       };
 
       try {
-        await fcm.sendToDevice(userToken, payload);
+        await fcm.sendToDevice([userToken], payload);
         console.log(`Approval notification sent to UID ${userAuthUid}`);
       } catch (error) {
         console.error(
@@ -223,43 +219,45 @@ export const onBookingUpdated = functions.firestore.onDocumentUpdated(
   }
 );
 
-export const onDriverCreated = functions
-  .region("us-central1")
-  .firestore.onDocumentCreated("drivers/{driverId}", async (event) => {
-    const driverDoc = event.data;
-    if (!driverDoc) {
-      console.log("No driver doc found.");
-      return;
-    }
+export const ondrivercreated = functions.firestore
+  .onDocumentCreated(
+    {document: "drivers/{driverId}", region: "us-central1"},
+    async (event: FirestoreEvent<QueryDocumentSnapshot | undefined,
+    { driverId: string }>) => {
+      const driverDoc = event.data;
+      if (!driverDoc) {
+        console.log("No driver doc found.");
+        return;
+      }
 
-    const driverData = driverDoc.data();
-    if (!driverData) {
-      console.log("Driver doc empty.");
-      return;
-    }
+      const driverData = driverDoc.data();
+      if (!driverData) {
+        console.log("Driver doc empty.");
+        return;
+      }
 
-    // Skip if already has UID
-    if (driverData.uid) {
-      console.log(`Driver ${driverDoc.id} already has a UID, skipping.`);
-      return;
-    }
+      // Skip if already has UID
+      if (driverData.uid) {
+        console.log(`Driver ${driverDoc.id} already has a UID, skipping.`);
+        return;
+      }
 
-    const email = driverData.email;
-    if (!email) {
-      console.error(`Driver ${driverDoc.id} missing email.`);
-      return;
-    }
+      const email = driverData.email;
+      if (!email) {
+        console.error(`Driver ${driverDoc.id} missing email.`);
+        return;
+      }
 
-    try {
-      const userRecord = await admin.auth().getUserByEmail(email);
-      const uid = userRecord.uid;
+      try {
+        const userRecord = await admin.auth().getUserByEmail(email);
+        const uid = userRecord.uid;
 
-      await driverDoc.ref.update({uid});
-      console.log(`Driver ${driverDoc.id} updated with UID ${uid}.`);
-    } catch (error) {
-      console.error(
-        `Error finding user for driver ${driverDoc.id} (${email}):`,
-        error
-      );
-    }
-  });
+        await driverDoc.ref.update({uid});
+        console.log(`Driver ${driverDoc.id} updated with UID ${uid}.`);
+      } catch (error) {
+        console.error(
+          `Error finding user for driver ${driverDoc.id} (${email}):`,
+          error
+        );
+      }
+    });
