@@ -31,8 +31,6 @@ async function getDriverTokens(): Promise<string[]> {
       return [];
     }
 
-    console.log(`Found ${driversSnapshot.size} driver docs.`);
-
     // Extract UIDs from driver documents
     const driverUids = driversSnapshot.docs
       .map((doc) => doc.data().uid)
@@ -42,8 +40,6 @@ async function getDriverTokens(): Promise<string[]> {
       console.log("No drivers with UIDs found.");
       return [];
     }
-
-    console.log(`Found ${driverUids.length} driver UIDs to check for tokens.`);
 
     // Fetch all corresponding FCM tokens in a single batch query
     const fcmTokensSnapshot = await db
@@ -136,7 +132,7 @@ export const onbookingcreated = functions.firestore.onDocumentCreated(
         body,
         icon: "/icons/icon-192x192.png",
       },
-      webpushConfig: {
+      webpush: {
         fcmOptions: {
           link: "/trip-management",
         },
@@ -203,7 +199,7 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
           body,
           icon: "/icons/icon-192x192.png",
         },
-        webpushConfig: {
+        webpush: {
           fcmOptions: {
             link: "/activity",
           },
@@ -265,5 +261,3 @@ export const ondrivercreated = functions.firestore
         );
       }
     });
-
-    
