@@ -32,7 +32,7 @@ async function getDriverTokens(): Promise<string[]> {
     return [];
   }
 
-  console.log(`Found ${driverUids.length} drivers with UIDs to check for tokens.`);
+  console.log(`Found ${driverUids.length} drivers with UIDs to check for tokens:`, driverUids);
 
   // Use a single "in" query to fetch all tokens at once.
   const tokensSnapshot = await db.collection("fcmTokens")
