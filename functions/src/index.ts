@@ -1,3 +1,4 @@
+
 import * as functions from "firebase-functions/v2";
 import * as admin from "firebase-admin";
 import {
@@ -5,7 +6,7 @@ import {
   DocumentSnapshot,
   Change,
 } from "firebase-admin/firestore";
-import { getMessaging, MessagingPayload } from "firebase-admin/messaging";
+import {getMessaging, MessagingPayload} from "firebase-admin/messaging";
 
 admin.initializeApp();
 
@@ -18,7 +19,7 @@ const fcm = getMessaging();
  */
 async function getDriverTokens(): Promise<string[]> {
   try {
-    // Get all available/approved/ongoing drivers
+    // Get all drivers who are not on leave
     const driversSnapshot = await db
       .collection("drivers")
       .where("status", "in", ["Available", "Approved", "Ongoing"])
@@ -31,32 +32,33 @@ async function getDriverTokens(): Promise<string[]> {
 
     console.log(`Found ${driversSnapshot.size} driver docs.`);
 
-    const tokens: string[] = [];
+    // Extract UIDs from driver documents, filtering out any that are missing a UID
+    const driverUids = driversSnapshot.docs
+      .map((doc) => doc.data().uid)
+      .filter((uid) => !!uid);
 
-    // Loop through drivers → grab uid → lookup fcmTokens/{uid}
-    for (const driverDoc of driversSnapshot.docs) {
-      const driverData = driverDoc.data();
-      const uid = driverData.uid;
-
-      if (!uid) {
-        console.log(`Driver doc ${driverDoc.id} has no uid field, skipping.`);
-        continue;
-      }
-
-      const tokenDoc = await db.collection("fcmTokens").doc(uid).get();
-      if (tokenDoc.exists) {
-        const tokenData = tokenDoc.data();
-        if (tokenData && tokenData.token) {
-          tokens.push(tokenData.token);
-          console.log(`✓ Found token for UID ${uid}`);
-        } else {
-          console.log(`Token doc for UID ${uid} has no token field.`);
-        }
-      } else {
-        console.log(`No token doc found for UID ${uid}`);
-      }
+    if (driverUids.length === 0) {
+      console.log("No drivers with UIDs found.");
+      return [];
     }
 
+    console.log(`Found ${driverUids.length} driver UIDs to check for tokens.`);
+
+    // Fetch all corresponding FCM tokens in a single batch query
+    const fcmTokensSnapshot = await db
+      .collection("fcmTokens")
+      .where(admin.firestore.FieldPath.documentId(), "in", driverUids)
+      .get();
+
+    if (fcmTokensSnapshot.empty) {
+      console.log(
+        "No matching FCM token documents found for the driver UIDs:",
+        driverUids
+      );
+      return [];
+    }
+
+    const tokens = fcmTokensSnapshot.docs.map((doc) => doc.data().token);
     console.log(`Successfully collected ${tokens.length} driver tokens.`);
     return tokens;
   } catch (error) {
@@ -96,9 +98,9 @@ async function getUserToken(userAuthUid: string): Promise<string | null> {
   }
 }
 
-export const onbookingcreated = functions.firestore.onDocumentCreated(
+export const onBookingCreated = functions.firestore.onDocumentCreated(
   "bookings/{bookingId}",
-  async (event: { data?: DocumentSnapshot }) => {
+  async (event: {data?: DocumentSnapshot}) => {
     const snapshot = event.data;
     if (!snapshot) {
       console.log("No booking data found.");
@@ -164,9 +166,9 @@ export const onbookingcreated = functions.firestore.onDocumentCreated(
   }
 );
 
-export const onbookingupdated = functions.firestore.onDocumentUpdated(
+export const onBookingUpdated = functions.firestore.onDocumentUpdated(
   "bookings/{bookingId}",
-  async (event: { data?: Change<DocumentSnapshot> }) => {
+  async (event: {data?: Change<DocumentSnapshot>}) => {
     const before = event.data?.before;
     const after = event.data?.after;
 
@@ -222,7 +224,7 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
   }
 );
 
-export const ondrivercreated = functions
+export const onDriverCreated = functions
   .region("us-central1")
   .firestore.onDocumentCreated("drivers/{driverId}", async (event) => {
     const driverDoc = event.data;
@@ -253,7 +255,7 @@ export const ondrivercreated = functions
       const userRecord = await admin.auth().getUserByEmail(email);
       const uid = userRecord.uid;
 
-      await driverDoc.ref.update({ uid });
+      await driverDoc.ref.update({uid});
       console.log(`Driver ${driverDoc.id} updated with UID ${uid}.`);
     } catch (error) {
       console.error(
