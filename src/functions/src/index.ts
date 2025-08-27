@@ -1,3 +1,4 @@
+
 import * as functions from "firebase-functions/v2";
 import * as admin from "firebase-admin";
 import {
@@ -22,17 +23,17 @@ async function getDriverTokens(): Promise<string[]> {
     // Get all drivers who are not on leave
     const driversSnapshot = await db
       .collection("drivers")
-      .where("status", "in", ["Available", "Approved"])
+      .where("status", "in", ["Available", "Approved", "Ongoing"])
       .get();
 
     if (driversSnapshot.empty) {
-      console.log("No available drivers found.");
+      console.log("No drivers with required status found.");
       return [];
     }
 
-    console.log(`Found ${driversSnapshot.size} available drivers.`);
+    console.log(`Found ${driversSnapshot.size} driver docs.`);
 
-    // Extract UIDs from driver documents, filtering out any that are missing a UID
+    // Extract UIDs from driver documents
     const driverUids = driversSnapshot.docs
       .map((doc) => doc.data().uid)
       .filter((uid) => !!uid);
@@ -100,7 +101,8 @@ async function getUserToken(userAuthUid: string): Promise<string | null> {
 
 export const onbookingcreated = functions.firestore.onDocumentCreated(
   "bookings/{bookingId}",
-  async (event: FirestoreEvent<QueryDocumentSnapshot | undefined, { bookingId: string }>) => {
+  async (event: FirestoreEvent<QueryDocumentSnapshot | undefined,
+  { bookingId: string }>) => {
     const snapshot = event.data;
     if (!snapshot) {
       console.log("No booking data found.");
@@ -119,7 +121,7 @@ export const onbookingcreated = functions.firestore.onDocumentCreated(
     const driverTokens = await getDriverTokens();
 
     if (!driverTokens.length) {
-      console.log("No driver tokens to send notification to.");
+      console.log("No driver tokens found.");
       return;
     }
 
@@ -168,23 +170,23 @@ export const onbookingcreated = functions.firestore.onDocumentCreated(
 
 export const onbookingupdated = functions.firestore.onDocumentUpdated(
   "bookings/{bookingId}",
-  async (event: FirestoreEvent<Change<QueryDocumentSnapshot> | undefined, { bookingId: string }>) => {
-    const change = event.data;
-    if (!change) {
+  async (event: FirestoreEvent<Change<QueryDocumentSnapshot> | undefined,
+  { bookingId: string }>) => {
+    if (!event.data) {
       console.log("No booking update data.");
       return;
     }
-    const beforeData = change.before.data();
-    const afterData = change.after.data();
+    const before = event.data.before.data();
+    const after = event.data.after.data();
 
-    if (!beforeData || !afterData) {
+    if (!before || !after) {
       console.log("Missing before/after booking data.");
       return;
     }
 
     // If status changed to Approved → notify user
-    if (beforeData.status !== "Approved" && afterData.status === "Approved") {
-      const userAuthUid = afterData.userId;
+    if (before.status !== "Approved" && after.status === "Approved") {
+      const userAuthUid = after.userId;
       const userToken = await getUserToken(userAuthUid);
 
       if (!userToken) {
@@ -192,7 +194,7 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
         return;
       }
 
-      const vehicle = afterData.vehicle || "vehicle";
+      const vehicle = after.vehicle || "vehicle";
       const body = `Your booking for the ${vehicle} has been approved.`;
 
       const payload: MessagingPayload = {
@@ -209,7 +211,7 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
       };
 
       try {
-        await fcm.sendToDevice(userToken, payload);
+        await fcm.sendToDevice([userToken], payload);
         console.log(`Approval notification sent to UID ${userAuthUid}`);
       } catch (error) {
         console.error(
@@ -222,41 +224,46 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
 );
 
 export const ondrivercreated = functions.firestore
-  .onDocumentCreated("drivers/{driverId}", async (event: FirestoreEvent<QueryDocumentSnapshot | undefined, { driverId: string }>) => {
-    const driverDoc = event.data;
-    if (!driverDoc) {
-      console.log("No driver doc found.");
-      return;
-    }
+  .onDocumentCreated(
+    {document: "drivers/{driverId}", region: "us-central1"},
+    async (event: FirestoreEvent<QueryDocumentSnapshot | undefined,
+    { driverId: string }>) => {
+      const driverDoc = event.data;
+      if (!driverDoc) {
+        console.log("No driver doc found.");
+        return;
+      }
 
-    const driverData = driverDoc.data();
-    if (!driverData) {
-      console.log("Driver doc empty.");
-      return;
-    }
+      const driverData = driverDoc.data();
+      if (!driverData) {
+        console.log("Driver doc empty.");
+        return;
+      }
 
-    // Skip if already has UID
-    if (driverData.uid) {
-      console.log(`Driver ${driverDoc.id} already has a UID, skipping.`);
-      return;
-    }
+      // Skip if already has UID
+      if (driverData.uid) {
+        console.log(`Driver ${driverDoc.id} already has a UID, skipping.`);
+        return;
+      }
 
-    const email = driverData.email;
-    if (!email) {
-      console.error(`Driver ${driverDoc.id} missing email.`);
-      return;
-    }
+      const email = driverData.email;
+      if (!email) {
+        console.error(`Driver ${driverDoc.id} missing email.`);
+        return;
+      }
 
-    try {
-      const userRecord = await admin.auth().getUserByEmail(email);
-      const uid = userRecord.uid;
+      try {
+        const userRecord = await admin.auth().getUserByEmail(email);
+        const uid = userRecord.uid;
 
-      await driverDoc.ref.update({uid});
-      console.log(`Driver ${driverDoc.id} updated with UID ${uid}.`);
-    } catch (error) {
-      console.error(
-        `Error finding user for driver ${driverDoc.id} (${email}):`,
-        error
-      );
-    }
-  });
+        await driverDoc.ref.update({uid});
+        console.log(`Driver ${driverDoc.id} updated with UID ${uid}.`);
+      } catch (error) {
+        console.error(
+          `Error finding user for driver ${driverDoc.id} (${email}):`,
+          error
+        );
+      }
+    });
+
+    
