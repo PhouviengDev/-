@@ -1,8 +1,9 @@
 
-import * as functions from "firebase-functions";
+import * as functions from "firebase-functions/v2";
 import * as admin from "firebase-admin";
 import {
-  FirestoreEvent,
+  onDocumentCreated,
+  onDocumentUpdated,
   QueryDocumentSnapshot,
   Change,
 } from "firebase-functions/v2/firestore";
@@ -10,10 +11,9 @@ import {getFirestore} from "firebase-admin/firestore";
 import {
   getMessaging,
   MulticastMessage,
-  Message,
 } from "firebase-admin/messaging";
 
-admin.initializeApp({projectId: process.env.GCLOUD_PROJECT});
+admin.initializeApp();
 
 const db = getFirestore();
 const fcm = getMessaging();
@@ -99,10 +99,9 @@ async function getUserToken(userAuthUid: string): Promise<string | null> {
   }
 }
 
-export const onbookingcreated = functions.firestore.onDocumentCreated(
+export const onbookingcreated = onDocumentCreated(
   "bookings/{bookingId}",
-  async (event: FirestoreEvent<QueryDocumentSnapshot | undefined,
-  {bookingId: string}>) => {
+  async (event) => {
     const snapshot = event.data;
     if (!snapshot) {
       console.log("No booking data found.");
@@ -172,10 +171,9 @@ export const onbookingcreated = functions.firestore.onDocumentCreated(
   },
 );
 
-export const onbookingupdated = functions.firestore.onDocumentUpdated(
+export const onbookingupdated = onDocumentUpdated(
   "bookings/{bookingId}",
-  async (event: FirestoreEvent<Change<QueryDocumentSnapshot> | undefined,
-  {bookingId: string}>) => {
+  async (event) => {
     if (!event.data) {
       console.log("No booking update data.");
       return;
@@ -252,11 +250,9 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
   },
 );
 
-export const ondrivercreated = functions.firestore
-  .onDocumentCreated(
+export const ondrivercreated = onDocumentCreated(
     {document: "drivers/{driverId}", region: "us-central1"},
-    async (event: FirestoreEvent<QueryDocumentSnapshot | undefined,
-    {driverId: string}>) => {
+    async (event) => {
       const driverDoc = event.data;
       if (!driverDoc) {
         console.log("No driver doc found.");
