@@ -186,6 +186,10 @@ export const onbookingupdated = functions.firestore
     // If status changed to Approved → notify user
     if (before.status !== "Approved" && after.status === "Approved") {
       const userAuthUid = after.userId;
+      if (!userAuthUid) {
+        console.log("Booking approved but no userId found.");
+        return;
+      }
       const userToken = await getUserToken(userAuthUid);
 
       if (!userToken) {
@@ -215,17 +219,15 @@ export const onbookingupdated = functions.firestore
 
       try {
         const response = await fcm.sendEachForMulticast(message);
-        console.log(`Approval notification sent to UID ${userAuthUid}`);
+        console.log(`Attempted approval notification to UID ${userAuthUid}.`);
         if (response.failureCount > 0) {
-          response.responses.forEach(async (result, index) => {
+          console.error(
+            `Failed to send notification to UID ${userAuthUid}.`
+          );
+          response.responses.forEach(async (result) => {
             if (result.error) {
               const errorCode = result.error.code;
-              console.error(
-                `Failure sending notification to token ${
-                  message.tokens[index]
-                }:`,
-                errorCode
-              );
+              // Check for the specific error indicating an invalid token
               if (
                 errorCode === "messaging/invalid-registration-token" ||
                 errorCode === "messaging/registration-token-not-registered"
@@ -233,10 +235,15 @@ export const onbookingupdated = functions.firestore
                 console.log(
                   `Invalid token for UID ${userAuthUid}. Removing from DB.`
                 );
+                // Delete the invalid token from Firestore
                 await db.collection("fcmTokens").doc(userAuthUid).delete();
+              } else {
+                console.error("Messaging error:", result.error);
               }
             }
           });
+        } else {
+          console.log(`Successfully sent notification to UID ${userAuthUid}`);
         }
       } catch (error) {
         console.error(
