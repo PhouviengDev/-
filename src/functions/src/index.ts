@@ -1,13 +1,19 @@
 
-import * as functions from "firebase-functions/v2";
+import * as functions from "firebase-functions";
 import * as admin from "firebase-admin";
 import {
-  FirestoreEvent, QueryDocumentSnapshot, Change,
+  FirestoreEvent,
+  QueryDocumentSnapshot,
+  Change,
 } from "firebase-functions/v2/firestore";
 import {getFirestore} from "firebase-admin/firestore";
-import {getMessaging, MessagingPayload} from "firebase-admin/messaging";
+import {
+  getMessaging,
+  MulticastMessage,
+  Message,
+} from "firebase-admin/messaging";
 
-admin.initializeApp();
+admin.initializeApp({projectId: process.env.GCLOUD_PROJECT});
 
 const db = getFirestore();
 const fcm = getMessaging();
@@ -124,30 +130,34 @@ export const onbookingcreated = functions.firestore.onDocumentCreated(
     const purpose = booking.purpose || "a trip";
     const body = `${user} has requested the ${vehicle} for ${purpose}.`;
 
-    const payload: MessagingPayload = {
+    // Use MulticastMessage for sending to multiple devices
+    const multicastMessage: MulticastMessage = {
       notification: {
         title: "New Booking Request!",
         body,
-        icon: "/icons/icon-192x192.png",
       },
       webpush: {
+        notification: {
+          icon: "/icons/icon-192x192.png",
+        },
         fcmOptions: {
           link: "/trip-management",
         },
       },
+      tokens: driverTokens,
     };
 
     console.log(`Sending notification to ${driverTokens.length} drivers...`);
 
     try {
-      const response = await fcm.sendToDevice(driverTokens, payload);
+      const response = await fcm.sendEachForMulticast(multicastMessage);
       console.log("Notifications sent:", {
         success: response.successCount,
         failure: response.failureCount,
       });
 
       if (response.failureCount > 0) {
-        response.results.forEach((result, index) => {
+        response.responses.forEach((result, index) => {
           if (result.error) {
             console.error(
               `Error sending to driver token ${index}:`,
@@ -191,22 +201,47 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
       const vehicle = after.vehicle || "vehicle";
       const body = `Your booking for the ${vehicle} has been approved.`;
 
-      const payload: MessagingPayload = {
+      const message: MulticastMessage = {
         notification: {
           title: "Booking Approved!",
           body,
-          icon: "/icons/icon-192x192.png",
         },
         webpush: {
+          notification: {
+            icon: "/icons/icon-192x192.png",
+          },
           fcmOptions: {
             link: "/activity",
           },
         },
+        tokens: [userToken],
       };
 
       try {
-        await fcm.sendToDevice([userToken], payload);
+        const response = await fcm.sendEachForMulticast(message);
         console.log(`Approval notification sent to UID ${userAuthUid}`);
+        if (response.failureCount > 0) {
+          response.responses.forEach(async (result, index) => {
+            if (result.error) {
+              const errorCode = result.error.code;
+              console.error(
+                `Failure sending notification to token ${
+                  message.tokens[index]
+                }:`,
+                errorCode,
+              );
+              if (
+                errorCode === "messaging/invalid-registration-token" ||
+                errorCode === "messaging/registration-token-not-registered"
+              ) {
+                console.log(
+                  `Invalid token for UID ${userAuthUid}. Removing from DB.`,
+                );
+                await db.collection("fcmTokens").doc(userAuthUid).delete();
+              }
+            }
+          });
+        }
       } catch (error) {
         console.error(
           `Error sending approval notification to UID ${userAuthUid}:`,
@@ -258,4 +293,5 @@ export const ondrivercreated = functions.firestore
           error,
         );
       }
-    });
+    },
+  );
