@@ -223,7 +223,8 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
           response.responses.forEach((resp, idx) => {
             if (!resp.success) {
               const failedToken = multicastMessage.tokens[idx];
-              console.warn(
+              // Use a warning for handled errors, not a critical error
+              console.log(
                 `Failure sending to token ${failedToken}:`,
                 resp.error,
               );
@@ -241,10 +242,9 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
           });
         }
       } catch (error) {
-        const err = error as { code?: string; message?: string };
         console.error(
-          `Error sending approval notification to UID ${userAuthUid}:`,
-          err,
+          `Critical error sending notification to UID ${userAuthUid}:`,
+          error,
         );
       }
     }
