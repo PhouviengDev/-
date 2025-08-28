@@ -196,8 +196,7 @@ export const onbookingupdated = functions.firestore
       if (!userToken) {
         console.log(`No token for user UID ${userAuthUid}`);
         return;
-      }
-      
+      }      
       console.log(`Found FCM token for user UID: ${userAuthUid}, token: ${userToken.substring(0, 20)}...`);
 
       const vehicle = after.vehicle || "vehicle";
@@ -214,8 +213,7 @@ export const onbookingupdated = functions.firestore
           },
         },
         tokens: [userToken],
-      };
-      
+      };      
       console.log(`Attempting to send FCM message:`, JSON.stringify(multicastMessage, null, 2));
 
       try {
