@@ -53,7 +53,7 @@ async function getDriverTokens(): Promise<string[]> {
     if (fcmTokensSnapshot.empty) {
       console.log(
         "No matching FCM token documents found for the driver UIDs:",
-        driverUids,
+        driverUids
       );
       return [];
     }
@@ -74,7 +74,7 @@ async function getDriverTokens(): Promise<string[]> {
  * @return {Promise<string|null>} The token string or null if not found.
  */
 async function getUserToken(
-  userAuthUid: string,
+  userAuthUid: string
 ): Promise<string | null> {
   if (!userAuthUid) {
     console.log("getUserToken called with no userAuthUid.");
@@ -100,7 +100,7 @@ async function getUserToken(
   } catch (error) {
     console.error(
       `Error fetching user token for UID ${userAuthUid}:`,
-      error,
+      error
     );
     return null;
   }
@@ -117,6 +117,7 @@ export const onbookingcreated = functions.firestore.onDocumentCreated(
       console.log("No booking data found.");
       return;
     }
+
     const booking = snapshot.data();
     if (!booking) {
       console.log("Booking data empty.");
@@ -126,7 +127,6 @@ export const onbookingcreated = functions.firestore.onDocumentCreated(
     console.log("New booking created by:", booking.userId || booking.user);
 
     const driverTokens = await getDriverTokens();
-
     if (!driverTokens.length) {
       console.log("No driver tokens found.");
       return;
@@ -162,7 +162,7 @@ export const onbookingcreated = functions.firestore.onDocumentCreated(
           if (result.error) {
             console.error(
               `Error sending to driver token ${index}:`,
-              result.error,
+              result.error
             );
           }
         });
@@ -170,7 +170,7 @@ export const onbookingcreated = functions.firestore.onDocumentCreated(
     } catch (error) {
       console.error("Error sending driver notifications:", error);
     }
-  },
+  }
 );
 
 /**
@@ -192,7 +192,9 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
     }
 
     if (before.status !== "Approved" && after.status === "Approved") {
-      console.log(`Booking approved! Status changed from ${before.status} to ${after.status}`);
+      console.log(
+        `Booking approved! Status changed from ${before.status} to ${after.status}`
+      );
       
       const userAuthUid = after.userId;
       console.log(`Processing approval notification for user UID: ${userAuthUid}`);
@@ -209,7 +211,12 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
         return;
       }
 
-      console.log(`Found FCM token for user UID: ${userAuthUid}, token: ${userToken.substring(0, 20)}...`);
+      console.log(
+        `Found FCM token for user UID: ${userAuthUid}, token: ${userToken.substring(
+          0,
+          20
+        )}...`
+      );
 
       const vehicle = after.vehicle || "vehicle";
       const body = `Your booking for the ${vehicle} has been approved.`;
@@ -227,25 +234,36 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
         token: userToken,
       };
 
-      console.log("Attempting to send FCM message:", JSON.stringify(message, null, 2));
+      console.log(
+        `Attempting to send FCM message:`,
+        JSON.stringify(message, null, 2)
+      );
 
       try {
         const response = await fcm.send(message);
-        console.log(`✅ Approval notification sent successfully to UID ${userAuthUid}. Response:`, response);
+        console.log(
+          `✅ Approval notification sent successfully to UID ${userAuthUid}. Response:`,
+          response
+        );
       } catch (error: any) {
-        console.error(`❌ Error sending approval notification to UID ${userAuthUid}:`);
+        console.error(
+          `❌ Error sending approval notification to UID ${userAuthUid}:`
+        );
         console.error("Error code:", error.code);
         console.error("Error message:", error.message);
         console.error("Full error:", JSON.stringify(error, null, 2));
         
-        if (error.code === 'messaging/registration-token-not-registered' || 
-            error.code === 'messaging/invalid-registration-token') {
-          console.log("Token appears to be invalid, consider removing from database");
+        if (
+          error.code === "messaging/registration-token-not-registered" ||
+          error.code === "messaging/invalid-registration-token"
+        ) {
+          console.log(`Token appears to be invalid, consider removing from database`);
         }
       }
     }
-  },
+  }
 );
+
 
 /**
  * Trigger when a driver is created.
@@ -253,40 +271,39 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
 export const ondrivercreated = functions.firestore.onDocumentCreated(
   "drivers/{driverId}",
   async (event) => {
-    const driverDoc = event.data;
-    if (!driverDoc) {
+    const snapshot = event.data;
+    if (!snapshot) {
       console.log("No driver doc found.");
       return;
     }
-    const driverData = driverDoc.data();
-      if (!driverData) {
-        console.log("Driver doc empty.");
-        return;
-      }
 
-      // Skip if already has UID
-      if (driverData.uid) {
-        console.log(`Driver ${driverDoc.id} already has a UID, skipping.`);
-        return;
-      }
+    const driverData = snapshot.data();
+    if (!driverData) {
+      console.log("Driver doc empty.");
+      return;
+    }
 
-      const email = driverData.email;
-      if (!email) {
-        console.error(`Driver ${driverDoc.id} missing email.`);
-        return;
-      }
+    if (driverData.uid) {
+      console.log(`Driver ${snapshot.id} already has a UID, skipping.`);
+      return;
+    }
 
-      try {
-        const userRecord = await admin.auth().getUserByEmail(email);
-        const uid = userRecord.uid;
+    const email = driverData.email;
+    if (!email) {
+      console.error(`Driver ${snapshot.id} missing email.`);
+      return;
+    }
 
-        await driverDoc.ref.update({uid});
-        console.log(`Driver ${driverDoc.id} updated with UID ${uid}.`);
-      } catch (error) {
-        console.error(
-          `Error finding user for driver ${driverDoc.id} (${email}):`,
-          error,
-        );
-      }
-    },
+    try {
+      const userRecord = await admin.auth().getUserByEmail(email);
+      const uid = userRecord.uid;
+      await snapshot.ref.update({uid});
+      console.log(`Driver ${snapshot.id} updated with UID ${uid}.`);
+    } catch (error) {
+      console.error(
+        `Error finding user for driver ${snapshot.id} (${email}):`,
+        error
+      );
+    }
+  }
 );
