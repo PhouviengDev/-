@@ -1,4 +1,3 @@
-
 import * as functions from "firebase-functions";
 import * as admin from "firebase-admin";
 import {
@@ -9,7 +8,6 @@ import {getFirestore} from "firebase-admin/firestore";
 import {
   getMessaging,
   MulticastMessage,
-  Message,
 } from "firebase-admin/messaging";
 
 admin.initializeApp({projectId: process.env.GCLOUD_PROJECT});
@@ -182,9 +180,13 @@ export const onbookingupdated = functions.firestore
 
     // If status changed to Approved → notify user
     if (before.status !== "Approved" && after.status === "Approved") {
-      console.log(`Booking approved! Status changed from ${before.status} to ${after.status}`);
+      console.log(
+        `Booking approved! Status changed from ${before.status} to ${after.status}`
+      );
       const userAuthUid = after.userId;
-      console.log(`Processing approval notification for user UID: ${userAuthUid}`);
+      console.log(
+        `Processing approval notification for user UID: ${userAuthUid}`
+      );
 
       if (!userAuthUid) {
         console.error("No userId found in booking data");
@@ -196,8 +198,11 @@ export const onbookingupdated = functions.firestore
       if (!userToken) {
         console.log(`No token for user UID ${userAuthUid}`);
         return;
-      }      
-      console.log(`Found FCM token for user UID: ${userAuthUid}, token: ${userToken.substring(0, 20)}...`);
+      }
+      console.log(
+        `Found FCM token for user UID: ${userAuthUid}, ` +
+        `token: ${userToken.substring(0, 20)}...`
+      );
 
       const vehicle = after.vehicle || "vehicle";
       const body = `Your booking for the ${vehicle} has been approved.`;
@@ -213,8 +218,11 @@ export const onbookingupdated = functions.firestore
           },
         },
         tokens: [userToken],
-      };      
-      console.log(`Attempting to send FCM message:`, JSON.stringify(multicastMessage, null, 2));
+      };
+      console.log(
+        "Attempting to send FCM message:",
+        JSON.stringify(multicastMessage, null, 2)
+      );
 
       try {
         const response = await fcm.sendEachForMulticast(multicastMessage);
@@ -246,11 +254,14 @@ export const onbookingupdated = functions.firestore
             }
           });
         }
-      } catch (error: any) {
-        console.error(`❌ Error sending approval notification to UID ${userAuthUid}:`);
-        console.error("Error code:", error.code);
-        console.error("Error message:", error.message);
-        console.error("Full error:", JSON.stringify(error, null, 2));
+      } catch (error: unknown) {
+        const err = error as {code?: string; message?: string};
+        console.error(
+          `Error sending approval notification to UID ${userAuthUid}:`
+        );
+        console.error("Error code:", err.code);
+        console.error("Error message:", err.message);
+        console.error("Full error:", JSON.stringify(err, null, 2));
       }
     }
   });

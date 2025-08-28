@@ -185,9 +185,9 @@ export const onbookingupdated = functions.firestore
         `Status changed from ${before.status} to ${after.status}`;
       console.log(`Booking approved! ${statusChange}`);
       const userAuthUid = after.userId;
-      const processMessage =
-        `Processing approval notification for user UID: ${userAuthUid}`;
-      console.log(processMessage);
+      console.log(
+        `Processing approval notification for user UID: ${userAuthUid}`
+      );
 
       if (!userAuthUid) {
         console.error("No userId found in booking data");
@@ -200,10 +200,10 @@ export const onbookingupdated = functions.firestore
         console.log(`No token for user UID ${userAuthUid}`);
         return;
       }
-      const tokenMessage =
-        `Found FCM token for UID: ${userAuthUid}, ` +
-        `token: ${userToken.substring(0, 20)}...`;
-      console.log(tokenMessage);
+      console.log(
+        `Found FCM token for user UID: ${userAuthUid}, ` +
+        `token: ${userToken.substring(0, 20)}...`
+      );
 
       const vehicle = after.vehicle || "vehicle";
       const body = `Your booking for the ${vehicle} has been approved.`;
@@ -220,18 +220,18 @@ export const onbookingupdated = functions.firestore
         },
         tokens: [userToken],
       };
-      const fcmMessage =
-        `Attempting to send FCM message: ` +
-        `${JSON.stringify(multicastMessage, null, 2)}`;
-      console.log(fcmMessage);
+      console.log(
+        "Attempting to send FCM message:",
+        JSON.stringify(multicastMessage, null, 2)
+      );
 
       try {
         const response = await fcm.sendEachForMulticast(multicastMessage);
-        const successMessage =
+        console.log(
           `Approval notification sent to UID ${userAuthUid}. ` +
           `Success: ${response.successCount}, ` +
-          `Failure: ${response.failureCount}`;
-        console.log(successMessage);
+          `Failure: ${response.failureCount}`
+        );
 
         if (response.failureCount > 0) {
           response.responses.forEach((resp) => {
@@ -241,25 +241,28 @@ export const onbookingupdated = functions.firestore
                 `Failure sending to token ${userToken}:`,
                 error
               );
+              // Check for unregistered token error and delete it
               if (
                 error.code === "messaging/invalid-registration-token" ||
-                error.code === "messaging/registration-token-not-registered"
+                error.code ===
+                  "messaging/registration-token-not-registered"
               ) {
-                const deleteMessage =
-                  `Token for user ${userAuthUid} is invalid. Deleting...`;
-                console.log(deleteMessage);
+                console.log(
+                  `Token for user ${userAuthUid} is invalid. Deleting...`
+                );
                 db.collection("fcmTokens").doc(userAuthUid).delete();
               }
             }
           });
         }
-      } catch (error: any) {
-        const errorMessage =
-          `❌ Error sending approval notification to UID ${userAuthUid}:`;
-        console.error(errorMessage);
-        console.error("Error code:", error.code);
-        console.error("Error message:", error.message);
-        console.error("Full error:", JSON.stringify(error, null, 2));
+      } catch (error: unknown) {
+        const err = error as {code?: string; message?: string};
+        console.error(
+          `Error sending approval notification to UID ${userAuthUid}:`
+        );
+        console.error("Error code:", err.code);
+        console.error("Error message:", err.message);
+        console.error("Full error:", JSON.stringify(err, null, 2));
       }
     }
   });
