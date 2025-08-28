@@ -134,9 +134,6 @@ export const onbookingcreated = functions.firestore
         body,
       },
       webpush: {
-        notification: {
-          icon: "/icons/icon-192x192.png",
-        },
         fcmOptions: {
           link: "/trip-management",
         },
@@ -200,56 +197,38 @@ export const onbookingupdated = functions.firestore
       const vehicle = after.vehicle || "vehicle";
       const body = `Your booking for the ${vehicle} has been approved.`;
 
-      // Use Message for sending to a single device
-      const message: MulticastMessage = {
+      const message: Message = {
         notification: {
           title: "Booking Approved!",
           body,
         },
         webpush: {
-          notification: {
-            icon: "/icons/icon-192x192.png",
-          },
           fcmOptions: {
             link: "/activity",
           },
         },
-        tokens: [userToken],
+        token: userToken,
       };
 
       try {
-        const response = await fcm.sendEachForMulticast(message);
-        console.log(`Attempted approval notification to UID ${userAuthUid}.`);
-        if (response.failureCount > 0) {
-          console.error(
-            `Failed to send notification to UID ${userAuthUid}.`
-          );
-          response.responses.forEach(async (result) => {
-            if (result.error) {
-              const errorCode = result.error.code;
-              // Check for the specific error indicating an invalid token
-              if (
-                errorCode === "messaging/invalid-registration-token" ||
-                errorCode === "messaging/registration-token-not-registered"
-              ) {
-                console.log(
-                  `Invalid token for UID ${userAuthUid}. Removing from DB.`
-                );
-                // Delete the invalid token from Firestore
-                await db.collection("fcmTokens").doc(userAuthUid).delete();
-              } else {
-                console.error("Messaging error:", result.error);
-              }
-            }
-          });
-        } else {
-          console.log(`Successfully sent notification to UID ${userAuthUid}`);
-        }
-      } catch (error) {
+        const response = await fcm.send(message);
+        console.log("Successfully sent message:", response);
+      } catch (error: any) {
         console.error(
           `Error sending approval notification to UID ${userAuthUid}:`,
           error
         );
+        // Check if the error is due to an invalid or unregistered token
+        if (
+          error.code === "messaging/invalid-registration-token" ||
+          error.code === "messaging/registration-token-not-registered"
+        ) {
+          console.log(
+            `Token for user ${userAuthUid} is invalid. Deleting from Firestore.`
+          );
+          // Delete the stale token from the database
+          await db.collection("fcmTokens").doc(userAuthUid).delete();
+        }
       }
     }
   });
