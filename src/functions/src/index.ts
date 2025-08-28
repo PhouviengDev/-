@@ -220,28 +220,27 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
         );
 
         if (response.failureCount > 0) {
-          response.responses.forEach((resp, idx) => {
-            if (!resp.success) {
-              const failedToken = multicastMessage.tokens[idx];
-              // Use a warning for handled errors, not a critical error
-              console.log(
-                `Failure sending to token ${failedToken}:`,
-                resp.error,
-              );
+          response.responses.forEach((resp) => {
+            if (!resp.success && resp.error) {
+              const errorCode = resp.error.code;
               if (
-                resp.error.code === "messaging/invalid-registration-token" ||
-                resp.error.code ===
-                  "messaging/registration-token-not-registered"
+                errorCode === "messaging/invalid-registration-token" ||
+                errorCode === "messaging/registration-token-not-registered"
               ) {
                 console.log(
                   `Token for user ${userAuthUid} is invalid. Deleting...`,
                 );
                 db.collection("fcmTokens").doc(userAuthUid).delete();
+              } else {
+                console.error(
+                  `Failure sending to token ${userToken}:`,
+                  resp.error,
+                );
               }
             }
           });
         }
-      } catch (error) {
+      } catch (error: unknown) {
         console.error(
           `Critical error sending notification to UID ${userAuthUid}:`,
           error,
