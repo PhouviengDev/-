@@ -100,9 +100,10 @@ async function getUserToken(
 /**
  * Trigger when a booking is created.
  */
-export const onbookingcreated = functions.firestore
-  .document("bookings/{bookingId}")
-  .onCreate(async (snapshot) => {
+export const onbookingcreated = functions.firestore.onDocumentCreated(
+  "bookings/{bookingId}",
+  async (event) => {
+    const snapshot = event.data;
     if (!snapshot) {
       console.log("No booking data found.");
       return;
@@ -149,16 +150,22 @@ export const onbookingcreated = functions.firestore
     } catch (error) {
       console.error("Error sending driver notifications:", error);
     }
-  });
+  }
+);
 
 /**
  * Trigger when a booking is updated.
  */
-export const onbookingupdated = functions.firestore
-  .document("bookings/{bookingId}")
-  .onUpdate(async (change) => {
-    const before = change.before.data();
-    const after = change.after.data();
+export const onbookingupdated = functions.firestore.onDocumentUpdated(
+  "bookings/{bookingId}",
+  async (event) => {
+    if (!event.data) {
+      console.log("No event data found.");
+      return;
+    }
+
+    const before = event.data.before.data();
+    const after = event.data.after.data();
 
     if (!before || !after) {
       console.log("Missing before/after booking data.");
@@ -167,7 +174,8 @@ export const onbookingupdated = functions.firestore
 
     if (before.status !== "Approved" && after.status === "Approved") {
       console.log(
-        `Booking approved! Status changed from ${before.status} to ${after.status}`
+        `Booking approved! Status changed from ${before.status} to ` +
+        `${after.status}`
       );
       const userAuthUid = after.userId;
       if (!userAuthUid) {
@@ -206,16 +214,17 @@ export const onbookingupdated = functions.firestore
         );
 
         if (response.failureCount > 0) {
-          response.responses.forEach((resp) => {
-            if (!resp.success && resp.error) {
-              const errorCode = resp.error.code;
+          response.responses.forEach((resp, idx) => {
+            if (resp.error) {
+              const failedToken = multicastMessage.tokens[idx];
               console.log(
-                `Failure sending to token ${userToken}:`,
+                `Failure sending to token ${failedToken}:`,
                 resp.error
               );
               if (
-                errorCode === "messaging/invalid-registration-token" ||
-                errorCode === "messaging/registration-token-not-registered"
+                resp.error.code === "messaging/invalid-registration-token" ||
+                resp.error.code ===
+                  "messaging/registration-token-not-registered"
               ) {
                 console.log(
                   `Token for user ${userAuthUid} is invalid. Deleting...`
@@ -225,22 +234,28 @@ export const onbookingupdated = functions.firestore
             }
           });
         }
-      } catch (error) {
+      } catch (error: unknown) {
+        const err = error as { code?: string; message?: string };
         console.error(
           `Error sending approval notification to UID ${userAuthUid}:`,
-          error
+          err
         );
+        if (err.message) {
+          console.error("Full error message:", err.message);
+        }
       }
     }
-  });
+  }
+);
 
 
 /**
  * Trigger when a driver is created.
  */
-export const ondrivercreated = functions.firestore
-  .document("drivers/{driverId}")
-  .onCreate(async (snapshot) => {
+export const ondrivercreated = functions.firestore.onDocumentCreated(
+  "drivers/{driverId}",
+  async (event) => {
+    const snapshot = event.data;
     if (!snapshot) {
       console.log("No driver doc found.");
       return;
@@ -274,4 +289,5 @@ export const ondrivercreated = functions.firestore
         error
       );
     }
-  });
+  }
+);
