@@ -306,7 +306,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             imageUrl: vehicleData.imageUrl,
             seats: vehicleData.seats,
             type: vehicleData.type,
-            status: vehicleData.firestoreStatus, // Always use the original status for updates
+            status: vehicleData.firestoreStatus, // Use the persisted status for updates
         };
         
         await updateVehicleFs(id, firestoreData);
@@ -455,7 +455,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
     const cancelBooking = async (bookingToCancel: Booking) => {
         await moveBooking(bookingToCancel.id, 'Cancelled');
-        await updateVehicleFs(bookingToCancel.vehicleId, {status: 'Available'});
     };
 
     const approveBooking = async (bookingToApprove: Booking, approverUser: User | null = user) => {
@@ -611,3 +610,4 @@ export const useAppContext = () => {
     }
     return context;
 };
+

@@ -45,7 +45,7 @@ export const getVehicles = async (): Promise<Vehicle[]> => {
 export const updateVehicle = async (vehicleId: string, vehicleData: Partial<Vehicle>) => {
     try {
         const vehicleRef = doc(db, VEHICLES_COLLECTION, vehicleId);
-        // Explicitly remove the client-side 'status' field before updating
+        // Explicitly remove the client-side 'status' field before updating if it exists
         const { status, ...dataToUpdate } = vehicleData;
         await updateDoc(vehicleRef, dataToUpdate);
     } catch (e) {
@@ -53,6 +53,7 @@ export const updateVehicle = async (vehicleId: string, vehicleData: Partial<Vehi
         throw new Error("Could not update vehicle");
     }
 }
+
 
 // Add a new driver to Firestore
 export const addDriver = async (driverData: Omit<Driver, 'id'>): Promise<string> => {
