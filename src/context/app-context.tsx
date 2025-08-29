@@ -411,7 +411,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const updateBooking = async (bookingId: string, bookingData: Partial<Booking>) => {
-        await fbUpdateBooking(bookingId, bookingData);
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        const { vehicle, ...dataToUpdate } = bookingData;
+        await fbUpdateBooking(bookingId, dataToUpdate);
     }
 
     const moveBooking = async (bookingId: string, newStatus: Booking['status'], updatedData: Partial<Booking> = {}) => {
