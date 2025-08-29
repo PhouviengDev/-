@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useRouter } from 'next/navigation';
@@ -17,8 +16,7 @@ export default function RootPage() {
         router.replace('/welcome');
       }
     }
-  }, [user, loadingAuth, router]);
+  }, [user, loadingAuth]);
 
   return null; // Or a loading spinner
 }
-
