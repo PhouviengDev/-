@@ -215,21 +215,33 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
 
         if (response.failureCount > 0) {
           response.responses.forEach((resp, idx) => {
-            if (resp.error) {
+            if (!resp.success) {
+              const error = resp.error;
               const failedToken = multicastMessage.tokens[idx];
-              console.log(
+              console.warn(
                 `Failure sending to token ${failedToken}:`,
-                resp.error
+                error
               );
+              // Check for specific token invalidation errors and delete the token
               if (
-                resp.error.code === "messaging/invalid-registration-token" ||
-                resp.error.code ===
+                error.code === "messaging/invalid-registration-token" ||
+                error.code ===
                   "messaging/registration-token-not-registered"
               ) {
                 console.log(
                   `Token for user ${userAuthUid} is invalid. Deleting...`
                 );
-                db.collection("fcmTokens").doc(userAuthUid).delete();
+                db.collection("fcmTokens").doc(userAuthUid).delete()
+                  .then(() => {
+                    console.log(
+                      `Successfully deleted invalid token for ${userAuthUid}`
+                      );
+                  })
+                  .catch((deleteError) => {
+                    console.error(
+                      `Error deleting token for ${userAuthUid}:`, deleteError
+                      );
+                  });
               }
             }
           });

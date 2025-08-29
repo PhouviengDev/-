@@ -1,17 +1,10 @@
-import * as functions from "firebase-functions/v2";
+import * as functions from "firebase-functions";
 import * as admin from "firebase-admin";
-import {
-  getFirestore,
-  QueryDocumentSnapshot,
-} from "firebase-admin/firestore";
+import {getFirestore} from "firebase-admin/firestore";
 import {
   getMessaging,
   MulticastMessage,
 } from "firebase-admin/messaging";
-import {
-  FirestoreEvent,
-  Change,
-} from "firebase-functions/v2/firestore";
 
 admin.initializeApp({projectId: process.env.GCLOUD_PROJECT});
 
@@ -49,7 +42,10 @@ async function getDriverTokens(): Promise<string[]> {
       .get();
 
     if (fcmTokensSnapshot.empty) {
-      console.log("No matching FCM token documents found.");
+      console.log(
+        "No matching FCM token documents found for the driver UIDs:",
+        driverUids
+      );
       return [];
     }
 
@@ -107,7 +103,7 @@ async function getUserToken(
 export const onbookingcreated = functions.firestore.onDocumentCreated(
   "bookings/{bookingId}",
   async (event) => {
-    const snapshot = event.data as QueryDocumentSnapshot | undefined;
+    const snapshot = event.data;
     if (!snapshot) {
       console.log("No booking data found.");
       return;
@@ -162,27 +158,26 @@ export const onbookingcreated = functions.firestore.onDocumentCreated(
  */
 export const onbookingupdated = functions.firestore.onDocumentUpdated(
   "bookings/{bookingId}",
-  async (event: FirestoreEvent<Change<QueryDocumentSnapshot> | undefined>) => {
+  async (event) => {
     if (!event.data) {
       console.log("No event data found.");
       return;
     }
 
-    const beforeData = event.data.before?.data();
-    const afterData = event.data.after?.data();
+    const before = event.data.before.data();
+    const after = event.data.after.data();
 
-    if (!beforeData || !afterData) {
+    if (!before || !after) {
       console.log("Missing before/after booking data.");
       return;
     }
 
-    if (beforeData.status !== "Approved" && afterData.status === "Approved") {
+    if (before.status !== "Approved" && after.status === "Approved") {
       console.log(
-        `Booking approved! Status changed from ${beforeData.status} to ${
-          afterData.status
-        }`
+        `Booking approved! Status changed from ${before.status} to ` +
+        `${after.status}`
       );
-      const userAuthUid = afterData.userId;
+      const userAuthUid = after.userId;
       if (!userAuthUid) {
         console.error("No userId found in booking data");
         return;
@@ -194,9 +189,13 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
         return;
       }
 
-      const vehicle = afterData.vehicle || "vehicle";
+      // DEBUG: Log the token to verify it's the same one
+      console.log(`Using token for user ${userAuthUid}: ${userToken}`);
+
+      const vehicle = after.vehicle || "vehicle";
       const body = `Your booking for the ${vehicle} has been approved.`;
 
+      // Use the exact same MulticastMessage structure as onbookingcreated
       const multicastMessage: MulticastMessage = {
         notification: {
           title: "Booking Approved!",
@@ -211,6 +210,7 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
       };
 
       try {
+        // Use sendEachForMulticast for consistency
         const response = await fcm.sendEachForMulticast(multicastMessage);
         console.log(
           `Approval notification sent to UID ${userAuthUid}. Success: ${
@@ -218,13 +218,16 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
           }, Failure: ${response.failureCount}`
         );
 
+        // Handle token failures properly
         if (response.failureCount > 0) {
           response.responses.forEach((resp) => {
-            if (!resp.success && resp.error) {
-              console.error(
-                `Failure sending to token ${userToken}:`,
+            if (resp.error) {
+              console.log(
+                "Failure sending to token:",
                 resp.error
               );
+
+              // Check for specific token invalidation errors
               if (
                 resp.error.code === "messaging/invalid-registration-token" ||
                 resp.error.code ===
@@ -233,7 +236,18 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
                 console.log(
                   `Token for user ${userAuthUid} is invalid. Deleting...`
                 );
-                db.collection("fcmTokens").doc(userAuthUid).delete();
+                // Delete the invalid token from Firestore
+                db.collection("fcmTokens").doc(userAuthUid).delete()
+                  .then(() => {
+                    console.log(`Successfully deleted token for user ${
+                      userAuthUid
+                    }`);
+                  })
+                  .catch((deleteError) => {
+                    console.error(`Error deleting token for user ${
+                      userAuthUid
+                    }:`, deleteError);
+                  });
               }
             }
           });
@@ -244,6 +258,9 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
           `Error sending approval notification to UID ${userAuthUid}:`,
           err
         );
+        if (err.message) {
+          console.error("Full error message:", err.message);
+        }
       }
     }
   }
@@ -255,7 +272,7 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
 export const ondrivercreated = functions.firestore.onDocumentCreated(
   "drivers/{driverId}",
   async (event) => {
-    const snapshot = event.data as QueryDocumentSnapshot | undefined;
+    const snapshot = event.data;
     if (!snapshot) {
       console.log("No driver doc found.");
       return;
