@@ -45,7 +45,9 @@ export const getVehicles = async (): Promise<Vehicle[]> => {
 export const updateVehicle = async (vehicleId: string, vehicleData: Partial<Vehicle>) => {
     try {
         const vehicleRef = doc(db, VEHICLES_COLLECTION, vehicleId);
-        await updateDoc(vehicleRef, vehicleData);
+        // Explicitly remove the client-side 'status' field before updating
+        const { status, ...dataToUpdate } = vehicleData;
+        await updateDoc(vehicleRef, dataToUpdate);
     } catch (e) {
         console.error("Error updating document: ", e);
         throw new Error("Could not update vehicle");

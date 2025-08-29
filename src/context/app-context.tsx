@@ -298,13 +298,18 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     };
     
     const updateVehicle = async (vehicle: Vehicle) => {
-        const { id, ...vehicleData } = vehicle as Vehicle;
+        const { id, ...vehicleData } = vehicle;
+    
+        const firestoreData: Partial<Vehicle> = {
+            name: vehicleData.name,
+            licensePlate: vehicleData.licensePlate,
+            imageUrl: vehicleData.imageUrl,
+            seats: vehicleData.seats,
+            type: vehicleData.type,
+            status: vehicleData.firestoreStatus, // Always use the original status for updates
+        };
         
-        const cleanVehicleData = Object.fromEntries(
-            Object.entries(vehicleData).filter(([key, v]) => v !== undefined && !['bookingStatus', 'bookedBy', 'goingTime', 'comebackTime', 'toDestination', 'attendees', 'startDate'].includes(key))
-        );
-        
-        await updateVehicleFs(id, cleanVehicleData);
+        await updateVehicleFs(id, firestoreData);
     };
 
     const addDriver = async (driver: Omit<Driver, 'id' | 'uid'>) => {
