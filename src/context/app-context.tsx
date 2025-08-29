@@ -306,7 +306,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             imageUrl: vehicleData.imageUrl,
             seats: vehicleData.seats,
             type: vehicleData.type,
-            status: vehicleData.firestoreStatus, // Use the persisted status for updates
+            status: vehicleData.firestoreStatus,
         };
         
         await updateVehicleFs(id, firestoreData);
@@ -411,8 +411,23 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const updateBooking = async (bookingId: string, bookingData: Partial<Booking>) => {
-        // eslint-disable-next-line @typescript-eslint/no-unused-vars
-        const { vehicle, ...dataToUpdate } = bookingData;
+        // Create a new object with only the fields that are safe to update.
+        // This prevents sending nested objects or client-side only fields to Firestore.
+        const dataToUpdate: { [key: string]: any } = {};
+        const allowedKeys: (keyof Booking)[] = [
+            'vehicleId', 'vehicle', 'user', 'userId', 'startDate', 'endDate', 
+            'goingTime', 'comebackTime', 'status', 'imageUrl', 'dataAiHint', 
+            'driver', 'purpose', 'updatedAt', 'finishedAt', 'fromDestination', 
+            'toDestination', 'rating', 'feedback', 'attendees', 'startKilometers',
+            'endKilometers', 'arrivalPoints', 'startCoordinates', 'finishCoordinates'
+        ];
+
+        for (const key of allowedKeys) {
+            if (key in bookingData) {
+                dataToUpdate[key] = bookingData[key];
+            }
+        }
+        
         await fbUpdateBooking(bookingId, dataToUpdate);
     }
 
@@ -611,3 +626,5 @@ export const useAppContext = () => {
     return context;
 };
 
+
+    
