@@ -1,6 +1,6 @@
 import { getMessaging, getToken, onMessage } from "firebase/messaging";
 import { app, messaging } from "./firebase";
-import { saveFcmToken } from "./firestore";
+import { saveFcmToken as saveFcmTokenToFirestore } from "./firestore";
 
 export async function requestAndSaveToken(userId: string) {
   if (!messaging) {
@@ -21,8 +21,10 @@ export async function requestAndSaveToken(userId: string) {
       });
 
       if (token) {
-        console.log("✅ Got FCM token:", token);
-        await saveFcmToken(userId, token); // Save to Firestore
+        // Trim the token to remove any leading/trailing whitespace or quotes
+        const cleanToken = token.trim().replace(/^"|"$/g, '');
+        console.log("✅ Got FCM token, cleaning and saving:", cleanToken);
+        await saveFcmTokenToFirestore(userId, cleanToken); // Save to Firestore
       } else {
         console.log("⚠️ No registration token available. Request permission.");
       }
