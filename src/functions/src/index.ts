@@ -1,9 +1,11 @@
+
 import * as functions from "firebase-functions";
 import * as admin from "firebase-admin";
 import {getFirestore} from "firebase-admin/firestore";
 import {
   getMessaging,
   MulticastMessage,
+  Message,
 } from "firebase-admin/messaging";
 
 admin.initializeApp({projectId: process.env.GCLOUD_PROJECT});
@@ -192,68 +194,31 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
       const vehicle = after.vehicle || "vehicle";
       const body = `Your booking for the ${vehicle} has been approved.`;
 
-      const multicastMessage: MulticastMessage = {
+      const message: Message = {
         notification: {
           title: "Booking Approved!",
           body,
         },
+        token: userToken,
         webpush: {
-          fcmOptions: {
-            link: "/activity",
-          },
+            fcmOptions: {
+                link: "/activity",
+            },
         },
-        tokens: [userToken],
       };
 
       try {
-        const response = await fcm.sendEachForMulticast(multicastMessage);
-        console.log(
-          `Approval notification sent to UID ${userAuthUid}. Success: ${
-            response.successCount
-          }, Failure: ${response.failureCount}`
-        );
-
-        if (response.failureCount > 0) {
-          response.responses.forEach((resp, idx) => {
-            if (!resp.success) {
-              const error = resp.error;
-              const failedToken = multicastMessage.tokens[idx];
-              console.warn(
-                `Failure sending to token ${failedToken}:`,
-                error
-              );
-              // Check for specific token invalidation errors and delete the token
-              if (
-                error.code === "messaging/invalid-registration-token" ||
-                error.code ===
-                  "messaging/registration-token-not-registered"
-              ) {
-                console.log(
-                  `Token for user ${userAuthUid} is invalid. Deleting...`
-                );
-                db.collection("fcmTokens").doc(userAuthUid).delete()
-                  .then(() => {
-                    console.log(
-                      `Successfully deleted invalid token for ${userAuthUid}`
-                      );
-                  })
-                  .catch((deleteError) => {
-                    console.error(
-                      `Error deleting token for ${userAuthUid}:`, deleteError
-                      );
-                  });
-              }
-            }
-          });
-        }
-      } catch (error: unknown) {
+        await fcm.send(message);
+        console.log(`Approval notification sent successfully to UID ${userAuthUid}.`);
+      } catch (error) {
         const err = error as { code?: string; message?: string };
-        console.error(
-          `Error sending approval notification to UID ${userAuthUid}:`,
-          err
-        );
-        if (err.message) {
-          console.error("Full error message:", err.message);
+        console.error(`Error sending approval notification to UID ${userAuthUid}:`, err);
+        if (
+          err.code === "messaging/invalid-registration-token" ||
+          err.code === "messaging/registration-token-not-registered"
+        ) {
+          console.warn(`Invalid token for ${userAuthUid}. Deleting from DB.`);
+          await db.collection("fcmTokens").doc(userAuthUid).delete();
         }
       }
     }
