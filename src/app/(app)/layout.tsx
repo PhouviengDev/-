@@ -3,9 +3,39 @@
 
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
-import { AppProvider } from "@/context/app-context";
+import { AppProvider, useAppContext } from "@/context/app-context";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
+import { onForegroundMessage } from "@/lib/firebase-messaging";
+import { useToast } from "@/hooks/use-toast";
+
+function NotificationHandler({ children }: { children: React.ReactNode }) {
+  const { toast } = useToast();
+  const { user } = useAppContext();
+
+  useEffect(() => {
+    if (!user) return;
+
+    const unsubscribe = onForegroundMessage((payload) => {
+      console.log("Foreground message received:", payload);
+      if (payload.notification) {
+        toast({
+          title: payload.notification.title,
+          description: payload.notification.body,
+        });
+      }
+    });
+
+    return () => {
+      if (unsubscribe) {
+        unsubscribe();
+      }
+    };
+  }, [user, toast]);
+
+  return <>{children}</>;
+}
+
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   const [isClient, setIsClient] = useState(false);
@@ -35,7 +65,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           )}
         >
           <div className="p-4 sm:p-6 lg:p-8">
-            {isClient ? children : null}
+            {isClient ? <NotificationHandler>{children}</NotificationHandler> : null}
           </div>
         </main>
         <div className="md:hidden">
