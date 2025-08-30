@@ -215,20 +215,19 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
       try {
         const response = await fcm.sendEachForMulticast(message);
         console.log(
-          "Approval notification sent to UID " +
-          `${userAuthUid}. Success: ${response.successCount}, ` +
+          `Approval notification sent to UID ${userAuthUid}. ` +
+          `Success: ${response.successCount}, ` +
           `Failure: ${response.failureCount}`
         );
 
         if (response.failureCount > 0) {
-          response.responses.forEach((result, index) => {
+          response.responses.forEach((result) => {
             if (result.error) {
-              const err = result.error;
+              const err = result.error as admin.FirebaseError;
               console.error(
                 `Failure sending to token ${userToken}:`,
                 err
               );
-              // If the token is invalid, delete it from Firestore
               if (
                 err.code === "messaging/invalid-registration-token" ||
                 err.code === "messaging/registration-token-not-registered"
@@ -287,5 +286,3 @@ export const ondrivercreated = functions.firestore.onDocumentCreated(
     }
   }
 );
-
-    
