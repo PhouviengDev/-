@@ -94,10 +94,9 @@ async function getUserToken(userAuthUid: string): Promise<string | null> {
   }
 }
 
-export const onbookingcreated = functions.firestore.onDocumentCreated(
-  "bookings/{bookingId}",
-  async (event) => {
-    const snapshot = event.data;
+export const onbookingcreated = functions.firestore.document(
+  "bookings/{bookingId}"
+).onCreate(async (snapshot) => {
     if (!snapshot) {
       console.log("No booking data found.");
       return;
@@ -162,15 +161,11 @@ export const onbookingcreated = functions.firestore.onDocumentCreated(
   }
 );
 
-export const onbookingupdated = functions.firestore.onDocumentUpdated(
-  "bookings/{bookingId}",
-  async (event) => {
-    if (!event.data) {
-      console.log("No booking update data.");
-      return;
-    }
-    const before = event.data.before.data();
-    const after = event.data.after.data();
+export const onbookingupdated = functions.firestore.document(
+  "bookings/{bookingId}"
+).onUpdate(async (change) => {
+    const before = change.before.data();
+    const after = change.after.data();
 
     if (!before || !after) {
       console.log("Missing before/after booking data.");
@@ -236,10 +231,10 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
 );
 
 
-export const ondrivercreated = functions.firestore.onDocumentCreated(
-  "drivers/{driverId}",
-  async (event) => {
-    const driverDoc = event.data;
+export const ondrivercreated = functions.firestore.document(
+  "drivers/{driverId}"
+).onCreate(async (snapshot) => {
+    const driverDoc = snapshot;
     if (!driverDoc) {
       console.log("No driver doc found.");
       return;
@@ -276,5 +271,3 @@ export const ondrivercreated = functions.firestore.onDocumentCreated(
     }
   }
 );
-
-    
