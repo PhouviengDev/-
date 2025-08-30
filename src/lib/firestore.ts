@@ -1,3 +1,4 @@
+
 import { db } from './firebase';
 import { collection, addDoc, getDocs, doc, setDoc, updateDoc, deleteField, where, query, arrayUnion, getDoc } from 'firebase/firestore';
 import type { Vehicle, Driver, Booking, Attendee, Approver, Reporter } from './types';
@@ -17,7 +18,7 @@ export const addVehicle = async (vehicleData: Omit<Vehicle, 'id'>): Promise<stri
         return docRef.id;
     } catch (e) {
         console.error("Error adding document: ", e);
-        throw new Error("Could not add vehicle");
+        throw e;
     }
 };
 
@@ -50,7 +51,8 @@ export const updateVehicle = async (vehicleId: string, vehicleData: Partial<Vehi
         await updateDoc(vehicleRef, dataToUpdate);
     } catch (e) {
         console.error("Error updating document: ", e);
-        throw new Error("Could not update vehicle");
+        // Throw the original error object
+        throw e;
     }
 }
 
@@ -62,7 +64,8 @@ export const addDriver = async (driverData: Omit<Driver, 'id'>): Promise<string>
         return docRef.id;
     } catch (e) {
         console.error("Error adding document: ", e);
-        throw new Error("Could not add driver");
+        // Throw the original error object
+        throw e;
     }
 };
 
@@ -103,7 +106,7 @@ export const updateDriver = async (driverId: string, driverData: Partial<Driver>
         await updateDoc(driverRef, driverData);
     } catch (e) {
         console.error("Error updating document: ", e);
-        throw new Error("Could not update driver");
+        throw e;
     }
 }
 
@@ -115,7 +118,7 @@ export const addBooking = async (bookingData: Omit<Booking, 'id'>): Promise<stri
         return docRef.id;
     } catch (e) {
         console.error("Error adding document: ", e);
-        throw new Error("Could not add booking");
+        throw e;
     }
 };
 
@@ -141,7 +144,7 @@ export const updateBooking = async (bookingId: string, bookingData: Partial<Book
         await updateDoc(bookingRef, bookingData);
     } catch (e) {
         console.error("Error updating document: ", e);
-        throw new Error("Could not update booking");
+        throw e;
     }
 }
 
@@ -167,7 +170,7 @@ export const addAttendee = async (attendeeData: Omit<Attendee, 'id'>): Promise<s
         return docRef.id;
     } catch (e) {
         console.error("Error adding document: ", e);
-        throw new Error("Could not add attendee");
+        throw e;
     }
 };
 
@@ -178,7 +181,7 @@ export const updateAttendee = async (attendeeId: string, attendeeData: Partial<A
         await updateDoc(attendeeRef, attendeeData);
     } catch (e) {
         console.error("Error updating document: ", e);
-        throw new Error("Could not update attendee");
+        throw e;
     }
 };
 
@@ -204,7 +207,7 @@ export const addApprover = async (approverData: Omit<Approver, 'id'>): Promise<s
         return docRef.id;
     } catch (e) {
         console.error("Error adding document: ", e);
-        throw new Error("Could not add approver");
+        throw e;
     }
 };
 
@@ -215,7 +218,7 @@ export const updateApprover = async (approverId: string, approverData: Partial<A
         await updateDoc(approverRef, approverData);
     } catch (e) {
         console.error("Error updating document: ", e);
-        throw new Error("Could not update approver");
+        throw e;
     }
 };
 
@@ -241,7 +244,7 @@ export const addReporter = async (reporterData: Omit<Reporter, 'id'>): Promise<s
         return docRef.id;
     } catch (e) {
         console.error("Error adding document: ", e);
-        throw new Error("Could not add reporter");
+        throw e;
     }
 };
 
@@ -252,7 +255,7 @@ export const updateReporter = async (reporterId: string, reporterData: Partial<R
         await updateDoc(reporterRef, reporterData);
     } catch (e) {
         console.error("Error updating document: ", e);
-        throw new Error("Could not update reporter");
+        throw e;
     }
 };
 
