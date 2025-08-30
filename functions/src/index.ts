@@ -1,10 +1,14 @@
 
-import * as functions from "firebase-functions/v2/firestore";
+import * as functions from "firebase-functions";
 import * as admin from "firebase-admin";
-import { getFirestore } from "firebase-admin/firestore";
-import { getMessaging, Message, MulticastMessage } from "firebase-admin/messaging";
+import {getFirestore} from "firebase-admin/firestore";
+import {
+  getMessaging,
+  MulticastMessage,
+  Message,
+} from "firebase-admin/messaging";
 
-admin.initializeApp({ projectId: process.env.GCLOUD_PROJECT });
+admin.initializeApp({projectId: process.env.GCLOUD_PROJECT});
 
 const db = getFirestore();
 const fcm = getMessaging();
@@ -15,6 +19,7 @@ const fcm = getMessaging();
  */
 async function getDriverTokens(): Promise<string[]> {
   try {
+    // Get all drivers who are not on leave
     const driversSnapshot = await db
       .collection("drivers")
       .where("status", "in", ["Available", "Approved", "Ongoing"])
@@ -25,6 +30,7 @@ async function getDriverTokens(): Promise<string[]> {
       return [];
     }
 
+    // Extract UIDs from driver documents
     const driverUids = driversSnapshot.docs
       .map((doc) => doc.data().uid)
       .filter((uid) => !!uid);
@@ -34,6 +40,7 @@ async function getDriverTokens(): Promise<string[]> {
       return [];
     }
 
+    // Fetch all corresponding FCM tokens in a single batch query
     const fcmTokensSnapshot = await db
       .collection("fcmTokens")
       .where(admin.firestore.FieldPath.documentId(), "in", driverUids)
@@ -87,7 +94,7 @@ async function getUserToken(userAuthUid: string): Promise<string | null> {
   }
 }
 
-export const onbookingcreated = functions.onDocumentCreated(
+export const onbookingcreated = functions.firestore.onDocumentCreated(
   "bookings/{bookingId}",
   async (event) => {
     const snapshot = event.data;
@@ -103,7 +110,9 @@ export const onbookingcreated = functions.onDocumentCreated(
 
     console.log("New booking created by:", booking.userId || booking.user);
 
+    // Get driver tokens
     const driverTokens = await getDriverTokens();
+
     if (!driverTokens.length) {
       console.log("No driver tokens found.");
       return;
@@ -114,6 +123,7 @@ export const onbookingcreated = functions.onDocumentCreated(
     const purpose = booking.purpose || "a trip";
     const body = `${user} has requested the ${vehicle} for ${purpose}.`;
 
+    // Use MulticastMessage for sending to multiple devices
     const multicastMessage: MulticastMessage = {
       notification: {
         title: "New Booking Request!",
@@ -139,7 +149,10 @@ export const onbookingcreated = functions.onDocumentCreated(
       if (response.failureCount > 0) {
         response.responses.forEach((result, index) => {
           if (result.error) {
-            console.error(`Error sending to driver token ${index}:`, result.error);
+            console.error(
+              `Error sending to driver token ${index}:`,
+              result.error
+            );
           }
         });
       }
@@ -149,7 +162,7 @@ export const onbookingcreated = functions.onDocumentCreated(
   }
 );
 
-export const onbookingupdated = functions.onDocumentUpdated(
+export const onbookingupdated = functions.firestore.onDocumentUpdated(
   "bookings/{bookingId}",
   async (event) => {
     if (!event.data) {
@@ -165,8 +178,11 @@ export const onbookingupdated = functions.onDocumentUpdated(
     }
 
     if (before.status !== "Approved" && after.status === "Approved") {
-      console.log(`Booking approved! Status changed from ${before.status} to ${after.status}`);
-      
+      const statusChange =
+        `Booking approved! Status changed from ${before.status} to ` +
+        `${after.status}`;
+      console.log(statusChange);
+
       const userAuthUid = after.userId;
       if (!userAuthUid) {
         console.error("No userId found in booking data");
@@ -199,13 +215,18 @@ export const onbookingupdated = functions.onDocumentUpdated(
 
       try {
         await fcm.send(message);
-        console.log(`Approval notification sent successfully to UID ${userAuthUid}.`);
-      } catch (error: any) {
-        console.error(`Error sending approval notification to UID ${userAuthUid}:`, error);
+        const successMessage =
+          `Approval notification sent successfully to UID ${userAuthUid}.`;
+        console.log(successMessage);
+      } catch (error) {
+        const err = error as {code?: string};
+        const errorMessage =
+          `Error sending approval notification to UID ${userAuthUid}:`;
+        console.error(errorMessage, error);
 
         if (
-          error.code === "messaging/invalid-registration-token" ||
-          error.code === "messaging/registration-token-not-registered"
+          err.code === "messaging/invalid-registration-token" ||
+          err.code === "messaging/registration-token-not-registered"
         ) {
           console.warn(`Invalid token for ${userAuthUid}. Deleting from DB.`);
           await db.collection("fcmTokens").doc(userAuthUid).delete();
@@ -215,7 +236,7 @@ export const onbookingupdated = functions.onDocumentUpdated(
   }
 );
 
-export const ondrivercreated = functions.onDocumentCreated(
+export const ondrivercreated = functions.firestore.onDocumentCreated(
   "drivers/{driverId}",
   async (event) => {
     const driverDoc = event.data;
@@ -243,10 +264,12 @@ export const ondrivercreated = functions.onDocumentCreated(
     try {
       const userRecord = await admin.auth().getUserByEmail(email);
       const uid = userRecord.uid;
-      await driverDoc.ref.update({ uid });
+      await driverDoc.ref.update({uid});
       console.log(`Driver ${driverDoc.id} updated with UID ${uid}.`);
     } catch (error) {
-      console.error(`Error finding user for driver ${driverDoc.id} (${email}):`, error);
+      const errorMessage =
+        `Error finding user for driver ${driverDoc.id} (${email}):`;
+      console.error(errorMessage, error);
     }
   }
 );
