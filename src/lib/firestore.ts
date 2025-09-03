@@ -45,20 +45,20 @@ export const getVehicles = async (): Promise<Vehicle[]> => {
 export const updateVehicle = async (vehicleId: string, vehicleData: Partial<Vehicle>) => {
     try {
         const vehicleRef = doc(db, VEHICLES_COLLECTION, vehicleId);
-        // This function now expects the full vehicle object, but we only want to update specific fields.
-        // Let's create a clean object with only the fields that should be updated by the admin form.
-        const dataToUpdate: Partial<Vehicle> = {
-            name: vehicleData.name,
-            licensePlate: vehicleData.licensePlate,
-            imageUrl: vehicleData.imageUrl,
-            seats: vehicleData.seats,
-            type: vehicleData.type,
-            status: vehicleData.status, // This is the crucial part.
-        };
+        const dataToUpdate: Partial<Vehicle> = {};
+
+        // List of fields that can be updated from the form
+        const updatableFields: (keyof Vehicle)[] = ['name', 'licensePlate', 'imageUrl', 'seats', 'type', 'status'];
+        
+        for (const field of updatableFields) {
+            if (field in vehicleData) {
+                (dataToUpdate as any)[field] = vehicleData[field];
+            }
+        }
+        
         await updateDoc(vehicleRef, dataToUpdate);
     } catch (e) {
         console.error("Error updating document: ", e);
-        // Throw the original error object
         throw e;
     }
 }
@@ -94,7 +94,7 @@ export const getDriverByEmail = async (email: string): Promise<(Driver & { id: s
 // Get all drivers from Firestore
 export const getDrivers = async (): Promise<Driver[]> => {
     try {
-        const querySnapshot = await getDocs(collection(db, DRIVERS_COLLECTION));
+        const querySnapshot = await getDocs(collection(db, DRIVERS_COLlection));
         const drivers: Driver[] = [];
         querySnapshot.forEach((doc) => {
             drivers.push({ id: doc.id, ...doc.data() } as Driver);

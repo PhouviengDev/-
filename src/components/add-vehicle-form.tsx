@@ -34,7 +34,7 @@ const addVehicleFormSchema = z.object({
   imageUrl: z.string().url("Please enter a valid image URL."),
   seats: z.coerce.number().int().min(1, "Seating capacity must be at least 1."),
   type: z.enum(['ລົດກະບະສູງ', 'ລົດກະບະຕ່ຳ', 'ລົດເກງ', 'ລົດຈິບ', 'ລົດຕູ້', 'ລົດຈັກ']),
-  status: z.enum(['Available', 'Maintenance']),
+  status: z.enum(['Available', 'Maintenance', 'Ongoing', 'Approved', 'Requesting']),
 })
 
 type AddVehicleFormValues = z.infer<typeof addVehicleFormSchema>
@@ -64,10 +64,10 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
 
   useEffect(() => {
     if (isOpen) {
-        if (isEditMode) {
+        if (isEditMode && vehicle) {
             form.reset({
                 ...vehicle,
-                status: vehicle.status,
+                status: vehicle.status || 'Available', 
             });
         } else {
             form.reset({
@@ -86,7 +86,7 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
   async function onSubmit(data: AddVehicleFormValues) {
     try {
         if (isEditMode && vehicle) {
-            onVehicleEdited({ ...vehicle, ...data, status: data.status });
+            onVehicleEdited({ ...vehicle, ...data });
             toast({
                 title: "Vehicle Updated",
                 description: `${data.name} has been updated.`,
@@ -201,7 +201,7 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Status</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                         <SelectTrigger>
                             <SelectValue placeholder="Select status" />
@@ -210,6 +210,9 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
                         <SelectContent>
                             <SelectItem value="Available">Available</SelectItem>
                             <SelectItem value="Maintenance">Maintenance</SelectItem>
+                            <SelectItem value="Approved" disabled>Approved</SelectItem>
+                            <SelectItem value="Ongoing" disabled>Ongoing</SelectItem>
+                             <SelectItem value="Requesting" disabled>Requesting</SelectItem>
                         </SelectContent>
                     </Select>
                     <FormMessage />
