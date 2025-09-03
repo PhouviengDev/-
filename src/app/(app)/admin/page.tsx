@@ -83,7 +83,7 @@ export default function AdminPage() {
         contextUpdateBooking(updatedBooking.id, updatedBooking);
     };
 
-    const handleVehicleAdded = (newVehicle: Omit<Vehicle, 'id' | 'dataAiHint'>) => {
+    const handleVehicleAdded = (newVehicle: Omit<Vehicle, 'id' | 'dataAiHint' | 'bookingStatus' | 'bookedBy' | 'goingTime' | 'comebackTime' | 'toDestination' | 'attendees' | 'driver' | 'startDate'>) => {
         addVehicleToContext(newVehicle);
     };
 

@@ -32,7 +32,6 @@ export const getVehicles = async (): Promise<Vehicle[]> => {
             vehicles.push({ 
                 id: doc.id, 
                 ...data,
-                firestoreStatus: data.status, // Store original status
             } as Vehicle);
         });
         return vehicles;
@@ -46,8 +45,16 @@ export const getVehicles = async (): Promise<Vehicle[]> => {
 export const updateVehicle = async (vehicleId: string, vehicleData: Partial<Vehicle>) => {
     try {
         const vehicleRef = doc(db, VEHICLES_COLLECTION, vehicleId);
-        // Explicitly remove the client-side 'status' field before updating if it exists
-        const { status, ...dataToUpdate } = vehicleData;
+        // This function now expects the full vehicle object, but we only want to update specific fields.
+        // Let's create a clean object with only the fields that should be updated by the admin form.
+        const dataToUpdate: Partial<Vehicle> = {
+            name: vehicleData.name,
+            licensePlate: vehicleData.licensePlate,
+            imageUrl: vehicleData.imageUrl,
+            seats: vehicleData.seats,
+            type: vehicleData.type,
+            status: vehicleData.status, // This is the crucial part.
+        };
         await updateDoc(vehicleRef, dataToUpdate);
     } catch (e) {
         console.error("Error updating document: ", e);

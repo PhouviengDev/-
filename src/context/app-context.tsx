@@ -10,7 +10,6 @@ import { db } from '@/lib/firebase';
 import { toast } from '@/hooks/use-toast';
 import { isBefore, parse } from 'date-fns';
 import { checkOverlap, haversineDistance } from '@/lib/utils';
-import { reverseGeocode } from '@/ai/flows/reverse-geocode-flow';
 import { auth, messaging } from '@/lib/firebase';
 import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut as firebaseSignOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
@@ -44,7 +43,7 @@ interface AppContextType {
         ongoing: Booking[];
         completed: Booking[];
     };
-    addVehicle: (vehicle: Omit<Vehicle, 'id' | 'dataAiHint'>) => void;
+    addVehicle: (vehicle: Omit<Vehicle, 'id' | 'dataAiHint' | 'bookingStatus' | 'bookedBy' | 'goingTime' | 'comebackTime' | 'toDestination' | 'attendees' | 'driver' | 'startDate'>) => void;
     updateVehicle: (vehicle: Vehicle) => void;
     addDriver: (driver: Omit<Driver, 'id' | 'uid'>) => Promise<void>;
     updateDriver: (driver: Driver) => void;
@@ -150,7 +149,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                 const vehiclesFromDb = snapshot.docs.map(doc => ({ 
                     id: doc.id, 
                     ...doc.data(),
-                    firestoreStatus: doc.data().status
                 } as Vehicle));
                 setRawVehicles(vehiclesFromDb);
                 setLoadingVehicles(false);
@@ -259,7 +257,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             if (booking) {
                 return { 
                     ...v, 
-                    status: 'Booked' as const, 
                     bookingStatus: booking.status, 
                     bookedBy: booking.user, 
                     goingTime: booking.goingTime, 
@@ -272,7 +269,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             }
             return { 
                 ...v, 
-                status: v.firestoreStatus, 
                 bookingStatus: undefined,
             };
         });
@@ -299,17 +295,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     
     const updateVehicle = async (vehicle: Vehicle) => {
         const { id, ...vehicleData } = vehicle;
-    
-        const firestoreData: Partial<Vehicle> = {
-            name: vehicleData.name,
-            licensePlate: vehicleData.licensePlate,
-            imageUrl: vehicleData.imageUrl,
-            seats: vehicleData.seats,
-            type: vehicleData.type,
-            status: vehicleData.firestoreStatus,
-        };
-        
-        await updateVehicleFs(id, firestoreData);
+        await updateVehicleFs(id, vehicleData);
     };
 
     const addDriver = async (driver: Omit<Driver, 'id' | 'uid'>) => {
@@ -529,19 +515,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const addArrival = async (booking: Booking, coordinates: Coordinates) => {
-        let arrivalName = `Arrival Point ${(booking.arrivalPoints?.length || 0) + 1}`;
-        try {
-            const geocodeResult = await reverseGeocode(coordinates);
-            arrivalName = geocodeResult.locationName;
-        } catch (error) {
-            console.error("Reverse geocoding failed, falling back to default name", error);
-            toast({
-                variant: "destructive",
-                title: "Location Name Error",
-                description: "Could not fetch location name. Using a default name.",
-            });
-        }
-
+        const arrivalName = `Arrival Point ${(booking.arrivalPoints?.length || 0) + 1}`;
         const arrivalPoint: ArrivalPoint = { name: arrivalName, coordinates };
         const currentArrivals = booking.arrivalPoints || [];
         const newArrivals = [...currentArrivals, arrivalPoint];
@@ -558,6 +532,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         moveBooking(bookingToFinish.id, 'Completed', { 
             finishCoordinates: coordinates,
             endKilometers: endKilometers,
+            finishedAt: new Date().toISOString()
         });
     };
 

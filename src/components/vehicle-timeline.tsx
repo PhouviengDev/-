@@ -100,7 +100,6 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
     booking: Booking | undefined,
     isPastSlot: boolean,
     vehicleStatus: Vehicle["status"],
-    firestoreStatus: Vehicle["firestoreStatus"],
     canBookSlot: boolean
   ) => {
     const baseClass = "h-full border-l border-r border-dashed min-h-8 w-full transition-colors";
@@ -116,10 +115,10 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
         return cn(baseClass, bookingClass);
     }
     
-    if (isPastSlot || firestoreStatus === "Maintenance" || !canBookSlot) {
+    if (isPastSlot || vehicleStatus === "Maintenance" || !canBookSlot) {
         let disabledClass = "cursor-not-allowed";
         if (isPastSlot) disabledClass += " bg-muted/30";
-        else if (firestoreStatus === "Maintenance") disabledClass += " bg-destructive/10";
+        else if (vehicleStatus === "Maintenance") disabledClass += " bg-destructive/10";
         else disabledClass += " bg-muted/50";
         return cn(baseClass, disabledClass);
     }
@@ -175,7 +174,7 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
                   const isDisabled =
                     !!booking ||
                     isPastSlot ||
-                    vehicle.firestoreStatus === "Maintenance" ||
+                    vehicle.status === "Maintenance" ||
                     !canBook;
 
                   return (
@@ -195,7 +194,6 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
                                 booking,
                                 isPastSlot,
                                 vehicle.status,
-                                vehicle.firestoreStatus,
                                 canBook
                             )}
                           ></button>
@@ -214,7 +212,7 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
                             </div>
                           ) : isPastSlot ? (
                             <p>Time slot has passed</p>
-                          ) : vehicle.firestoreStatus === "Maintenance" ? (
+                          ) : vehicle.status === "Maintenance" ? (
                             <p>Vehicle is under maintenance</p>
                           ) : !canBook ? (
                             <p>You do not have permission to book</p>

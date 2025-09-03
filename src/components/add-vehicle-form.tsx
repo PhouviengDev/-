@@ -42,7 +42,7 @@ type AddVehicleFormValues = z.infer<typeof addVehicleFormSchema>
 type AddVehicleFormProps = {
   isOpen: boolean
   onOpenChange: (open: boolean) => void
-  onVehicleAdded: (vehicle: Omit<Vehicle, 'id' | 'dataAiHint' | 'status' | 'firestoreStatus'> & { status: 'Available' | 'Maintenance' }) => void
+  onVehicleAdded: (vehicle: Omit<Vehicle, 'id' | 'dataAiHint' | 'bookingStatus' | 'bookedBy' | 'goingTime' | 'comebackTime' | 'toDestination' | 'attendees' | 'driver' | 'startDate'>) => void
   onVehicleEdited: (vehicle: Vehicle) => void
   vehicle: Vehicle | null
 }
@@ -67,7 +67,7 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
         if (isEditMode) {
             form.reset({
                 ...vehicle,
-                status: vehicle.firestoreStatus,
+                status: vehicle.status,
             });
         } else {
             form.reset({
@@ -86,7 +86,7 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
   async function onSubmit(data: AddVehicleFormValues) {
     try {
         if (isEditMode && vehicle) {
-            onVehicleEdited({ ...vehicle, ...data, firestoreStatus: data.status });
+            onVehicleEdited({ ...vehicle, ...data, status: data.status });
             toast({
                 title: "Vehicle Updated",
                 description: `${data.name} has been updated.`,
