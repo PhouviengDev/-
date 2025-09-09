@@ -56,9 +56,9 @@ interface AppContextType {
     addBooking: (booking: Omit<Booking, 'id' | 'status'>) => void;
     updateBooking: (bookingId: string, bookingData: Partial<Booking>) => void;
     approveBooking: (booking: Booking, user?: User | null) => void;
-    startBooking: (booking: Booking, coordinates: Coordinates, startKilometers: number) => void;
+    startBooking: (booking: Booking, startKilometers: number) => void;
     addArrival: (booking: Booking, coordinates: Coordinates) => void;
-    finishBooking: (booking: Booking, coordinates: Coordinates, endKilometers: number) => void;
+    finishBooking: (booking: Booking, endKilometers: number) => void;
     cancelBooking: (booking: Booking) => void;
     assignDriver: (booking: Booking, newDriver: string) => void;
     submitFeedback: (bookingId: string, rating: number, feedback: string) => void;
@@ -285,7 +285,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
     }, [requestingBookings, approvedBookings, ongoingBookings, rawVehicles, rawDrivers]);
 
-    const addVehicle = async (vehicle: Omit<Vehicle, 'id' | 'dataAiHint'>) => {
+    const addVehicle = async (vehicle: Omit<Vehicle, 'id' | 'dataAiHint' | 'bookingStatus' | 'bookedBy' | 'goingTime' | 'comebackTime' | 'toDestination' | 'attendees' | 'driver' | 'startDate'>) => {
         const newVehicleData = {
             ...vehicle,
             dataAiHint: `${vehicle.type.toLowerCase()} car`,
@@ -507,9 +507,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         await moveBooking(bookingToApprove.id, 'Approved', { driver: assignedDriver });
     };
 
-    const startBooking = (bookingToStart: Booking, coordinates: Coordinates, startKilometers: number) => {
+    const startBooking = (bookingToStart: Booking, startKilometers: number) => {
         moveBooking(bookingToStart.id, 'Ongoing', { 
-            startCoordinates: coordinates,
             startKilometers: startKilometers
         });
     };
@@ -528,9 +527,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         });
       };
     
-    const finishBooking = (bookingToFinish: Booking, coordinates: Coordinates, endKilometers: number) => {
+    const finishBooking = (bookingToFinish: Booking, endKilometers: number) => {
         moveBooking(bookingToFinish.id, 'Completed', { 
-            finishCoordinates: coordinates,
             endKilometers: endKilometers,
             finishedAt: new Date().toISOString()
         });
@@ -603,3 +601,4 @@ export const useAppContext = () => {
 
 
     
+

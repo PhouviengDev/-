@@ -49,7 +49,7 @@ import { checkOverlap } from "@/lib/utils"
 
 type ApprovedTripsProps = {
   approvedBookings: Booking[]
-  onStartTrip: (booking: Booking, coordinates: Coordinates, startKilometers: number) => void
+  onStartTrip: (booking: Booking, startKilometers: number) => void
   onCancelTrip: (booking: Booking) => void
   onUpdateBooking: (bookingId: string, bookingData: Partial<Booking>) => void;
 }
@@ -115,7 +115,7 @@ function TripCountdown({ startDate, goingTime }: { startDate: string, goingTime:
     );
 }
 
-function StartTripDialog({ booking, onStartTrip }: { booking: Booking, onStartTrip: (booking: Booking, coordinates: Coordinates, startKilometers: number) => void }) {
+function StartTripDialog({ booking, onStartTrip }: { booking: Booking, onStartTrip: (booking: Booking, startKilometers: number) => void }) {
     const [kilometers, setKilometers] = useState<string>("");
     const [isDialogOpen, setIsDialogOpen] = useState(false);
 
@@ -126,21 +126,9 @@ function StartTripDialog({ booking, onStartTrip }: { booking: Booking, onStartTr
             return;
         }
 
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    const { latitude, longitude } = position.coords;
-                    onStartTrip(booking, { lat: latitude, lng: longitude }, startKilometers);
-                    setIsDialogOpen(false);
-                    toast({ title: "Trip Started", description: `Location and kilometers captured for ${booking.vehicle}.` });
-                },
-                (error) => {
-                    toast({ variant: "destructive", title: "Location Error", description: "Could not get location. Please enable location services." });
-                }
-            );
-        } else {
-            toast({ variant: "destructive", title: "Location Error", description: "Geolocation is not supported by your browser." });
-        }
+        onStartTrip(booking, startKilometers);
+        setIsDialogOpen(false);
+        toast({ title: "Trip Started", description: `Kilometers captured for ${booking.vehicle}.` });
     };
 
     return (
@@ -260,7 +248,7 @@ function VehicleSelector({ booking, onUpdateBooking }: { booking: Booking; onUpd
         );
     
         return vehicles.filter(vehicle => {
-            if (vehicle.firestoreStatus === 'Maintenance') {
+            if (vehicle.status === 'Maintenance') {
                 return false;
             }
             const vehicleBookings = otherBookings.filter(b => b.vehicleId === vehicle.id);
