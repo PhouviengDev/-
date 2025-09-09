@@ -57,7 +57,7 @@ interface AppContextType {
     updateBooking: (bookingId: string, bookingData: Partial<Booking>) => void;
     approveBooking: (booking: Booking, user?: User | null) => void;
     startBooking: (booking: Booking, startKilometers: number) => void;
-    addArrival: (booking: Booking, coordinates: Coordinates) => void;
+    addArrival: (booking: Booking) => void;
     finishBooking: (booking: Booking, endKilometers: number) => void;
     cancelBooking: (booking: Booking) => void;
     assignDriver: (booking: Booking, newDriver: string) => void;
@@ -513,9 +513,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         });
     };
 
-    const addArrival = async (booking: Booking, coordinates: Coordinates) => {
+    const addArrival = async (booking: Booking) => {
         const arrivalName = `Arrival Point ${(booking.arrivalPoints?.length || 0) + 1}`;
-        const arrivalPoint: ArrivalPoint = { name: arrivalName, coordinates };
+        const arrivalPoint: Omit<ArrivalPoint, 'coordinates'> = { name: arrivalName };
         const currentArrivals = booking.arrivalPoints || [];
         const newArrivals = [...currentArrivals, arrivalPoint];
     
@@ -599,6 +599,4 @@ export const useAppContext = () => {
     return context;
 };
 
-
     
-

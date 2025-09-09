@@ -36,8 +36,8 @@ type OngoingTripsProps = {
   ongoingBookings: Booking[]
   vehicles: Vehicle[]
   drivers: Driver[]
-  onAddArrival: (booking: Booking, coordinates: Coordinates) => Promise<void>
-  onFinishTrip: (booking: Booking, coordinates: Coordinates, endKilometers: number) => void
+  onAddArrival: (booking: Booking) => Promise<void>
+  onFinishTrip: (booking: Booking, endKilometers: number) => void
 }
 
 function TripDuration({ updatedAt }: { updatedAt?: string }) {
@@ -78,7 +78,7 @@ function TripDuration({ updatedAt }: { updatedAt?: string }) {
     );
 }
 
-function FinishTripDialog({ booking, onFinishTrip }: { booking: Booking, onFinishTrip: (booking: Booking, coordinates: Coordinates, endKilometers: number) => void }) {
+function FinishTripDialog({ booking, onFinishTrip }: { booking: Booking, onFinishTrip: (booking: Booking, endKilometers: number) => void }) {
     const [kilometers, setKilometers] = useState<string>("");
     const [isDialogOpen, setIsDialogOpen] = useState(false);
 
@@ -89,20 +89,8 @@ function FinishTripDialog({ booking, onFinishTrip }: { booking: Booking, onFinis
             return;
         }
 
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    const { latitude, longitude } = position.coords;
-                    onFinishTrip(booking, { lat: latitude, lng: longitude }, endKilometers);
-                    setIsDialogOpen(false);
-                },
-                (error) => {
-                    toast({ variant: "destructive", title: "Location Error", description: "Could not get location. Please enable location services." });
-                }
-            );
-        } else {
-            toast({ variant: "destructive", title: "Location Error", description: "Geolocation is not supported by your browser." });
-        }
+        onFinishTrip(booking, endKilometers);
+        setIsDialogOpen(false);
     };
 
     return (
@@ -114,7 +102,7 @@ function FinishTripDialog({ booking, onFinishTrip }: { booking: Booking, onFinis
             </DialogTrigger>
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>ຢືນຢັນການສິ້ນສຸດ</DialogTitle>
+                    <DialogTitle>ຢືນຢັນการສິ້ນສຸດ</DialogTitle>
                     <DialogDescription>
                         ກະລຸນາໃສ່ເລກກິໂລແມັດສຸດທ້າຍກ່ອນສິ້ນສຸດການເດີນທາງ.
                     </DialogDescription>
@@ -145,26 +133,14 @@ function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip 
     booking: Booking;
     vehicle?: Vehicle;
     driver?: Driver;
-    onAddArrival: (booking: Booking, coordinates: Coordinates) => Promise<void>;
-    onFinishTrip: (booking: Booking, coordinates: Coordinates, endKilometers: number) => void;
+    onAddArrival: (booking: Booking) => Promise<void>;
+    onFinishTrip: (booking: Booking, endKilometers: number) => void;
 }) {
     const [isArrivalAlertOpen, setIsArrivalAlertOpen] = useState(false);
 
     const handleAddArrival = async () => {
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                async (position) => {
-                    const { latitude, longitude } = position.coords;
-                    await onAddArrival(booking, { lat: latitude, lng: longitude });
-                    setIsArrivalAlertOpen(false);
-                },
-                (error) => {
-                    toast({ variant: "destructive", title: "Location Error", description: "Could not get location. Please enable location services." });
-                }
-            );
-        } else {
-            toast({ variant: "destructive", title: "Location Error", description: "Geolocation is not supported by your browser." });
-        }
+        await onAddArrival(booking);
+        setIsArrivalAlertOpen(false);
     };
 
     const driverName = driver ? driver.name : booking.driver;
@@ -376,3 +352,5 @@ export function OngoingTrips({ ongoingBookings, vehicles, drivers, onAddArrival,
     </Card>
   )
 }
+
+    
