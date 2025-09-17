@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -14,13 +14,14 @@ import { AddAttendeeForm } from "@/components/add-attendee-form";
 import { AddApproverForm } from "@/components/add-approver-form";
 import { AddReporterForm } from "@/components/add-reporter-form";
 import { BookingForm } from "@/components/booking-form";
-import { PlusCircle, Pencil, FileDown, Shield, Users, FileBarChart } from "lucide-react";
+import { PlusCircle, Pencil, FileDown, Shield, Users, FileBarChart, Search } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAppContext } from "@/context/app-context";
 import { ApproveRequestList } from "@/components/dashboard/approve-request-list";
 import { toast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import { Input } from "@/components/ui/input";
 
 export default function AdminPage() {
     const { 
@@ -63,6 +64,18 @@ export default function AdminPage() {
     const [isBookingFormOpen, setIsBookingFormOpen] = useState(false);
     const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
     const [selectedVehicle, setSelectedVehicle] = useState<Booking['vehicle'] | null>(null);
+    
+    const [attendeeNameFilter, setAttendeeNameFilter] = useState("");
+    const [attendeeEmailFilter, setAttendeeEmailFilter] = useState("");
+
+    const filteredAttendees = useMemo(() => {
+        return attendees.filter(attendee => {
+            const nameMatch = attendee.name.toLowerCase().includes(attendeeNameFilter.toLowerCase());
+            const emailMatch = attendee.email ? attendee.email.toLowerCase().includes(attendeeEmailFilter.toLowerCase()) : attendeeEmailFilter === "";
+            return nameMatch && emailMatch;
+        });
+    }, [attendees, attendeeNameFilter, attendeeEmailFilter]);
+
 
     const handleEditBooking = (booking: Booking) => {
         const vehicle = vehicles.find(v => v.id === booking.vehicleId);
@@ -148,7 +161,7 @@ export default function AdminPage() {
         setIsAddReporterOpen(true);
     }
 
-    const getStatusVariant = (status: Vehicle['status'] | Vehicle['bookingStatus']) => {
+    const getStatusVariant = (status: Vehicle['status']) => {
         switch (status) {
             case 'Available':
                 return 'default';
@@ -410,7 +423,7 @@ export default function AdminPage() {
                                             <TableCell>{vehicle.seats}</TableCell>
                                             <TableCell>{vehicle.type}</TableCell>
                                             <TableCell>
-                                                <Badge variant={getStatusVariant(vehicle.bookingStatus || vehicle.status)}>{vehicle.bookingStatus || vehicle.status}</Badge>
+                                                <Badge variant={getStatusVariant(vehicle.status)}>{vehicle.status}</Badge>
                                             </TableCell>
                                             <TableCell>
                                                 <Button variant="ghost" size="icon" onClick={() => openVehicleForm(vehicle)}>
@@ -499,7 +512,27 @@ export default function AdminPage() {
                             ເພີ່ມຜູ້ເດີນທາງ
                         </Button>
                     </CardHeader>
-                    <CardContent className="p-0">
+                    <CardContent className="p-4 space-y-4">
+                        <div className="flex gap-4">
+                            <div className="relative flex-grow">
+                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                <Input
+                                    placeholder="ຄົ້ນຫາຕາມຊື່..."
+                                    className="pl-10"
+                                    value={attendeeNameFilter}
+                                    onChange={e => setAttendeeNameFilter(e.target.value)}
+                                />
+                            </div>
+                             <div className="relative flex-grow">
+                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                <Input
+                                    placeholder="ຄົ້ນຫາຕາມອີເມວ..."
+                                    className="pl-10"
+                                    value={attendeeEmailFilter}
+                                    onChange={e => setAttendeeEmailFilter(e.target.value)}
+                                />
+                            </div>
+                        </div>
                         <Table>
                             <TableHeader>
                                 <TableRow>
@@ -522,7 +555,7 @@ export default function AdminPage() {
                                     </TableRow>
                                     ))
                                 ) : (
-                                    attendees.map((attendee) => (
+                                    filteredAttendees.map((attendee) => (
                                         <TableRow key={attendee.id}>
                                             <TableCell className="font-medium">{attendee.name}</TableCell>
                                             <TableCell>{attendee.mobile}</TableCell>
@@ -613,3 +646,4 @@ export default function AdminPage() {
 
 
     
+
