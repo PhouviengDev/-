@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import { useState, useMemo } from "react";
@@ -67,6 +68,8 @@ export default function AdminPage() {
     
     const [attendeeNameFilter, setAttendeeNameFilter] = useState("");
     const [attendeeEmailFilter, setAttendeeEmailFilter] = useState("");
+    const [driverNameFilter, setDriverNameFilter] = useState("");
+    const [driverEmailFilter, setDriverEmailFilter] = useState("");
 
     const filteredAttendees = useMemo(() => {
         return attendees.filter(attendee => {
@@ -75,6 +78,14 @@ export default function AdminPage() {
             return nameMatch && emailMatch;
         });
     }, [attendees, attendeeNameFilter, attendeeEmailFilter]);
+
+    const filteredDrivers = useMemo(() => {
+        return drivers.filter(driver => {
+            const nameMatch = driver.name.toLowerCase().includes(driverNameFilter.toLowerCase());
+            const emailMatch = driver.email ? driver.email.toLowerCase().includes(driverEmailFilter.toLowerCase()) : driverEmailFilter === "";
+            return nameMatch && emailMatch;
+        });
+    }, [drivers, driverNameFilter, driverEmailFilter]);
 
 
     const handleEditBooking = (booking: Booking) => {
@@ -452,7 +463,27 @@ export default function AdminPage() {
                             </Button>
                         </div>
                     </CardHeader>
-                    <CardContent className="p-0">
+                    <CardContent className="p-4 space-y-4">
+                        <div className="flex gap-4">
+                            <div className="relative flex-grow">
+                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                <Input
+                                    placeholder="ຄົ້ນຫາຕາມຊື່..."
+                                    className="pl-10"
+                                    value={driverNameFilter}
+                                    onChange={e => setDriverNameFilter(e.target.value)}
+                                />
+                            </div>
+                             <div className="relative flex-grow">
+                                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                <Input
+                                    placeholder="ຄົ້ນຫາຕາມອີເມວ..."
+                                    className="pl-10"
+                                    value={driverEmailFilter}
+                                    onChange={e => setDriverEmailFilter(e.target.value)}
+                                />
+                            </div>
+                        </div>
                         <Table>
                             <TableHeader>
                                 <TableRow>
@@ -477,7 +508,7 @@ export default function AdminPage() {
                                     </TableRow>
                                     ))
                                 ) : (
-                                    drivers.map((driver) => (
+                                    filteredDrivers.map((driver) => (
                                         <TableRow key={driver.id}>
                                             <TableCell>
                                                 <Image src={driver.imageUrl} alt={driver.name} width={40} height={40} className="rounded-full object-cover" style={{ width: '40px', height: '40px' }} />
@@ -627,7 +658,7 @@ export default function AdminPage() {
                     onOpenChange={setIsBookingFormOpen}
                     onBookingCreated={(bookingData) => {
                         if (selectedBooking) {
-                            handleUpdateBooking({ ...selectedBooking, ...bookingData, startDate: format(bookingData.date, 'yyyy-MM-dd'), endDate: format(bookingData.returnDate, 'yyyy-MM-dd') });
+                            handleUpdateBooking({ ...selectedBooking, ...bookingData, startDate: format(bookingData.date, 'yyyy-MM-dd'), endDate: format(bookingData.date, 'yyyy-MM-dd') });
                         }
                     }}
                     bookings={bookings.requesting.concat(bookings.approved, bookings.ongoing)}
@@ -647,3 +678,6 @@ export default function AdminPage() {
 
     
 
+
+
+    
