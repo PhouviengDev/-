@@ -1,22 +1,5 @@
-"use client"
-
-import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
-import { useAppContext } from '@/context/app-context';
-
+// This page is now a placeholder. The actual redirect is handled by middleware.
+// You can add a loading spinner here if you'd like.
 export default function RootPage() {
-  const router = useRouter();
-  const { user, loadingAuth } = useAppContext();
-
-  useEffect(() => {
-    if (!loadingAuth) {
-      if (user) {
-        router.replace('/home');
-      } else {
-        router.replace('/welcome');
-      }
-    }
-  }, [user, loadingAuth]);
-
-  return null; // Or a loading spinner
+  return null;
 }
