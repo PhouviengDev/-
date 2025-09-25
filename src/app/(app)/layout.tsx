@@ -38,12 +38,7 @@ function NotificationHandler({ children }: { children: React.ReactNode }) {
 
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
-  const [isClient, setIsClient] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(true);
-
-  useEffect(() => {
-    setIsClient(true);
-  }, []);
 
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
@@ -65,11 +60,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           )}
         >
           <div className="p-4 sm:p-6 lg:p-8">
-            {isClient ? <NotificationHandler>{children}</NotificationHandler> : null}
+            <NotificationHandler>{children}</NotificationHandler>
           </div>
         </main>
         <div className="md:hidden">
-          {isClient && <MobileNav />}
+          <MobileNav />
         </div>
       </div>
     </AppProvider>
