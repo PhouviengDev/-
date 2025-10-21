@@ -25,6 +25,7 @@ import { PeakUtilizationChart } from "@/components/dashboard/peak-utilization-ch
 import { DriverWorkloadChart } from "@/components/dashboard/driver-workload-chart";
 import { DriverDistanceChart } from "@/components/dashboard/driver-distance-chart";
 import { Separator } from "../ui/separator";
+import { VehicleDistanceChart } from "./vehicle-distance-chart";
 
 type View = 'Today' | 'Week' | 'Month' | 'Year';
 
@@ -161,11 +162,30 @@ export function DashboardClientPage() {
     ).map(([name, distance]) => ({ name, distance: Math.round(distance) }))
      .filter(item => item.distance > 0)
      .sort((a, b) => b.distance - a.distance);
+    
+    const vehicleDistanceData = Object.entries(
+        filteredCompletedBookings.reduce((acc: { [key: string]: number }, booking) => {
+          if (booking.vehicleId && booking.startKilometers !== undefined && booking.endKilometers !== undefined) {
+              const vehicleName = vehicles.find(v => v.id === booking.vehicleId)?.name || booking.vehicle;
+              const distance = booking.endKilometers - booking.startKilometers;
+              if (distance > 0) {
+                  acc[vehicleName] = (acc[vehicleName] || 0) + distance;
+              }
+          }
+          return acc;
+        }, vehicles.reduce((acc: { [key: string]: number }, vehicle) => {
+            acc[vehicle.name] = 0;
+            return acc;
+        }, {}))
+    ).map(([name, distance]) => ({ name, distance: Math.round(distance) }))
+     .filter(item => item.distance > 0)
+     .sort((a, b) => b.distance - a.distance);
 
     const sheets = [
       { sheetName: "Car Workload", data: carWorkloadData },
       { sheetName: "Driver Workload", data: driverWorkloadData },
       { sheetName: "Driver Distance", data: driverDistanceData },
+      { sheetName: "Vehicle Distance", data: vehicleDistanceData },
     ];
     
     downloadToExcel(sheets, "dashboard_reports");
@@ -350,6 +370,9 @@ export function DashboardClientPage() {
                 <div className="lg:col-span-2">
                     <DriverDistanceChart bookings={filteredCompletedBookings} drivers={drivers} />
                 </div>
+                <div className="lg:col-span-2">
+                    <VehicleDistanceChart bookings={filteredCompletedBookings} vehicles={vehicles} />
+                </div>
                 <div className="md:col-span-2 lg:col-span-4">
                     <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
                 </div>
@@ -358,3 +381,5 @@ export function DashboardClientPage() {
     </div>
   );
 }
+
+    
