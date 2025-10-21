@@ -1,7 +1,7 @@
 
 "use client";
 
-import type { Vehicle, Booking } from "@/lib/types";
+import type { Vehicle, Booking, User } from "@/lib/types";
 import {
   Tooltip,
   TooltipContent,
@@ -45,13 +45,14 @@ type VehicleTimelineProps = {
   onBookNow: (vehicle: Vehicle, time: string) => void;
   onEditBooking: (booking: Booking, vehicle: Vehicle) => void;
   canBook: boolean;
+  user: User | null;
 };
 
 const timeSlots = Array.from({ length: 24 }, (_, i) =>
   `${i.toString().padStart(2, "0")}:00`
 );
 
-export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, canBook }: VehicleTimelineProps) {
+export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, canBook, user }: VehicleTimelineProps) {
   const todayString = useMemo(() => format(new Date(), "yyyy-MM-dd"), []);
   const now = useMemo(() => new Date(), []);
   
@@ -171,11 +172,14 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
                     now,
                     set(now, { hours: slotHour + 1, minutes: 0 })
                   );
+                  const isOwner = user && booking && user.displayName === booking.user;
+                  const canEdit = booking && isOwner;
+
                   const isDisabled =
-                    !!booking ||
+                    (!!booking && !canEdit) ||
                     isPastSlot ||
                     vehicle.status === "Maintenance" ||
-                    !canBook;
+                    (!canBook && !canEdit);
 
                   return (
                     <TooltipProvider key={slot} delayDuration={100}>
@@ -183,18 +187,18 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
                         <TooltipTrigger asChild>
                           <button
                            onClick={() => {
-                                if (booking) {
+                                if (canEdit) {
                                     onEditBooking(booking, vehicle);
                                 } else if (!isDisabled) {
                                     onBookNow(vehicle, slot);
                                 }
                            }}
-                           disabled={isPastSlot && !booking || !canBook && !booking}
+                           disabled={isDisabled}
                             className={getSlotClass(
                                 booking,
                                 isPastSlot,
                                 vehicle.status,
-                                canBook
+                                canBook && !isDisabled
                             )}
                           ></button>
                         </TooltipTrigger>
@@ -209,6 +213,7 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
                               <p>
                                 Time: {booking.goingTime} - {booking.comebackTime}
                               </p>
+                              {!isOwner && <p className="text-destructive font-bold">You can't edit this booking.</p>}
                             </div>
                           ) : isPastSlot ? (
                             <p>Time slot has passed</p>

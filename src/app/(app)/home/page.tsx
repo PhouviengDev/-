@@ -270,6 +270,7 @@ function VehicleDisplay() {
                                 onBookNow={handleBookVehicle} 
                                 onEditBooking={handleEditBooking} 
                                 canBook={canSubmitRequest}
+                                user={user}
                             />
                         )}
                     </div>
