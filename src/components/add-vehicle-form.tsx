@@ -210,9 +210,9 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
                         <SelectContent>
                             <SelectItem value="Available">Available</SelectItem>
                             <SelectItem value="Maintenance">Maintenance</SelectItem>
-                            <SelectItem value="Approved" disabled>Approved</SelectItem>
-                            <SelectItem value="Ongoing" disabled>Ongoing</SelectItem>
-                             <SelectItem value="Requesting" disabled>Requesting</SelectItem>
+                            <SelectItem value="Approved">Approved</SelectItem>
+                            <SelectItem value="Ongoing">Ongoing</SelectItem>
+                             <SelectItem value="Requesting">Requesting</SelectItem>
                         </SelectContent>
                     </Select>
                     <FormMessage />
