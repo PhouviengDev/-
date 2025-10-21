@@ -368,6 +368,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
   const arrivalPoints = booking.arrivalPoints || [];
   
   const isSelfDrive = booking.driver === user?.displayName;
+  const isOwner = user?.displayName === booking.user;
 
 
   const getStatusDisplay = (status: Booking['status']) => {
@@ -528,7 +529,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                     </AlertDialogContent>
                 </AlertDialog>
             )}
-             {showAssign && (booking.status === 'Requesting' || booking.status === 'Approved') && onEdit && (
+             {showAssign && (booking.status === 'Requesting' || booking.status === 'Approved') && onEdit && isOwner && (
                  <Button variant="outline" size="xs" onClick={() => onEdit(booking)}>
                     <Pencil className="h-3 w-3 mr-1" />
                     ແກ້ໄຂ
