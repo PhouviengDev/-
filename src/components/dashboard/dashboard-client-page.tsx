@@ -23,6 +23,7 @@ import { DriverUtilizationGauge } from "@/components/dashboard/driver-utilizatio
 import { BookingStatusCard } from "@/components/dashboard/booking-status-card";
 import { PeakUtilizationChart } from "@/components/dashboard/peak-utilization-chart";
 import { DriverWorkloadChart } from "@/components/dashboard/driver-workload-chart";
+import { DriverDistanceChart } from "@/components/dashboard/driver-distance-chart";
 import { Separator } from "../ui/separator";
 
 type View = 'Today' | 'Week' | 'Month' | 'Year';
@@ -265,8 +266,11 @@ export function DashboardClientPage() {
                 <div className="lg:col-span-2">
                     <CarWorkloadChart bookings={completedBookings} />
                 </div>
-                <div className="lg:col-span-2">
+                 <div className="lg:col-span-2">
                     <DriverWorkloadChart bookings={allBookings} drivers={drivers} />
+                </div>
+                <div className="lg:col-span-2">
+                    <DriverDistanceChart bookings={completedBookings} drivers={drivers} />
                 </div>
                 <div className="md:col-span-2 lg:col-span-4">
                     <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
