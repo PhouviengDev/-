@@ -5,7 +5,7 @@
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import type { Vehicle, Booking, Driver, Coordinates, ArrivalPoint, Attendee, Approver, User, Reporter } from '@/lib/types';
 import { getVehicles, updateVehicle as updateVehicleFs, getDrivers, getBookings, addBooking as addBookingFs, updateBooking as fbUpdateBooking, addVehicle as addVehicleFs, addDriver as addDriverFs, updateDriver as updateDriverFs, getAttendees, addAttendee as addAttendeeFs, updateAttendee as updateAttendeeFs, getApprovers, addApprover as addApproverFs, updateApprover as updateApproverFs, getReporters, addReporter as addReporterFs, updateReporter as updateReporterFs, saveFcmToken, getDriverByEmail } from '@/lib/firestore';
-import { collection, onSnapshot, query } from 'firebase/firestore';
+import { collection, onSnapshot, query, deleteField } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { toast } from '@/hooks/use-toast';
 import { isBefore, parse } from 'date-fns';
@@ -269,7 +269,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             }
             return { 
                 ...v, 
-                bookingStatus: undefined,
+                bookingStatus: null,
             };
         });
         setVehicles(updatedVehicles);
@@ -426,7 +426,18 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             await fbUpdateBooking(bookingId, dataToUpdate);
             
             if ((newStatus === 'Completed' || newStatus === 'Cancelled' || newStatus === "Don't Approve")) {
-                await updateVehicleFs(bookingToMove.vehicleId, {status: 'Available'});
+                const updateData: any = { status: 'Available' };
+                // Use deleteField to remove booking-related fields
+                updateData.bookingStatus = deleteField();
+                updateData.bookedBy = deleteField();
+                updateData.goingTime = deleteField();
+                updateData.comebackTime = deleteField();
+                updateData.toDestination = deleteField();
+                updateData.attendees = deleteField();
+                updateData.driver = deleteField();
+                updateData.startDate = deleteField();
+                
+                await updateVehicleFs(bookingToMove.vehicleId, updateData);
             }
         }
     };
@@ -598,5 +609,3 @@ export const useAppContext = () => {
     }
     return context;
 };
-
-    

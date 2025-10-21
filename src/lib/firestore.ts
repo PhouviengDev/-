@@ -46,7 +46,22 @@ export const getVehicles = async (): Promise<Vehicle[]> => {
 export const updateVehicle = async (vehicleId: string, vehicleData: Partial<Omit<Vehicle, 'id' | 'firestoreStatus'>>) => {
     try {
         const vehicleRef = doc(db, VEHICLES_COLLECTION, vehicleId);
-        await updateDoc(vehicleRef, vehicleData);
+        
+        // Firestore does not support 'undefined' values. We need to clean the object.
+        const cleanData: { [key: string]: any } = {};
+        for (const key in vehicleData) {
+            if (Object.prototype.hasOwnProperty.call(vehicleData, key)) {
+                const value = (vehicleData as any)[key];
+                if (value === undefined) {
+                    // If a value is undefined, we use deleteField to remove it from the document.
+                    cleanData[key] = deleteField();
+                } else {
+                    cleanData[key] = value;
+                }
+            }
+        }
+        
+        await updateDoc(vehicleRef, cleanData);
     } catch (e) {
         console.error("Error updating document: ", e);
         throw e;
