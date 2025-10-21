@@ -30,6 +30,8 @@ type View = 'Today' | 'Week' | 'Month' | 'Year';
 
 export function DashboardClientPage() {
   const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers, attendees, approvers, reporters, startBooking, addArrival, finishBooking, cancelBooking } = useAppContext();
+  const [view, setView] = useState<View>('Year');
+
 
   const allBookings = useMemo(() => [
     ...bookings.requesting,
@@ -39,16 +41,28 @@ export function DashboardClientPage() {
   ], [bookings]);
   
   const completedBookings = useMemo(() => bookings.completed.filter(b => b.status === 'Completed'), [bookings.completed]);
+  
+  const filteredBookings = useMemo(() => {
+    const filterFn = (booking: Booking) => {
+        try {
+            const bookingDate = parseISO(booking.startDate);
+            switch (view) {
+                case 'Today': return isToday(bookingDate);
+                case 'Week': return isThisWeek(bookingDate, { weekStartsOn: 1 });
+                case 'Month': return isThisMonth(bookingDate);
+                case 'Year': return isThisYear(bookingDate);
+                default: return true;
+            }
+        } catch (e) {
+            return false;
+        }
+    };
+    return allBookings.filter(filterFn);
+  }, [allBookings, view]);
 
-  const availableYears = useMemo(() => {
-    if (loadingDrivers || loadingVehicles) return [getYear(new Date())];
-    const years = new Set(allBookings.map(b => getYear(parseISO(b.startDate))));
-    const baseYear = getYear(new Date());
-    if (!years.has(baseYear)) {
-      years.add(baseYear);
-    }
-    return Array.from(years).sort((a, b) => b - a);
-  }, [allBookings, loadingDrivers, loadingVehicles]);
+  const filteredCompletedBookings = useMemo(() => {
+    return filteredBookings.filter(b => b.status === 'Completed');
+  }, [filteredBookings]);
 
 
   const approvedBookingsList = useMemo(() => {
@@ -97,16 +111,6 @@ export function DashboardClientPage() {
     return bookings.completed.filter(b => b.status === 'Completed' && b.rating);
   }, [bookings.completed]);
 
-  const weeklyBookings = useMemo(() => {
-    return allBookings.filter(b => {
-      try {
-        return isThisWeek(parseISO(b.startDate), { weekStartsOn: 1 });
-      } catch (error) {
-        return false;
-      }
-    });
-  }, [allBookings]);
-
   const activeBookingsForChart = useMemo(() => {
     return allBookings.filter(b => b.status === 'Approved' || b.status === 'Ongoing');
   }, [allBookings]);
@@ -122,6 +126,19 @@ export function DashboardClientPage() {
                 </p>
             </div>
        </div>
+       
+       <div className="flex items-center justify-end gap-2">
+            {(['Today', 'Week', 'Month', 'Year'] as View[]).map(v => (
+                <Button 
+                    key={v}
+                    variant={view === v ? 'default' : 'outline'}
+                    size="sm"
+                    onClick={() => setView(v)}
+                >
+                    {v}
+                </Button>
+            ))}
+        </div>
        
         <div className="space-y-4">
             {isLoading ? (
@@ -264,13 +281,13 @@ export function DashboardClientPage() {
                     <PeakUtilizationChart bookings={activeBookingsForChart} vehicles={vehicles} drivers={drivers} />
                 </div>
                 <div className="lg:col-span-2">
-                    <CarWorkloadChart bookings={completedBookings} />
+                    <CarWorkloadChart bookings={filteredCompletedBookings} />
                 </div>
                  <div className="lg:col-span-2">
-                    <DriverWorkloadChart bookings={allBookings} drivers={drivers} />
+                    <DriverWorkloadChart bookings={filteredBookings} drivers={drivers} />
                 </div>
                 <div className="lg:col-span-2">
-                    <DriverDistanceChart bookings={completedBookings} drivers={drivers} />
+                    <DriverDistanceChart bookings={filteredCompletedBookings} drivers={drivers} />
                 </div>
                 <div className="md:col-span-2 lg:col-span-4">
                     <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
