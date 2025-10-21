@@ -1,7 +1,7 @@
 
 "use client"
 
-import { Car, Users, CalendarCheck, CheckCircle, XCircle, Wrench, ShieldCheck, UserCheck, UserX, Clock, ThumbsUp, Truck, Activity, ChevronLeft, ChevronRight, Calendar, User, LineChart, Star, BarChart as BarChartIcon, ClipboardList, PlaneTakeoff, Hourglass } from "lucide-react";
+import { Car, Users, CalendarCheck, CheckCircle, XCircle, Wrench, ShieldCheck, UserCheck, UserX, Clock, ThumbsUp, Truck, Activity, ChevronLeft, ChevronRight, Calendar, User, LineChart, Star, BarChart as BarChartIcon, ClipboardList, PlaneTakeoff, Hourglass, Shield, UserCog, FileText } from "lucide-react";
 import { StatsCard } from "@/components/dashboard/stats-card";
 import { useAppContext } from "@/context/app-context";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -28,7 +28,7 @@ import { Separator } from "../ui/separator";
 type View = 'Today' | 'Week' | 'Month' | 'Year';
 
 export function DashboardClientPage() {
-  const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers, startBooking, addArrival, finishBooking, cancelBooking } = useAppContext();
+  const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers, attendees, approvers, reporters, startBooking, addArrival, finishBooking, cancelBooking } = useAppContext();
 
   const allBookings = useMemo(() => [
     ...bookings.requesting,
@@ -138,7 +138,7 @@ export function DashboardClientPage() {
                 ))}
                 </div>
             ) : (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     <Card>
                         <CardHeader>
                             <CardTitle className="text-base font-semibold">ຈຳນວນກິດຈະກຳ ແຕ່ລະປະເພດ</CardTitle>
@@ -207,6 +207,45 @@ export function DashboardClientPage() {
                                 icon={UserX}
                                 variant="maintenance"
                                 items={onLeaveDriversList.map(d => d.name)}
+                            />
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="text-base font-semibold">User Roles</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-2.5">
+                            <BookingStatusCard
+                                title="Attendees"
+                                subtitle="Can request bookings"
+                                count={attendees.length}
+                                icon={Users}
+                                variant="available"
+                                items={attendees.map(a => a.name)}
+                            />
+                            <BookingStatusCard
+                                title="Drivers"
+                                subtitle="Can drive vehicles"
+                                count={drivers.length}
+                                icon={UserCog}
+                                variant="approved"
+                                items={drivers.map(d => d.name)}
+                            />
+                            <BookingStatusCard
+                                title="Approvers"
+                                subtitle="Can approve bookings"
+                                count={approvers.length}
+                                icon={Shield}
+                                variant="ongoing"
+                                items={approvers.map(a => a.name)}
+                            />
+                            <BookingStatusCard
+                                title="Reporters"
+                                subtitle="Can view reports"
+                                count={reporters.length}
+                                icon={FileText}
+                                variant="maintenance"
+                                items={reporters.map(r => r.name)}
                             />
                         </CardContent>
                     </Card>
