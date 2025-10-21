@@ -1,3 +1,4 @@
+
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
 import { 
@@ -104,10 +105,14 @@ export const haversineDistance = (coords1: Coordinates, coords2: Coordinates): n
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 };
 
-export const downloadToExcel = (data: any[], fileName: string) => {
-    const worksheet = XLSX.utils.json_to_sheet(data);
+export const downloadToExcel = (sheets: { sheetName: string; data: any[] }[], fileName: string) => {
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, "Sheet1");
+    sheets.forEach(sheet => {
+        if (sheet.data.length > 0) {
+            const worksheet = XLSX.utils.json_to_sheet(sheet.data);
+            XLSX.utils.book_append_sheet(workbook, worksheet, sheet.sheetName);
+        }
+    });
     const finalFileName = `${fileName}_${format(new Date(), 'yyyy-MM-dd')}.xlsx`;
     XLSX.writeFile(workbook, finalFileName);
 };

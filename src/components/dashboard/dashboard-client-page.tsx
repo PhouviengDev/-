@@ -1,7 +1,7 @@
 
 "use client"
 
-import { Car, Users, CalendarCheck, CheckCircle, XCircle, Wrench, ShieldCheck, UserCheck, UserX, Clock, ThumbsUp, Truck, Activity, ChevronLeft, ChevronRight, Calendar, User, LineChart, Star, BarChart as BarChartIcon, ClipboardList, PlaneTakeoff, Hourglass, Shield, UserCog, FileText } from "lucide-react";
+import { Car, Users, CalendarCheck, CheckCircle, XCircle, Wrench, ShieldCheck, UserCheck, UserX, Clock, ThumbsUp, Truck, Activity, ChevronLeft, ChevronRight, Calendar, User, LineChart, Star, BarChart as BarChartIcon, ClipboardList, PlaneTakeoff, Hourglass, Shield, UserCog, FileText, FileDown } from "lucide-react";
 import { StatsCard } from "@/components/dashboard/stats-card";
 import { useAppContext } from "@/context/app-context";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -14,7 +14,7 @@ import { DriverFeedbackList } from "@/components/dashboard/driver-feedback-list"
 import { CarWorkloadChart } from "@/components/dashboard/car-workload-chart";
 import { CarUtilizationGauge } from "@/components/dashboard/car-utilization-gauge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { getWeeksInYear, haversineDistance } from "@/lib/utils";
+import { getWeeksInYear, haversineDistance, downloadToExcel } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ApprovedTrips } from "@/components/dashboard/approved-trips";
@@ -115,6 +115,61 @@ export function DashboardClientPage() {
     return allBookings.filter(b => b.status === 'Approved' || b.status === 'Ongoing');
   }, [allBookings]);
 
+  const handleExportAll = () => {
+    const carWorkloadData = Object.entries(
+        filteredCompletedBookings.reduce((acc: { [key: string]: number }, booking) => {
+            if (booking.vehicle) {
+                acc[booking.vehicle] = (acc[booking.vehicle] || 0) + 1;
+            }
+            return acc;
+        }, {})
+    ).map(([name, count]) => ({ name, bookings: count }))
+     .sort((a, b) => b.bookings - a.bookings)
+     .slice(0, 10);
+
+    const driverWorkloadData = Object.entries(
+      filteredBookings.reduce((acc: { [key: string]: number }, booking) => {
+        if (booking.driver && booking.driver !== "ກຳນົດໃຫ້ໂອໂຕ" && booking.driver !== "ຂໍຂັບເອງ") {
+          if (acc.hasOwnProperty(booking.driver)) {
+            acc[booking.driver]++;
+          } else {
+             const driverExists = drivers.some(d => d.name === booking.driver);
+             if(driverExists) acc[booking.driver] = 1;
+          }
+        }
+        return acc;
+      }, drivers.reduce((acc: { [key: string]: number }, driver) => {
+        acc[driver.name] = 0;
+        return acc;
+      }, {}))
+    ).map(([name, count]) => ({ name, trips: count }))
+     .sort((a, b) => b.trips - a.trips);
+
+    const driverDistanceData = Object.entries(
+      filteredCompletedBookings.reduce((acc: { [key: string]: number }, booking) => {
+        if (booking.driver && booking.driver !== "ກຳນົດໃຫ້ໂອໂຕ" && booking.driver !== "ຂໍຂັບເອງ" && booking.startKilometers !== undefined && booking.endKilometers !== undefined) {
+          if (acc.hasOwnProperty(booking.driver)) {
+              const distance = booking.endKilometers - booking.startKilometers;
+              if(distance > 0) acc[booking.driver] += distance;
+          }
+        }
+        return acc;
+      }, drivers.reduce((acc: { [key: string]: number }, driver) => {
+        acc[driver.name] = 0;
+        return acc;
+      }, {}))
+    ).map(([name, distance]) => ({ name, distance: Math.round(distance) }))
+     .filter(item => item.distance > 0)
+     .sort((a, b) => b.distance - a.distance);
+
+    const sheets = [
+      { sheetName: "Car Workload", data: carWorkloadData },
+      { sheetName: "Driver Workload", data: driverWorkloadData },
+      { sheetName: "Driver Distance", data: driverDistanceData },
+    ];
+    
+    downloadToExcel(sheets, "dashboard_reports");
+  };
 
   return (
     <div className="space-y-6">
@@ -127,17 +182,23 @@ export function DashboardClientPage() {
             </div>
        </div>
        
-       <div className="flex items-center justify-end gap-2">
-            {(['Today', 'Week', 'Month', 'Year'] as View[]).map(v => (
-                <Button 
-                    key={v}
-                    variant={view === v ? 'default' : 'outline'}
-                    size="sm"
-                    onClick={() => setView(v)}
-                >
-                    {v}
-                </Button>
-            ))}
+       <div className="flex flex-col sm:flex-row items-center justify-between gap-2">
+            <Button size="sm" variant="outline" onClick={handleExportAll}>
+                <FileDown className="mr-2 h-4 w-4" />
+                Export All Reports
+            </Button>
+            <div className="flex items-center justify-end gap-2">
+                {(['Today', 'Week', 'Month', 'Year'] as View[]).map(v => (
+                    <Button 
+                        key={v}
+                        variant={view === v ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() => setView(v)}
+                    >
+                        {v}
+                    </Button>
+                ))}
+            </div>
         </div>
        
         <div className="space-y-4">

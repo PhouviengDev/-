@@ -45,10 +45,6 @@ export function CarWorkloadChart({ bookings }: CarWorkloadChartProps) {
       .slice(0, 10); // Show top 10
   }, [bookings]);
 
-  const handleExport = () => {
-    downloadToExcel(chartData, "car_workload_report");
-  }
-
   return (
     <Card className="shadow-sm h-full flex flex-col">
       <CardHeader>
@@ -95,12 +91,6 @@ export function CarWorkloadChart({ bookings }: CarWorkloadChartProps) {
             </BarChart>
          </ChartContainer>
       </CardContent>
-      <CardFooter className="border-t pt-4">
-        <Button size="sm" variant="outline" onClick={handleExport} disabled={chartData.length === 0}>
-            <FileDown className="mr-2 h-4 w-4" />
-            Download Report
-        </Button>
-      </CardFooter>
     </Card>
   )
 }

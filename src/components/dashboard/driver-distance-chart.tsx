@@ -61,10 +61,6 @@ export function DriverDistanceChart({ bookings, drivers }: DriverDistanceChartPr
       .sort((a, b) => b.distance - a.distance);
   }, [bookings, drivers]);
 
-  const handleExport = () => {
-    downloadToExcel(chartData, "driver_distance_report");
-  }
-
   return (
     <Card className="shadow-sm h-full flex flex-col">
       <CardHeader>
@@ -111,12 +107,6 @@ export function DriverDistanceChart({ bookings, drivers }: DriverDistanceChartPr
             </BarChart>
          </ChartContainer>
       </CardContent>
-      <CardFooter className="border-t pt-4">
-        <Button size="sm" variant="outline" onClick={handleExport} disabled={chartData.length === 0}>
-            <FileDown className="mr-2 h-4 w-4" />
-            Download Report
-        </Button>
-      </CardFooter>
     </Card>
   )
 }
