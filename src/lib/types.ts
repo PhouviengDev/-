@@ -7,7 +7,8 @@ export type Vehicle = {
   imageUrl: string;
   dataAiHint: string;
   licensePlate: string;
-  status: 'Available' | 'Maintenance' | 'Ongoing' | 'Approved' | 'Requesting';
+  status: 'Available' | 'Maintenance';
+  firestoreStatus?: 'Available' | 'Maintenance'; // Raw status from DB
   bookingStatus?: 'Ongoing' | 'Approved' | 'Requesting';
   bookedBy?: string;
   goingTime?: string;

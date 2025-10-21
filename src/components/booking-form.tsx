@@ -226,7 +226,7 @@ export function BookingForm({
   const availableVehiclesForBooking = useMemo(() => {
     const newBookingData = form.getValues();
     if (!newBookingData.date || !newBookingData.returnDate) {
-        return allVehicles.filter((v) => v.firestoreStatus !== "Maintenance");
+        return allVehicles.filter((v) => v.status !== "Maintenance");
     }
 
     const newBooking = {
@@ -244,7 +244,7 @@ export function BookingForm({
     }
 
     if (!newBookingData.goingTime || !newBookingData.comebackTime) {
-      return filtered.filter((v) => v.firestoreStatus !== "Maintenance")
+      return filtered.filter((v) => v.status !== "Maintenance")
     }
 
     const otherBookings = bookings.filter(
@@ -252,7 +252,7 @@ export function BookingForm({
     )
 
     return filtered.filter((v) => {
-      if (v.firestoreStatus === "Maintenance") return false
+      if (v.status === "Maintenance") return false
       const vehicleBookings = otherBookings.filter((b) => b.vehicleId === v.id)
       return !vehicleBookings.some((b) => checkOverlap(b, newBooking))
     })

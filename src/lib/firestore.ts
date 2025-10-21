@@ -32,6 +32,7 @@ export const getVehicles = async (): Promise<Vehicle[]> => {
             vehicles.push({ 
                 id: doc.id, 
                 ...data,
+                firestoreStatus: data.status,
             } as Vehicle);
         });
         return vehicles;
@@ -42,21 +43,10 @@ export const getVehicles = async (): Promise<Vehicle[]> => {
 };
 
 // Update a vehicle in Firestore
-export const updateVehicle = async (vehicleId: string, vehicleData: Partial<Vehicle>) => {
+export const updateVehicle = async (vehicleId: string, vehicleData: Partial<Omit<Vehicle, 'id' | 'firestoreStatus'>>) => {
     try {
         const vehicleRef = doc(db, VEHICLES_COLLECTION, vehicleId);
-        const dataToUpdate: Partial<Vehicle> = {};
-
-        // List of fields that can be updated from the form
-        const updatableFields: (keyof Vehicle)[] = ['name', 'licensePlate', 'imageUrl', 'seats', 'type', 'status'];
-        
-        for (const field of updatableFields) {
-            if (field in vehicleData) {
-                (dataToUpdate as any)[field] = vehicleData[field];
-            }
-        }
-        
-        await updateDoc(vehicleRef, dataToUpdate);
+        await updateDoc(vehicleRef, vehicleData);
     } catch (e) {
         console.error("Error updating document: ", e);
         throw e;
