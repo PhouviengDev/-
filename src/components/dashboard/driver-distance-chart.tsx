@@ -8,10 +8,14 @@ import {
   CardHeader,
   CardTitle,
   CardDescription,
+  CardFooter,
 } from "@/components/ui/card"
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import type { Booking, Driver } from "@/lib/types";
 import { useMemo } from "react";
+import { Button } from "../ui/button";
+import { downloadToExcel } from "@/lib/utils";
+import { FileDown } from "lucide-react";
 
 const chartConfig = {
   distance: {
@@ -57,13 +61,17 @@ export function DriverDistanceChart({ bookings, drivers }: DriverDistanceChartPr
       .sort((a, b) => b.distance - a.distance);
   }, [bookings, drivers]);
 
+  const handleExport = () => {
+    downloadToExcel(chartData, "driver_distance_report");
+  }
+
   return (
-    <Card className="shadow-sm h-full">
+    <Card className="shadow-sm h-full flex flex-col">
       <CardHeader>
         <CardTitle>ໄລຍະທາງທັງໝົດຂອງໂຊເຟີ</CardTitle>
         <CardDescription>ໄລຍະທາງທີ່ເດີນທາງຂອງໂຊເຟີແຕ່ລະຄົນ (km)</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex-1">
          <ChartContainer config={chartConfig} className="min-h-[300px] w-full">
             <BarChart
               data={chartData}
@@ -103,6 +111,12 @@ export function DriverDistanceChart({ bookings, drivers }: DriverDistanceChartPr
             </BarChart>
          </ChartContainer>
       </CardContent>
+      <CardFooter className="border-t pt-4">
+        <Button size="sm" variant="outline" onClick={handleExport} disabled={chartData.length === 0}>
+            <FileDown className="mr-2 h-4 w-4" />
+            Download Report
+        </Button>
+      </CardFooter>
     </Card>
   )
 }

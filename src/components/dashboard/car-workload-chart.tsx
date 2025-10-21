@@ -8,10 +8,14 @@ import {
   CardHeader,
   CardTitle,
   CardDescription,
+  CardFooter,
 } from "@/components/ui/card"
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import type { Booking } from "@/lib/types";
 import { useMemo } from "react";
+import { Button } from "../ui/button";
+import { downloadToExcel } from "@/lib/utils";
+import { FileDown } from "lucide-react";
 
 const chartConfig = {
   bookings: {
@@ -41,13 +45,17 @@ export function CarWorkloadChart({ bookings }: CarWorkloadChartProps) {
       .slice(0, 10); // Show top 10
   }, [bookings]);
 
+  const handleExport = () => {
+    downloadToExcel(chartData, "car_workload_report");
+  }
+
   return (
-    <Card className="shadow-sm h-full">
+    <Card className="shadow-sm h-full flex flex-col">
       <CardHeader>
         <CardTitle>ຈຳນວນການຈອງລົດແຕ່ລະຄັນ</CardTitle>
         <CardDescription>ທ໋ອບ 10 ຄັນທີ່ນິຍົມໃຊ້ຫຼາຍທີ່ສຸດ</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="flex-1">
          <ChartContainer config={chartConfig} className="min-h-[300px] w-full">
             <BarChart
               data={chartData}
@@ -87,6 +95,12 @@ export function CarWorkloadChart({ bookings }: CarWorkloadChartProps) {
             </BarChart>
          </ChartContainer>
       </CardContent>
+      <CardFooter className="border-t pt-4">
+        <Button size="sm" variant="outline" onClick={handleExport} disabled={chartData.length === 0}>
+            <FileDown className="mr-2 h-4 w-4" />
+            Download Report
+        </Button>
+      </CardFooter>
     </Card>
   )
 }
