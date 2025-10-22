@@ -26,13 +26,16 @@ import { DriverWorkloadChart } from "@/components/dashboard/driver-workload-char
 import { DriverDistanceChart } from "@/components/dashboard/driver-distance-chart";
 import { Separator } from "../ui/separator";
 import { VehicleDistanceChart } from "./vehicle-distance-chart";
+import { DateRange } from "react-day-picker";
+import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
+import { Calendar as CalendarComponent } from "../ui/calendar";
 
-type View = 'Today' | 'Week' | 'Month' | 'Year';
+type View = 'Today' | 'Week' | 'Month' | 'Year' | 'Custom';
 
 export function DashboardClientPage() {
   const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers, attendees, approvers, reporters, startBooking, addArrival, finishBooking, cancelBooking } = useAppContext();
   const [view, setView] = useState<View>('Year');
-
+  const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
 
   const allBookings = useMemo(() => [
     ...bookings.requesting,
@@ -47,6 +50,9 @@ export function DashboardClientPage() {
     const filterFn = (booking: Booking) => {
         try {
             const bookingDate = parseISO(booking.startDate);
+            if (view === 'Custom' && dateRange?.from && dateRange?.to) {
+                return isWithinInterval(bookingDate, { start: dateRange.from, end: dateRange.to });
+            }
             switch (view) {
                 case 'Today': return isToday(bookingDate);
                 case 'Week': return isThisWeek(bookingDate, { weekStartsOn: 1 });
@@ -59,12 +65,18 @@ export function DashboardClientPage() {
         }
     };
     return allBookings.filter(filterFn);
-  }, [allBookings, view]);
+  }, [allBookings, view, dateRange]);
 
   const filteredCompletedBookings = useMemo(() => {
     return filteredBookings.filter(b => b.status === 'Completed');
   }, [filteredBookings]);
 
+  const handleSetView = (newView: View) => {
+    setView(newView);
+    if (newView !== 'Custom') {
+        setDateRange(undefined);
+    }
+  };
 
   const approvedBookingsList = useMemo(() => {
     return bookings.approved.map(b => {
@@ -207,13 +219,56 @@ export function DashboardClientPage() {
                 <FileDown className="mr-2 h-4 w-4" />
                 Export All Reports
             </Button>
-            <div className="flex items-center justify-end gap-2">
+            <div className="flex items-center justify-end gap-2 flex-wrap">
+                <Popover>
+                    <PopoverTrigger asChild>
+                        <Button
+                            id="date"
+                            variant={"outline"}
+                            size="sm"
+                            className={cn(
+                                "w-auto justify-start text-left font-normal",
+                                !dateRange && "text-muted-foreground",
+                                view === "Custom" && "border-primary"
+                            )}
+                        >
+                            <Calendar className="mr-2 h-4 w-4" />
+                            {dateRange?.from ? (
+                                dateRange.to ? (
+                                <>
+                                    {format(dateRange.from, "LLL dd, y")} -{" "}
+                                    {format(dateRange.to, "LLL dd, y")}
+                                </>
+                                ) : (
+                                format(dateRange.from, "LLL dd, y")
+                                )
+                            ) : (
+                                <span>Pick a date</span>
+                            )}
+                        </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="end">
+                        <CalendarComponent
+                            initialFocus
+                            mode="range"
+                            defaultMonth={dateRange?.from}
+                            selected={dateRange}
+                            onSelect={(range) => {
+                                setDateRange(range);
+                                if (range?.from && range?.to) {
+                                    setView('Custom');
+                                }
+                            }}
+                            numberOfMonths={2}
+                        />
+                    </PopoverContent>
+                </Popover>
                 {(['Today', 'Week', 'Month', 'Year'] as View[]).map(v => (
                     <Button 
                         key={v}
                         variant={view === v ? 'default' : 'outline'}
                         size="sm"
-                        onClick={() => setView(v)}
+                        onClick={() => handleSetView(v)}
                     >
                         {v}
                     </Button>
@@ -381,5 +436,7 @@ export function DashboardClientPage() {
     </div>
   );
 }
+
+    
 
     
