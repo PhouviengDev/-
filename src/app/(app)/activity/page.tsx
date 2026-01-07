@@ -370,6 +370,14 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
   const isSelfDrive = booking.driver === user?.displayName;
   const isOwner = user?.displayName === booking.user;
 
+  const displayAttendees = useMemo(() => {
+    const owner = booking.user;
+    const otherAttendees = (booking.attendees || []).filter(name => name !== owner);
+    const allAttendees = [owner, ...otherAttendees];
+    // Remove duplicates that might occur if owner is also in attendees list
+    return [...new Set(allAttendees)];
+  }, [booking.user, booking.attendees]);
+
 
   const getStatusDisplay = (status: Booking['status']) => {
     switch (status) {
@@ -483,10 +491,10 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                     ))}
                     <span className="font-medium">{booking.toDestination}</span>
                </div>
-                {Array.isArray(booking.attendees) && booking.attendees.length > 0 && (
+                {Array.isArray(displayAttendees) && displayAttendees.length > 0 && (
                     <div className="mt-1 flex items-start gap-2 text-sm text-muted-foreground">
                         <Users className="h-4 w-4 mt-0.5 flex-shrink-0" />
-                        <span className="font-medium truncate">{booking.attendees.join(', ')}</span>
+                        <span className="font-medium truncate">{displayAttendees.join(', ')}</span>
                     </div>
                 )}
             </div>
