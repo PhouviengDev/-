@@ -133,6 +133,14 @@ export const onbookingcreated = functions.firestore.onDocumentCreated(
           link: "/trip-management",
         },
       },
+      apns: {
+        payload: {
+          aps: {
+            "content-available": 1,
+            sound: "default",
+          },
+        },
+      },
       tokens: driverTokens,
     };
 
@@ -208,6 +216,14 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
         webpush: {
           fcmOptions: {
             link: "/activity",
+          },
+        },
+        apns: {
+          payload: {
+            aps: {
+              "content-available": 1,
+              sound: "default",
+            },
           },
         },
       };
