@@ -70,7 +70,11 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
 
   const getStatusInfo = () => {
     if (isMaintenance) return { text: 'ກຳລັງສ້ອມແປງ', icon: Wrench, variant: 'destructive' as const, className: '' };
-    if (isOngoing) return { text: 'ກຳລັງເດີນທາງ', icon: Clock, variant: 'destructive' as const, className: 'bg-yellow-500 hover:bg-yellow-600' };
+    if (isOngoing) {
+        const isMultiDay = vehicle.startDate && vehicle.endDate && vehicle.startDate !== vehicle.endDate;
+        const text = isMultiDay ? 'ກຳລັງເດີນທາງ ຕ່າງແຂວງ' : 'ກຳລັງເດີນທາງ';
+        return { text, icon: Clock, variant: 'destructive' as const, className: 'bg-yellow-500 hover:bg-yellow-600' };
+    }
     if (isRequesting) return { text: 'ລໍຖ້າອະນຸມັດ', icon: Hourglass, variant: 'default' as const, className: 'bg-black/20 text-foreground hover:bg-black/30' };
     if (approvedState === 'in_use') return { text: 'ກຳລັງໃຊ້ງານ', icon: Clock, variant: 'destructive' as const, className: 'bg-destructive/30 text-destructive-foreground hover:bg-destructive/40' };
     if (approvedState === 'departing_soon') return { text: 'ກຽມອອກເດີນທາງ', icon: AlertTriangle, variant: 'default' as const, className: 'bg-blue-500 hover:bg-blue-600 text-white' };
