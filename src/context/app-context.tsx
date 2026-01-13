@@ -532,12 +532,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                             locationName = geocodeResult.locationName;
                         }
                     } catch (geocodeError) {
-                        console.warn("Could not reverse geocode start coordinates.", geocodeError);
+                        console.warn("Could not reverse geocode start coordinates. Using original destination.", geocodeError);
                     }
                     moveBooking(bookingToStart.id, 'Ongoing', { 
                         startKilometers,
                         startCoordinates: coordinates,
-                        fromDestination: locationName
+                        fromDestination: locationName,
                     });
                 },
                 (error) => {
@@ -693,4 +693,5 @@ export const useAppContext = () => {
     }
     return context;
 };
+
 
