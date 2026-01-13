@@ -145,6 +145,7 @@ function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip 
 
     const driverName = driver ? driver.name : booking.driver;
     const driverImage = driver ? driver.imageUrl : undefined;
+    const arrivalPoints = booking.arrivalPoints || [];
 
 
     return (
@@ -221,6 +222,18 @@ function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip 
                                 <p className="font-semibold">ເລກກິໂລແມັດເລີ່ມຕົ້ນ</p>
                                 <p className="text-muted-foreground">{booking.startKilometers} km</p>
                             </div>
+                        </div>
+                    )}
+                    {arrivalPoints.length > 0 && (
+                        <div className="pt-2 border-t">
+                            <p className="text-sm font-semibold">ຈຸດທີ່ມາຮອດ:</p>
+                            <ol className="list-decimal list-inside text-sm text-muted-foreground space-y-1 mt-1">
+                                {arrivalPoints.map((point, index) => (
+                                <li key={index} className="flex items-center gap-2">
+                                    <Pin className="h-3 w-3 text-primary" /> {point.name}
+                                </li>
+                                ))}
+                            </ol>
                         </div>
                     )}
                 </CardContent>
@@ -352,5 +365,7 @@ export function OngoingTrips({ ongoingBookings, vehicles, drivers, onAddArrival,
     </Card>
   )
 }
+
+    
 
     
