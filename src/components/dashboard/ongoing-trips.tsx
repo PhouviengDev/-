@@ -1,373 +1,276 @@
-
-
 "use client"
 
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
-  CardFooter
+  CardFooter,
 } from "@/components/ui/card"
-import type { Booking, Vehicle, Coordinates, Driver, ArrivalPoint } from "@/lib/types"
+import type { Booking, Vehicle, Driver } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Car, User, MapPin, Clock, Calendar, Flag, Pin, ArrowRight, Users, Gauge } from "lucide-react"
-import { format, parseISO, differenceInMinutes, parse } from "date-fns"
+import {
+  Car,
+  User,
+  MapPin,
+  Clock,
+  Calendar,
+  Flag,
+  Pin,
+  ArrowRight,
+  Users,
+  Gauge,
+} from "lucide-react"
+import { format, parseISO, differenceInMinutes } from "date-fns"
 import { toast } from "@/hooks/use-toast"
 import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-    DialogTrigger,
-    DialogClose,
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  DialogClose,
 } from "@/components/ui/dialog"
-import { useEffect, useState, useMemo } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { useAppContext } from "@/context/app-context"
-import { cn } from "@/lib/utils"
 
-type OngoingTripsProps = {
+/* ===========================
+   SAFE FORMAT HELPERS (FIX)
+=========================== */
+
+function formatDestination(dest: unknown): string {
+  if (!dest) return "N/A"
+
+  if (typeof dest === "string") return dest
+
+  if (typeof dest === "object" && "lat" in dest && "lng" in dest) {
+    const d = dest as { lat: number; lng: number }
+    return `(${d.lat.toFixed(5)}, ${d.lng.toFixed(5)})`
+  }
+
+  return "Unknown"
+}
+
+function formatArrivalPoint(point: any, index: number): string {
+  if (!point) return `Point ${index + 1}`
+
+  if (typeof point.name === "string") return point.name
+
+  if (typeof point === "object" && "lat" in point && "lng" in point) {
+    return `(${point.lat.toFixed(5)}, ${point.lng.toFixed(5)})`
+  }
+
+  return `Point ${index + 1}`
+}
+
+/* ===========================
+   TRIP DURATION
+=========================== */
+
+function TripDuration({ updatedAt }: { updatedAt?: string }) {
+  const [duration, setDuration] = useState("Calculating...")
+
+  useEffect(() => {
+    if (!updatedAt) return
+
+    const calculate = () => {
+      const now = new Date()
+      const start = parseISO(updatedAt)
+      const mins = differenceInMinutes(now, start)
+
+      if (mins < 60) {
+        setDuration(`${mins} ນາທີກ່ອນ`)
+      } else {
+        setDuration(
+          `${Math.floor(mins / 60)} ຊົ່ວໂມງ ${mins % 60} ນາທີກ່ອນ`
+        )
+      }
+    }
+
+    calculate()
+    const id = setInterval(calculate, 60000)
+    return () => clearInterval(id)
+  }, [updatedAt])
+
+  return (
+    <div className="flex items-center gap-2 text-xs text-muted-foreground">
+      <Clock className="h-4 w-4" />
+      <span>ເລີ່ມ {duration}</span>
+    </div>
+  )
+}
+
+/* ===========================
+   FINISH TRIP DIALOG
+=========================== */
+
+function FinishTripDialog({
+  booking,
+  onFinishTrip,
+}: {
+  booking: Booking
+  onFinishTrip: (booking: Booking, endKilometers: number) => void
+}) {
+  const [km, setKm] = useState("")
+  const [open, setOpen] = useState(false)
+
+  const submit = () => {
+    const endKm = parseFloat(km)
+    if (isNaN(endKm) || endKm <= (booking.startKilometers || 0)) {
+      toast({
+        variant: "destructive",
+        title: "Invalid Input",
+        description: "End kilometer must be greater than start kilometer",
+      })
+      return
+    }
+
+    onFinishTrip(booking, endKm)
+    setOpen(false)
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button size="xs" variant="outline">
+          ສິ້ນສຸດການເດີນທາງ
+        </Button>
+      </DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>ຢືນຢັນ</DialogTitle>
+          <DialogDescription>
+            ກະລຸນາໃສ່ເລກກິໂລແມັດສຸດທ້າຍ
+          </DialogDescription>
+        </DialogHeader>
+        <Label>ກິໂລແມັດ</Label>
+        <Input
+          type="number"
+          value={km}
+          onChange={(e) => setKm(e.target.value)}
+        />
+        <DialogFooter>
+          <DialogClose asChild>
+            <Button variant="ghost">ຍົກເລີກ</Button>
+          </DialogClose>
+          <Button onClick={submit}>ຢືນຢັນ</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+/* ===========================
+   ONGOING TRIP CARD
+=========================== */
+
+function OngoingTripCard({
+  booking,
+  vehicle,
+  driver,
+  onAddArrival,
+  onFinishTrip,
+}: {
+  booking: Booking
+  vehicle?: Vehicle
+  driver?: Driver
+  onAddArrival: (booking: Booking) => Promise<void>
+  onFinishTrip: (booking: Booking, endKilometers: number) => void
+}) {
+  const arrivalPoints = booking.arrivalPoints || []
+
+  return (
+    <Card className="rounded-xl shadow-lg flex flex-col">
+      <CardHeader className="flex-row items-center justify-between">
+        <CardTitle className="text-base">
+          {typeof booking.vehicle === "string"
+            ? booking.vehicle
+            : vehicle?.name || "Vehicle"}
+        </CardTitle>
+        <Badge variant="outline">{vehicle?.licensePlate ?? "N/A"}</Badge>
+      </CardHeader>
+
+      <CardContent className="space-y-4 text-sm">
+        <div className="flex items-start gap-2">
+          <MapPin className="h-4 w-4 text-muted-foreground" />
+          <div className="flex flex-wrap gap-1 text-muted-foreground">
+            <span>{formatDestination(booking.fromDestination)}</span>
+            <ArrowRight className="h-3 w-3" />
+
+            {arrivalPoints.map((p, i) => (
+              <span key={i} className="flex items-center gap-1">
+                {formatArrivalPoint(p, i)}
+                <ArrowRight className="h-3 w-3" />
+              </span>
+            ))}
+
+            <span>{formatDestination(booking.toDestination)}</span>
+          </div>
+        </div>
+      </CardContent>
+
+      <CardFooter className="mt-auto flex justify-between">
+        <TripDuration updatedAt={booking.updatedAt} />
+        <FinishTripDialog booking={booking} onFinishTrip={onFinishTrip} />
+      </CardFooter>
+    </Card>
+  )
+}
+
+/* ===========================
+   ONGOING TRIPS
+=========================== */
+
+export function OngoingTrips({
+  ongoingBookings,
+  vehicles,
+  drivers,
+  onAddArrival,
+  onFinishTrip,
+}: {
   ongoingBookings: Booking[]
   vehicles: Vehicle[]
   drivers: Driver[]
   onAddArrival: (booking: Booking) => Promise<void>
   onFinishTrip: (booking: Booking, endKilometers: number) => void
-}
-
-function TripDuration({ updatedAt }: { updatedAt?: string }) {
-    const [duration, setDuration] = useState("Calculating...");
-
-    useEffect(() => {
-        if (!updatedAt) return;
-
-        const calculateDuration = () => {
-            try {
-                const now = new Date();
-                const startTime = parseISO(updatedAt);
-                const diffMinutes = differenceInMinutes(now, startTime);
-
-                if (diffMinutes < 60) {
-                    setDuration(`${diffMinutes} ນາທີກ່ອນ`);
-                } else {
-                    const hours = Math.floor(diffMinutes / 60);
-                    const minutes = diffMinutes % 60;
-                    setDuration(`${hours} ຊົ່ວໂມງ ${minutes} ນາທີກ່ອນ`);
-                }
-            } catch (error) {
-                setDuration("Invalid start time");
-            }
-        };
-
-        calculateDuration();
-        const intervalId = setInterval(calculateDuration, 60000); // Update every minute
-
-        return () => clearInterval(intervalId);
-    }, [updatedAt]);
-
-    return (
-        <div className="flex items-center gap-2 text-xs text-muted-foreground">
-             <Clock className="h-4 w-4" />
-            <span>ເລີ່ມ {duration}</span>
-        </div>
-    );
-}
-
-function FinishTripDialog({ booking, onFinishTrip }: { booking: Booking, onFinishTrip: (booking: Booking, endKilometers: number) => void }) {
-    const [kilometers, setKilometers] = useState<string>("");
-    const [isDialogOpen, setIsDialogOpen] = useState(false);
-
-    const handleFinishTrip = () => {
-        const endKilometers = parseFloat(kilometers);
-        if (isNaN(endKilometers) || endKilometers <= (booking.startKilometers || 0)) {
-            toast({ variant: "destructive", title: "Invalid Input", description: `Please enter a valid kilometer value greater than the start (${booking.startKilometers || 0} km).` });
-            return;
-        }
-
-        onFinishTrip(booking, endKilometers);
-        setIsDialogOpen(false);
-    };
-
-    return (
-        <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-            <DialogTrigger asChild>
-                <Button size="xs" variant="outline">
-                    ສິ້ນສຸດການເດີນທາງ
-                </Button>
-            </DialogTrigger>
-            <DialogContent>
-                <DialogHeader>
-                    <DialogTitle>ຢືນຢັນการສິ້ນສຸດ</DialogTitle>
-                    <DialogDescription>
-                        ກະລຸນາໃສ່ເລກກິໂລແມັດສຸດທ້າຍກ່ອນສິ້ນສຸດການເດີນທາງ.
-                    </DialogDescription>
-                </DialogHeader>
-                <div className="space-y-2">
-                    <Label htmlFor="kilometers">ກິໂລແມັດ</Label>
-                    <Input
-                        id="kilometers"
-                        type="number"
-                        placeholder={`e.g. > ${booking.startKilometers || 15000}`}
-                        value={kilometers}
-                        onChange={(e) => setKilometers(e.target.value)}
-                    />
-                </div>
-                <DialogFooter>
-                    <DialogClose asChild>
-                         <Button variant="ghost">ຍົກເລີກ</Button>
-                    </DialogClose>
-                    <Button onClick={handleFinishTrip}>ຢືນຢັນການສິ້ນສຸດ</Button>
-                </DialogFooter>
-            </DialogContent>
-        </Dialog>
-    );
-}
-
-
-function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip }: {
-    booking: Booking;
-    vehicle?: Vehicle;
-    driver?: Driver;
-    onAddArrival: (booking: Booking) => Promise<void>;
-    onFinishTrip: (booking: Booking, endKilometers: number) => void;
 }) {
-    const [isArrivalAlertOpen, setIsArrivalAlertOpen] = useState(false);
-
-    const handleAddArrival = async () => {
-        await onAddArrival(booking);
-        setIsArrivalAlertOpen(false);
-    };
-
-    const driverName = driver ? driver.name : booking.driver;
-    const driverImage = driver ? driver.imageUrl : undefined;
-    const arrivalPoints = booking.arrivalPoints || [];
-
-
-    return (
-        <Card key={booking.id} className="bg-card shadow-lg rounded-xl overflow-hidden animate-fade-in flex flex-col">
-            <div className="flex flex-col flex-grow">
-                <CardHeader className="bg-secondary/50 p-3 border-b flex-row items-center justify-between">
-                    <div className="flex items-center gap-3">
-                        {vehicle && (
-                             <Avatar className="h-8 w-8">
-                                <AvatarImage src={vehicle.imageUrl} alt={vehicle.name} />
-                                <AvatarFallback>{vehicle.name.charAt(0)}</AvatarFallback>
-                            </Avatar>
-                        )}
-                        <CardTitle className="text-base font-semibold">{booking.vehicle}</CardTitle>
-                    </div>
-                    <Badge variant="outline">{vehicle?.licensePlate || 'N/A'}</Badge>
-                </CardHeader>
-                <CardContent className="p-4 space-y-3 text-sm flex-grow">
-                     <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                            <Avatar className="h-10 w-10">
-                                {driverImage && <AvatarImage src={driverImage} alt={driverName} />}
-                                <AvatarFallback>{driverName ? driverName.charAt(0) : 'D'}</AvatarFallback>
-                            </Avatar>
-                            <div>
-                                <p className="font-semibold">{driverName}</p>
-                                <p className="text-xs text-muted-foreground">ໂຊເຟີ</p>
-                            </div>
-                        </div>
-                        <Badge variant="default">ກຳລັງເດີນທາງ</Badge>
-                    </div>
-                    
-                     {booking.attendees && booking.attendees.length > 0 && (
-                        <div className="flex items-start gap-2 pt-2 border-t">
-                            <Users className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
-                            <div>
-                                <p className="font-semibold">ຜູ້ເດີນທາງ</p>
-                                <p className="text-muted-foreground">{booking.attendees.join(', ')}</p>
-                            </div>
-                        </div>
-                    )}
-
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-x-4 gap-y-2 text-sm mt-4">
-                        <div className="flex items-start gap-2">
-                            <Calendar className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
-                            <div>
-                                <p className="font-semibold">ເວລາ</p>
-                                <p className="text-muted-foreground">{booking.goingTime} - {booking.comebackTime}</p>
-                            </div>
-                        </div>
-                        <div className="flex items-start gap-2">
-                            <MapPin className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
-                            <div>
-                                <p className="font-semibold">ເສັ້ນທາງ</p>
-                                <div className="flex items-center gap-1 text-muted-foreground flex-wrap">
-                                     <span>{typeof booking.fromDestination === 'string' ? booking.fromDestination : 'Start'}</span>
-                                    <ArrowRight className="h-3 w-3"/>
-                                    {arrivalPoints.map((point, index) => (
-                                        <span key={index} className="font-medium flex items-center gap-1">
-                                            {point.name || `Point ${index + 1}`}
-                                            <ArrowRight className="h-3 w-3" />
-                                        </span>
-                                    ))}
-                                    <span>{typeof booking.toDestination === 'string' ? booking.toDestination : 'End'}</span>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="flex items-start gap-2">
-                            <Flag className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
-                            <div>
-                                <p className="font-semibold">ຈຸດປະສົງ</p>
-                                <p className="text-muted-foreground">{booking.purpose}</p>
-                            </div>
-                        </div>
-                    </div>
-                     {booking.startKilometers !== undefined && (
-                        <div className="flex items-start gap-2 pt-2 border-t text-sm">
-                            <Gauge className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
-                             <div>
-                                <p className="font-semibold">ເລກກິໂລແມັດເລີ່ມຕົ້ນ</p>
-                                <p className="text-muted-foreground">{booking.startKilometers} km</p>
-                            </div>
-                        </div>
-                    )}
-                    {arrivalPoints.length > 0 && (
-                        <div className="pt-2 border-t">
-                            <p className="text-sm font-semibold">ຈຸດທີ່ມາຮອດ:</p>
-                            <ol className="list-decimal list-inside text-sm text-muted-foreground space-y-1 mt-1">
-                                {arrivalPoints.map((point, index) => (
-                                <li key={index} className="flex items-center gap-2">
-                                    <Pin className="h-3 w-3 text-primary" /> {point.name || `Point ${index + 1}`}
-                                </li>
-                                ))}
-                            </ol>
-                        </div>
-                    )}
-                </CardContent>
-                <CardFooter className="bg-secondary/50 p-3 border-t mt-auto">
-                    <div className="flex items-center justify-between w-full">
-                        <TripDuration updatedAt={booking.updatedAt} />
-                        <div className="flex items-center gap-2">
-                            <Dialog open={isArrivalAlertOpen} onOpenChange={setIsArrivalAlertOpen}>
-                                <DialogTrigger asChild>
-                                    <Button size="xs" variant="secondary">
-                                        <Pin className="h-4 w-4 mr-2" />
-                                        ມາຮອດ
-                                    </Button>
-                                </DialogTrigger>
-                                <DialogContent>
-                                    <DialogHeader>
-                                        <DialogTitle>ບັນທຶກການມາຮອດ</DialogTitle>
-                                        <DialogDescription>
-                                            ທ່ານແນ່ໃຈບໍ່ວ່າຕ້ອງການບັນທຶກການມາຮອດສະຖານທີ່ປັດຈຸບັນຂອງທ່ານ? ຈຸດມາຮອດໃໝ່ຈະຖືກບັນທຶກ.
-                                        </DialogDescription>
-                                    </DialogHeader>
-                                    <DialogFooter>
-                                        <DialogClose asChild>
-                                            <Button variant="ghost">ຍົກເລີກ</Button>
-                                        </DialogClose>
-                                        <Button onClick={handleAddArrival}>
-                                            ຢືນຢັນການມາຮອດ
-                                        </Button>
-                                    </DialogFooter>
-                                </DialogContent>
-                            </Dialog>
-
-                            <FinishTripDialog booking={booking} onFinishTrip={onFinishTrip} />
-
-                        </div>
-                    </div>
-                </CardFooter>
-            </div>
-        </Card>
-    )
-}
-
-export function OngoingTrips({ ongoingBookings, vehicles, drivers, onAddArrival, onFinishTrip }: OngoingTripsProps) {
-  const { user } = useAppContext();
-
-  const groupedBookings = useMemo(() => {
-    return ongoingBookings.reduce((acc, booking) => {
-        const date = booking.startDate;
-        if (!acc[date]) {
-            acc[date] = [];
-        }
-        acc[date].push(booking);
-        return acc;
-    }, {} as Record<string, Booking[]>);
-  }, [ongoingBookings]);
-
-  const sortedDates = useMemo(() => {
-    return Object.keys(groupedBookings).sort((a, b) => new Date(a).getTime() - new Date(b).getTime());
-  }, [groupedBookings]);
-    
-  if (ongoingBookings.length === 0) {
-    return (
-        <Card>
-            <CardHeader>
-                <CardTitle className="font-headline text-lg flex items-center gap-2">
-                    ລາຍການທີ່ກຳລັງເດີນທາງ
-                </CardTitle>
-            </CardHeader>
-            <CardContent>
-                <div className="flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
-                    <h3 className="text-xl font-medium">ບໍ່ມີລາຍການທີ່ກຳລັງເດີນທາງ</h3>
-                    <p className="text-sm text-muted-foreground">ລາຍການເດີນທາງຈະປາກົດຢູ່ບ່ອນນີ້ເມື່ອເລີ່ມຕົ້ນແລ້ວ.</p>
-                </div>
-            </CardContent>
-        </Card>
-    )
-  }
-
-  const getVehicleInfo = (vehicleId: string) => {
-    return vehicles.find(v => v.id === vehicleId)
-  }
-
-  const getDriverInfo = (booking: Booking): Driver | undefined => {
-    // First, try to find a driver by exact name match.
-    const directMatch = drivers.find(d => d.name === booking.driver);
-    if (directMatch) {
-      return directMatch;
-    }
-    
-    // If no direct match, and booking user exists, try to find driver by user's email.
-    if (user && booking.user === user.displayName) {
-      const emailMatch = drivers.find(d => d.email === user.email);
-      if (emailMatch) {
-        return emailMatch;
-      }
-    }
-    
-    return undefined;
-  };
+  const grouped = useMemo(() => {
+    return ongoingBookings.reduce((acc, b) => {
+      acc[b.startDate] ??= []
+      acc[b.startDate].push(b)
+      return acc
+    }, {} as Record<string, Booking[]>)
+  }, [ongoingBookings])
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="font-headline text-lg flex items-center gap-2">
-            ລາຍການທີ່ກຳລັງເດີນທາງ
-        </CardTitle>
+        <CardTitle>ລາຍການກຳລັງເດີນທາງ</CardTitle>
       </CardHeader>
       <CardContent>
-         <div className="space-y-6">
-          {sortedDates.map((date) => (
-            <div key={date}>
-                <h3 className="mb-2 text-lg font-semibold">{format(parseISO(date), "EEEE, LLL dd, yyyy")}</h3>
-                <div className="grid gap-4 grid-cols-1">
-                {groupedBookings[date].map((booking) => (
-                    <OngoingTripCard 
-                        key={booking.id}
-                        booking={booking}
-                        vehicle={getVehicleInfo(booking.vehicleId)}
-                        driver={getDriverInfo(booking)}
-                        onAddArrival={onAddArrival}
-                        onFinishTrip={onFinishTrip}
-                    />
-                ))}
-                </div>
-            </div>
-           ))}
-        </div>
+        {Object.entries(grouped).map(([date, bookings]) => (
+          <div key={date} className="space-y-4">
+            <h3 className="font-semibold">
+              {format(parseISO(date), "EEEE, LLL dd, yyyy")}
+            </h3>
+            {bookings.map((b) => (
+              <OngoingTripCard
+                key={b.id}
+                booking={b}
+                vehicle={vehicles.find((v) => v.id === b.vehicleId)}
+                driver={drivers.find((d) => d.name === b.driver)}
+                onAddArrival={onAddArrival}
+                onFinishTrip={onFinishTrip}
+              />
+            ))}
+          </div>
+        ))}
       </CardContent>
     </Card>
   )

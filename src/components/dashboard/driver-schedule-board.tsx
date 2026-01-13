@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-import { format, parse, setHours, setMinutes, startOfDay, endOfDay, isWithinInterval as dateFnsIsWithinInterval, parseISO, isSameDay } from "date-fns";
+import { format, parse, setHours, setMinutes, startOfDay, endOfDay, isWithinInterval as dateFnsIsWithinInterval, parseISO, isSameDay, isBefore, isAfter } from "date-fns";
 import {
   Tooltip,
   TooltipContent,
@@ -70,13 +70,13 @@ const calculateBookingPosition = (booking: Booking, today: Date) => {
         const bookingStartDateTime = parseISO(`${booking.startDate}T${booking.goingTime}`);
         const bookingEndDateTime = parseISO(`${booking.endDate}T${booking.comebackTime}`);
 
-        // Only render if the booking is for today
-        if (!isSameDay(bookingStartDateTime, today)) {
-          return { left: '0%', width: '0%', visible: false };
+        // Check if the booking interval is valid at all
+        if (!dateFnsIsWithinInterval(today, { start: bookingStartDateTime, end: bookingEndDateTime }) && !isSameDay(today, bookingStartDateTime)) {
+            return { left: '0%', width: '0%', visible: false };
         }
 
-        const viewStartDateTime = bookingStartDateTime < todayStart ? todayStart : bookingStartDateTime;
-        const viewEndDateTime = bookingEndDateTime > todayEnd ? todayEnd : bookingEndDateTime;
+        const viewStartDateTime = isBefore(bookingStartDateTime, todayStart) ? todayStart : bookingStartDateTime;
+        const viewEndDateTime = isAfter(bookingEndDateTime, todayEnd) ? todayEnd : bookingEndDateTime;
         
         const startHour = viewStartDateTime.getHours() + viewStartDateTime.getMinutes() / 60;
         const endHour = viewEndDateTime.getHours() + viewEndDateTime.getMinutes() / 60;
