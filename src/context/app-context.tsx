@@ -520,9 +520,24 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const startBooking = (bookingToStart: Booking, startKilometers: number) => {
-        moveBooking(bookingToStart.id, 'Ongoing', { 
-            startKilometers: startKilometers
-        });
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const { latitude, longitude } = position.coords;
+                    moveBooking(bookingToStart.id, 'Ongoing', { 
+                        startKilometers,
+                        startCoordinates: { lat: latitude, lng: longitude }
+                    });
+                },
+                (error) => {
+                    console.warn("Could not get location for starting trip. Starting without coordinates.", error);
+                    moveBooking(bookingToStart.id, 'Ongoing', { startKilometers });
+                }
+            );
+        } else {
+            console.warn("Geolocation not supported. Starting trip without coordinates.");
+            moveBooking(bookingToStart.id, 'Ongoing', { startKilometers });
+        }
     };
 
     const addArrival = async (booking: Booking) => {
@@ -544,42 +559,63 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
           });
       
         try {
-          const coordinates = await getPosition();
-          let locationName = `Arrival Point ${(booking.arrivalPoints?.length || 0) + 1}`;
-          
-          try {
-            const geocodeResult = await reverseGeocode(coordinates);
-            if (geocodeResult.locationName) {
-              locationName = geocodeResult.locationName;
+            const coordinates = await getPosition();
+            let locationName = `Arrival Point ${(booking.arrivalPoints?.length || 0) + 1}`;
+            
+            try {
+                const geocodeResult = await reverseGeocode(coordinates);
+                if (geocodeResult && geocodeResult.locationName) {
+                    locationName = geocodeResult.locationName;
+                }
+            } catch (geocodeError) {
+                console.warn("Could not reverse geocode coordinates, using default name.", geocodeError);
             }
-          } catch (geocodeError) {
-            console.warn("Could not reverse geocode coordinates, using default name.", geocodeError);
-          }
-      
-          const arrivalPoint: ArrivalPoint = { name: locationName, coordinates };
-          const currentArrivals = booking.arrivalPoints || [];
-          const newArrivals = [...currentArrivals, arrivalPoint];
-      
-          await fbUpdateBooking(booking.id, { arrivalPoints: newArrivals });
-      
-          toast({
-            title: 'Arrival Logged',
-            description: `Arrival at "${arrivalPoint.name}" has been saved.`,
-          });
+        
+            const arrivalPoint: ArrivalPoint = { name: locationName, coordinates };
+            const currentArrivals = booking.arrivalPoints || [];
+            const newArrivals = [...currentArrivals, arrivalPoint];
+        
+            await fbUpdateBooking(booking.id, { arrivalPoints: newArrivals });
+        
+            toast({
+                title: 'Arrival Logged',
+                description: `Arrival at "${arrivalPoint.name}" has been saved.`,
+            });
         } catch (error) {
-          toast({
-            variant: 'destructive',
-            title: 'Location Error',
-            description: 'Could not get location. Please enable location services.',
-          });
+            toast({
+                variant: 'destructive',
+                title: 'Location Error',
+                description: 'Could not get location. Please enable location services.',
+            });
         }
       };
     
     const finishBooking = (bookingToFinish: Booking, endKilometers: number) => {
-        moveBooking(bookingToFinish.id, 'Completed', { 
-            endKilometers: endKilometers,
-            finishedAt: new Date().toISOString()
-        });
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const { latitude, longitude } = position.coords;
+                     moveBooking(bookingToFinish.id, 'Completed', { 
+                        endKilometers,
+                        finishCoordinates: { lat: latitude, lng: longitude },
+                        finishedAt: new Date().toISOString()
+                    });
+                },
+                (error) => {
+                    console.warn("Could not get location for finishing trip. Finishing without coordinates.", error);
+                    moveBooking(bookingToFinish.id, 'Completed', { 
+                        endKilometers,
+                        finishedAt: new Date().toISOString()
+                    });
+                }
+            );
+        } else {
+             console.warn("Geolocation not supported. Finishing trip without coordinates.");
+             moveBooking(bookingToFinish.id, 'Completed', { 
+                endKilometers,
+                finishedAt: new Date().toISOString()
+            });
+        }
     };
 
     const submitFeedback = async (bookingId: string, rating: number, feedback: string) => {

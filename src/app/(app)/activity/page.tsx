@@ -485,7 +485,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                     <ArrowRight className="h-4 w-4" />
                     {arrivalPoints.map((point, index) => (
                         <span key={index} className="font-medium flex items-center gap-2">
-                           {point.name}
+                           {point.name || `Point ${index + 1}`}
                           <ArrowRight className="h-4 w-4" />
                         </span>
                     ))}
@@ -507,7 +507,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
               <ol className="list-decimal list-inside text-sm text-muted-foreground space-y-1 mt-1">
                 {arrivalPoints.map((point, index) => (
                   <li key={index} className="flex items-center gap-2">
-                    <Pin className="h-3 w-3 text-primary" /> {point.name}
+                    <Pin className="h-3 w-3 text-primary" /> {point.name || `Point ${index + 1}`}
                   </li>
                 ))}
               </ol>

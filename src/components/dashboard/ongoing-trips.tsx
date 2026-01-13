@@ -200,12 +200,12 @@ function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip 
                             <MapPin className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
                             <div>
                                 <p className="font-semibold">ເສັ້ນທາງ</p>
-                                <div className="flex items-center gap-1 text-muted-foreground">
+                                <div className="flex items-center gap-1 text-muted-foreground flex-wrap">
                                     <span>{booking.fromDestination}</span>
                                     <ArrowRight className="h-3 w-3"/>
                                     {arrivalPoints.map((point, index) => (
                                         <span key={index} className="font-medium flex items-center gap-1">
-                                            {point.name}
+                                            {point.name || `Point ${index + 1}`}
                                             <ArrowRight className="h-3 w-3" />
                                         </span>
                                     ))}
@@ -236,7 +236,7 @@ function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip 
                             <ol className="list-decimal list-inside text-sm text-muted-foreground space-y-1 mt-1">
                                 {arrivalPoints.map((point, index) => (
                                 <li key={index} className="flex items-center gap-2">
-                                    <Pin className="h-3 w-3 text-primary" /> {point.name}
+                                    <Pin className="h-3 w-3 text-primary" /> {point.name || `Point ${index + 1}`}
                                 </li>
                                 ))}
                             </ol>
