@@ -73,7 +73,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
     if (isOngoing) {
         const isMultiDay = vehicle.startDate && vehicle.endDate && vehicle.startDate !== vehicle.endDate;
         const text = isMultiDay ? 'ກຳລັງເດີນທາງ ຕ່າງແຂວງ' : 'ກຳລັງເດີນທາງ';
-        return { text, icon: Clock, variant: 'destructive' as const, className: 'bg-yellow-500 hover:bg-yellow-600' };
+        return { text, icon: Clock, variant: 'default' as const, className: 'bg-yellow-500 hover:bg-yellow-600' };
     }
     if (isRequesting) return { text: 'ລໍຖ້າອະນຸມັດ', icon: Hourglass, variant: 'default' as const, className: 'bg-black/20 text-foreground hover:bg-black/30' };
     if (approvedState === 'in_use') return { text: 'ກຳລັງໃຊ້ງານ', icon: Clock, variant: 'destructive' as const, className: 'bg-destructive/30 text-destructive-foreground hover:bg-destructive/40' };
