@@ -203,6 +203,12 @@ function OngoingTripCard({ booking, vehicle, driver, onAddArrival, onFinishTrip 
                                 <div className="flex items-center gap-1 text-muted-foreground">
                                     <span>{booking.fromDestination}</span>
                                     <ArrowRight className="h-3 w-3"/>
+                                    {arrivalPoints.map((point, index) => (
+                                        <span key={index} className="font-medium flex items-center gap-1">
+                                            {point.name}
+                                            <ArrowRight className="h-3 w-3" />
+                                        </span>
+                                    ))}
                                     <span>{booking.toDestination}</span>
                                 </div>
                             </div>
@@ -365,7 +371,3 @@ export function OngoingTrips({ ongoingBookings, vehicles, drivers, onAddArrival,
     </Card>
   )
 }
-
-    
-
-    
