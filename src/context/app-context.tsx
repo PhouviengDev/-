@@ -522,11 +522,22 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const startBooking = (bookingToStart: Booking, startKilometers: number) => {
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
-                (position) => {
+                async (position) => {
                     const { latitude, longitude } = position.coords;
+                    const coordinates = { lat: latitude, lng: longitude };
+                    let locationName = bookingToStart.fromDestination;
+                    try {
+                        const geocodeResult = await reverseGeocode(coordinates);
+                        if (geocodeResult && geocodeResult.locationName) {
+                            locationName = geocodeResult.locationName;
+                        }
+                    } catch (geocodeError) {
+                        console.warn("Could not reverse geocode start coordinates.", geocodeError);
+                    }
                     moveBooking(bookingToStart.id, 'Ongoing', { 
                         startKilometers,
-                        startCoordinates: { lat: latitude, lng: longitude }
+                        startCoordinates: coordinates,
+                        fromDestination: locationName
                     });
                 },
                 (error) => {
