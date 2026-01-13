@@ -367,7 +367,8 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
   const hasSubmittedFeedback = !!booking.rating;
   const arrivalPoints = booking.arrivalPoints || [];
   
-  const isSelfDrive = booking.driver === user?.displayName;
+  const isSelfDriveBooking = booking.driver === 'ຂໍຂັບເອງ';
+  const isSelfDrive = isSelfDriveBooking && booking.user === user?.displayName;
   const isOwner = user?.displayName === booking.user;
 
   const displayAttendees = useMemo(() => {
@@ -478,10 +479,10 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
             <div>
               <p className="font-semibold">{booking.vehicle}</p>
               <p className="text-sm text-muted-foreground">{getDisplayDate()}</p>
-              <p className="text-sm text-muted-foreground">ໂຊເຟີ: {booking.driver}</p>
+              <p className="text-sm text-muted-foreground">ໂຊເຟີ: {isSelfDriveBooking ? 'ຂໍຂັບເອງ' : booking.driver}</p>
                <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground flex-wrap">
                     <MapPin className="h-4 w-4 flex-shrink-0" />
-                    <span className="font-medium">{booking.fromDestination}</span>
+                    <span className="font-medium">{typeof booking.fromDestination === 'string' ? booking.fromDestination : `Location`}</span>
                     <ArrowRight className="h-4 w-4" />
                     {arrivalPoints.map((point, index) => (
                         <span key={index} className="font-medium flex items-center gap-2">
@@ -489,7 +490,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                           <ArrowRight className="h-4 w-4" />
                         </span>
                     ))}
-                    <span className="font-medium">{booking.toDestination}</span>
+                    <span className="font-medium">{typeof booking.toDestination === 'string' ? booking.toDestination : `Location`}</span>
                </div>
                 {Array.isArray(displayAttendees) && displayAttendees.length > 0 && (
                     <div className="mt-1 flex items-start gap-2 text-sm text-muted-foreground">
@@ -605,3 +606,5 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     </div>
   )
 }
+
+    
