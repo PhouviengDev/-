@@ -519,37 +519,38 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         await moveBooking(bookingToApprove.id, 'Approved', { driver: assignedDriver });
     };
 
-    const startBooking = (bookingToStart: Booking, startKilometers: number) => {
-        if (navigator.geolocation) {
+    const startBooking = async (bookingToStart: Booking, startKilometers: number) => {
+        if ('geolocation' in navigator) {
             navigator.geolocation.getCurrentPosition(
                 async (position) => {
                     const { latitude, longitude } = position.coords;
                     const coordinates = { lat: latitude, lng: longitude };
-                    let locationName = bookingToStart.fromDestination;
+                    let locationName = bookingToStart.fromDestination; // Fallback
                     try {
                         const geocodeResult = await reverseGeocode(coordinates);
                         if (geocodeResult && geocodeResult.locationName) {
                             locationName = geocodeResult.locationName;
                         }
-                    } catch (geocodeError) {
-                        console.warn("Could not reverse geocode start coordinates. Using original destination.", geocodeError);
+                    } catch (e) {
+                        console.warn("Reverse geocode failed, using original destination name.", e);
                     }
                     moveBooking(bookingToStart.id, 'Ongoing', { 
-                        startKilometers,
+                        startKilometers, 
                         startCoordinates: coordinates,
-                        fromDestination: locationName,
+                        fromDestination: locationName 
                     });
                 },
                 (error) => {
-                    console.warn("Could not get location for starting trip. Starting without coordinates.", error);
+                    console.warn("Could not get location, starting trip without coordinates.", error);
                     moveBooking(bookingToStart.id, 'Ongoing', { startKilometers });
                 }
             );
         } else {
-            console.warn("Geolocation not supported. Starting trip without coordinates.");
+            console.warn("Geolocation not available, starting trip without coordinates.");
             moveBooking(bookingToStart.id, 'Ongoing', { startKilometers });
         }
     };
+    
 
     const addArrival = async (booking: Booking) => {
         if (!navigator.geolocation) {
@@ -693,5 +694,6 @@ export const useAppContext = () => {
     }
     return context;
 };
+
 
 
