@@ -32,7 +32,6 @@ export const getVehicles = async (): Promise<Vehicle[]> => {
             vehicles.push({ 
                 id: doc.id, 
                 ...data,
-                firestoreStatus: data.status,
             } as Vehicle);
         });
         return vehicles;
@@ -43,7 +42,7 @@ export const getVehicles = async (): Promise<Vehicle[]> => {
 };
 
 // Update a vehicle in Firestore
-export const updateVehicle = async (vehicleId: string, vehicleData: Partial<Omit<Vehicle, 'id' | 'firestoreStatus'>>) => {
+export const updateVehicle = async (vehicleId: string, vehicleData: Partial<Omit<Vehicle, 'id'>>) => {
     try {
         const vehicleRef = doc(db, VEHICLES_COLLECTION, vehicleId);
         
