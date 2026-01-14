@@ -211,11 +211,16 @@ export function ApproveRequestList({ onEdit }: ApproveRequestListProps) {
         );
     
         return vehicles.filter(vehicle => {
-            if (vehicle.status === 'Maintenance') {
+            // A vehicle is available if it's not in maintenance and doesn't have overlapping bookings.
+            const isUnderMaintenance = vehicle.status === 'Maintenance';
+            if (isUnderMaintenance) {
                 return false;
             }
+    
             const vehicleBookings = otherBookings.filter(b => b.vehicleId === vehicle.id);
-            return !vehicleBookings.some(b => checkOverlap(b, booking));
+            const hasOverlap = vehicleBookings.some(b => checkOverlap(b, booking));
+    
+            return !hasOverlap;
         });
     };
 
