@@ -212,7 +212,7 @@ export function ApproveRequestList({ onEdit }: ApproveRequestListProps) {
     
         return vehicles.filter(vehicle => {
             // A vehicle is available if it's not in maintenance and doesn't have overlapping bookings.
-            const isUnderMaintenance = vehicle.status === 'Maintenance';
+            const isUnderMaintenance = vehicle.firestoreStatus === 'Maintenance';
             if (isUnderMaintenance) {
                 return false;
             }
