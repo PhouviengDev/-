@@ -211,7 +211,7 @@ export function ApproveRequestList({ onEdit }: ApproveRequestListProps) {
         );
     
         return vehicles.filter(vehicle => {
-            if (vehicle.firestoreStatus === 'Maintenance') {
+            if (vehicle.status !== 'Available') {
                 return false;
             }
     
