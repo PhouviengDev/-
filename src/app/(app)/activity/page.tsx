@@ -47,7 +47,7 @@ import { Input } from "@/components/ui/input";
 
 type TabKey = "requesting" | "approved" | "ongoing" | "history";
 
-function StartSelfTripDialog({ booking, onStartTrip }: { booking: Booking, onStartTrip: (booking: Booking, coordinates: Coordinates, startKilometers: number) => void }) {
+function StartSelfTripDialog({ booking, onStartTrip }: { booking: Booking, onStartTrip: (booking: Booking, startKilometers: number) => void }) {
     const [kilometers, setKilometers] = useState<string>("");
     const [isDialogOpen, setIsDialogOpen] = useState(false);
 
@@ -58,21 +58,9 @@ function StartSelfTripDialog({ booking, onStartTrip }: { booking: Booking, onSta
             return;
         }
 
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    const { latitude, longitude } = position.coords;
-                    onStartTrip(booking, { lat: latitude, lng: longitude }, startKilometers);
-                    setIsDialogOpen(false);
-                    toast({ title: "Trip Started", description: `Location and kilometers captured for ${booking.vehicle}.` });
-                },
-                (error) => {
-                    toast({ variant: "destructive", title: "Location Error", description: "Could not get location. Please enable location services." });
-                }
-            );
-        } else {
-            toast({ variant: "destructive", title: "Location Error", description: "Geolocation is not supported by your browser." });
-        }
+        onStartTrip(booking, startKilometers);
+        setIsDialogOpen(false);
+        toast({ title: "Trip Started", description: `Location and kilometers captured for ${booking.vehicle}.` });
     };
 
     return (
@@ -108,7 +96,7 @@ function StartSelfTripDialog({ booking, onStartTrip }: { booking: Booking, onSta
     );
 }
 
-function FinishSelfTripDialog({ booking, onFinishTrip }: { booking: Booking, onFinishTrip: (booking: Booking, coordinates: Coordinates, endKilometers: number) => void }) {
+function FinishSelfTripDialog({ booking, onFinishTrip }: { booking: Booking, onFinishTrip: (booking: Booking, endKilometers: number) => void }) {
     const [kilometers, setKilometers] = useState<string>("");
     const [isDialogOpen, setIsDialogOpen] = useState(false);
 
@@ -119,21 +107,9 @@ function FinishSelfTripDialog({ booking, onFinishTrip }: { booking: Booking, onF
             return;
         }
 
-        if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    const { latitude, longitude } = position.coords;
-                    onFinishTrip(booking, { lat: latitude, lng: longitude }, endKilometers);
-                    setIsDialogOpen(false);
-                    toast({ title: "Trip Finished", description: `Final location and kilometers captured for ${booking.vehicle}.` });
-                },
-                (error) => {
-                    toast({ variant: "destructive", title: "Location Error", description: "Could not get location. Please enable location services." });
-                }
-            );
-        } else {
-            toast({ variant: "destructive", title: "Location Error", description: "Geolocation is not supported by your browser." });
-        }
+        onFinishTrip(booking, endKilometers);
+        setIsDialogOpen(false);
+        toast({ title: "Trip Finished", description: `Final location and kilometers captured for ${booking.vehicle}.` });
     };
 
     return (
@@ -309,8 +285,8 @@ type BookingListProps = {
   showAssign?: boolean;
   availableDrivers?: Driver[];
   onApprove?: (booking: Booking) => void;
-  onStart?: (booking: Booking, coordinates: Coordinates, startKilometers: number) => void;
-  onFinish?: (booking: Booking, coordinates: Coordinates, endKilometers: number) => void;
+  onStart?: (booking: Booking, startKilometers: number) => void;
+  onFinish?: (booking: Booking, endKilometers: number) => void;
   onCancel?: (booking: Booking) => void;
   onAssign?: (booking: Booking, newDriver: string) => void;
   onEdit?: (booking: Booking) => void;
@@ -345,8 +321,8 @@ type BookingCardProps = {
   showAssign?: boolean;
   availableDrivers?: Driver[];
   onApprove?: (booking: Booking) => void;
-  onStart?: (booking: Booking, coordinates: Coordinates, startKilometers: number) => void;
-  onFinish?: (booking: Booking, coordinates: Coordinates, endKilometers: number) => void;
+  onStart?: (booking: Booking, startKilometers: number) => void;
+  onFinish?: (booking: Booking, endKilometers: number) => void;
   onCancel?: (booking: Booking) => void;
   onAssign?: (booking: Booking, newDriver: string) => void;
   onEdit?: (booking: Booking) => void;
@@ -606,5 +582,3 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     </div>
   )
 }
-
-    

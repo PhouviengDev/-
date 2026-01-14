@@ -266,6 +266,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                     attendees: booking.attendees,
                     driver: booking.driver,
                     startDate: booking.startDate,
+                    endDate: booking.endDate,
                 };
             }
             return { 
@@ -525,19 +526,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                 async (position) => {
                     const { latitude, longitude } = position.coords;
                     const coordinates = { lat: latitude, lng: longitude };
-                    let locationName = bookingToStart.fromDestination; // Fallback
-                    try {
-                        const geocodeResult = await reverseGeocode(coordinates);
-                        if (geocodeResult && geocodeResult.locationName) {
-                            locationName = geocodeResult.locationName;
-                        }
-                    } catch (e) {
-                        console.warn("Reverse geocode failed, using original destination name.", e);
-                    }
                     moveBooking(bookingToStart.id, 'Ongoing', { 
                         startKilometers, 
                         startCoordinates: coordinates,
-                        fromDestination: locationName 
                     });
                 },
                 (error) => {
@@ -694,6 +685,3 @@ export const useAppContext = () => {
     }
     return context;
 };
-
-
-

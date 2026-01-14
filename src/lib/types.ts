@@ -17,6 +17,7 @@ export type Vehicle = {
   driver?: string;
   attendees?: string[];
   startDate?: string;
+  endDate?: string;
 };
 
 export type Coordinates = {
