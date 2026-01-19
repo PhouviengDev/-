@@ -806,6 +806,7 @@ export default function AdminPage() {
                 onAttendeeAdded={handleAttendeeAdded}
                 onAttendeeEdited={handleAttendeeEdited}
                 attendee={editingAttendee}
+                allAttendees={attendees}
             />
 
             {selectedVehicle && (
@@ -825,3 +826,5 @@ export default function AdminPage() {
         </div>
     );
 } 
+
+  

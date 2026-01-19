@@ -1,3 +1,4 @@
+
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -24,7 +25,7 @@ import {
 import { toast } from "@/hooks/use-toast"
 import type { Attendee } from "@/lib/types"
 import { Input } from "./ui/input"
-import { useEffect } from "react"
+import { useEffect, useMemo } from "react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select"
 
 const departmentEnum = z.enum(['ADM', 'HR', 'CSCons', 'PCM', 'IT', 'FN', 'ACC', 'PCD', 'Audit', 'DOM', 'CSCarbon', 'HSES']);
@@ -45,11 +46,25 @@ type AddAttendeeFormProps = {
   onAttendeeAdded: (attendee: Omit<Attendee, 'id'>) => void
   onAttendeeEdited: (attendee: Attendee) => void
   attendee: Attendee | null
+  allAttendees: Attendee[]
 }
 
-export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAttendeeEdited, attendee }: AddAttendeeFormProps) {
+export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAttendeeEdited, attendee, allAttendees }: AddAttendeeFormProps) {
+  const formSchemaWithRefine = useMemo(() => addAttendeeFormSchema.refine(
+    (data) => {
+      const isDuplicate = allAttendees.some(
+        (a) => a.name.toLowerCase() === data.name.toLowerCase() && a.id !== attendee?.id
+      );
+      return !isDuplicate;
+    },
+    {
+      message: "An attendee with this name already exists.",
+      path: ["name"],
+    }
+  ), [allAttendees, attendee]);
+
   const form = useForm<AddAttendeeFormValues>({
-    resolver: zodResolver(addAttendeeFormSchema),
+    resolver: zodResolver(formSchemaWithRefine),
     defaultValues: {
       name: "",
       mobile: "",
@@ -207,3 +222,5 @@ export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAtten
     </Dialog>
   )
 }
+
+  
