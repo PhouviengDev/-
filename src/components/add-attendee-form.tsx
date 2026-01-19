@@ -1,4 +1,3 @@
-
 "use client"
 
 import { zodResolver } from "@hookform/resolvers/zod"
@@ -28,7 +27,7 @@ import { Input } from "./ui/input"
 import { useEffect } from "react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select"
 
-const departmentEnum = z.enum(['ADM', 'HR', 'CSCons', 'Procurement', 'IT', 'FN', 'ACC', 'PCD', 'Audit', 'DOM', 'CSCarbon', 'HSES']);
+const departmentEnum = z.enum(['ADM', 'HR', 'CSCons', 'PCM', 'IT', 'FN', 'ACC', 'PCD', 'Audit', 'DOM', 'CSCarbon', 'HSES']);
 
 const addAttendeeFormSchema = z.object({
   name: z.string().min(1, "Attendee name is required."),
