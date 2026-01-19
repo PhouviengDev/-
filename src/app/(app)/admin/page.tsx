@@ -1,5 +1,4 @@
 
-
 "use client"
 
 import { useState, useMemo } from "react";
@@ -123,7 +122,7 @@ export default function AdminPage() {
         updateDriverInContext(updatedDriver);
     }
 
-    const handleAttendeeAdded = (newAttendee: Omit<Attendee, 'id' | 'status'>) => {
+    const handleAttendeeAdded = (newAttendee: Omit<Attendee, 'id'>) => {
         addAttendeeToContext(newAttendee);
     };
 
@@ -569,6 +568,7 @@ export default function AdminPage() {
                                 <TableRow>
                                     <TableHead>ຊື່</TableHead>
                                     <TableHead>ເບີໂທ</TableHead>
+                                    <TableHead>Department</TableHead>
                                     <TableHead>Email</TableHead>
                                     <TableHead>ສະຖານະ</TableHead>
                                     <TableHead>Actions</TableHead>
@@ -580,6 +580,7 @@ export default function AdminPage() {
                                     <TableRow key={i}>
                                         <TableCell><Skeleton className="h-4 w-32" /></TableCell>
                                         <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+                                        <TableCell><Skeleton className="h-4 w-24" /></TableCell>
                                         <TableCell><Skeleton className="h-4 w-40" /></TableCell>
                                         <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>
                                         <TableCell><Skeleton className="h-8 w-8 rounded-md" /></TableCell>
@@ -590,6 +591,7 @@ export default function AdminPage() {
                                         <TableRow key={attendee.id}>
                                             <TableCell className="font-medium">{attendee.name}</TableCell>
                                             <TableCell>{attendee.mobile}</TableCell>
+                                            <TableCell>{attendee.department}</TableCell>
                                             <TableCell>{attendee.email}</TableCell>
                                             <TableCell>
                                                 <Badge variant={getApproverStatusVariant(attendee.status || 'Active')}>{attendee.status || 'Active'}</Badge>
@@ -667,17 +669,3 @@ export default function AdminPage() {
         </div>
     );
 } 
-    
-
-    
-
-
-    
-
-
-
-    
-
-
-
-    

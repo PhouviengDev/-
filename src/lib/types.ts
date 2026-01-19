@@ -85,6 +85,7 @@ export type Attendee = {
     mobile: string;
     email?: string;
     status: 'Active' | 'Inactive';
+    department?: string;
 };
 
 export type Approver = {

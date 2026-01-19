@@ -1,5 +1,4 @@
 
-
 "use client"
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
@@ -48,7 +47,7 @@ interface AppContextType {
     updateVehicle: (vehicle: Vehicle) => void;
     addDriver: (driver: Omit<Driver, 'id' | 'uid'>) => Promise<void>;
     updateDriver: (driver: Driver) => void;
-    addAttendee: (attendee: Omit<Attendee, 'id' | 'status'>) => void;
+    addAttendee: (attendee: Omit<Attendee, 'id'>) => void;
     updateAttendee: (attendee: Attendee) => void;
     addApprover: (approver: Omit<Approver, 'id'>) => void;
     updateApprover: (approver: Approver) => void;
@@ -318,7 +317,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         await updateDriverFs(id, driverData);
     };
 
-    const addAttendee = async (attendee: Omit<Attendee, 'id' | 'status'>) => {
+    const addAttendee = async (attendee: Omit<Attendee, 'id'>) => {
         await addAttendeeFs(attendee);
     };
 

@@ -28,9 +28,12 @@ import { Input } from "./ui/input"
 import { useEffect } from "react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select"
 
+const departmentEnum = z.enum(['Admin', 'HR', 'CSCons', 'Procurement', 'IT', 'FN', 'ACC', 'PCD', 'Audit', 'DOM', 'CSCarbon']);
+
 const addAttendeeFormSchema = z.object({
   name: z.string().min(1, "Attendee name is required."),
   mobile: z.string().min(1, "Mobile phone is required."),
+  department: departmentEnum,
   email: z.string().email("Please enter a valid email address.").optional().or(z.literal('')),
   status: z.enum(['Active', 'Inactive']),
 })
@@ -53,6 +56,7 @@ export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAtten
       mobile: "",
       email: "",
       status: "Active",
+      department: "Admin",
     }
   })
 
@@ -60,14 +64,20 @@ export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAtten
 
   useEffect(() => {
     if (isOpen) {
-        if (isEditMode) {
-            form.reset({ ...attendee, email: attendee.email || '', status: attendee.status || 'Active' });
+        if (isEditMode && attendee) {
+            form.reset({ 
+              ...attendee, 
+              email: attendee.email || '', 
+              status: attendee.status || 'Active',
+              department: attendee.department || 'Admin'
+            });
         } else {
             form.reset({
                 name: "",
                 mobile: "",
                 email: "",
                 status: "Active",
+                department: "Admin",
             });
         }
     }
@@ -128,6 +138,26 @@ export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAtten
                   <FormControl>
                     <Input placeholder="e.g. 123-456-7890" {...field} />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="department"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Department</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a department" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {departmentEnum.options.map(dep => <SelectItem key={dep} value={dep}>{dep}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
