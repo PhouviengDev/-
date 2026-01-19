@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect, useMemo } from "react";
@@ -134,7 +133,7 @@ function VehicleDisplay() {
         addBooking({
             vehicle: booking.vehicle.name,
             vehicleId: booking.vehicle.id,
-            user: booking.attendees?.[0] || 'New User',
+            user: booking.user,
             startDate: booking.startDate,
             endDate: booking.endDate,
             goingTime: booking.goingTime,
@@ -254,7 +253,7 @@ function VehicleDisplay() {
                 )}
                 {activeTab === 'timeline' && (
                     <div className="space-y-4">
-                        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+                        <div className="flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-6 gap-y-2 text-sm text-muted-foreground">
                             <div className="flex items-center gap-2">
                                 <div className="h-4 w-4 rounded-sm bg-green-100 border"></div>
                                 <span>ຫວ່າງ</span>
