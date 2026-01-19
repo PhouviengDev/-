@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
@@ -552,8 +553,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             }
         } else if (assignedDriver === "ຂໍຂັບເອງ") {
             // For self-drive bookings, the driver field should remain "ຂໍຂັບເອງ".
-            // The previous logic incorrectly assigned the booking user's name.
-            // By doing nothing here, assignedDriver retains its "ຂໍຂັບເອງ" value.
         } else {
             const driverBookings = activeBookings.filter(b => b.driver === assignedDriver);
             const hasConflict = driverBookings.some(b => checkOverlap(b, bookingToApprove));

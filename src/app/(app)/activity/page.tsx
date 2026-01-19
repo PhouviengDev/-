@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import { Badge } from "@/components/ui/badge";
@@ -344,7 +345,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
   const arrivalPoints = booking.arrivalPoints || [];
   
   const isSelfDriveBooking = booking.driver === 'ຂໍຂັບເອງ';
-  const isOwner = user?.displayName === booking.user;
+  const isOwner = user?.uid === booking.userId;
   const isUserAnAttendee = user?.displayName ? (booking.attendees || []).includes(user.displayName) : false;
   const isSelfDrive = isSelfDriveBooking && (isOwner || isUserAnAttendee);
 
