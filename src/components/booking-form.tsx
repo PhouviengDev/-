@@ -26,6 +26,7 @@ const isIOS = () => {
   return [
     'iPad Simulator',
     'iPhone Simulator',
+
     'iPod Simulator',
     'iPad',
     'iPhone',
@@ -440,275 +441,98 @@ export function BookingForm({
   };
 
   return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent
-        onOpenAutoFocus={(e) => e.preventDefault()}
-        className="sm:max-w-lg max-h-[90vh] flex flex-col"
-      >
-        <DialogHeader>
-          <div className="flex items-center gap-2 flex-wrap">
-            <DialogTitle>{isEditMode ? "ແກ້ໄຂການຈອງ" : "ຈອງລົດ"}</DialogTitle>
-            <Popover open={vehicleComboboxOpen} onOpenChange={setVehicleComboboxOpen}>
-              <PopoverTrigger asChild>
-                <Button variant="outline" role="combobox" className="w-auto justify-between">
-                  <span className="truncate">
-                    {currentVehicle.name} ({currentVehicle.licensePlate})
-                  </span>
-                  <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                </Button>
-              </PopoverTrigger>
-              <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-                <Command>
-                  <CommandInput placeholder="ຄົ້ນຫາລົດ..." />
-                  <CommandList>
-                    <CommandEmpty>No vehicle found.</CommandEmpty>
-                    <CommandGroup>
-                      {availableVehiclesForBooking.map((v) => (
-                        <CommandItem
-                          key={v.id}
-                          value={`${v.name} ${v.licensePlate}`}
-                          onSelect={() => {
-                            setCurrentVehicle(v)
-                            setVehicleComboboxOpen(false)
-                          }}
-                        >
-                          <Check
-                            className={cn(
-                              "mr-2 h-4 w-4",
-                              currentVehicle.id === v.id ? "opacity-100" : "opacity-0"
-                            )}
-                          />
-                          {v.name} ({v.licensePlate})
-                        </CommandItem>
-                      ))}
-                    </CommandGroup>
-                  </CommandList>
-                </Command>
-              </PopoverContent>
-            </Popover>
-            <FormField
-              control={form.control}
-              name="driver"
-              render={({ field }) => (
-                <FormItem>
-                  <Popover open={driverComboboxOpen} onOpenChange={setDriverComboboxOpen}>
-                    <PopoverTrigger asChild>
-                      <FormControl>
-                        <Button
-                          variant="outline"
-                          role="combobox"
-                          className={cn(
-                            "w-auto justify-between",
-                            !field.value && "text-muted-foreground"
-                          )}
-                        >
-                          {field.value || "ເລືອກຄົນຂັບ"}
-                          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                        </Button>
-                      </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-                      <Command>
-                        <CommandInput placeholder="ຄົ້ນຫາຄົນຂັບ..." />
-                        <CommandList>
-                          <CommandEmpty>ບໍ່ພົບຄົນຂັບ.</CommandEmpty>
-                          <CommandGroup>
-                            {driverOptions.map((option) => (
-                              <CommandItem
-                                value={option.name}
-                                key={option.id}
-                                onSelect={() => {
-                                  form.setValue("driver", option.name)
-                                  setDriverComboboxOpen(false)
-                                }}
-                              >
-                                <Check
-                                  className={cn(
-                                    "mr-2 h-4 w-4",
-                                    option.name === field.value
-                                      ? "opacity-100"
-                                      : "opacity-0"
-                                  )}
-                                />
-                                {option.name}
-                              </CommandItem>
-                            ))}
-                          </CommandGroup>
-                        </CommandList>
-                      </Command>
-                    </PopoverContent>
-                  </Popover>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-          </div>
-          <DialogDescription>
-            {isEditMode
-              ? "ອັບເດດລາຍລະອຽດສຳລັບການຈອງນີ້."
-              : "ກະລຸນາຕື່ມແບບຟອມຂ້າງລຸ່ມນີ້ເພື່ອຂໍຈອງລົດຄັນນີ້."}
-          </DialogDescription>
-        </DialogHeader>
-        <div className="flex-1 overflow-y-auto pr-6 -mr-6">
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <FormField
-                  control={form.control}
-                  name="date"
-                  render={({ field }) => renderDateField(field, "ວັນທີເລີ່ມ")}
-                />
-                <FormField
-                  control={form.control}
-                  name="returnDate"
-                  render={({ field }) =>
-                    renderDateField(
-                      field,
-                      "ວັນທີກັບ",
-                      form.getValues("date") || new Date()
-                    )
-                  }
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-4">
-                <FormField
-                  control={form.control}
-                  name="goingTime"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>ເວລາໄປ</FormLabel>
-                      <FormControl>
-                        <Input type="time" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="comebackTime"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>ເວລາກັບ</FormLabel>
-                      <FormControl>
-                        <Input type="time" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
+    <Form {...form}>
+      <Dialog open={isOpen} onOpenChange={onOpenChange}>
+        <DialogContent
+          onOpenAutoFocus={(e) => e.preventDefault()}
+          className="sm:max-w-lg max-h-[90vh] flex flex-col"
+        >
+          <DialogHeader>
+            <div className="flex items-center gap-2 flex-wrap">
+              <DialogTitle>{isEditMode ? "ແກ້ໄຂການຈອງ" : "ຈອງລົດ"}</DialogTitle>
+              <Popover open={vehicleComboboxOpen} onOpenChange={setVehicleComboboxOpen}>
+                <PopoverTrigger asChild>
+                  <Button variant="outline" role="combobox" className="w-auto justify-between">
+                    <span className="truncate">
+                      {currentVehicle.name} ({currentVehicle.licensePlate})
+                    </span>
+                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                  </Button>
+                </PopoverTrigger>
+                <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                  <Command>
+                    <CommandInput placeholder="ຄົ້ນຫາລົດ..." />
+                    <CommandList>
+                      <CommandEmpty>No vehicle found.</CommandEmpty>
+                      <CommandGroup>
+                        {availableVehiclesForBooking.map((v) => (
+                          <CommandItem
+                            key={v.id}
+                            value={`${v.name} ${v.licensePlate}`}
+                            onSelect={() => {
+                              setCurrentVehicle(v)
+                              setVehicleComboboxOpen(false)
+                            }}
+                          >
+                            <Check
+                              className={cn(
+                                "mr-2 h-4 w-4",
+                                currentVehicle.id === v.id ? "opacity-100" : "opacity-0"
+                              )}
+                            />
+                            {v.name} ({v.licensePlate})
+                          </CommandItem>
+                        ))}
+                      </CommandGroup>
+                    </CommandList>
+                  </Command>
+                </PopoverContent>
+              </Popover>
               <FormField
                 control={form.control}
-                name="purpose"
+                name="driver"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>ຈຸດປະສົງ</FormLabel>
-                    <FormControl>
-                      <Textarea
-                        placeholder="ເຊັ່ນ: ໄປປະຊຸມ, ສົ່ງເອກະສານ, etc."
-                        {...field}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <div className="grid grid-cols-2 gap-4">
-                <FormField
-                  control={form.control}
-                  name="fromDestination"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>ຕົ້ນທາງ</FormLabel>
-                      <FormControl>
-                        <Input placeholder="ຕົວຢ່າງ:​ ສຳນັກງານໃຫ່ຍ CSE" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="toDestination"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>ປາຍທາງ</FormLabel>
-                      <FormControl>
-                        <Input placeholder="ຕົວຢ່າງ: ທະນາຄານ XYZ" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-              <FormField
-                control={form.control}
-                name="attendees"
-                render={({ field }) => (
-                  <FormItem className="flex flex-col">
-                    <FormLabel>ຜູ້ຮ່ວມເດີນທາງ</FormLabel>
-                    <Popover open={attendeeComboboxOpen} onOpenChange={setAttendeeComboboxOpen}>
+                    <Popover open={driverComboboxOpen} onOpenChange={setDriverComboboxOpen}>
                       <PopoverTrigger asChild>
                         <FormControl>
                           <Button
                             variant="outline"
                             role="combobox"
-                            className="w-full justify-between font-normal"
+                            className={cn(
+                              "w-auto justify-between",
+                              !field.value && "text-muted-foreground"
+                            )}
                           >
-                            <span className="truncate">
-                              {field.value && field.value.length > 0
-                                ? field.value.join(", ")
-                                : "ເລືອກຜູ້ຮ່ວມເດີນທາງ"}
-                            </span>
+                            {field.value || "ເລືອກຄົນຂັບ"}
                             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                           </Button>
                         </FormControl>
                       </PopoverTrigger>
                       <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
                         <Command>
-                          <CommandInput
-                            placeholder="ຄົ້ນຫາ ຫຼື ເພີ່ມຜູ້ເດີນທາງ..."
-                            value={attendeeSearch}
-                            onValueChange={setAttendeeSearch}
-                          />
+                          <CommandInput placeholder="ຄົ້ນຫາຄົນຂັບ..." />
                           <CommandList>
-                            <CommandEmpty>
-                              {showCreateOption ? (
-                                <Button
-                                  variant="ghost"
-                                  className="w-full justify-start"
-                                  onClick={() => handleCreateAttendee(attendeeSearch)}
-                                >
-                                  <PlusCircle className="mr-2 h-4 w-4" />
-                                  ເພີ່ມ "{attendeeSearch}"
-                                </Button>
-                              ) : (
-                                "ບໍ່ພົບຜູ້ເດີນທາງ."
-                              )}
-                            </CommandEmpty>
+                            <CommandEmpty>ບໍ່ພົບຄົນຂັບ.</CommandEmpty>
                             <CommandGroup>
-                              {attendees.map((attendee) => (
+                              {driverOptions.map((option) => (
                                 <CommandItem
-                                  value={attendee.name}
-                                  key={attendee.id}
+                                  value={option.name}
+                                  key={option.id}
                                   onSelect={() => {
-                                    const currentValues = field.value || []
-                                    const newValues = currentValues.includes(attendee.name)
-                                      ? currentValues.filter((v) => v !== attendee.name)
-                                      : [...currentValues, attendee.name]
-                                    form.setValue("attendees", newValues)
+                                    form.setValue("driver", option.name)
+                                    setDriverComboboxOpen(false)
                                   }}
                                 >
                                   <Check
                                     className={cn(
                                       "mr-2 h-4 w-4",
-                                      field.value?.includes(attendee.name)
+                                      option.name === field.value
                                         ? "opacity-100"
                                         : "opacity-0"
                                     )}
                                   />
-                                  {attendee.name}
+                                  {option.name}
                                 </CommandItem>
                               ))}
                             </CommandGroup>
@@ -720,20 +544,197 @@ export function BookingForm({
                   </FormItem>
                 )}
               />
+            </div>
+            <DialogDescription>
+              {isEditMode
+                ? "ອັບເດດລາຍລະອຽດສຳລັບການຈອງນີ້."
+                : "ກະລຸນາຕື່ມແບບຟອມຂ້າງລຸ່ມນີ້ເພື່ອຂໍຈອງລົດຄັນນີ້."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex-1 overflow-y-auto pr-6 -mr-6">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="date"
+                    render={({ field }) => renderDateField(field, "ວັນທີເລີ່ມ")}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="returnDate"
+                    render={({ field }) =>
+                      renderDateField(
+                        field,
+                        "ວັນທີກັບ",
+                        form.getValues("date") || new Date()
+                      )
+                    }
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="goingTime"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>ເວລາໄປ</FormLabel>
+                        <FormControl>
+                          <Input type="time" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="comebackTime"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>ເວລາກັບ</FormLabel>
+                        <FormControl>
+                          <Input type="time" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                <FormField
+                  control={form.control}
+                  name="purpose"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>ຈຸດປະສົງ</FormLabel>
+                      <FormControl>
+                        <Textarea
+                          placeholder="ເຊັ່ນ: ໄປປະຊຸມ, ສົ່ງເອກະສານ, etc."
+                          {...field}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="fromDestination"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>ຕົ້ນທາງ</FormLabel>
+                        <FormControl>
+                          <Input placeholder="ຕົວຢ່າງ:​ ສຳນັກງານໃຫ່ຍ CSE" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="toDestination"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>ປາຍທາງ</FormLabel>
+                        <FormControl>
+                          <Input placeholder="ຕົວຢ່າງ: ທະນາຄານ XYZ" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+                <FormField
+                  control={form.control}
+                  name="attendees"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-col">
+                      <FormLabel>ຜູ້ຮ່ວມເດີນທາງ</FormLabel>
+                      <Popover open={attendeeComboboxOpen} onOpenChange={setAttendeeComboboxOpen}>
+                        <PopoverTrigger asChild>
+                          <FormControl>
+                            <Button
+                              variant="outline"
+                              role="combobox"
+                              className="w-full justify-between font-normal"
+                            >
+                              <span className="truncate">
+                                {field.value && field.value.length > 0
+                                  ? field.value.join(", ")
+                                  : "ເລືອກຜູ້ຮ່ວມເດີນທາງ"}
+                              </span>
+                              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                            </Button>
+                          </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                          <Command>
+                            <CommandInput
+                              placeholder="ຄົ້ນຫາ ຫຼື ເພີ່ມຜູ້ເດີນທາງ..."
+                              value={attendeeSearch}
+                              onValueChange={setAttendeeSearch}
+                            />
+                            <CommandList>
+                              <CommandEmpty>
+                                {showCreateOption ? (
+                                  <Button
+                                    variant="ghost"
+                                    className="w-full justify-start"
+                                    onClick={() => handleCreateAttendee(attendeeSearch)}
+                                  >
+                                    <PlusCircle className="mr-2 h-4 w-4" />
+                                    ເພີ່ມ "{attendeeSearch}"
+                                  </Button>
+                                ) : (
+                                  "ບໍ່ພົບຜູ້ເດີນທາງ."
+                                )}
+                              </CommandEmpty>
+                              <CommandGroup>
+                                {attendees.map((attendee) => (
+                                  <CommandItem
+                                    value={attendee.name}
+                                    key={attendee.id}
+                                    onSelect={() => {
+                                      const currentValues = field.value || []
+                                      const newValues = currentValues.includes(attendee.name)
+                                        ? currentValues.filter((v) => v !== attendee.name)
+                                        : [...currentValues, attendee.name]
+                                      form.setValue("attendees", newValues)
+                                    }}
+                                  >
+                                    <Check
+                                      className={cn(
+                                        "mr-2 h-4 w-4",
+                                        field.value?.includes(attendee.name)
+                                          ? "opacity-100"
+                                          : "opacity-0"
+                                      )}
+                                    />
+                                    {attendee.name}
+                                  </CommandItem>
+                                ))}
+                              </CommandGroup>
+                            </CommandList>
+                          </Command>
+                        </PopoverContent>
+                      </Popover>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
             </form>
-          </Form>
-        </div>
-        <DialogFooter className="pt-4 flex-shrink-0">
-          <DialogClose asChild>
-            <Button type="button" variant="ghost">
-              ຍົກເລີກ
+          </div>
+          <DialogFooter className="pt-4 flex-shrink-0">
+            <DialogClose asChild>
+              <Button type="button" variant="ghost">
+                ຍົກເລີກ
+              </Button>
+            </DialogClose>
+            <Button type="submit" onClick={form.handleSubmit(onSubmit)}>
+              {isEditMode ? "ບັນທຶກການປ່ຽນແປງ" : "ກົດສ້າງ"}
             </Button>
-          </DialogClose>
-          <Button type="submit" onClick={form.handleSubmit(onSubmit)}>
-            {isEditMode ? "ບັນທຶກການປ່ຽນແປງ" : "ກົດສ້າງ"}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </Form>
   )
 }
