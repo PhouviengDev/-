@@ -14,7 +14,7 @@ import { AddAttendeeForm } from "@/components/add-attendee-form";
 import { AddApproverForm } from "@/components/add-approver-form";
 import { AddReporterForm } from "@/components/add-reporter-form";
 import { BookingForm } from "@/components/booking-form";
-import { PlusCircle, Pencil, FileDown, Shield, Users, FileBarChart, Search } from "lucide-react";
+import { PlusCircle, Pencil, FileDown, Shield, Users, FileBarChart, Search, Trash2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAppContext } from "@/context/app-context";
 import { ApproveRequestList } from "@/components/dashboard/approve-request-list";
@@ -22,6 +22,17 @@ import { toast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 export default function AdminPage() {
     const { 
@@ -31,15 +42,20 @@ export default function AdminPage() {
         approvers, loadingApprovers,
         reporters, loadingReporters,
         addVehicle: addVehicleToContext, 
-        addDriver: addDriverToContext,
-        addAttendee: addAttendeeToContext,
-        addApprover: addApproverToContext,
-        addReporter: addReporterToContext,
         updateVehicle: updateVehicleInContext,
+        deleteVehicle,
+        addDriver: addDriverToContext,
         updateDriver: updateDriverInContext,
+        deleteDriver,
+        addAttendee: addAttendeeToContext,
         updateAttendee: updateAttendeeInContext,
+        deleteAttendee,
+        addApprover: addApproverToContext,
         updateApprover: updateApproverInContext,
+        deleteApprover,
+        addReporter: addReporterToContext,
         updateReporter: updateReporterInContext,
+        deleteReporter,
         updateBooking: contextUpdateBooking,
         bookings,
     } = useAppContext();
@@ -113,6 +129,11 @@ export default function AdminPage() {
     const handleVehicleEdited = (updatedVehicle: Vehicle) => {
         updateVehicleInContext(updatedVehicle);
     }
+
+    const handleDeleteVehicle = (id: string, name: string) => {
+        deleteVehicle(id);
+        toast({ title: "Vehicle Deleted", description: `${name} has been removed.` });
+    };
     
     const handleDriverAdded = (newDriver: Omit<Driver, 'id'>) => {
         addDriverToContext(newDriver);
@@ -122,6 +143,11 @@ export default function AdminPage() {
         updateDriverInContext(updatedDriver);
     }
 
+    const handleDeleteDriver = (id: string, name: string) => {
+        deleteDriver(id);
+        toast({ title: "Driver Deleted", description: `${name} has been removed.` });
+    };
+
     const handleAttendeeAdded = (newAttendee: Omit<Attendee, 'id'>) => {
         addAttendeeToContext(newAttendee);
     };
@@ -130,6 +156,11 @@ export default function AdminPage() {
         updateAttendeeInContext(updatedAttendee);
     }
     
+    const handleDeleteAttendee = (id: string, name: string) => {
+        deleteAttendee(id);
+        toast({ title: "Attendee Deleted", description: `${name} has been removed.` });
+    };
+
     const handleApproverAdded = (newApprover: Omit<Approver, 'id'>) => {
         addApproverToContext(newApprover);
     };
@@ -137,6 +168,11 @@ export default function AdminPage() {
     const handleApproverEdited = (updatedApprover: Approver) => {
         updateApproverInContext(updatedApprover);
     }
+    
+    const handleDeleteApprover = (id: string, name: string) => {
+        deleteApprover(id);
+        toast({ title: "Approver Deleted", description: `${name} has been removed.` });
+    };
 
     const handleReporterAdded = (newReporter: Omit<Reporter, 'id'>) => {
         addReporterToContext(newReporter);
@@ -145,6 +181,11 @@ export default function AdminPage() {
     const handleReporterEdited = (updatedReporter: Reporter) => {
         updateReporterInContext(updatedReporter);
     }
+
+    const handleDeleteReporter = (id: string, name: string) => {
+        deleteReporter(id);
+        toast({ title: "Reporter Deleted", description: `${name} has been removed.` });
+    };
 
     const openVehicleForm = (vehicle: Vehicle | null = null) => {
         setEditingVehicle(vehicle);
@@ -313,9 +354,32 @@ export default function AdminPage() {
                                             <Badge variant={getApproverStatusVariant(approver.status)}>{approver.status}</Badge>
                                         </TableCell>
                                         <TableCell>
-                                            <Button variant="ghost" size="icon" onClick={() => openApproverForm(approver)}>
-                                                <Pencil className="h-4 w-4" />
-                                            </Button>
+                                            <div className="flex items-center">
+                                                <Button variant="ghost" size="icon" onClick={() => openApproverForm(approver)}>
+                                                    <Pencil className="h-4 w-4" />
+                                                </Button>
+                                                <AlertDialog>
+                                                    <AlertDialogTrigger asChild>
+                                                        <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                                                            <Trash2 className="h-4 w-4" />
+                                                        </Button>
+                                                    </AlertDialogTrigger>
+                                                    <AlertDialogContent>
+                                                        <AlertDialogHeader>
+                                                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                            <AlertDialogDescription>
+                                                                This will permanently delete the approver "{approver.name}".
+                                                            </AlertDialogDescription>
+                                                        </AlertDialogHeader>
+                                                        <AlertDialogFooter>
+                                                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                            <AlertDialogAction onClick={() => handleDeleteApprover(approver.id, approver.name)}>
+                                                                Delete
+                                                            </AlertDialogAction>
+                                                        </AlertDialogFooter>
+                                                    </AlertDialogContent>
+                                                </AlertDialog>
+                                            </div>
                                         </TableCell>
                                     </TableRow>
                                 ))
@@ -366,9 +430,32 @@ export default function AdminPage() {
                                             <Badge variant={getApproverStatusVariant(reporter.status)}>{reporter.status}</Badge>
                                         </TableCell>
                                         <TableCell>
-                                            <Button variant="ghost" size="icon" onClick={() => openReporterForm(reporter)}>
-                                                <Pencil className="h-4 w-4" />
-                                            </Button>
+                                            <div className="flex items-center">
+                                                <Button variant="ghost" size="icon" onClick={() => openReporterForm(reporter)}>
+                                                    <Pencil className="h-4 w-4" />
+                                                </Button>
+                                                <AlertDialog>
+                                                    <AlertDialogTrigger asChild>
+                                                        <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                                                            <Trash2 className="h-4 w-4" />
+                                                        </Button>
+                                                    </AlertDialogTrigger>
+                                                    <AlertDialogContent>
+                                                        <AlertDialogHeader>
+                                                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                            <AlertDialogDescription>
+                                                                This will permanently delete the reporter "{reporter.name}".
+                                                            </AlertDialogDescription>
+                                                        </AlertDialogHeader>
+                                                        <AlertDialogFooter>
+                                                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                            <AlertDialogAction onClick={() => handleDeleteReporter(reporter.id, reporter.name)}>
+                                                                Delete
+                                                            </AlertDialogAction>
+                                                        </AlertDialogFooter>
+                                                    </AlertDialogContent>
+                                                </AlertDialog>
+                                            </div>
                                         </TableCell>
                                     </TableRow>
                                 ))
@@ -436,9 +523,32 @@ export default function AdminPage() {
                                                 <Badge variant={getStatusVariant(vehicle.status)}>{vehicle.status}</Badge>
                                             </TableCell>
                                             <TableCell>
-                                                <Button variant="ghost" size="icon" onClick={() => openVehicleForm(vehicle)}>
-                                                    <Pencil className="h-4 w-4" />
-                                                </Button>
+                                                <div className="flex items-center">
+                                                    <Button variant="ghost" size="icon" onClick={() => openVehicleForm(vehicle)}>
+                                                        <Pencil className="h-4 w-4" />
+                                                    </Button>
+                                                    <AlertDialog>
+                                                        <AlertDialogTrigger asChild>
+                                                            <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                                                                <Trash2 className="h-4 w-4" />
+                                                            </Button>
+                                                        </AlertDialogTrigger>
+                                                        <AlertDialogContent>
+                                                            <AlertDialogHeader>
+                                                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                                <AlertDialogDescription>
+                                                                    This will permanently delete the vehicle "{vehicle.name}".
+                                                                </AlertDialogDescription>
+                                                            </AlertDialogHeader>
+                                                            <AlertDialogFooter>
+                                                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                                <AlertDialogAction onClick={() => handleDeleteVehicle(vehicle.id, vehicle.name)}>
+                                                                    Delete
+                                                                </AlertDialogAction>
+                                                            </AlertDialogFooter>
+                                                        </AlertDialogContent>
+                                                    </AlertDialog>
+                                                </div>
                                             </TableCell>
                                         </TableRow>
                                     ))
@@ -519,9 +629,32 @@ export default function AdminPage() {
                                                 <Badge variant={getDriverStatusVariant(driver.status)}>{driver.status}</Badge>
                                             </TableCell>
                                             <TableCell>
-                                                <Button variant="ghost" size="icon" onClick={() => openDriverForm(driver)}>
-                                                    <Pencil className="h-4 w-4" />
-                                                </Button>
+                                                <div className="flex items-center">
+                                                    <Button variant="ghost" size="icon" onClick={() => openDriverForm(driver)}>
+                                                        <Pencil className="h-4 w-4" />
+                                                    </Button>
+                                                    <AlertDialog>
+                                                        <AlertDialogTrigger asChild>
+                                                            <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                                                                <Trash2 className="h-4 w-4" />
+                                                            </Button>
+                                                        </AlertDialogTrigger>
+                                                        <AlertDialogContent>
+                                                            <AlertDialogHeader>
+                                                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                                <AlertDialogDescription>
+                                                                    This will permanently delete the driver "{driver.name}".
+                                                                </AlertDialogDescription>
+                                                            </AlertDialogHeader>
+                                                            <AlertDialogFooter>
+                                                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                                <AlertDialogAction onClick={() => handleDeleteDriver(driver.id, driver.name)}>
+                                                                    Delete
+                                                                </AlertDialogAction>
+                                                            </AlertDialogFooter>
+                                                        </AlertDialogContent>
+                                                    </AlertDialog>
+                                                </div>
                                             </TableCell>
                                         </TableRow>
                                     ))
@@ -597,9 +730,32 @@ export default function AdminPage() {
                                                 <Badge variant={getApproverStatusVariant(attendee.status || 'Active')}>{attendee.status || 'Active'}</Badge>
                                             </TableCell>
                                             <TableCell>
-                                                <Button variant="ghost" size="icon" onClick={() => openAttendeeForm(attendee)}>
-                                                    <Pencil className="h-4 w-4" />
-                                                </Button>
+                                                <div className="flex items-center">
+                                                    <Button variant="ghost" size="icon" onClick={() => openAttendeeForm(attendee)}>
+                                                        <Pencil className="h-4 w-4" />
+                                                    </Button>
+                                                    <AlertDialog>
+                                                        <AlertDialogTrigger asChild>
+                                                            <Button variant="ghost" size="icon" className="text-destructive hover:text-destructive">
+                                                                <Trash2 className="h-4 w-4" />
+                                                            </Button>
+                                                        </AlertDialogTrigger>
+                                                        <AlertDialogContent>
+                                                            <AlertDialogHeader>
+                                                                <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                                <AlertDialogDescription>
+                                                                    This will permanently delete the attendee "{attendee.name}".
+                                                                </AlertDialogDescription>
+                                                            </AlertDialogHeader>
+                                                            <AlertDialogFooter>
+                                                                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                                <AlertDialogAction onClick={() => handleDeleteAttendee(attendee.id, attendee.name)}>
+                                                                    Delete
+                                                                </AlertDialogAction>
+                                                            </AlertDialogFooter>
+                                                        </AlertDialogContent>
+                                                    </AlertDialog>
+                                                </div>
                                             </TableCell>
                                         </TableRow>
                                     ))

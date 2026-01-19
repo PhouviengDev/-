@@ -1,6 +1,6 @@
 
 import { db } from './firebase';
-import { collection, addDoc, getDocs, doc, setDoc, updateDoc, deleteField, where, query, arrayUnion, getDoc } from 'firebase/firestore';
+import { collection, addDoc, getDocs, doc, setDoc, updateDoc, deleteDoc, deleteField, where, query, arrayUnion, getDoc } from 'firebase/firestore';
 import type { Vehicle, Driver, Booking, Attendee, Approver, Reporter } from './types';
 
 const VEHICLES_COLLECTION = 'vehicles';
@@ -67,6 +67,16 @@ export const updateVehicle = async (vehicleId: string, vehicleData: Partial<Omit
     }
 }
 
+// Delete a vehicle from Firestore
+export const deleteVehicle = async (vehicleId: string) => {
+    try {
+        await deleteDoc(doc(db, VEHICLES_COLLECTION, vehicleId));
+    } catch (e) {
+        console.error("Error deleting document: ", e);
+        throw e;
+    }
+};
+
 
 // Add a new driver to Firestore
 export const addDriver = async (driverData: Omit<Driver, 'id'>): Promise<string> => {
@@ -98,7 +108,7 @@ export const getDriverByEmail = async (email: string): Promise<(Driver & { id: s
 // Get all drivers from Firestore
 export const getDrivers = async (): Promise<Driver[]> => {
     try {
-        const querySnapshot = await getDocs(collection(db, DRIVERS_COLlection));
+        const querySnapshot = await getDocs(collection(db, DRIVERS_COLLECTION));
         const drivers: Driver[] = [];
         querySnapshot.forEach((doc) => {
             drivers.push({ id: doc.id, ...doc.data() } as Driver);
@@ -120,6 +130,16 @@ export const updateDriver = async (driverId: string, driverData: Partial<Driver>
         throw e;
     }
 }
+
+// Delete a driver from Firestore
+export const deleteDriver = async (driverId: string) => {
+    try {
+        await deleteDoc(doc(db, DRIVERS_COLLECTION, driverId));
+    } catch (e) {
+        console.error("Error deleting document: ", e);
+        throw e;
+    }
+};
 
 
 // Add a new booking to Firestore
@@ -196,6 +216,16 @@ export const updateAttendee = async (attendeeId: string, attendeeData: Partial<A
     }
 };
 
+// Delete an attendee from Firestore
+export const deleteAttendee = async (attendeeId: string) => {
+    try {
+        await deleteDoc(doc(db, ATTENDEES_COLLECTION, attendeeId));
+    } catch (e) {
+        console.error("Error deleting document: ", e);
+        throw e;
+    }
+};
+
 // Get all approvers from Firestore
 export const getApprovers = async (): Promise<Approver[]> => {
     try {
@@ -229,6 +259,16 @@ export const updateApprover = async (approverId: string, approverData: Partial<A
         await updateDoc(approverRef, approverData);
     } catch (e) {
         console.error("Error updating document: ", e);
+        throw e;
+    }
+};
+
+// Delete an approver from Firestore
+export const deleteApprover = async (approverId: string) => {
+    try {
+        await deleteDoc(doc(db, APPROVERS_COLLECTION, approverId));
+    } catch (e) {
+        console.error("Error deleting document: ", e);
         throw e;
     }
 };
@@ -269,6 +309,17 @@ export const updateReporter = async (reporterId: string, reporterData: Partial<R
         throw e;
     }
 };
+
+// Delete a reporter from Firestore
+export const deleteReporter = async (reporterId: string) => {
+    try {
+        await deleteDoc(doc(db, REPORTERS_COLLECTION, reporterId));
+    } catch (e) {
+        console.error("Error deleting document: ", e);
+        throw e;
+    }
+};
+
 
 // Save or update FCM token for any user in the unified fcmTokens collection
 export const saveFcmToken = async (userId: string, token: string) => {

@@ -3,7 +3,7 @@
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import type { Vehicle, Booking, Driver, Coordinates, ArrivalPoint, Attendee, Approver, User, Reporter } from '@/lib/types';
-import { getVehicles, updateVehicle as updateVehicleFs, getDrivers, getBookings, addBooking as addBookingFs, updateBooking as fbUpdateBooking, addVehicle as addVehicleFs, addDriver as addDriverFs, updateDriver as updateDriverFs, getAttendees, addAttendee as addAttendeeFs, updateAttendee as updateAttendeeFs, getApprovers, addApprover as addApproverFs, updateApprover as updateApproverFs, getReporters, addReporter as addReporterFs, updateReporter as updateReporterFs, saveFcmToken, getDriverByEmail } from '@/lib/firestore';
+import { getVehicles, updateVehicle as updateVehicleFs, deleteVehicle as deleteVehicleFs, getDrivers, getBookings, addBooking as addBookingFs, updateBooking as fbUpdateBooking, addVehicle as addVehicleFs, addDriver as addDriverFs, updateDriver as updateDriverFs, deleteDriver as deleteDriverFs, getAttendees, addAttendee as addAttendeeFs, updateAttendee as updateAttendeeFs, deleteAttendee as deleteAttendeeFs, getApprovers, addApprover as addApproverFs, updateApprover as updateApproverFs, deleteApprover as deleteApproverFs, getReporters, addReporter as addReporterFs, updateReporter as updateReporterFs, deleteReporter as deleteReporterFs, saveFcmToken, getDriverByEmail } from '@/lib/firestore';
 import { collection, onSnapshot, query, deleteField } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { toast } from '@/hooks/use-toast';
@@ -45,14 +45,19 @@ interface AppContextType {
     };
     addVehicle: (vehicle: Omit<Vehicle, 'id' | 'dataAiHint' | 'bookingStatus' | 'bookedBy' | 'goingTime' | 'comebackTime' | 'toDestination' | 'attendees' | 'driver' | 'startDate'>) => void;
     updateVehicle: (vehicle: Vehicle) => void;
+    deleteVehicle: (vehicleId: string) => void;
     addDriver: (driver: Omit<Driver, 'id' | 'uid'>) => Promise<void>;
     updateDriver: (driver: Driver) => void;
+    deleteDriver: (driverId: string) => void;
     addAttendee: (attendee: Omit<Attendee, 'id'>) => void;
     updateAttendee: (attendee: Attendee) => void;
+    deleteAttendee: (attendeeId: string) => void;
     addApprover: (approver: Omit<Approver, 'id'>) => void;
     updateApprover: (approver: Approver) => void;
+    deleteApprover: (approverId: string) => void;
     addReporter: (reporter: Omit<Reporter, 'id'>) => void;
     updateReporter: (reporter: Reporter) => void;
+    deleteReporter: (reporterId: string) => void;
     addBooking: (booking: Omit<Booking, 'id' | 'status'>) => void;
     updateBooking: (bookingId: string, bookingData: Partial<Booking>) => void;
     approveBooking: (booking: Booking, user?: User | null) => void;
@@ -299,6 +304,15 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         await updateVehicleFs(id, vehicleData);
     };
 
+    const deleteVehicle = async (vehicleId: string) => {
+        try {
+            await deleteVehicleFs(vehicleId);
+        } catch (error) {
+            console.error("Error deleting vehicle:", error);
+            toast({ variant: "destructive", title: "Error", description: "Failed to delete vehicle." });
+        }
+    };
+
     const addDriver = async (driver: Omit<Driver, 'id' | 'uid'>) => {
         if (!user || !user.uid) {
             toast({
@@ -317,6 +331,15 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         await updateDriverFs(id, driverData);
     };
 
+    const deleteDriver = async (driverId: string) => {
+        try {
+            await deleteDriverFs(driverId);
+        } catch (error) {
+            console.error("Error deleting driver:", error);
+            toast({ variant: "destructive", title: "Error", description: "Failed to delete driver." });
+        }
+    };
+
     const addAttendee = async (attendee: Omit<Attendee, 'id'>) => {
         await addAttendeeFs(attendee);
     };
@@ -324,6 +347,15 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const updateAttendee = async (attendee: Attendee) => {
         const { id, ...attendeeData } = attendee;
         await updateAttendeeFs(id, attendeeData);
+    };
+
+    const deleteAttendee = async (attendeeId: string) => {
+        try {
+            await deleteAttendeeFs(attendeeId);
+        } catch (error) {
+            console.error("Error deleting attendee:", error);
+            toast({ variant: "destructive", title: "Error", description: "Failed to delete attendee." });
+        }
     };
 
     const addApprover = async (approver: Omit<Approver, 'id'>) => {
@@ -335,6 +367,15 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         await updateApproverFs(id, approverData);
     };
 
+    const deleteApprover = async (approverId: string) => {
+        try {
+            await deleteApproverFs(approverId);
+        } catch (error) {
+            console.error("Error deleting approver:", error);
+            toast({ variant: "destructive", title: "Error", description: "Failed to delete approver." });
+        }
+    };
+
     const addReporter = async (reporter: Omit<Reporter, 'id'>) => {
         await addReporterFs(reporter);
     };
@@ -342,6 +383,15 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const updateReporter = async (reporter: Reporter) => {
         const { id, ...reporterData } = reporter;
         await updateReporterFs(id, reporterData);
+    };
+
+    const deleteReporter = async (reporterId: string) => {
+        try {
+            await deleteReporterFs(reporterId);
+        } catch (error) {
+            console.error("Error deleting reporter:", error);
+            toast({ variant: "destructive", title: "Error", description: "Failed to delete reporter." });
+        }
     };
 
     const signIn = async () => {
@@ -655,14 +705,19 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         },
         addVehicle,
         updateVehicle,
+        deleteVehicle,
         addDriver,
         updateDriver,
+        deleteDriver,
         addAttendee,
         updateAttendee,
+        deleteAttendee,
         addApprover,
         updateApprover,
+        deleteApprover,
         addReporter,
         updateReporter,
+        deleteReporter,
         addBooking,
         updateBooking,
         approveBooking,
