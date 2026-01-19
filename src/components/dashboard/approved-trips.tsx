@@ -412,6 +412,7 @@ export function ApprovedTrips({ approvedBookings, onStartTrip, onCancelTrip, onU
                         const driver = getDriverInfo(booking);
                         const driverName = driver ? driver.name : booking.driver;
                         const driverImage = driver ? driver.imageUrl : undefined;
+                        const otherAttendees = (booking.attendees || []).filter(name => name !== booking.user);
 
                         return (
                         <Card key={booking.id} className="bg-card shadow-lg rounded-xl overflow-hidden animate-fade-in flex flex-col">
@@ -435,12 +436,21 @@ export function ApprovedTrips({ approvedBookings, onStartTrip, onCancelTrip, onU
                                             </div>
                                         </div>
                                     </div>
-                                    {booking.attendees && booking.attendees.length > 0 && (
+                                    {booking.user && (
+                                        <div className="flex items-start gap-2 pt-2 border-t">
+                                            <User className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+                                            <div>
+                                                <p className="font-semibold">ຜູ້ຈອງ</p>
+                                                <p className="text-muted-foreground">{booking.user}</p>
+                                            </div>
+                                        </div>
+                                    )}
+                                    {otherAttendees.length > 0 && (
                                         <div className="flex items-start gap-2 pt-2 border-t">
                                             <Users className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
                                             <div>
                                                 <p className="font-semibold">ຜູ້ເດີນທາງ</p>
-                                                <p className="text-muted-foreground">{booking.attendees.join(', ')}</p>
+                                                <p className="text-muted-foreground">{otherAttendees.join(', ')}</p>
                                             </div>
                                         </div>
                                     )}

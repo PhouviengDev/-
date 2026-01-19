@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button"
 import { useAppContext } from "@/context/app-context"
 import { toast } from "@/hooks/use-toast"
 import { format, parseISO } from 'date-fns';
-import { MapPin, ArrowRight, Users, Calendar, Hand, ChevronsUpDown, Check } from "lucide-react";
+import { MapPin, ArrowRight, Users, Calendar, Hand, ChevronsUpDown, Check, User } from "lucide-react";
 import { useState } from "react"
 import { checkOverlap } from "@/lib/utils"
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
@@ -25,6 +25,7 @@ function UnassignedTripItem({ booking }: { booking: Booking }) {
     const { user, approveBooking, updateBooking, vehicles, allBookings } = useAppContext();
     const [popoverOpen, setPopoverOpen] = useState(false);
     const currentVehicle = vehicles.find(v => v.id === booking.vehicleId);
+    const otherAttendees = (booking.attendees || []).filter(name => name !== booking.user);
 
 
     const getAvailableVehiclesForBooking = (booking: Booking): Vehicle[] => {
@@ -121,10 +122,16 @@ function UnassignedTripItem({ booking }: { booking: Booking }) {
                     <ArrowRight className="h-4 w-4" />
                     <span className="font-medium">{booking.toDestination}</span>
                 </div>
-                {booking.attendees && booking.attendees.length > 0 && (
+                {booking.user && (
+                    <div className="flex items-start gap-2 text-sm text-muted-foreground">
+                        <User className="h-4 w-4 mt-0.5" />
+                        <span className="font-medium truncate">ຜູ້ຈອງ: {booking.user}</span>
+                    </div>
+                )}
+                {otherAttendees.length > 0 && (
                 <div className="flex items-start gap-2 text-sm text-muted-foreground">
                     <Users className="h-4 w-4 mt-0.5" />
-                    <span className="font-medium truncate">{booking.attendees.join(', ')}</span>
+                    <span className="font-medium truncate">ຜູ້ຮ່ວມເດີນທາງ: {otherAttendees.join(', ')}</span>
                 </div>
                 )}
             </div>
