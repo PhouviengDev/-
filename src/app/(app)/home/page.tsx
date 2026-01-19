@@ -253,7 +253,29 @@ function VehicleDisplay() {
                     </div>
                 )}
                 {activeTab === 'timeline' && (
-                    <div>
+                    <div className="space-y-4">
+                        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-muted-foreground">
+                            <div className="flex items-center gap-2">
+                                <div className="h-4 w-4 rounded-sm bg-green-100 border"></div>
+                                <span>ຫວ່າງ</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <div className="h-4 w-4 rounded-sm bg-yellow-300"></div>
+                                <span>ລໍຖ້າອະນຸມັດ</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <div className="h-4 w-4 rounded-sm bg-blue-300"></div>
+                                <span>ອະນຸມັດແລ້ວ</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <div className="h-4 w-4 rounded-sm bg-orange-300"></div>
+                                <span>ກຳລັງເດີນທາງ</span>
+                            </div>
+                            <div className="flex items-center gap-2">
+                                <div className="h-4 w-4 rounded-sm bg-destructive/10"></div>
+                                <span>ສ້ອມແປງ</span>
+                            </div>
+                        </div>
                         {loadingVehicles ? (
                             <div className="space-y-4">
                                 {Array.from({ length: 4 }).map((_, i) => (
