@@ -28,7 +28,7 @@ import { Input } from "./ui/input"
 import { useEffect } from "react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select"
 
-const departmentEnum = z.enum(['Admin', 'HR', 'CSCons', 'Procurement', 'IT', 'FN', 'ACC', 'PCD', 'Audit', 'DOM', 'CSCarbon', 'HSES']);
+const departmentEnum = z.enum(['ADM', 'HR', 'CSCons', 'Procurement', 'IT', 'FN', 'ACC', 'PCD', 'Audit', 'DOM', 'CSCarbon', 'HSES']);
 
 const addAttendeeFormSchema = z.object({
   name: z.string().min(1, "Attendee name is required."),
@@ -56,7 +56,7 @@ export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAtten
       mobile: "",
       email: "",
       status: "Active",
-      department: "Admin",
+      department: "ADM",
     }
   })
 
@@ -69,7 +69,7 @@ export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAtten
               ...attendee, 
               email: attendee.email || '', 
               status: attendee.status || 'Active',
-              department: attendee.department || 'Admin'
+              department: attendee.department || 'ADM'
             });
         } else {
             form.reset({
@@ -77,7 +77,7 @@ export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAtten
                 mobile: "",
                 email: "",
                 status: "Active",
-                department: "Admin",
+                department: "ADM",
             });
         }
     }
