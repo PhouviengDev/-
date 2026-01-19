@@ -207,12 +207,15 @@ export function DashboardClientPage() {
     const dataToExport = filteredCompletedBookings.map((b, index) => {
         const vehicle = vehicles.find(v => v.id === b.vehicleId);
         const distance = (b.endKilometers || 0) - (b.startKilometers || 0);
+        const requester = attendees.find(att => att.name === b.user);
+        const department = requester ? requester.department : 'N/A';
+
         return {
             'ລໍາດັບ': index + 1,
             'ວັນທີ ເດືອນ ປີ': format(parseISO(b.startDate), 'd-MMM-yy'),
             'ເຫດຜົນການນໍາໃຊ້ລົດ': b.purpose,
             'ທະບຽນລົດ': vehicle?.licensePlate || 'N/A',
-            'ພາກສ່ວນຂໍນໍາໃຊ້': b.user,
+            'ພາກສ່ວນຂໍນໍາໃຊ້': department,
             'ໂຊເຟີ': b.driver,
             'ເວລາເລີ່ມນໍາໃຊ້': b.goingTime,
             'ເລກກົງເຕີເລີ່ມ': b.startKilometers,
