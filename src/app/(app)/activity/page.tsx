@@ -344,7 +344,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
   const arrivalPoints = booking.arrivalPoints || [];
   
   const isSelfDriveBooking = booking.driver === 'ຂໍຂັບເອງ';
-  const isSelfDrive = isSelfDriveBooking && booking.user === user?.displayName;
+  const isSelfDrive = isSelfDriveBooking && user?.displayName ? (booking.attendees || []).includes(user.displayName) : false;
   const isOwner = user?.displayName === booking.user;
 
   const otherAttendees = (booking.attendees || []).filter(name => name !== booking.user);
@@ -583,4 +583,5 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
   )
 }
 
+    
     
