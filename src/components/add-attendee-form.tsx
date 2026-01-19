@@ -28,7 +28,7 @@ import { Input } from "./ui/input"
 import { useEffect } from "react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select"
 
-const departmentEnum = z.enum(['Admin', 'HR', 'CSCons', 'Procurement', 'IT', 'FN', 'ACC', 'PCD', 'Audit', 'DOM', 'CSCarbon']);
+const departmentEnum = z.enum(['Admin', 'HR', 'CSCons', 'Procurement', 'IT', 'FN', 'ACC', 'PCD', 'Audit', 'DOM', 'CSCarbon', 'HSES']);
 
 const addAttendeeFormSchema = z.object({
   name: z.string().min(1, "Attendee name is required."),
