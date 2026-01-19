@@ -344,8 +344,10 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
   const arrivalPoints = booking.arrivalPoints || [];
   
   const isSelfDriveBooking = booking.driver === 'ຂໍຂັບເອງ';
-  const isSelfDrive = isSelfDriveBooking && user?.displayName ? (booking.attendees || []).includes(user.displayName) : false;
   const isOwner = user?.displayName === booking.user;
+  const isUserAnAttendee = user?.displayName ? (booking.attendees || []).includes(user.displayName) : false;
+  const isSelfDrive = isSelfDriveBooking && (isOwner || isUserAnAttendee);
+
 
   const otherAttendees = (booking.attendees || []).filter(name => name !== booking.user);
 
@@ -584,4 +586,6 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
 }
 
     
+    
+
     
