@@ -1,4 +1,3 @@
-
 "use client"
 
 import {
@@ -38,14 +37,28 @@ type ApproveRequestItemProps = {
     onApprove: (booking: Booking) => void;
     onCancel: (booking: Booking) => void;
     onVehicleChange: (booking: Booking, newVehicleId: string) => void;
+    onDriverChange: (booking: Booking, newDriverName: string) => void;
     getAvailableVehiclesForBooking: (booking: Booking) => Vehicle[];
 }
 
-function ApproveRequestItem({ booking, onEdit, onApprove, onCancel, onVehicleChange, getAvailableVehiclesForBooking }: ApproveRequestItemProps) {
-    const [popoverOpen, setPopoverOpen] = useState(false);
+function ApproveRequestItem({ booking, onEdit, onApprove, onCancel, onVehicleChange, onDriverChange, getAvailableVehiclesForBooking }: ApproveRequestItemProps) {
+    const [vehiclePopoverOpen, setVehiclePopoverOpen] = useState(false);
+    const [driverPopoverOpen, setDriverPopoverOpen] = useState(false);
     const availableVehicles = getAvailableVehiclesForBooking(booking);
-    const { vehicles } = useAppContext();
+    const { vehicles, availableDrivers } = useAppContext();
     const currentVehicle = vehicles.find(v => v.id === booking.vehicleId);
+
+    const driverOptions = useMemo(() => {
+        const baseOptions = [
+            { id: "auto", name: "ກຳນົດໃຫ້ໂອໂຕ" },
+            { id: "self", name: "ຂໍຂັບເອງ" },
+        ];
+        if (availableDrivers && availableDrivers.length > 0) {
+            const driverList = availableDrivers.map(d => ({ id: d.id, name: d.name }));
+            return [...baseOptions, ...driverList];
+        }
+        return baseOptions;
+    }, [availableDrivers]);
 
     return (
         <div key={booking.id} className="flex flex-col md:flex-row items-start md:items-center justify-between p-3 rounded-lg border bg-card shadow-sm gap-4">
@@ -59,14 +72,14 @@ function ApproveRequestItem({ booking, onEdit, onApprove, onCancel, onVehicleCha
                     style={{ width: '80px', height: '80px' }}
                 />
                 <div className="space-y-1.5 flex-1">
-                    <div className="flex items-center gap-2">
-                        <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <Popover open={vehiclePopoverOpen} onOpenChange={setVehiclePopoverOpen}>
                             <PopoverTrigger asChild>
                                 <Button
                                 variant="outline"
                                 role="combobox"
-                                aria-expanded={popoverOpen}
-                                className="w-[250px] justify-between"
+                                aria-expanded={vehiclePopoverOpen}
+                                className="w-full sm:w-[250px] justify-between"
                                 >
                                 <span className="truncate">{currentVehicle ? `${currentVehicle.name} (${currentVehicle.licensePlate})` : booking.vehicle}</span>
                                 <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -84,7 +97,7 @@ function ApproveRequestItem({ booking, onEdit, onApprove, onCancel, onVehicleCha
                                             value={`${vehicle.name} ${vehicle.licensePlate}`}
                                             onSelect={() => {
                                                 onVehicleChange(booking, vehicle.id);
-                                                setPopoverOpen(false);
+                                                setVehiclePopoverOpen(false);
                                             }}
                                             >
                                             <Check
@@ -101,6 +114,44 @@ function ApproveRequestItem({ booking, onEdit, onApprove, onCancel, onVehicleCha
                                 </Command>
                             </PopoverContent>
                         </Popover>
+
+                        <Popover open={driverPopoverOpen} onOpenChange={setDriverPopoverOpen}>
+                            <PopoverTrigger asChild>
+                                <Button variant="outline" role="combobox" className="w-full sm:w-[200px] justify-between">
+                                    <span className="truncate">{booking.driver}</span>
+                                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                                <Command>
+                                    <CommandInput placeholder="Search driver..." />
+                                    <CommandList>
+                                        <CommandEmpty>No drivers found.</CommandEmpty>
+                                        <CommandGroup>
+                                            {driverOptions.map((driver) => (
+                                                <CommandItem
+                                                    key={driver.id}
+                                                    value={driver.name}
+                                                    onSelect={() => {
+                                                        onDriverChange(booking, driver.name);
+                                                        setDriverPopoverOpen(false);
+                                                    }}
+                                                >
+                                                    <Check
+                                                        className={cn(
+                                                        "mr-2 h-4 w-4",
+                                                        booking.driver === driver.name ? "opacity-100" : "opacity-0"
+                                                        )}
+                                                    />
+                                                    {driver.name}
+                                                </CommandItem>
+                                            ))}
+                                        </CommandGroup>
+                                    </CommandList>
+                                </Command>
+                            </PopoverContent>
+                        </Popover>
+
                     </div>
                     <div className="flex items-center gap-2 text-sm text-muted-foreground">
                         <Calendar className="h-4 w-4" />
@@ -176,7 +227,7 @@ type ApproveRequestListProps = {
 }
 
 export function ApproveRequestList({ onEdit }: ApproveRequestListProps) {
-    const { bookings, approveBooking, cancelBooking, updateBooking, vehicles, allBookings } = useAppContext();
+    const { bookings, approveBooking, cancelBooking, updateBooking, vehicles, allBookings, assignDriver } = useAppContext();
     const { requesting } = bookings;
 
     const handleApprove = (booking: Booking) => {
@@ -203,6 +254,10 @@ export function ApproveRequestList({ onEdit }: ApproveRequestListProps) {
                 description: `Booking reassigned to ${newVehicle.name}.`
             });
         }
+    };
+    
+    const handleDriverChange = (booking: Booking, newDriverName: string) => {
+        assignDriver(booking, newDriverName);
     };
     
     const getAvailableVehiclesForBooking = (booking: Booking): Vehicle[] => {
@@ -243,6 +298,7 @@ export function ApproveRequestList({ onEdit }: ApproveRequestListProps) {
                             onApprove={handleApprove}
                             onCancel={handleCancel}
                             onVehicleChange={handleVehicleChange}
+                            onDriverChange={handleDriverChange}
                             getAvailableVehiclesForBooking={getAvailableVehiclesForBooking}
                         />
                     ))}
