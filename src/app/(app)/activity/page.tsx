@@ -36,7 +36,7 @@ import {
 } from "@/components/ui/select"
 import { useState, useEffect, useMemo } from "react";
 import { format, parseISO } from 'date-fns';
-import { Star, MapPin, ArrowRight, UserPlus, Pencil, History, ShieldCheck, Clock, CheckCircle, Hourglass, Shield, ListVideo, Pin, Users, Gauge } from "lucide-react";
+import { Star, MapPin, ArrowRight, User, UserPlus, Pencil, History, ShieldCheck, Clock, CheckCircle, Hourglass, Shield, ListVideo, Pin, Users, Gauge } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -347,13 +347,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
   const isSelfDrive = isSelfDriveBooking && booking.user === user?.displayName;
   const isOwner = user?.displayName === booking.user;
 
-  const displayAttendees = useMemo(() => {
-    const owner = booking.user;
-    const otherAttendees = (booking.attendees || []).filter(name => name !== owner);
-    const allAttendees = [owner, ...otherAttendees];
-    // Remove duplicates that might occur if owner is also in attendees list
-    return [...new Set(allAttendees)];
-  }, [booking.user, booking.attendees]);
+  const otherAttendees = (booking.attendees || []).filter(name => name !== booking.user);
 
 
   const getStatusDisplay = (status: Booking['status']) => {
@@ -468,10 +462,16 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                     ))}
                     <span className="font-medium">{typeof booking.toDestination === 'string' ? booking.toDestination : `Location`}</span>
                </div>
-                {Array.isArray(displayAttendees) && displayAttendees.length > 0 && (
+                {booking.user && (
+                    <div className="mt-1 flex items-start gap-2 text-sm text-muted-foreground">
+                        <User className="h-4 w-4 mt-0.5 flex-shrink-0" />
+                        <span className="font-medium truncate">ຜູ້ຈອງ: {booking.user}</span>
+                    </div>
+                )}
+                {otherAttendees.length > 0 && (
                     <div className="mt-1 flex items-start gap-2 text-sm text-muted-foreground">
                         <Users className="h-4 w-4 mt-0.5 flex-shrink-0" />
-                        <span className="font-medium truncate">{displayAttendees.join(', ')}</span>
+                        <span className="font-medium truncate">ຜູ້ຮ່ວມເດີນທາງ: {otherAttendees.join(', ')}</span>
                     </div>
                 )}
             </div>
@@ -582,3 +582,5 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     </div>
   )
 }
+
+    
