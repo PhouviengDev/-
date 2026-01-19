@@ -208,9 +208,8 @@ export function DashboardClientPage() {
         const vehicle = vehicles.find(v => v.id === b.vehicleId);
         const distance = (b.endKilometers || 0) - (b.startKilometers || 0);
         
-        const primaryAttendeeName = b.attendees && b.attendees.length > 0 ? b.attendees[0] : b.user;
-        const primaryAttendee = attendees.find(att => att.name === primaryAttendeeName);
-        const department = primaryAttendee ? primaryAttendee.department : 'N/A';
+        const requester = attendees.find(att => att.name === b.user);
+        const department = requester ? requester.department : 'N/A';
 
         return {
             'ລໍາດັບ': index + 1,
