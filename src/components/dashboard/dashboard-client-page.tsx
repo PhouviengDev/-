@@ -203,6 +203,29 @@ export function DashboardClientPage() {
     downloadToExcel(sheets, "dashboard_reports");
   };
 
+  const handleExportDetailedLog = () => {
+    const dataToExport = filteredCompletedBookings.map((b, index) => {
+        const vehicle = vehicles.find(v => v.id === b.vehicleId);
+        const distance = (b.endKilometers || 0) - (b.startKilometers || 0);
+        return {
+            'ລໍາດັບ': index + 1,
+            'ວັນທີ ເດືອນ ປີ': format(parseISO(b.startDate), 'd-MMM-yy'),
+            'ເຫດຜົນການນໍາໃຊ້ລົດ': b.purpose,
+            'ທະບຽນລົດ': vehicle?.licensePlate || 'N/A',
+            'ພາກສ່ວນຂໍນໍາໃຊ້': b.user,
+            'ໂຊເຟີ': b.driver,
+            'ເວລາເລີ່ມນໍາໃຊ້': b.goingTime,
+            'ເລກກົງເຕີເລີ່ມ': b.startKilometers,
+            'ເວລານໍາໃຊ້ສໍາເລັດ': b.comebackTime,
+            'ເລກກົງເຕີສຸດທ້າຍ': b.endKilometers,
+            'ໄລຍະທາງ (km)': distance > 0 ? distance : 0,
+            'ຈໍານວນຖ້ຽວ': 1,
+        };
+    });
+
+    downloadToExcel([{ sheetName: 'Detailed Log', data: dataToExport }], "detailed_booking_log");
+  };
+
   return (
     <div className="space-y-6">
        <div className="relative bg-gradient-to-r from-primary to-accent text-primary-foreground p-1 rounded-lg shadow-md flex justify-center items-center mb-6">
@@ -215,10 +238,16 @@ export function DashboardClientPage() {
        </div>
        
        <div className="flex flex-col sm:flex-row items-center justify-between gap-2">
-            <Button size="sm" variant="outline" onClick={handleExportAll}>
-                <FileDown className="mr-2 h-4 w-4" />
-                Export All Reports
-            </Button>
+            <div className="flex items-center gap-2">
+                <Button size="sm" variant="outline" onClick={handleExportAll}>
+                    <FileDown className="mr-2 h-4 w-4" />
+                    Export All Reports
+                </Button>
+                <Button size="sm" variant="outline" onClick={handleExportDetailedLog}>
+                    <FileDown className="mr-2 h-4 w-4" />
+                    Export Detailed Log
+                </Button>
+            </div>
             <div className="flex items-center justify-end gap-2 flex-wrap">
                 <Popover>
                     <PopoverTrigger asChild>
@@ -436,7 +465,3 @@ export function DashboardClientPage() {
     </div>
   );
 }
-
-    
-
-    
