@@ -533,8 +533,11 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             });
             return availableDriversForSlot.length > 0 ? availableDriversForSlot[0].name : null;
         }
-    
-        if (assignedDriver === "ກຳນົດໃຫ້ໂອໂຕ") {
+        
+        if (bookingToApprove.driver === "ຂໍຂັບເອງ") {
+            // It's a self-drive booking, ensure it stays that way.
+            assignedDriver = "ຂໍຂັບເອງ";
+        } else if (assignedDriver === "ກຳນົດໃຫ້ໂອໂຕ") {
             const driverInfo = rawDrivers.find(d => d.email === approverUser?.email);
             if (driverInfo) {
                 assignedDriver = driverInfo.name;
@@ -551,8 +554,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                     return;
                 }
             }
-        } else if (assignedDriver === "ຂໍຂັບເອງ") {
-            // For self-drive bookings, the driver field should remain "ຂໍຂັບເອງ".
         } else {
             const driverBookings = activeBookings.filter(b => b.driver === assignedDriver);
             const hasConflict = driverBookings.some(b => checkOverlap(b, bookingToApprove));

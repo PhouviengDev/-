@@ -156,17 +156,35 @@ export default function ActivityPage() {
     const [selectedVehicle, setSelectedVehicle] = useState<Booking['vehicle'] | null>(null);
 
     const filteredBookings = useMemo(() => {
+        if (!user) return { requesting: [], approved: [], ongoing: [], completed: [] };
+    
+        const isUserInBooking = (b: Booking) => {
+            if (b.userId === user.uid) return true;
+            if (b.attendees?.some(attendeeName => {
+                const attendee = availableDrivers.find(d => d.name === attendeeName);
+                return attendee?.uid === user.uid;
+            })) return true;
+             if (b.driver === user.displayName) return true;
+            return false;
+        };
+
         if (isAttendee && user?.displayName) {
-            const userName = user.displayName;
-            return {
+             const userName = user.displayName;
+             return {
                 requesting: requesting.filter(b => b.attendees?.includes(userName) || b.user === userName),
-                approved: approved.filter(b => b.attendees?.includes(userName) || b.user === userName || b.driver === userName),
-                ongoing: ongoing.filter(b => b.attendees?.includes(userName) || b.user === userName || b.driver === userName),
+                approved: approved.filter(b => isUserInBooking(b)),
+                ongoing: ongoing.filter(b => isUserInBooking(b)),
                 completed: completed.filter(b => b.attendees?.includes(userName) || b.user === userName || b.driver === userName),
             };
         }
-        return { requesting, approved, ongoing, completed };
-    }, [isAttendee, user, requesting, approved, ongoing, completed]);
+        
+        return { 
+            requesting, 
+            approved: approved.filter(b => isUserInBooking(b)),
+            ongoing: ongoing.filter(b => isUserInBooking(b)),
+            completed,
+        };
+    }, [isAttendee, user, requesting, approved, ongoing, completed, availableDrivers]);
 
     const tabItems: { key: TabKey, label: string }[] = [
         { key: "requesting", label: "ລໍຖ້າອະນຸມັດ" },
@@ -332,7 +350,7 @@ type BookingCardProps = {
 
 
 function BookingCard({ booking, showCancel = false, showApprove = false, showStart = false, showFinish = false, showFeedback = false, showAssign = false, onApprove, onStart, onFinish, onCancel, onAssign, onEdit, onSubmitFeedback, availableDrivers = [] }: BookingCardProps) {
-  const { user } = useAppContext();
+  const { user, drivers } = useAppContext();
   const [isCancelAlertOpen, setIsCancelAlertOpen] = useState(false);
   const [isApproveAlertOpen, setIsApproveAlertOpen] = useState(false);
   const [isAssignDialogOpen, setIsAssignDialogOpen] = useState(false);
@@ -346,7 +364,18 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
   
   const isSelfDriveBooking = booking.driver === 'ຂໍຂັບເອງ';
   const isOwner = user?.uid === booking.userId;
-  const isUserAnAttendee = user?.displayName ? (booking.attendees || []).includes(user.displayName) : false;
+
+  const isUserAnAttendee = useMemo(() => {
+    if (!user) return false;
+    // Check by UID if possible
+    const userDriverProfile = drivers.find(d => d.uid === user.uid);
+    if (userDriverProfile && booking.attendees?.includes(userDriverProfile.name)) {
+        return true;
+    }
+    // Fallback to display name
+    return booking.attendees?.includes(user.displayName || '') || false;
+  }, [user, booking.attendees, drivers]);
+
   const isSelfDrive = isSelfDriveBooking && (isOwner || isUserAnAttendee);
 
 
