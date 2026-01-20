@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Badge } from "@/components/ui/badge";
@@ -494,14 +493,14 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                 ? booking.fromDestination
                 : `Location`}
             </span>
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-4 w-4 text-primary" />
             {arrivalPoints.map((point, index) => (
               <span
                 key={index}
                 className="font-medium flex items-center gap-2"
               >
                 {point.name || `Point ${index + 1}`}
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4 text-primary" />
               </span>
             ))}
             <span className="font-medium">
