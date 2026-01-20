@@ -522,18 +522,20 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
           {otherAttendees.length > 0 && (
             <div className="flex items-start gap-2 text-sm text-muted-foreground">
               <Users className="h-4 w-4 mt-0.5 flex-shrink-0" />
-              <TooltipProvider>
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <span className="font-medium whitespace-normal">
-                      ຜູ້ຮ່ວມເດີນທາງ: {otherAttendees.join(", ")}
-                    </span>
-                  </TooltipTrigger>
-                  <TooltipContent>
-                    <p>{otherAttendees.join(", ")}</p>
-                  </TooltipContent>
-                </Tooltip>
-              </TooltipProvider>
+              <div className="min-w-0">
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <span className="font-medium whitespace-normal">
+                        ຜູ້ຮ່ວມເດີນທາງ: {otherAttendees.join(", ")}
+                      </span>
+                    </TooltipTrigger>
+                    <TooltipContent>
+                      <p>{otherAttendees.join(", ")}</p>
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              </div>
             </div>
           )}
         </div>
