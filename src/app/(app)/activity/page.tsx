@@ -480,7 +480,6 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
             <div>
               <p className="font-semibold">{booking.vehicle}</p>
               <p className="text-sm text-muted-foreground">{getDisplayDate()}</p>
-              <p className="text-sm text-muted-foreground">ໂຊເຟີ: {isSelfDriveBooking ? 'ຂໍຂັບເອງ' : booking.driver}</p>
                <div className="mt-1 flex items-center gap-2 text-sm text-muted-foreground flex-wrap">
                     <MapPin className="h-4 w-4 flex-shrink-0" />
                     <span className="font-medium">{typeof booking.fromDestination === 'string' ? booking.fromDestination : `Location`}</span>
@@ -499,6 +498,10 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                         <span className="font-medium truncate">ຜູ້ຈອງ: {booking.user}</span>
                     </div>
                 )}
+                 <div className="mt-1 flex items-start gap-2 text-sm text-muted-foreground">
+                    <UserPlus className="h-4 w-4 mt-0.5 flex-shrink-0" />
+                    <span className="font-medium truncate">ໂຊເຟີ: {isSelfDriveBooking ? 'ຂໍຂັບເອງ' : booking.driver}</span>
+                </div>
                 {otherAttendees.length > 0 && (
                     <div className="mt-1 flex items-start gap-2 text-sm text-muted-foreground">
                         <Users className="h-4 w-4 mt-0.5 flex-shrink-0" />
