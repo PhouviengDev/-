@@ -115,9 +115,11 @@ export type User = {
 export type Announcement = {
   title: string;
   description: string;
-  imageUrl: string;
+  imageUrls: string[];
   text: string;
   enabled: boolean;
 };
+
+    
 
     

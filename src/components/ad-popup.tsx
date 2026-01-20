@@ -13,6 +13,15 @@ import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import { useAppContext } from "@/context/app-context";
 import { Skeleton } from "./ui/skeleton";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
+import Autoplay from "embla-carousel-react";
+import React from "react";
 
 type AdPopupProps = {
   isOpen: boolean;
@@ -21,8 +30,13 @@ type AdPopupProps = {
 
 export function AdPopup({ isOpen, onOpenChange }: AdPopupProps) {
   const { announcement, loadingAnnouncement } = useAppContext();
+  const plugin = React.useRef(
+    Autoplay({ delay: 3000, stopOnInteraction: true })
+  );
 
-  if (loadingAnnouncement || !announcement) {
+  const images = announcement?.imageUrls || ((announcement as any)?.imageUrl ? [(announcement as any).imageUrl] : []);
+
+  if (loadingAnnouncement || !announcement?.enabled || images.length === 0) {
     return null;
   }
 
@@ -35,15 +49,36 @@ export function AdPopup({ isOpen, onOpenChange }: AdPopupProps) {
             {announcement.description}
           </DialogDescription>
         </DialogHeader>
-        <div className="flex items-center justify-center">
-            <Image
-                src={announcement.imageUrl}
-                alt="Advertisement"
-                width={400}
-                height={200}
-                className="rounded-lg"
-            />
-        </div>
+        
+        <Carousel
+          plugins={[plugin.current]}
+          className="w-full mx-auto"
+          onMouseEnter={plugin.current.stop}
+          onMouseLeave={plugin.current.reset}
+          opts={{
+            loop: true,
+          }}
+        >
+          <CarouselContent>
+            {images.map((url, index) => (
+              <CarouselItem key={index}>
+                <div className="p-1">
+                    <div className="relative aspect-video">
+                      <Image
+                          src={url}
+                          alt={`${announcement.title} image ${index + 1}`}
+                          fill
+                          className="rounded-lg object-contain"
+                      />
+                    </div>
+                </div>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <CarouselPrevious className="absolute left-2" />
+          <CarouselNext className="absolute right-2" />
+        </Carousel>
+        
         <p className="text-sm text-muted-foreground mt-4">
             {announcement.text}
         </p>
@@ -54,3 +89,5 @@ export function AdPopup({ isOpen, onOpenChange }: AdPopupProps) {
     </Dialog>
   );
 }
+
+    

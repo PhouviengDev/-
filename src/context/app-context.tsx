@@ -191,12 +191,17 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             }),
             onSnapshot(doc(db, 'announcements', 'special'), (doc) => {
                 if (doc.exists()) {
-                    setAnnouncement(doc.data() as Announcement);
+                    const data = doc.data();
+                    // Backward compatibility for old single imageUrl
+                    if (data.imageUrl && !data.imageUrls) {
+                        data.imageUrls = [data.imageUrl];
+                    }
+                    setAnnouncement(data as Announcement);
                 } else {
                     setAnnouncement({
                         title: "Special Announcement",
                         description: "Check out our latest news and offers!",
-                        imageUrl: "https://placehold.co/400x200.png",
+                        imageUrls: ["https://placehold.co/600x400/87CEEB/F0F8FF?text=Promo+1"],
                         text: "We are excited to announce new features and special promotions. Visit our website for more details.",
                         enabled: true
                     });
@@ -784,5 +789,7 @@ export const useAppContext = () => {
     }
     return context;
 };
+
+    
 
     

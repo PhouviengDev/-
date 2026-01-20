@@ -146,7 +146,7 @@ export default function AdminPage() {
     const announcementSchema = z.object({
         title: z.string().min(1, "Title is required."),
         description: z.string().min(1, "Description is required."),
-        imageUrl: z.string().url("Please enter a valid URL."),
+        imageUrls: z.string().min(1, "At least one image URL is required."),
         text: z.string().min(1, "Text is required."),
         enabled: z.boolean(),
     });
@@ -158,7 +158,7 @@ export default function AdminPage() {
         defaultValues: {
             title: "",
             description: "",
-            imageUrl: "",
+            imageUrls: "",
             text: "",
             enabled: true,
         }
@@ -166,12 +166,29 @@ export default function AdminPage() {
 
     useEffect(() => {
         if (announcement) {
-            announcementForm.reset(announcement);
+            announcementForm.reset({
+                ...announcement,
+                imageUrls: Array.isArray(announcement.imageUrls) ? announcement.imageUrls.join('\n') : (announcement as any).imageUrl || ''
+            });
         }
     }, [announcement, announcementForm]);
 
     const handleAnnouncementSubmit = async (data: AnnouncementFormValues) => {
-        await updateAnnouncementContext(data);
+        const urls = data.imageUrls.split('\n').filter(url => {
+            try {
+                new URL(url);
+                return true;
+            } catch (_) {
+                return false;
+            }
+        });
+    
+        if (urls.length === 0) {
+            announcementForm.setError("imageUrls", { type: "manual", message: "Please provide at least one valid URL." });
+            return;
+        }
+        const { imageUrls, ...rest } = data;
+        await updateAnnouncementContext({ ...rest, imageUrls: urls });
     };
 
 
@@ -659,13 +676,16 @@ export default function AdminPage() {
                                 />
                                 <FormField
                                     control={announcementForm.control}
-                                    name="imageUrl"
+                                    name="imageUrls"
                                     render={({ field }) => (
                                         <FormItem>
-                                            <FormLabel>Image URL</FormLabel>
+                                            <FormLabel>Image URLs</FormLabel>
                                             <FormControl>
-                                                <Input {...field} />
+                                                <Textarea placeholder="Enter one image URL per line" {...field} rows={4} />
                                             </FormControl>
+                                            <FormDescription>
+                                                Each URL should be on a new line. These will be displayed in a carousel.
+                                            </FormDescription>
                                             <FormMessage />
                                         </FormItem>
                                     )}
@@ -1111,4 +1131,6 @@ export default function AdminPage() {
         </div>
     );
 } 
+    
+
     
