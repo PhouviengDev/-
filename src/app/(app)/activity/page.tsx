@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Badge } from "@/components/ui/badge";
@@ -508,13 +509,13 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
           </div>
           <div className="flex items-start gap-2 text-sm text-muted-foreground">
             <UserPlus className="h-4 w-4 mt-0.5 flex-shrink-0" />
-            <span className="truncate font-medium">
+            <span className="font-semibold">
               ໂຊເຟີ: {isSelfDriveBooking ? "ຂໍຂັບເອງ" : booking.driver}
             </span>
           </div>
           <div className="flex items-start gap-2 text-sm text-muted-foreground">
             <User className="h-4 w-4 mt-0.5 flex-shrink-0" />
-            <span className="truncate font-medium">
+            <span className="font-medium">
               ຜູ້ຈອງ: {booking.user}
             </span>
           </div>
@@ -524,7 +525,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
               <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <span className="font-medium">
+                    <span className="font-medium whitespace-normal">
                       ຜູ້ຮ່ວມເດີນທາງ: {otherAttendees.join(", ")}
                     </span>
                   </TooltipTrigger>
