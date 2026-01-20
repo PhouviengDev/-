@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -10,6 +11,8 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
+import { useAppContext } from "@/context/app-context";
+import { Skeleton } from "./ui/skeleton";
 
 type AdPopupProps = {
   isOpen: boolean;
@@ -17,27 +20,32 @@ type AdPopupProps = {
 };
 
 export function AdPopup({ isOpen, onOpenChange }: AdPopupProps) {
+  const { announcement, loadingAnnouncement } = useAppContext();
+
+  if (loadingAnnouncement || !announcement) {
+    return null;
+  }
+
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Special Announcement</DialogTitle>
+          <DialogTitle>{announcement.title}</DialogTitle>
           <DialogDescription>
-            Check out our latest news and offers!
+            {announcement.description}
           </DialogDescription>
         </DialogHeader>
         <div className="flex items-center justify-center">
             <Image
-                src="https://placehold.co/400x200.png"
+                src={announcement.imageUrl}
                 alt="Advertisement"
                 width={400}
                 height={200}
                 className="rounded-lg"
-                data-ai-hint="advertisement banner"
             />
         </div>
         <p className="text-sm text-muted-foreground mt-4">
-            We are excited to announce new features and special promotions. Visit our website for more details.
+            {announcement.text}
         </p>
         <DialogFooter>
           <Button onClick={() => onOpenChange(false)}>Close</Button>

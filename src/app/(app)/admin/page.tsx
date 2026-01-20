@@ -1,13 +1,13 @@
 
 "use client"
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import type { Vehicle, Driver, Attendee, Approver, Booking, Reporter } from "@/lib/types";
+import type { Vehicle, Driver, Attendee, Approver, Booking, Reporter, Announcement } from "@/lib/types";
 import { AddVehicleForm } from "@/components/add-vehicle-form";
 import { AddDriverForm } from "@/components/add-driver-form";
 import { AddAttendeeForm } from "@/components/add-attendee-form";
@@ -39,6 +39,11 @@ import {
     DropdownMenuContent,
     DropdownMenuTrigger,
   } from "@/components/ui/dropdown-menu";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Textarea } from "@/components/ui/textarea";
 
 export default function AdminPage() {
     const { 
@@ -47,6 +52,7 @@ export default function AdminPage() {
         attendees, loadingAttendees,
         approvers, loadingApprovers,
         reporters, loadingReporters,
+        announcement, loadingAnnouncement, updateAnnouncement: updateAnnouncementContext,
         addVehicle: addVehicleToContext, 
         updateVehicle: updateVehicleInContext,
         deleteVehicle,
@@ -134,6 +140,35 @@ export default function AdminPage() {
         status: true,
         actions: true,
     });
+
+    const announcementSchema = z.object({
+        title: z.string().min(1, "Title is required."),
+        description: z.string().min(1, "Description is required."),
+        imageUrl: z.string().url("Please enter a valid URL."),
+        text: z.string().min(1, "Text is required."),
+    });
+
+    type AnnouncementFormValues = z.infer<typeof announcementSchema>;
+
+    const announcementForm = useForm<AnnouncementFormValues>({
+        resolver: zodResolver(announcementSchema),
+        defaultValues: {
+            title: "",
+            description: "",
+            imageUrl: "",
+            text: "",
+        }
+    });
+
+    useEffect(() => {
+        if (announcement) {
+            announcementForm.reset(announcement);
+        }
+    }, [announcement, announcementForm]);
+
+    const handleAnnouncementSubmit = async (data: AnnouncementFormValues) => {
+        await updateAnnouncementContext(data);
+    };
 
 
     const filteredAttendees = useMemo(() => {
@@ -558,6 +593,77 @@ export default function AdminPage() {
                     </Table>
                 </CardContent>
             </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Manage Special Announcement</CardTitle>
+                    <CardDescription>Update the content of the promotional popup.</CardDescription>
+                </CardHeader>
+                <CardContent>
+                    {loadingAnnouncement ? (
+                        <Skeleton className="h-40 w-full" />
+                    ) : (
+                        <Form {...announcementForm}>
+                            <form onSubmit={announcementForm.handleSubmit(handleAnnouncementSubmit)} className="space-y-4">
+                                <FormField
+                                    control={announcementForm.control}
+                                    name="title"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Title</FormLabel>
+                                            <FormControl>
+                                                <Input {...field} />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={announcementForm.control}
+                                    name="description"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Description</FormLabel>
+                                            <FormControl>
+                                                <Input {...field} />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={announcementForm.control}
+                                    name="imageUrl"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Image URL</FormLabel>
+                                            <FormControl>
+                                                <Input {...field} />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={announcementForm.control}
+                                    name="text"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Body Text</FormLabel>
+                                            <FormControl>
+                                                <Textarea {...field} />
+                                            </FormControl>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <Button type="submit">Save Announcement</Button>
+                            </form>
+                        </Form>
+                    )}
+                </CardContent>
+            </Card>
+
             </div>
             )}
             

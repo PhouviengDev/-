@@ -3,9 +3,9 @@
 "use client"
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
-import type { Vehicle, Booking, Driver, Coordinates, ArrivalPoint, Attendee, Approver, User, Reporter } from '@/lib/types';
+import type { Vehicle, Booking, Driver, Coordinates, ArrivalPoint, Attendee, Approver, User, Reporter, Announcement } from '@/lib/types';
 import { getVehicles, updateVehicle as updateVehicleFs, deleteVehicle as deleteVehicleFs, getDrivers, getBookings, addBooking as addBookingFs, updateBooking as fbUpdateBooking, addVehicle as addVehicleFs, addDriver as addDriverFs, updateDriver as updateDriverFs, deleteDriver as deleteDriverFs, getAttendees, addAttendee as addAttendeeFs, updateAttendee as updateAttendeeFs, deleteAttendee as deleteAttendeeFs, getApprovers, addApprover as addApproverFs, updateApprover as updateApproverFs, deleteApprover as deleteApproverFs, getReporters, addReporter as addReporterFs, updateReporter as updateReporterFs, deleteReporter as deleteReporterFs, saveFcmToken, getDriverByEmail } from '@/lib/firestore';
-import { collection, onSnapshot, query, deleteField } from 'firebase/firestore';
+import { collection, onSnapshot, query, deleteField, doc, setDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { toast } from '@/hooks/use-toast';
 import { isBefore, parse } from 'date-fns';
@@ -37,6 +37,8 @@ interface AppContextType {
     loadingApprovers: boolean;
     reporters: Reporter[];
     loadingReporters: boolean;
+    announcement: Announcement | null;
+    loadingAnnouncement: boolean;
     allBookings: Booking[];
     bookings: {
         requesting: Booking[];
@@ -59,6 +61,7 @@ interface AppContextType {
     addReporter: (reporter: Omit<Reporter, 'id'>) => void;
     updateReporter: (reporter: Reporter) => void;
     deleteReporter: (reporterId: string) => void;
+    updateAnnouncement: (data: Partial<Announcement>) => Promise<void>;
     addBooking: (booking: Omit<Booking, 'id' | 'status'>) => void;
     updateBooking: (bookingId: string, bookingData: Partial<Booking>) => void;
     approveBooking: (booking: Booking, user?: User | null) => void;
@@ -106,6 +109,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const [rawAttendees, setRawAttendees] = useState<Attendee[]>([]);
     const [rawApprovers, setRawApprovers] = useState<Approver[]>([]);
     const [rawReporters, setRawReporters] = useState<Reporter[]>([]);
+    const [announcement, setAnnouncement] = useState<Announcement | null>(null);
+
     
     // Processed and derived state
     const [vehicles, setVehicles] = useState<Vehicle[]>([]);
@@ -122,6 +127,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const [loadingAttendees, setLoadingAttendees] = useState(true);
     const [loadingApprovers, setLoadingApprovers] = useState(true);
     const [loadingReporters, setLoadingReporters] = useState(true);
+    const [loadingAnnouncement, setLoadingAnnouncement] = useState(true);
 
     const router = useRouter();
 
@@ -182,6 +188,19 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                 const reportersFromDb = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Reporter));
                 setRawReporters(reportersFromDb);
                 setLoadingReporters(false);
+            }),
+            onSnapshot(doc(db, 'announcements', 'special'), (doc) => {
+                if (doc.exists()) {
+                    setAnnouncement(doc.data() as Announcement);
+                } else {
+                    setAnnouncement({
+                        title: "Special Announcement",
+                        description: "Check out our latest news and offers!",
+                        imageUrl: "https://placehold.co/400x200.png",
+                        text: "We are excited to announce new features and special promotions. Visit our website for more details."
+                    });
+                }
+                setLoadingAnnouncement(false);
             }),
         ];
 
@@ -392,6 +411,17 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         } catch (error) {
             console.error("Error deleting reporter:", error);
             toast({ variant: "destructive", title: "Error", description: "Failed to delete reporter." });
+        }
+    };
+
+    const updateAnnouncement = async (data: Partial<Announcement>) => {
+        try {
+            await setDoc(doc(db, 'announcements', 'special'), data, { merge: true });
+            toast({ title: "Announcement Updated" });
+        } catch (error) {
+            console.error("Failed to update announcement", error);
+            toast({ variant: "destructive", title: "Error", description: "Failed to update announcement." });
+            throw error;
         }
     };
 
@@ -707,6 +737,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         loadingApprovers,
         reporters: rawReporters,
         loadingReporters,
+        announcement,
+        loadingAnnouncement,
         allBookings: rawBookings,
         bookings: {
             requesting: requestingBookings,
@@ -729,6 +761,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         addReporter,
         updateReporter,
         deleteReporter,
+        updateAnnouncement,
         addBooking,
         updateBooking,
         approveBooking,

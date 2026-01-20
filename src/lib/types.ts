@@ -112,4 +112,11 @@ export type User = {
     photoURL: string | null;
 };
 
+export type Announcement = {
+  title: string;
+  description: string;
+  imageUrl: string;
+  text: string;
+};
+
     
