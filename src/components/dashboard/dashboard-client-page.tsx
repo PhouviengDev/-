@@ -127,81 +127,6 @@ export function DashboardClientPage() {
     return allBookings.filter(b => b.status === 'Approved' || b.status === 'Ongoing');
   }, [allBookings]);
 
-  const handleExportAll = () => {
-    const carWorkloadData = Object.entries(
-        filteredCompletedBookings.reduce((acc: { [key: string]: number }, booking) => {
-            if (booking.vehicle) {
-                acc[booking.vehicle] = (acc[booking.vehicle] || 0) + 1;
-            }
-            return acc;
-        }, {})
-    ).map(([name, count]) => ({ name, bookings: count }))
-     .sort((a, b) => b.bookings - a.bookings)
-     .slice(0, 10);
-
-    const driverWorkloadData = Object.entries(
-      filteredBookings.reduce((acc: { [key: string]: number }, booking) => {
-        if (booking.driver && booking.driver !== "ກຳນົດໃຫ້ໂອໂຕ" && booking.driver !== "ຂໍຂັບເອງ") {
-          if (acc.hasOwnProperty(booking.driver)) {
-            acc[booking.driver]++;
-          } else {
-             const driverExists = drivers.some(d => d.name === booking.driver);
-             if(driverExists) acc[booking.driver] = 1;
-          }
-        }
-        return acc;
-      }, drivers.reduce((acc: { [key: string]: number }, driver) => {
-        acc[driver.name] = 0;
-        return acc;
-      }, {}))
-    ).map(([name, count]) => ({ name, trips: count }))
-     .sort((a, b) => b.trips - a.trips);
-
-    const driverDistanceData = Object.entries(
-      filteredCompletedBookings.reduce((acc: { [key: string]: number }, booking) => {
-        if (booking.driver && booking.driver !== "ກຳນົດໃຫ້ໂອໂຕ" && booking.driver !== "ຂໍຂັບເອງ" && booking.startKilometers !== undefined && booking.endKilometers !== undefined) {
-          if (acc.hasOwnProperty(booking.driver)) {
-              const distance = booking.endKilometers - booking.startKilometers;
-              if(distance > 0) acc[booking.driver] += distance;
-          }
-        }
-        return acc;
-      }, drivers.reduce((acc: { [key: string]: number }, driver) => {
-        acc[driver.name] = 0;
-        return acc;
-      }, {}))
-    ).map(([name, distance]) => ({ name, distance: Math.round(distance) }))
-     .filter(item => item.distance > 0)
-     .sort((a, b) => b.distance - a.distance);
-    
-    const vehicleDistanceData = Object.entries(
-        filteredCompletedBookings.reduce((acc: { [key: string]: number }, booking) => {
-          if (booking.vehicleId && booking.startKilometers !== undefined && booking.endKilometers !== undefined) {
-              const vehicleName = vehicles.find(v => v.id === booking.vehicleId)?.name || booking.vehicle;
-              const distance = booking.endKilometers - booking.startKilometers;
-              if (distance > 0) {
-                  acc[vehicleName] = (acc[vehicleName] || 0) + distance;
-              }
-          }
-          return acc;
-        }, vehicles.reduce((acc: { [key: string]: number }, vehicle) => {
-            acc[vehicle.name] = 0;
-            return acc;
-        }, {}))
-    ).map(([name, distance]) => ({ name, distance: Math.round(distance) }))
-     .filter(item => item.distance > 0)
-     .sort((a, b) => b.distance - a.distance);
-
-    const sheets = [
-      { sheetName: "Car Workload", data: carWorkloadData },
-      { sheetName: "Driver Workload", data: driverWorkloadData },
-      { sheetName: "Driver Distance", data: driverDistanceData },
-      { sheetName: "Vehicle Distance", data: vehicleDistanceData },
-    ];
-    
-    downloadToExcel(sheets, "dashboard_reports");
-  };
-
   const handleExportDetailedLog = () => {
     const dataToExport = filteredCompletedBookings.map((b, index) => {
         const vehicle = vehicles.find(v => v.id === b.vehicleId);
@@ -243,10 +168,6 @@ export function DashboardClientPage() {
        
        <div className="flex flex-col sm:flex-row items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-                <Button size="sm" variant="outline" onClick={handleExportAll}>
-                    <FileDown className="mr-2 h-4 w-4" />
-                    Export All Reports
-                </Button>
                 <Button size="sm" variant="outline" onClick={handleExportDetailedLog}>
                     <FileDown className="mr-2 h-4 w-4" />
                     Export Detailed Log
