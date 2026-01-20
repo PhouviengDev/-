@@ -143,18 +143,15 @@ export function DashboardClientPage() {
             const vehicle = vehicles.find(v => v.id === b.vehicleId);
             const distance = (b.endKilometers || 0) - (b.startKilometers || 0);
             
-            const attendeesDepartments = (b.attendees ?? [])
-                .map(name => attendees.find(att => att.name === name)?.department)
-                .filter(Boolean)
-                .join(', ');
+            const userRequesting = b.user || 'N/A';
 
             return {
                 'ລໍາດັບ': index + 1,
                 'ວັນທີ ເດືອນ ປີ': format(parseISO(b.startDate), 'd-MMM-yy'),
-                'ຜູ້ຂໍນໍາໃຊ້': b.user,
+                'ຜູ້ຂໍນໍາໃຊ້': userRequesting,
                 'ເຫດຜົນການນໍາໃຊ້ລົດ': b.purpose,
                 'ທະບຽນລົດ': vehicle?.licensePlate || 'N/A',
-                'ພາກສ່ວນຜູ້ຮ່ວມເດີນທາງ': attendeesDepartments || 'N/A',
+                'ພາກສ່ວນຜູ້ຮ່ວມເດີນທາງ': (b.attendees ?? []).join(', ') || 'N/A',
                 'ໂຊເຟີ': b.driver,
                 'ເວລາເລີ່ມນໍາໃຊ້': b.goingTime,
                 'ເລກກົງເຕີເລີ່ມ': b.startKilometers,
@@ -241,18 +238,6 @@ export function DashboardClientPage() {
        
        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 border-t pt-6">
             <h3 className="text-lg font-semibold">Dashboard View</h3>
-            <div className="flex items-center justify-end gap-2 flex-wrap">
-                {(['Today', 'Week', 'Month', 'Year'] as View[]).map(v => (
-                    <Button 
-                        key={v}
-                        variant={view === v ? 'default' : 'outline'}
-                        size="sm"
-                        onClick={() => setView(v)}
-                    >
-                        {v}
-                    </Button>
-                ))}
-            </div>
         </div>
        
         <div className="space-y-4">
@@ -415,9 +400,3 @@ export function DashboardClientPage() {
     </div>
   );
 }
-
-    
-
-    
-
-    
