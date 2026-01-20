@@ -187,7 +187,6 @@ export function DashboardClientPage() {
        <Card>
             <CardHeader>
                 <CardTitle>Export Detailed Report</CardTitle>
-                <CardDescription>Select a date range to generate and download a detailed log of completed bookings.</CardDescription>
             </CardHeader>
             <CardContent>
                 <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
