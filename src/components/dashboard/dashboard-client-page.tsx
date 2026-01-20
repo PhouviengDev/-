@@ -154,9 +154,6 @@ export function DashboardClientPage() {
             const vehicle = vehicles.find(v => v.id === b.vehicleId);
             const distance = (b.endKilometers || 0) - (b.startKilometers || 0);
             
-            const booker = attendees.find(att => att.name === b.user);
-            const bookerDepartment = booker?.department || 'N/A';
-
             const attendeesDepartments = (b.attendees ?? [])
                 .map(name => attendees.find(att => att.name === name)?.department)
                 .filter(Boolean)
@@ -167,7 +164,7 @@ export function DashboardClientPage() {
                 'ວັນທີ ເດືອນ ປີ': format(parseISO(b.startDate), 'd-MMM-yy'),
                 'ເຫດຜົນການນໍາໃຊ້ລົດ': b.purpose,
                 'ທະບຽນລົດ': vehicle?.licensePlate || 'N/A',
-                'ພາກສ່ວນຂໍນໍາໃຊ້': bookerDepartment,
+                'ຜູ້ຂໍນໍາໃຊ້': b.user,
                 'ພາກສ່ວນຜູ້ຮ່ວມເດີນທາງ': attendeesDepartments || 'N/A',
                 'ໂຊເຟີ': b.driver,
                 'ເວລາເລີ່ມນໍາໃຊ້': b.goingTime,
@@ -472,5 +469,7 @@ export function DashboardClientPage() {
     </div>
   );
 }
+
+    
 
     
