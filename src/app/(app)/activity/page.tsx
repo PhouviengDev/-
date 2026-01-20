@@ -350,7 +350,7 @@ type BookingCardProps = {
 
 
 function BookingCard({ booking, showCancel = false, showApprove = false, showStart = false, showFinish = false, showFeedback = false, showAssign = false, onApprove, onStart, onFinish, onCancel, onAssign, onEdit, onSubmitFeedback, availableDrivers = [] }: BookingCardProps) {
-  const { user, drivers } = useAppContext();
+  const { user, drivers, vehicles } = useAppContext();
   const [isCancelAlertOpen, setIsCancelAlertOpen] = useState(false);
   const [isApproveAlertOpen, setIsApproveAlertOpen] = useState(false);
   const [isAssignDialogOpen, setIsAssignDialogOpen] = useState(false);
@@ -358,6 +358,8 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
 
   const [rating, setRating] = useState(booking.rating || 0);
   const [feedbackText, setFeedbackText] = useState(booking.feedback || "");
+
+  const vehicle = vehicles.find(v => v.id === booking.vehicleId);
 
   const hasSubmittedFeedback = !!booking.rating;
   const arrivalPoints = booking.arrivalPoints || [];
@@ -478,7 +480,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
       <div className="min-w-0 flex-1">
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
           <div className="min-w-0">
-            <p className="truncate font-semibold">{booking.vehicle}</p>
+            <p className="truncate font-semibold">{booking.vehicle}{vehicle && ` (${vehicle.licensePlate})`}</p>
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
               <Calendar className="h-4 w-4 flex-shrink-0 text-primary" />
               <span className="whitespace-normal">{getDisplayDate()}</span>
@@ -527,7 +529,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
           {otherAttendees.length > 0 && (
             <div className="flex items-start gap-2 text-sm text-muted-foreground">
               <Users className="h-4 w-4 mt-0.5 flex-shrink-0 text-chart-1" />
-              <div className="min-w-0">
+              <div className="min-w-0 whitespace-normal">
                 <span className="font-semibold">ຜູ້ຮ່ວມເດີນທາງ: </span>
                 <span>{otherAttendees.join(", ")}</span>
               </div>
