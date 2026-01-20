@@ -125,13 +125,19 @@ function UnassignedTripItem({ booking }: { booking: Booking }) {
                 {booking.user && (
                     <div className="flex items-start gap-2 text-sm text-muted-foreground">
                         <User className="h-4 w-4 mt-0.5" />
-                        <span className="font-medium truncate">ຜູ້ຈອງ: {booking.user}</span>
+                        <p className="min-w-0">
+                            <span className="font-semibold">ຜູ້ຈອງ: </span>
+                            {booking.user}
+                        </p>
                     </div>
                 )}
                 {otherAttendees.length > 0 && (
                 <div className="flex items-start gap-2 text-sm text-muted-foreground">
                     <Users className="h-4 w-4 mt-0.5" />
-                    <span className="font-medium truncate">ຜູ້ຮ່ວມເດີນທາງ: {otherAttendees.join(', ')}</span>
+                    <p className="min-w-0">
+                        <span className="font-semibold">ຜູ້ຮ່ວມເດີນທາງ: </span>
+                        {otherAttendees.join(', ')}
+                    </p>
                 </div>
                 )}
             </div>

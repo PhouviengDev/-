@@ -1,3 +1,4 @@
+
 "use client"
 
 import {
@@ -116,7 +117,10 @@ function ApproveRequestItem({ booking, onEdit, onApprove, onCancel, onVehicleCha
                    {booking.attendees && booking.attendees.length > 0 && (
                     <div className="flex items-start gap-2 text-sm text-muted-foreground">
                         <Users className="h-4 w-4 mt-0.5" />
-                        <span className="font-medium truncate">{booking.attendees.join(', ')}</span>
+                        <p className="min-w-0">
+                            <span className="font-semibold">ຜູ້ຮ່ວມເດີນທາງ: </span>
+                            {booking.attendees.join(', ')}
+                        </p>
                     </div>
                    )}
                 </div>
