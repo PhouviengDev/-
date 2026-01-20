@@ -737,7 +737,7 @@ export default function AdminPage() {
                                 {loadingDrivers ? (
                                     Array.from({ length: 2 }).map((_, i) => (
                                     <TableRow key={i}>
-                                        {driverColumns.image && <TableCell><Skeleton className="h-10 w-10 rounded-full" /></TableCell>}
+                                        {driverColumns.image && <TableCell><Skeleton className="h-10 w-10 rounded-md" /></TableCell>}
                                         {driverColumns.name && <TableCell><Skeleton className="h-4 w-32" /></TableCell>}
                                         {driverColumns.mobile && <TableCell><Skeleton className="h-4 w-24" /></TableCell>}
                                         {driverColumns.email && <TableCell><Skeleton className="h-4 w-40" /></TableCell>}
@@ -749,7 +749,7 @@ export default function AdminPage() {
                                     filteredDrivers.map((driver) => (
                                         <TableRow key={driver.id}>
                                             {driverColumns.image && <TableCell>
-                                                <Image src={driver.imageUrl} alt={driver.name} width={40} height={40} className="rounded-full object-cover" style={{ width: '40px', height: '40px' }} />
+                                                <Image src={driver.imageUrl} alt={driver.name} width={40} height={40} className="rounded-md object-cover" style={{ width: '40px', height: '40px' }} />
                                             </TableCell>}
                                             {driverColumns.name && <TableCell className="font-medium">{driver.name}</TableCell>}
                                             {driverColumns.mobile && <TableCell>{driver.mobile}</TableCell>}

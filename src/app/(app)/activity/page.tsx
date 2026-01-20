@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Badge } from "@/components/ui/badge";
@@ -472,7 +471,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
           src={imageUrl}
           alt={booking.vehicle || "Vehicle image"}
           fill
-          className="rounded-full object-cover"
+          className="rounded-md object-cover"
           data-ai-hint={booking.dataAiHint}
         />
       </div>
