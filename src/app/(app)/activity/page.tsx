@@ -1,5 +1,4 @@
 
-
 "use client"
 
 import { Badge } from "@/components/ui/badge";
@@ -465,18 +464,18 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
 
   return (
     <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
-      <div className="flex flex-row items-start gap-4 p-4">
-        <div className="relative h-24 w-24 flex-shrink-0">
+      <div className="flex flex-col sm:flex-row items-start gap-4 p-4">
+        <div className="relative w-full h-48 sm:w-24 sm:h-24 flex-shrink-0">
           <Image 
             src={imageUrl} 
             alt={booking.vehicle || 'Vehicle image'} 
             fill 
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+            sizes="(max-width: 640px) 100vw, 100px"
             className="rounded-lg object-cover" 
             data-ai-hint={booking.dataAiHint} 
           />
         </div>
-        <div className="flex-1">
+        <div className="flex-1 w-full">
           <div className="flex justify-between items-start">
             <div>
               <p className="font-semibold">{booking.vehicle}</p>
@@ -616,6 +615,8 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
 }
 
     
+    
+
     
 
     
