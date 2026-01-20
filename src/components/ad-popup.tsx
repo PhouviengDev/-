@@ -28,7 +28,7 @@ export function AdPopup({ isOpen, onOpenChange }: AdPopupProps) {
         </DialogHeader>
         <div className="flex items-center justify-center">
             <Image
-                src="https://picsum.photos/seed/ad/400/200"
+                src="https://placehold.co/400x200.png"
                 alt="Advertisement"
                 width={400}
                 height={200}
