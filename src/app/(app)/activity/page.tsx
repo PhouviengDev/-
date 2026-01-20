@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Badge } from "@/components/ui/badge";
@@ -474,7 +473,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
             />
         </div>
         <div className="p-4">
-            <div className="flex justify-between items-start">
+            <div className="flex flex-col gap-2 sm:flex-row sm:justify-between sm:items-start">
                 <div>
                     <p className="font-semibold">{booking.vehicle}</p>
                     <p className="text-sm text-muted-foreground">{getDisplayDate()}</p>
@@ -507,7 +506,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                         </div>
                     )}
                 </div>
-                <Badge variant={getBadgeVariant(booking.status)}>{getStatusDisplay(booking.status)}</Badge>
+                <Badge variant={getBadgeVariant(booking.status)} className="self-start sm:self-auto">{getStatusDisplay(booking.status)}</Badge>
             </div>
 
             {(arrivalPoints.length > 0 && booking.status === 'Completed') && (
