@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Car, Users, CalendarCheck, CheckCircle, XCircle, Wrench, ShieldCheck, UserCheck, UserX, Clock, ThumbsUp, Truck, Activity, ChevronLeft, ChevronRight, Calendar, User, LineChart, Star, BarChart as BarChartIcon, ClipboardList, PlaneTakeoff, Hourglass, Shield, UserCog, FileText, FileDown } from "lucide-react";
@@ -28,6 +29,7 @@ import { VehicleDistanceChart } from "./vehicle-distance-chart";
 import { DateRange } from "react-day-picker";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Calendar as CalendarComponent } from "../ui/calendar";
+import { useToast } from "@/hooks/use-toast";
 
 type View = 'Today' | 'Week' | 'Month' | 'Year' | 'Custom';
 
@@ -35,6 +37,8 @@ export function DashboardClientPage() {
   const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers, attendees, approvers, reporters, startBooking, addArrival, finishBooking, cancelBooking } = useAppContext();
   const [view, setView] = useState<View>('Year');
   const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
+  const [exportDateRange, setExportDateRange] = useState<DateRange | undefined>(undefined);
+  const { toast } = useToast();
 
   const allBookings = useMemo(() => [
     ...bookings.requesting,
@@ -128,29 +132,55 @@ export function DashboardClientPage() {
   }, [allBookings]);
 
   const handleExportDetailedLog = () => {
-    const dataToExport = filteredCompletedBookings.map((b, index) => {
-        const vehicle = vehicles.find(v => v.id === b.vehicleId);
-        const distance = (b.endKilometers || 0) - (b.startKilometers || 0);
-        
-        const primaryAttendeeName = (b.attendees && b.attendees.length > 0 ? b.attendees[0] : b.user);
-        const primaryAttendee = attendees.find(att => att.name === primaryAttendeeName);
-        const department = primaryAttendee ? primaryAttendee.department : 'N/A';
+    if (!exportDateRange?.from || !exportDateRange?.to) {
+        toast({
+            variant: "destructive",
+            title: "Date Range Required",
+            description: "Please select a date range to export the log.",
+        });
+        return;
+    }
 
-        return {
-            'ລໍາດັບ': index + 1,
-            'ວັນທີ ເດືອນ ປີ': format(parseISO(b.startDate), 'd-MMM-yy'),
-            'ເຫດຜົນການນໍາໃຊ້ລົດ': b.purpose,
-            'ທະບຽນລົດ': vehicle?.licensePlate || 'N/A',
-            'ພາກສ່ວນຂໍນໍາໃຊ້': department,
-            'ໂຊເຟີ': b.driver,
-            'ເວລາເລີ່ມນໍາໃຊ້': b.goingTime,
-            'ເລກກົງເຕີເລີ່ມ': b.startKilometers,
-            'ເວລານໍາໃຊ້ສໍາເລັດ': b.comebackTime,
-            'ເລກກົງເຕີສຸດທ້າຍ': b.endKilometers,
-            'ໄລຍະທາງ (km)': distance > 0 ? distance : 0,
-            'ຈໍານວນຖ້ຽວ': 1,
-        };
-    });
+    const dataToExport = allBookings
+        .filter(b => {
+            if (b.status !== 'Completed') return false;
+            try {
+                return isWithinInterval(parseISO(b.startDate), { start: exportDateRange.from!, end: exportDateRange.to! });
+            } catch (e) {
+                return false;
+            }
+        })
+        .map((b, index) => {
+            const vehicle = vehicles.find(v => v.id === b.vehicleId);
+            const distance = (b.endKilometers || 0) - (b.startKilometers || 0);
+            
+            const primaryAttendeeName = (b.attendees && b.attendees.length > 0 ? b.attendees[0] : b.user);
+            const primaryAttendee = attendees.find(att => att.name === primaryAttendeeName);
+            const department = primaryAttendee ? primaryAttendee.department : 'N/A';
+
+            return {
+                'ລໍາດັບ': index + 1,
+                'ວັນທີ ເດືອນ ປີ': format(parseISO(b.startDate), 'd-MMM-yy'),
+                'ເຫດຜົນການນໍາໃຊ້ລົດ': b.purpose,
+                'ທະບຽນລົດ': vehicle?.licensePlate || 'N/A',
+                'ພາກສ່ວນຂໍນໍາໃຊ້': department,
+                'ໂຊເຟີ': b.driver,
+                'ເວລາເລີ່ມນໍາໃຊ້': b.goingTime,
+                'ເລກກົງເຕີເລີ່ມ': b.startKilometers,
+                'ເວລານໍາໃຊ້ສໍາເລັດ': b.comebackTime,
+                'ເລກກົງເຕີສຸດທ້າຍ': b.endKilometers,
+                'ໄລຍະທາງ (km)': distance > 0 ? distance : 0,
+                'ຈໍານວນຖ້ຽວ': 1,
+            };
+        });
+    
+    if (dataToExport.length === 0) {
+        toast({
+            title: "No Data",
+            description: "There is no completed booking data to export for the selected date range.",
+        });
+        return;
+    }
 
     downloadToExcel([{ sheetName: 'Detailed Log', data: dataToExport }], "detailed_booking_log");
   };
@@ -166,13 +196,60 @@ export function DashboardClientPage() {
             </div>
        </div>
        
-       <div className="flex flex-col sm:flex-row items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-                <Button size="sm" variant="outline" onClick={handleExportDetailedLog}>
-                    <FileDown className="mr-2 h-4 w-4" />
-                    Export Detailed Log
-                </Button>
-            </div>
+       <Card>
+            <CardHeader>
+                <CardTitle>Export Detailed Report</CardTitle>
+                <CardDescription>Select a date range to generate and download a detailed log of completed bookings.</CardDescription>
+            </CardHeader>
+            <CardContent>
+                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
+                    <Popover>
+                        <PopoverTrigger asChild>
+                            <Button
+                                id="export-date"
+                                variant={"outline"}
+                                size="sm"
+                                className={cn(
+                                    "w-full sm:w-[280px] justify-start text-left font-normal",
+                                    !exportDateRange && "text-muted-foreground"
+                                )}
+                            >
+                                <Calendar className="mr-2 h-4 w-4" />
+                                {exportDateRange?.from ? (
+                                    exportDateRange.to ? (
+                                    <>
+                                        {format(exportDateRange.from, "LLL dd, y")} -{" "}
+                                        {format(exportDateRange.to, "LLL dd, y")}
+                                    </>
+                                    ) : (
+                                    format(exportDateRange.from, "LLL dd, y")
+                                    )
+                                ) : (
+                                    <span>Pick a date range for export</span>
+                                )}
+                            </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                            <CalendarComponent
+                                initialFocus
+                                mode="range"
+                                defaultMonth={exportDateRange?.from}
+                                selected={exportDateRange}
+                                onSelect={setExportDateRange}
+                                numberOfMonths={2}
+                            />
+                        </PopoverContent>
+                    </Popover>
+                    <Button size="sm" onClick={handleExportDetailedLog}>
+                        <FileDown className="mr-2 h-4 w-4" />
+                        Export to Excel
+                    </Button>
+                </div>
+            </CardContent>
+       </Card>
+       
+       <div className="flex flex-col sm:flex-row items-center justify-between gap-2 border-t pt-6">
+            <h3 className="text-lg font-semibold">Dashboard View</h3>
             <div className="flex items-center justify-end gap-2 flex-wrap">
                 <Popover>
                     <PopoverTrigger asChild>
