@@ -464,7 +464,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
   const imageUrl = booking.imageUrl || "https://placehold.co/600x400.png";
 
   return (
-    <div className="flex items-center gap-2 rounded-lg border bg-card p-4 shadow-sm">
+    <div className="flex items-start gap-2 rounded-lg border bg-card p-4 shadow-sm">
       <div className="relative h-20 w-20 flex-shrink-0">
         <Image
           src={imageUrl}
@@ -526,21 +526,10 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
           {otherAttendees.length > 0 && (
             <div className="flex items-start gap-2 text-sm text-muted-foreground">
               <Users className="h-4 w-4 mt-0.5 flex-shrink-0 text-chart-4" />
-              <div className="min-w-0">
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <span className="whitespace-normal">
-                        <span className="font-semibold">ຜູ້ຮ່ວມເດີນທາງ: </span>
-                        {otherAttendees.join(", ")}
-                      </span>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>{otherAttendees.join(", ")}</p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-              </div>
+              <p className="min-w-0">
+                <span className="font-semibold">ຜູ້ຮ່ວມເດີນທາງ: </span>
+                {otherAttendees.join(", ")}
+              </p>
             </div>
           )}
         </div>
