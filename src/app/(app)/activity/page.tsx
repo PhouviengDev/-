@@ -36,7 +36,7 @@ import {
 } from "@/components/ui/select"
 import { useState, useEffect, useMemo } from "react";
 import { format, parseISO } from 'date-fns';
-import { Star, MapPin, ArrowRight, User, UserPlus, Pencil, History, ShieldCheck, Clock, CheckCircle, Hourglass, Shield, ListVideo, Pin, Users, Gauge } from "lucide-react";
+import { Star, MapPin, ArrowRight, User, UserPlus, Pencil, History, ShieldCheck, Clock, CheckCircle, Hourglass, Shield, ListVideo, Pin, Users, Gauge, Calendar } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -470,7 +470,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
           src={imageUrl}
           alt={booking.vehicle || "Vehicle image"}
           fill
-          className="rounded-md object-cover"
+          className="rounded-full object-cover"
           data-ai-hint={booking.dataAiHint}
         />
       </div>
@@ -479,7 +479,10 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
         <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
           <div className="min-w-0">
             <p className="truncate font-semibold">{booking.vehicle}</p>
-            <p className="text-sm text-muted-foreground">{getDisplayDate()}</p>
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Calendar className="h-4 w-4 flex-shrink-0" />
+              <span className="whitespace-normal">{getDisplayDate()}</span>
+            </div>
           </div>
         </div>
 
