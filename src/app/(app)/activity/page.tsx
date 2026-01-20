@@ -480,7 +480,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
           <div className="min-w-0">
             <p className="truncate font-semibold">{booking.vehicle}</p>
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Calendar className="h-4 w-4 flex-shrink-0" />
+              <Calendar className="h-4 w-4 flex-shrink-0 text-chart-1" />
               <span className="whitespace-normal">{getDisplayDate()}</span>
             </div>
           </div>
@@ -488,7 +488,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
 
         <div className="mt-2 space-y-2">
           <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-            <MapPin className="h-4 w-4 flex-shrink-0" />
+            <MapPin className="h-4 w-4 flex-shrink-0 text-destructive" />
             <span className="font-medium">
               {typeof booking.fromDestination === "string"
                 ? booking.fromDestination
@@ -511,20 +511,20 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
             </span>
           </div>
           <div className="flex items-start gap-2 text-sm text-muted-foreground">
-            <UserPlus className="h-4 w-4 mt-0.5 flex-shrink-0" />
+            <UserPlus className="h-4 w-4 mt-0.5 flex-shrink-0 text-chart-2" />
             <span className="font-semibold">
               ໂຊເຟີ: {isSelfDriveBooking ? "ຂໍຂັບເອງ" : booking.driver}
             </span>
           </div>
           <div className="flex items-start gap-2 text-sm text-muted-foreground">
-            <User className="h-4 w-4 mt-0.5 flex-shrink-0" />
+            <User className="h-4 w-4 mt-0.5 flex-shrink-0 text-chart-3" />
             <span className="font-medium">
               ຜູ້ຈອງ: {booking.user}
             </span>
           </div>
           {otherAttendees.length > 0 && (
             <div className="flex items-start gap-2 text-sm text-muted-foreground">
-              <Users className="h-4 w-4 mt-0.5 flex-shrink-0" />
+              <Users className="h-4 w-4 mt-0.5 flex-shrink-0 text-chart-4" />
               <div className="min-w-0">
                 <TooltipProvider>
                   <Tooltip>
@@ -597,7 +597,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                   size="xs"
                   onClick={() => onEdit(booking)}
                 >
-                  <Pencil className="h-3 w-3 mr-1" />
+                  <Pencil className="h-3 w-3 mr-1 text-chart-5" />
                   ແກ້ໄຂ
                 </Button>
               )}
@@ -697,3 +697,5 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     </div>
   );
 }
+
+    
