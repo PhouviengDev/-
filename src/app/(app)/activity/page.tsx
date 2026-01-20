@@ -464,18 +464,18 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
 
   return (
     <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
-      <div className="p-4">
-        <div className="relative w-20 h-20 flex-shrink-0 mx-auto mb-4">
+      <div className="flex items-start gap-4 p-4">
+        <div className="relative w-16 h-16 flex-shrink-0">
           <Image 
             src={imageUrl} 
             alt={booking.vehicle || 'Vehicle image'} 
             fill 
-            sizes="80px"
-            className="rounded-lg object-cover" 
+            sizes="64px"
+            className="rounded-md object-cover" 
             data-ai-hint={booking.dataAiHint} 
           />
         </div>
-        <div className="w-full">
+        <div className="flex-1">
           <div className="flex justify-between items-start">
             <div>
               <p className="font-semibold">{booking.vehicle}</p>
