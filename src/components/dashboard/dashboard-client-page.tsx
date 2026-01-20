@@ -35,7 +35,6 @@ type View = 'Today' | 'Week' | 'Month' | 'Year';
 
 export function DashboardClientPage() {
   const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers, attendees, approvers, reporters, startBooking, addArrival, finishBooking, cancelBooking } = useAppContext();
-  const [view, setView] = useState<View>('Year');
   const [exportDateRange, setExportDateRange] = useState<DateRange | undefined>(undefined);
   const { toast } = useToast();
 
@@ -49,22 +48,15 @@ export function DashboardClientPage() {
   const completedBookings = useMemo(() => bookings.completed.filter(b => b.status === 'Completed'), [bookings.completed]);
   
   const filteredBookings = useMemo(() => {
-    const filterFn = (booking: Booking) => {
+    return allBookings.filter(booking => {
         try {
             const bookingDate = parseISO(booking.startDate);
-            switch (view) {
-                case 'Today': return isToday(bookingDate);
-                case 'Week': return isThisWeek(bookingDate, { weekStartsOn: 1 });
-                case 'Month': return isThisMonth(bookingDate);
-                case 'Year': return isThisYear(bookingDate);
-                default: return true;
-            }
+            return isThisYear(bookingDate);
         } catch (e) {
             return false;
         }
-    };
-    return allBookings.filter(filterFn);
-  }, [allBookings, view]);
+    });
+  }, [allBookings]);
 
   const filteredCompletedBookings = useMemo(() => {
     return filteredBookings.filter(b => b.status === 'Completed');
@@ -144,6 +136,15 @@ export function DashboardClientPage() {
             const distance = (b.endKilometers || 0) - (b.startKilometers || 0);
             
             const userRequesting = b.user || 'N/A';
+            
+            const attendeeDepartments = (b.attendees ?? [])
+                .map(attendeeName => {
+                    const attendee = attendees.find(a => a.name === attendeeName);
+                    return attendee?.department;
+                })
+                .filter(Boolean)
+                .filter((value, index, self) => self.indexOf(value) === index)
+                .join(', ');
 
             return {
                 'ລໍາດັບ': index + 1,
@@ -151,7 +152,7 @@ export function DashboardClientPage() {
                 'ຜູ້ຂໍນໍາໃຊ້': userRequesting,
                 'ເຫດຜົນການນໍາໃຊ້ລົດ': b.purpose,
                 'ທະບຽນລົດ': vehicle?.licensePlate || 'N/A',
-                'ພາກສ່ວນຜູ້ຮ່ວມເດີນທາງ': (b.attendees ?? []).join(', ') || 'N/A',
+                'ພາກສ່ວນຜູ້ຮ່ວມເດີນທາງ': attendeeDepartments || 'N/A',
                 'ໂຊເຟີ': b.driver,
                 'ເວລາເລີ່ມນໍາໃຊ້': b.goingTime,
                 'ເລກກົງເຕີເລີ່ມ': b.startKilometers,
