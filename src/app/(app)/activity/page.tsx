@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Badge } from "@/components/ui/badge";
@@ -479,7 +480,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
           <div className="min-w-0">
             <p className="truncate font-semibold">{booking.vehicle}</p>
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Calendar className="h-4 w-4 flex-shrink-0 text-chart-1" />
+              <Calendar className="h-4 w-4 flex-shrink-0 text-primary" />
               <span className="whitespace-normal">{getDisplayDate()}</span>
             </div>
           </div>
@@ -704,3 +705,4 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     
 
     
+
