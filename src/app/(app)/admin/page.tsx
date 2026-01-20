@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useMemo } from "react";
@@ -14,7 +13,7 @@ import { AddAttendeeForm } from "@/components/add-attendee-form";
 import { AddApproverForm } from "@/components/add-approver-form";
 import { AddReporterForm } from "@/components/add-reporter-form";
 import { BookingForm } from "@/components/booking-form";
-import { PlusCircle, Pencil, FileDown, Shield, Users, FileBarChart, Search, Trash2 } from "lucide-react";
+import { PlusCircle, Pencil, FileDown, Shield, Users, FileBarChart, Search, Trash2, SlidersHorizontal } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAppContext } from "@/context/app-context";
 import { ApproveRequestList } from "@/components/dashboard/approve-request-list";
@@ -33,6 +32,12 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import {
+    DropdownMenu,
+    DropdownMenuCheckboxItem,
+    DropdownMenuContent,
+    DropdownMenuTrigger,
+  } from "@/components/ui/dropdown-menu";
 
 export default function AdminPage() {
     const { 
@@ -85,6 +90,50 @@ export default function AdminPage() {
     const [attendeeEmailFilter, setAttendeeEmailFilter] = useState("");
     const [driverNameFilter, setDriverNameFilter] = useState("");
     const [driverEmailFilter, setDriverEmailFilter] = useState("");
+
+    const [approverColumns, setApproverColumns] = useState({
+        name: true,
+        mobile: true,
+        email: true,
+        status: true,
+        actions: true,
+    });
+
+    const [reporterColumns, setReporterColumns] = useState({
+        name: true,
+        email: true,
+        status: true,
+        actions: true,
+    });
+
+    const [vehicleColumns, setVehicleColumns] = useState({
+        image: true,
+        name: true,
+        licensePlate: true,
+        seats: true,
+        type: true,
+        status: true,
+        actions: true,
+    });
+
+    const [driverColumns, setDriverColumns] = useState({
+        image: true,
+        name: true,
+        mobile: true,
+        email: true,
+        status: true,
+        actions: true,
+    });
+
+    const [attendeeColumns, setAttendeeColumns] = useState({
+        name: true,
+        mobile: true,
+        department: true,
+        email: true,
+        status: true,
+        actions: true,
+    });
+
 
     const filteredAttendees = useMemo(() => {
         return attendees.filter(attendee => {
@@ -181,7 +230,7 @@ export default function AdminPage() {
     const handleReporterEdited = (updatedReporter: Reporter) => {
         updateReporterInContext(updatedReporter);
     }
-
+    
     const handleDeleteReporter = (id: string, name: string) => {
         deleteReporter(id);
         toast({ title: "Reporter Deleted", description: `${name} has been removed.` });
@@ -317,43 +366,64 @@ export default function AdminPage() {
                         <CardTitle className="font-headline text-2xl">ຈັດການຜູ້ອະນຸມັດ</CardTitle>
                         <CardDescription>ເພີ່ມ ຫຼື ແກ້ໄຂລາຍລະອຽດຜູ້ອະນຸມັດ.</CardDescription>
                     </div>
-                    <Button onClick={() => openApproverForm()}>
-                        <PlusCircle className="mr-2 h-4 w-4" />
-                        Add Approver
-                    </Button>
+                    <div className="flex items-center gap-2">
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="outline" className="ml-auto">
+                                    Columns <SlidersHorizontal className="ml-2 h-4 w-4" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                {Object.entries(approverColumns).map(([key, value]) => (
+                                    <DropdownMenuCheckboxItem
+                                        key={key}
+                                        className="capitalize"
+                                        checked={value as boolean}
+                                        onCheckedChange={(checked) => setApproverColumns(prev => ({...prev, [key]: checked}))}
+                                    >
+                                        {key.replace(/([A-Z])/g, ' $1')}
+                                    </DropdownMenuCheckboxItem>
+                                ))}
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                        <Button onClick={() => openApproverForm()}>
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            Add Approver
+                        </Button>
+                    </div>
                 </CardHeader>
                 <CardContent className="p-0">
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>Name</TableHead>
-                                <TableHead>Mobile Phone</TableHead>
-                                <TableHead>Email</TableHead>
-                                <TableHead>Status</TableHead>
-                                <TableHead>Actions</TableHead>
+                                {approverColumns.name && <TableHead>Name</TableHead>}
+                                {approverColumns.mobile && <TableHead>Mobile Phone</TableHead>}
+                                {approverColumns.email && <TableHead>Email</TableHead>}
+                                {approverColumns.status && <TableHead>Status</TableHead>}
+                                {approverColumns.actions && <TableHead>Actions</TableHead>}
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {loadingApprovers ? (
                                 Array.from({ length: 2 }).map((_, i) => (
                                 <TableRow key={i}>
-                                    <TableCell><Skeleton className="h-4 w-32" /></TableCell>
-                                    <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-                                    <TableCell><Skeleton className="h-4 w-40" /></TableCell>
-                                    <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>
-                                    <TableCell><Skeleton className="h-8 w-8 rounded-md" /></TableCell>
+                                    {approverColumns.name && <TableCell><Skeleton className="h-4 w-32" /></TableCell>}
+                                    {approverColumns.mobile && <TableCell><Skeleton className="h-4 w-24" /></TableCell>}
+                                    {approverColumns.email && <TableCell><Skeleton className="h-4 w-40" /></TableCell>}
+                                    {approverColumns.status && <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>}
+                                    {approverColumns.actions && <TableCell><Skeleton className="h-8 w-8 rounded-md" /></TableCell>}
                                 </TableRow>
                                 ))
                             ) : (
                                 approvers.map((approver) => (
                                     <TableRow key={approver.id}>
-                                        <TableCell className="font-medium">{approver.name}</TableCell>
-                                        <TableCell>{approver.mobile}</TableCell>
-                                        <TableCell>{approver.email}</TableCell>
-                                        <TableCell>
+                                        {approverColumns.name && <TableCell className="font-medium">{approver.name}</TableCell>}
+                                        {approverColumns.mobile && <TableCell>{approver.mobile}</TableCell>}
+                                        {approverColumns.email && <TableCell>{approver.email}</TableCell>}
+                                        {approverColumns.status && <TableCell>
                                             <Badge variant={getApproverStatusVariant(approver.status)}>{approver.status}</Badge>
-                                        </TableCell>
-                                        <TableCell>
+                                        </TableCell>}
+                                        {approverColumns.actions && <TableCell>
                                             <div className="flex items-center">
                                                 <Button variant="ghost" size="icon" onClick={() => openApproverForm(approver)}>
                                                     <Pencil className="h-4 w-4" />
@@ -380,7 +450,7 @@ export default function AdminPage() {
                                                     </AlertDialogContent>
                                                 </AlertDialog>
                                             </div>
-                                        </TableCell>
+                                        </TableCell>}
                                     </TableRow>
                                 ))
                             )}
@@ -396,40 +466,61 @@ export default function AdminPage() {
                         <CardTitle className="font-headline text-2xl">Manage Reporters</CardTitle>
                         <CardDescription>Add or edit reporter details.</CardDescription>
                     </div>
-                    <Button onClick={() => openReporterForm()}>
-                        <PlusCircle className="mr-2 h-4 w-4" />
-                        Add Reporter
-                    </Button>
+                    <div className="flex items-center gap-2">
+                        <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                                <Button variant="outline" className="ml-auto">
+                                    Columns <SlidersHorizontal className="ml-2 h-4 w-4" />
+                                </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                                {Object.entries(reporterColumns).map(([key, value]) => (
+                                    <DropdownMenuCheckboxItem
+                                        key={key}
+                                        className="capitalize"
+                                        checked={value as boolean}
+                                        onCheckedChange={(checked) => setReporterColumns(prev => ({...prev, [key]: checked}))}
+                                    >
+                                        {key.replace(/([A-Z])/g, ' $1')}
+                                    </DropdownMenuCheckboxItem>
+                                ))}
+                            </DropdownMenuContent>
+                        </DropdownMenu>
+                        <Button onClick={() => openReporterForm()}>
+                            <PlusCircle className="mr-2 h-4 w-4" />
+                            Add Reporter
+                        </Button>
+                    </div>
                 </CardHeader>
                 <CardContent className="p-0">
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>Name</TableHead>
-                                <TableHead>Email</TableHead>
-                                <TableHead>Status</TableHead>
-                                <TableHead>Actions</TableHead>
+                                {reporterColumns.name && <TableHead>Name</TableHead>}
+                                {reporterColumns.email && <TableHead>Email</TableHead>}
+                                {reporterColumns.status && <TableHead>Status</TableHead>}
+                                {reporterColumns.actions && <TableHead>Actions</TableHead>}
                             </TableRow>
                         </TableHeader>
                         <TableBody>
                             {loadingReporters ? (
                                 Array.from({ length: 2 }).map((_, i) => (
                                 <TableRow key={i}>
-                                    <TableCell><Skeleton className="h-4 w-32" /></TableCell>
-                                    <TableCell><Skeleton className="h-4 w-40" /></TableCell>
-                                    <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>
-                                    <TableCell><Skeleton className="h-8 w-8 rounded-md" /></TableCell>
+                                    {reporterColumns.name && <TableCell><Skeleton className="h-4 w-32" /></TableCell>}
+                                    {reporterColumns.email && <TableCell><Skeleton className="h-4 w-40" /></TableCell>}
+                                    {reporterColumns.status && <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>}
+                                    {reporterColumns.actions && <TableCell><Skeleton className="h-8 w-8 rounded-md" /></TableCell>}
                                 </TableRow>
                                 ))
                             ) : (
                                 reporters.map((reporter) => (
                                     <TableRow key={reporter.id}>
-                                        <TableCell className="font-medium">{reporter.name}</TableCell>
-                                        <TableCell>{reporter.email}</TableCell>
-                                        <TableCell>
+                                        {reporterColumns.name && <TableCell className="font-medium">{reporter.name}</TableCell>}
+                                        {reporterColumns.email && <TableCell>{reporter.email}</TableCell>}
+                                        {reporterColumns.status && <TableCell>
                                             <Badge variant={getApproverStatusVariant(reporter.status)}>{reporter.status}</Badge>
-                                        </TableCell>
-                                        <TableCell>
+                                        </TableCell>}
+                                        {reporterColumns.actions && <TableCell>
                                             <div className="flex items-center">
                                                 <Button variant="ghost" size="icon" onClick={() => openReporterForm(reporter)}>
                                                     <Pencil className="h-4 w-4" />
@@ -456,7 +547,7 @@ export default function AdminPage() {
                                                     </AlertDialogContent>
                                                 </AlertDialog>
                                             </div>
-                                        </TableCell>
+                                        </TableCell>}
                                     </TableRow>
                                 ))
                             )}
@@ -477,6 +568,25 @@ export default function AdminPage() {
                             <CardDescription>ເພີ່ມ, ແກ້ໄຂ, ຫຼື ລຶບລົດອອກຈາກລະບົບ.</CardDescription>
                         </div>
                         <div className="flex items-center gap-2">
+                             <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button variant="outline" className="ml-auto">
+                                        Columns <SlidersHorizontal className="ml-2 h-4 w-4" />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                    {Object.entries(vehicleColumns).map(([key, value]) => (
+                                        <DropdownMenuCheckboxItem
+                                            key={key}
+                                            className="capitalize"
+                                            checked={value as boolean}
+                                            onCheckedChange={(checked) => setVehicleColumns(prev => ({...prev, [key]: checked}))}
+                                        >
+                                            {key.replace(/([A-Z])/g, ' $1')}
+                                        </DropdownMenuCheckboxItem>
+                                    ))}
+                                </DropdownMenuContent>
+                            </DropdownMenu>
                             <Button onClick={() => openVehicleForm()}>
                                 <PlusCircle className="mr-2 h-4 w-4" />
                                 Add Vehicle
@@ -487,42 +597,42 @@ export default function AdminPage() {
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead>Image</TableHead>
-                                    <TableHead>Model</TableHead>
-                                    <TableHead>License Plate</TableHead>
-                                    <TableHead>Seats</TableHead>
-                                    <TableHead>Type</TableHead>
-                                    <TableHead>Status</TableHead>
-                                    <TableHead>Actions</TableHead>
+                                    {vehicleColumns.image && <TableHead>Image</TableHead>}
+                                    {vehicleColumns.name && <TableHead>Model</TableHead>}
+                                    {vehicleColumns.licensePlate && <TableHead>License Plate</TableHead>}
+                                    {vehicleColumns.seats && <TableHead>Seats</TableHead>}
+                                    {vehicleColumns.type && <TableHead>Type</TableHead>}
+                                    {vehicleColumns.status && <TableHead>Status</TableHead>}
+                                    {vehicleColumns.actions && <TableHead>Actions</TableHead>}
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
                                 {loadingVehicles ? (
                                     Array.from({ length: 3 }).map((_, i) => (
                                     <TableRow key={i}>
-                                        <TableCell><Skeleton className="h-16 w-16 rounded-md" /></TableCell>
-                                        <TableCell><Skeleton className="h-4 w-32" /></TableCell>
-                                        <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-                                        <TableCell><Skeleton className="h-4 w-12" /></TableCell>
-                                        <TableCell><Skeleton className="h-4 w-20" /></TableCell>
-                                        <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>
-                                        <TableCell><Skeleton className="h-8 w-8 rounded-md" /></TableCell>
+                                        {vehicleColumns.image && <TableCell><Skeleton className="h-16 w-16 rounded-md" /></TableCell>}
+                                        {vehicleColumns.name && <TableCell><Skeleton className="h-4 w-32" /></TableCell>}
+                                        {vehicleColumns.licensePlate && <TableCell><Skeleton className="h-4 w-24" /></TableCell>}
+                                        {vehicleColumns.seats && <TableCell><Skeleton className="h-4 w-12" /></TableCell>}
+                                        {vehicleColumns.type && <TableCell><Skeleton className="h-4 w-20" /></TableCell>}
+                                        {vehicleColumns.status && <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>}
+                                        {vehicleColumns.actions && <TableCell><Skeleton className="h-8 w-8 rounded-md" /></TableCell>}
                                     </TableRow>
                                     ))
                                 ) : (
                                     vehicles.map((vehicle) => (
                                         <TableRow key={vehicle.id}>
-                                            <TableCell>
+                                            {vehicleColumns.image && <TableCell>
                                                 <Image src={vehicle.imageUrl} alt={vehicle.name} width={64} height={64} className="rounded-md object-cover" style={{ width: '64px', height: '64px' }} />
-                                            </TableCell>
-                                            <TableCell className="font-medium">{vehicle.name}</TableCell>
-                                            <TableCell>{vehicle.licensePlate}</TableCell>
-                                            <TableCell>{vehicle.seats}</TableCell>
-                                            <TableCell>{vehicle.type}</TableCell>
-                                            <TableCell>
+                                            </TableCell>}
+                                            {vehicleColumns.name && <TableCell className="font-medium">{vehicle.name}</TableCell>}
+                                            {vehicleColumns.licensePlate && <TableCell>{vehicle.licensePlate}</TableCell>}
+                                            {vehicleColumns.seats && <TableCell>{vehicle.seats}</TableCell>}
+                                            {vehicleColumns.type && <TableCell>{vehicle.type}</TableCell>}
+                                            {vehicleColumns.status && <TableCell>
                                                 <Badge variant={getStatusVariant(vehicle.status)}>{vehicle.status}</Badge>
-                                            </TableCell>
-                                            <TableCell>
+                                            </TableCell>}
+                                            {vehicleColumns.actions && <TableCell>
                                                 <div className="flex items-center">
                                                     <Button variant="ghost" size="icon" onClick={() => openVehicleForm(vehicle)}>
                                                         <Pencil className="h-4 w-4" />
@@ -549,7 +659,7 @@ export default function AdminPage() {
                                                         </AlertDialogContent>
                                                     </AlertDialog>
                                                 </div>
-                                            </TableCell>
+                                            </TableCell>}
                                         </TableRow>
                                     ))
                                 )}
@@ -566,6 +676,25 @@ export default function AdminPage() {
                             <CardDescription>ເພີ່ມໂຊເຟີໃໝ່ ແລະ ຈັດການໂປຣໄຟລ໌ທີ່ມີຢູ່.</CardDescription>
                         </div>
                         <div className="flex items-center gap-2">
+                             <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button variant="outline" className="ml-auto">
+                                        Columns <SlidersHorizontal className="ml-2 h-4 w-4" />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                    {Object.entries(driverColumns).map(([key, value]) => (
+                                        <DropdownMenuCheckboxItem
+                                            key={key}
+                                            className="capitalize"
+                                            checked={value as boolean}
+                                            onCheckedChange={(checked) => setDriverColumns(prev => ({...prev, [key]: checked}))}
+                                        >
+                                            {key.replace(/([A-Z])/g, ' $1')}
+                                        </DropdownMenuCheckboxItem>
+                                    ))}
+                                </DropdownMenuContent>
+                            </DropdownMenu>
                             <Button onClick={() => openDriverForm()}>
                                 <PlusCircle className="mr-2 h-4 w-4" />
                                 Add Driver
@@ -596,39 +725,39 @@ export default function AdminPage() {
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead>Image</TableHead>
-                                    <TableHead>Name</TableHead>
-                                    <TableHead>Mobile Phone</TableHead>
-                                    <TableHead>Email</TableHead>
-                                    <TableHead>Status</TableHead>
-                                    <TableHead>Actions</TableHead>
+                                    {driverColumns.image && <TableHead>Image</TableHead>}
+                                    {driverColumns.name && <TableHead>Name</TableHead>}
+                                    {driverColumns.mobile && <TableHead>Mobile Phone</TableHead>}
+                                    {driverColumns.email && <TableHead>Email</TableHead>}
+                                    {driverColumns.status && <TableHead>Status</TableHead>}
+                                    {driverColumns.actions && <TableHead>Actions</TableHead>}
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
                                 {loadingDrivers ? (
                                     Array.from({ length: 2 }).map((_, i) => (
                                     <TableRow key={i}>
-                                        <TableCell><Skeleton className="h-10 w-10 rounded-full" /></TableCell>
-                                        <TableCell><Skeleton className="h-4 w-32" /></TableCell>
-                                        <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-                                        <TableCell><Skeleton className="h-4 w-40" /></TableCell>
-                                        <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>
-                                        <TableCell><Skeleton className="h-8 w-8 rounded-md" /></TableCell>
+                                        {driverColumns.image && <TableCell><Skeleton className="h-10 w-10 rounded-full" /></TableCell>}
+                                        {driverColumns.name && <TableCell><Skeleton className="h-4 w-32" /></TableCell>}
+                                        {driverColumns.mobile && <TableCell><Skeleton className="h-4 w-24" /></TableCell>}
+                                        {driverColumns.email && <TableCell><Skeleton className="h-4 w-40" /></TableCell>}
+                                        {driverColumns.status && <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>}
+                                        {driverColumns.actions && <TableCell><Skeleton className="h-8 w-8 rounded-md" /></TableCell>}
                                     </TableRow>
                                     ))
                                 ) : (
                                     filteredDrivers.map((driver) => (
                                         <TableRow key={driver.id}>
-                                            <TableCell>
+                                            {driverColumns.image && <TableCell>
                                                 <Image src={driver.imageUrl} alt={driver.name} width={40} height={40} className="rounded-full object-cover" style={{ width: '40px', height: '40px' }} />
-                                            </TableCell>
-                                            <TableCell className="font-medium">{driver.name}</TableCell>
-                                            <TableCell>{driver.mobile}</TableCell>
-                                            <TableCell>{driver.email}</TableCell>
-                                            <TableCell>
+                                            </TableCell>}
+                                            {driverColumns.name && <TableCell className="font-medium">{driver.name}</TableCell>}
+                                            {driverColumns.mobile && <TableCell>{driver.mobile}</TableCell>}
+                                            {driverColumns.email && <TableCell>{driver.email}</TableCell>}
+                                            {driverColumns.status && <TableCell>
                                                 <Badge variant={getDriverStatusVariant(driver.status)}>{driver.status}</Badge>
-                                            </TableCell>
-                                            <TableCell>
+                                            </TableCell>}
+                                            {driverColumns.actions && <TableCell>
                                                 <div className="flex items-center">
                                                     <Button variant="ghost" size="icon" onClick={() => openDriverForm(driver)}>
                                                         <Pencil className="h-4 w-4" />
@@ -655,7 +784,7 @@ export default function AdminPage() {
                                                         </AlertDialogContent>
                                                     </AlertDialog>
                                                 </div>
-                                            </TableCell>
+                                            </TableCell>}
                                         </TableRow>
                                     ))
                                 )}
@@ -670,10 +799,31 @@ export default function AdminPage() {
                             <CardTitle className="font-headline text-2xl">ຈັດການຜູ້ເດີນທາງ</CardTitle>
                             <CardDescription>ເພີ່ມ ຫຼື ແກ້ໄຂລາຍລະອຽດຜູ້ເດີນທາງ.</CardDescription>
                         </div>
-                        <Button onClick={() => openAttendeeForm()}>
-                            <PlusCircle className="mr-2 h-4 w-4" />
-                            ເພີ່ມຜູ້ເດີນທາງ
-                        </Button>
+                        <div className="flex items-center gap-2">
+                             <DropdownMenu>
+                                <DropdownMenuTrigger asChild>
+                                    <Button variant="outline" className="ml-auto">
+                                        Columns <SlidersHorizontal className="ml-2 h-4 w-4" />
+                                    </Button>
+                                </DropdownMenuTrigger>
+                                <DropdownMenuContent align="end">
+                                    {Object.entries(attendeeColumns).map(([key, value]) => (
+                                        <DropdownMenuCheckboxItem
+                                            key={key}
+                                            className="capitalize"
+                                            checked={value as boolean}
+                                            onCheckedChange={(checked) => setAttendeeColumns(prev => ({...prev, [key]: checked}))}
+                                        >
+                                            {key.replace(/([A-Z])/g, ' $1')}
+                                        </DropdownMenuCheckboxItem>
+                                    ))}
+                                </DropdownMenuContent>
+                            </DropdownMenu>
+                            <Button onClick={() => openAttendeeForm()}>
+                                <PlusCircle className="mr-2 h-4 w-4" />
+                                ເພີ່ມຜູ້ເດີນທາງ
+                            </Button>
+                        </div>
                     </CardHeader>
                     <CardContent className="p-4 space-y-4">
                         <div className="flex gap-4">
@@ -699,37 +849,37 @@ export default function AdminPage() {
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead>ຊື່</TableHead>
-                                    <TableHead>ເບີໂທ</TableHead>
-                                    <TableHead>Department</TableHead>
-                                    <TableHead>Email</TableHead>
-                                    <TableHead>ສະຖານະ</TableHead>
-                                    <TableHead>Actions</TableHead>
+                                    {attendeeColumns.name && <TableHead>ຊື່</TableHead>}
+                                    {attendeeColumns.mobile && <TableHead>ເບີໂທ</TableHead>}
+                                    {attendeeColumns.department && <TableHead>Department</TableHead>}
+                                    {attendeeColumns.email && <TableHead>Email</TableHead>}
+                                    {attendeeColumns.status && <TableHead>ສະຖານະ</TableHead>}
+                                    {attendeeColumns.actions && <TableHead>Actions</TableHead>}
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
                                 {loadingAttendees ? (
                                     Array.from({ length: 2 }).map((_, i) => (
                                     <TableRow key={i}>
-                                        <TableCell><Skeleton className="h-4 w-32" /></TableCell>
-                                        <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-                                        <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-                                        <TableCell><Skeleton className="h-4 w-40" /></TableCell>
-                                        <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>
-                                        <TableCell><Skeleton className="h-8 w-8 rounded-md" /></TableCell>
+                                        {attendeeColumns.name && <TableCell><Skeleton className="h-4 w-32" /></TableCell>}
+                                        {attendeeColumns.mobile && <TableCell><Skeleton className="h-4 w-24" /></TableCell>}
+                                        {attendeeColumns.department && <TableCell><Skeleton className="h-4 w-24" /></TableCell>}
+                                        {attendeeColumns.email && <TableCell><Skeleton className="h-4 w-40" /></TableCell>}
+                                        {attendeeColumns.status && <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>}
+                                        {attendeeColumns.actions && <TableCell><Skeleton className="h-8 w-8 rounded-md" /></TableCell>}
                                     </TableRow>
                                     ))
                                 ) : (
                                     filteredAttendees.map((attendee) => (
                                         <TableRow key={attendee.id}>
-                                            <TableCell className="font-medium">{attendee.name}</TableCell>
-                                            <TableCell>{attendee.mobile}</TableCell>
-                                            <TableCell>{attendee.department}</TableCell>
-                                            <TableCell>{attendee.email}</TableCell>
-                                            <TableCell>
+                                            {attendeeColumns.name && <TableCell className="font-medium">{attendee.name}</TableCell>}
+                                            {attendeeColumns.mobile && <TableCell>{attendee.mobile}</TableCell>}
+                                            {attendeeColumns.department && <TableCell>{attendee.department}</TableCell>}
+                                            {attendeeColumns.email && <TableCell>{attendee.email}</TableCell>}
+                                            {attendeeColumns.status && <TableCell>
                                                 <Badge variant={getApproverStatusVariant(attendee.status || 'Active')}>{attendee.status || 'Active'}</Badge>
-                                            </TableCell>
-                                            <TableCell>
+                                            </TableCell>}
+                                            {attendeeColumns.actions && <TableCell>
                                                 <div className="flex items-center">
                                                     <Button variant="ghost" size="icon" onClick={() => openAttendeeForm(attendee)}>
                                                         <Pencil className="h-4 w-4" />
@@ -756,7 +906,7 @@ export default function AdminPage() {
                                                         </AlertDialogContent>
                                                     </AlertDialog>
                                                 </div>
-                                            </TableCell>
+                                            </TableCell>}
                                         </TableRow>
                                     ))
                                 )}
