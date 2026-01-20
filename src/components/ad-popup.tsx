@@ -20,7 +20,6 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/components/ui/carousel";
-import Autoplay from "embla-carousel-autoplay";
 import React from "react";
 
 type AdPopupProps = {
@@ -30,10 +29,7 @@ type AdPopupProps = {
 
 export function AdPopup({ isOpen, onOpenChange }: AdPopupProps) {
   const { announcement, loadingAnnouncement } = useAppContext();
-  const plugin = React.useRef(
-    Autoplay({ delay: 3000, stopOnInteraction: true })
-  );
-
+  
   const images = announcement?.imageUrls || ((announcement as any)?.imageUrl ? [(announcement as any).imageUrl] : []);
 
   if (loadingAnnouncement || !announcement?.enabled || images.length === 0) {
@@ -51,10 +47,7 @@ export function AdPopup({ isOpen, onOpenChange }: AdPopupProps) {
         </DialogHeader>
         
         <Carousel
-          plugins={[plugin.current]}
           className="w-full mx-auto"
-          onMouseEnter={plugin.current.stop}
-          onMouseLeave={plugin.current.reset}
           opts={{
             loop: true,
           }}
