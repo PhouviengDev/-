@@ -257,7 +257,7 @@ export function BookingForm({
     }
 
     if (!newBookingData.goingTime || !newBookingData.comebackTime) {
-      return filtered.filter((v) => v.status !== "Maintenance")
+      return filtered.filter((v) => v.status !== "Maintenance" && v.bookingStatus !== 'Ongoing')
     }
 
     const otherBookings = bookings.filter(
@@ -265,7 +265,7 @@ export function BookingForm({
     )
 
     return filtered.filter((v) => {
-      if (v.status === "Maintenance") return false
+      if (v.status === "Maintenance" || v.bookingStatus === 'Ongoing') return false
       const vehicleBookings = otherBookings.filter((b) => b.vehicleId === v.id)
       return !vehicleBookings.some((b) => checkOverlap(b, newBooking))
     })

@@ -69,25 +69,15 @@ export const checkOverlap = (
     const newStart = parseBookingTime(newBooking.startDate, newBooking.goingTime);
     const newEnd = parseBookingTime(newBooking.endDate, newBooking.comebackTime);
 
-    // B starts during A
-    if (isAfter(newStart, existingStart) && isBefore(newStart, existingEnd)) return true;
-    // B ends during A
-    if (isAfter(newEnd, existingStart) && isBefore(newEnd, existingEnd)) return true;
-    // B contains A
-    if (isBefore(newStart, existingStart) && isAfter(newEnd, existingEnd)) return true;
-    // A contains B
-    if (isAfter(newStart, existingStart) && isBefore(newEnd, existingEnd)) return true;
-    // Edge case: B starts exactly when A ends
-    if (newStart.getTime() === existingEnd.getTime()) return false; 
-    // Edge case: B ends exactly when A starts
-    if (newEnd.getTime() === existingStart.getTime()) return false;
-    // Edge case: They are the same booking times
-    if (newStart.getTime() === existingStart.getTime() && newEnd.getTime() === existingEnd.getTime()) return true;
+    if (isAfter(existingStart, existingEnd) || isAfter(newStart, newEnd)) {
+      return false;
+    }
 
-    return false;
+    // Overlap exists if start of one interval is before the end of the other, for both intervals.
+    // (StartA < EndB) and (StartB < EndA)
+    return isBefore(existingStart, newEnd) && isBefore(newStart, existingEnd);
   } catch (e) {
-    console.error("Error checking overlap:", e);
-    return true; // Fail safe
+    return false;
   }
 };
 

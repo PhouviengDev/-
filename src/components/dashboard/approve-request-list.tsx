@@ -214,7 +214,7 @@ export function ApproveRequestList({ onEdit }: ApproveRequestListProps) {
         );
     
         return vehicles.filter(vehicle => {
-            if (vehicle.status !== 'Available') {
+            if (vehicle.status === 'Maintenance' || vehicle.bookingStatus === 'Ongoing') {
                 return false;
             }
     
