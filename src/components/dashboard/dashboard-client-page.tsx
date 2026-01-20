@@ -154,16 +154,21 @@ export function DashboardClientPage() {
             const vehicle = vehicles.find(v => v.id === b.vehicleId);
             const distance = (b.endKilometers || 0) - (b.startKilometers || 0);
             
-            const primaryAttendeeName = (b.attendees && b.attendees.length > 0 ? b.attendees[0] : b.user);
-            const primaryAttendee = attendees.find(att => att.name === primaryAttendeeName);
-            const department = primaryAttendee ? primaryAttendee.department : 'N/A';
+            const booker = attendees.find(att => att.name === b.user);
+            const bookerDepartment = booker?.department || 'N/A';
+
+            const attendeesDepartments = (b.attendees ?? [])
+                .map(name => attendees.find(att => att.name === name)?.department)
+                .filter(Boolean)
+                .join(', ');
 
             return {
                 'ລໍາດັບ': index + 1,
                 'ວັນທີ ເດືອນ ປີ': format(parseISO(b.startDate), 'd-MMM-yy'),
                 'ເຫດຜົນການນໍາໃຊ້ລົດ': b.purpose,
                 'ທະບຽນລົດ': vehicle?.licensePlate || 'N/A',
-                'ພາກສ່ວນຂໍນໍາໃຊ້': department,
+                'ພາກສ່ວນຂໍນໍາໃຊ້': bookerDepartment,
+                'ພາກສ່ວນຜູ້ຮ່ວມເດີນທາງ': attendeesDepartments || 'N/A',
                 'ໂຊເຟີ': b.driver,
                 'ເວລາເລີ່ມນໍາໃຊ້': b.goingTime,
                 'ເລກກົງເຕີເລີ່ມ': b.startKilometers,
@@ -467,3 +472,5 @@ export function DashboardClientPage() {
     </div>
   );
 }
+
+    
