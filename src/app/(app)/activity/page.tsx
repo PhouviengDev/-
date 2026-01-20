@@ -464,7 +464,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
   const imageUrl = booking.imageUrl || "https://placehold.co/600x400.png";
 
   return (
-    <div className="flex items-start gap-2 rounded-lg border bg-card p-4 shadow-sm">
+    <div className="flex items-center gap-4 rounded-lg border bg-card p-4 shadow-sm">
       <div className="relative h-20 w-20 flex-shrink-0">
         <Image
           src={imageUrl}
@@ -480,7 +480,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
           <div className="min-w-0">
             <p className="truncate font-semibold">{booking.vehicle}</p>
             <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Calendar className="h-4 w-4 flex-shrink-0 text-primary" />
+              <Calendar className="h-4 w-4 flex-shrink-0 text-chart-1" />
               <span className="whitespace-normal">{getDisplayDate()}</span>
             </div>
           </div>
@@ -488,20 +488,20 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
 
         <div className="mt-2 space-y-2">
           <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-            <MapPin className="h-4 w-4 flex-shrink-0 text-destructive" />
+            <MapPin className="h-4 w-4 flex-shrink-0 text-chart-2" />
             <span className="font-medium">
               {typeof booking.fromDestination === "string"
                 ? booking.fromDestination
                 : `Location`}
             </span>
-            <ArrowRight className="h-4 w-4 text-primary" />
+            <ArrowRight className="h-4 w-4 text-chart-3" />
             {arrivalPoints.map((point, index) => (
               <span
                 key={index}
                 className="font-medium flex items-center gap-2"
               >
                 {point.name || `Point ${index + 1}`}
-                <ArrowRight className="h-4 w-4 text-primary" />
+                <ArrowRight className="h-4 w-4 text-chart-3" />
               </span>
             ))}
             <span className="font-medium">
@@ -511,25 +511,26 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
             </span>
           </div>
           <div className="flex items-start gap-2 text-sm text-muted-foreground">
-            <UserPlus className="h-4 w-4 mt-0.5 flex-shrink-0 text-chart-2" />
-            <span>
+            <UserPlus className="h-4 w-4 mt-0.5 flex-shrink-0 text-chart-4" />
+            <div className="min-w-0">
               <span className="font-semibold">ໂຊເຟີ: </span> 
-              {isSelfDriveBooking ? "ຂໍຂັບເອງ" : booking.driver}
-            </span>
+              <span>{isSelfDriveBooking ? "ຂໍຂັບເອງ" : booking.driver}</span>
+            </div>
           </div>
           <div className="flex items-start gap-2 text-sm text-muted-foreground">
-            <User className="h-4 w-4 mt-0.5 flex-shrink-0 text-chart-3" />
-            <span>
-              <span className="font-semibold">ຜູ້ຈອງ: </span>{booking.user}
-            </span>
+            <User className="h-4 w-4 mt-0.5 flex-shrink-0 text-chart-5" />
+            <div className="min-w-0">
+                <span className="font-semibold">ຜູ້ຈອງ: </span>
+                <span>{booking.user}</span>
+            </div>
           </div>
           {otherAttendees.length > 0 && (
             <div className="flex items-start gap-2 text-sm text-muted-foreground">
-              <Users className="h-4 w-4 mt-0.5 flex-shrink-0 text-chart-4" />
-              <p className="min-w-0">
+              <Users className="h-4 w-4 mt-0.5 flex-shrink-0 text-chart-1" />
+              <div className="min-w-0">
                 <span className="font-semibold">ຜູ້ຮ່ວມເດີນທາງ: </span>
-                {otherAttendees.join(", ")}
-              </p>
+                <span>{otherAttendees.join(", ")}</span>
+              </div>
             </div>
           )}
         </div>
@@ -540,7 +541,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
             <ol className="list-decimal list-inside text-sm text-muted-foreground space-y-1 mt-1">
               {arrivalPoints.map((point, index) => (
                 <li key={index} className="flex items-center gap-2">
-                  <Pin className="h-3 w-3 text-primary" />{" "}
+                  <Pin className="h-3 w-3 text-chart-2" />{" "}
                   {point.name || `Point ${index + 1}`}
                 </li>
               ))}
@@ -588,7 +589,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                   size="xs"
                   onClick={() => onEdit(booking)}
                 >
-                  <Pencil className="h-3 w-3 mr-1 text-chart-5" />
+                  <Pencil className="h-3 w-3 mr-1 text-chart-3" />
                   ແກ້ໄຂ
                 </Button>
               )}
@@ -694,4 +695,5 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     
 
     
+
 
