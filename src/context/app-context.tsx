@@ -282,7 +282,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         setVehicles(updatedVehicles);
 
         const updatedDrivers = rawDrivers.map(driver => {
-            if (driver.status === 'Take leave') return driver;
+            if (driver.status === 'Take leave' || driver.status === 'On trip province') return driver;
             if (ongoingBookings.some(b => b.driver === driver.name)) return { ...driver, status: 'Ongoing' as const };
             if (approvedBookings.some(b => b.driver === driver.name)) return { ...driver, status: 'Approved' as const };
             return { ...driver, status: 'Available' as const };

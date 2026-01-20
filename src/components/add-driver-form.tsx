@@ -34,7 +34,7 @@ const addDriverFormSchema = z.object({
   mobile: z.string().min(1, "Mobile phone is required."),
   email: z.string().email("Please enter a valid email address."),
   imageUrl: z.string().url("Please enter a valid image URL."),
-  status: z.enum(['Available', 'Take leave']),
+  status: z.enum(['Available', 'Take leave', 'On trip province']),
 })
 
 type AddDriverFormValues = z.infer<typeof addDriverFormSchema>
@@ -183,6 +183,7 @@ export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded, onDriverEdi
                     <SelectContent>
                       <SelectItem value="Available">Available</SelectItem>
                       <SelectItem value="Take leave">Take leave</SelectItem>
+                      <SelectItem value="On trip province">On trip province</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />

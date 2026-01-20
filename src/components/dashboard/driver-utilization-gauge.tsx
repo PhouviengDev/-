@@ -42,7 +42,7 @@ export function DriverUtilizationGauge({ drivers }: DriverUtilizationGaugeProps)
     if (total === 0) {
         return { totalDrivers: 0, inUseDrivers: 0, utilizationPercentage: 0, inUseDriversList: [] };
     }
-    const inUseList = drivers.filter(d => d.status === 'Ongoing');
+    const inUseList = drivers.filter(d => d.status === 'Ongoing' || d.status === 'On trip province');
     const inUse = inUseList.length;
     const percentage = (inUse / total) * 100;
     return { totalDrivers: total, inUseDrivers: inUse, utilizationPercentage: percentage, inUseDriversList: inUseList };

@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useMemo } from "react";
@@ -278,12 +279,14 @@ export default function AdminPage() {
         }
     }
 
-    const getDriverStatusVariant = (status: Driver['status']) => {
+    const getDriverStatusVariant = (status: string) => {
         switch (status) {
             case 'Available':
                 return 'default';
             case 'Take leave':
                 return 'destructive';
+            case 'On trip province':
+                return 'secondary';
             case 'Ongoing':
                 return 'secondary';
             case 'Approved':

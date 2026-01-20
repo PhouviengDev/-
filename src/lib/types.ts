@@ -76,7 +76,7 @@ export type Driver = {
     mobile: string;
     email: string;
     imageUrl: string;
-    status: 'Available' | 'Take leave';
+    status: 'Available' | 'Take leave' | 'On trip province';
     experience?: number;
     fcmToken?: string; // Fallback field
 };
