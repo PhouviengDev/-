@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Car, Users, CalendarCheck, CheckCircle, XCircle, Wrench, ShieldCheck, UserCheck, UserX, Clock, ThumbsUp, Truck, Activity, ChevronLeft, ChevronRight, Calendar, User, LineChart, Star, BarChart as BarChartIcon, ClipboardList, PlaneTakeoff, Hourglass, Shield, UserCog, FileText, FileDown } from "lucide-react";
@@ -237,7 +236,7 @@ export function DashboardClientPage() {
             <div className="text-center">
                 <h1 className="font-headline text-xl md:text-2xl font-bold">Dashboard</h1>
                 <p className="mt-1 text-sm text-primary-foreground/80">
-                    ໜ້າສະແດງເຄື່ອງມືໃນການບໍລິຫານຈັດການລົດ ແລະ ໂຊເຟີ
+                    ໜ້າສະແດງຈັດການລາຍງານຕ່າງໆ
                 </p>
             </div>
        </div>
