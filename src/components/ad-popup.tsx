@@ -1,3 +1,4 @@
+
 "use client";
 
 import {
@@ -73,9 +74,6 @@ export function AdPopup({ isOpen, onOpenChange }: AdPopupProps) {
             <CarouselNext className="absolute right-2" />
           </Carousel>
           
-          <p className="text-sm text-muted-foreground mt-4">
-              {announcement.text}
-          </p>
           <DialogFooter>
             <Button onClick={() => onOpenChange(false)}>Close</Button>
           </DialogFooter>

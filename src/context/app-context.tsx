@@ -202,7 +202,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                         title: "Special Announcement",
                         description: "Check out our latest news and offers!",
                         imageUrls: ["https://placehold.co/600x400/87CEEB/F0F8FF?text=Promo+1"],
-                        text: "We are excited to announce new features and special promotions. Visit our website for more details.",
                         enabled: true
                     });
                 }

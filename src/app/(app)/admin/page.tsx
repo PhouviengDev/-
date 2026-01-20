@@ -147,7 +147,6 @@ export default function AdminPage() {
         title: z.string().min(1, "Title is required."),
         description: z.string().min(1, "Description is required."),
         imageUrls: z.string().min(1, "At least one image URL is required."),
-        text: z.string().min(1, "Text is required."),
         enabled: z.boolean(),
     });
 
@@ -159,7 +158,6 @@ export default function AdminPage() {
             title: "",
             description: "",
             imageUrls: "",
-            text: "",
             enabled: true,
         }
     });
@@ -686,19 +684,6 @@ export default function AdminPage() {
                                             <FormDescription>
                                                 Each URL should be on a new line. These will be displayed in a carousel.
                                             </FormDescription>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                                <FormField
-                                    control={announcementForm.control}
-                                    name="text"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel>Body Text</FormLabel>
-                                            <FormControl>
-                                                <Textarea {...field} />
-                                            </FormControl>
                                             <FormMessage />
                                         </FormItem>
                                     )}

@@ -116,7 +116,6 @@ export type Announcement = {
   title: string;
   description: string;
   imageUrls: string[];
-  text: string;
   enabled: boolean;
 };
 
