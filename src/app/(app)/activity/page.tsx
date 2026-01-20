@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Badge } from "@/components/ui/badge";
@@ -464,7 +463,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
   const imageUrl = booking.imageUrl || "https://placehold.co/600x400.png";
 
   return (
-    <div className="flex items-start gap-4 rounded-lg border bg-card p-4 shadow-sm">
+    <div className="flex items-center gap-4 rounded-lg border bg-card p-4 shadow-sm">
       <div className="relative h-20 w-20 flex-shrink-0">
         <Image
           src={imageUrl}
@@ -513,14 +512,12 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
               ໂຊເຟີ: {isSelfDriveBooking ? "ຂໍຂັບເອງ" : booking.driver}
             </span>
           </div>
-          {booking.user && (
-            <div className="flex items-start gap-2 text-sm text-muted-foreground">
-              <User className="h-4 w-4 mt-0.5 flex-shrink-0" />
-              <span className="truncate font-medium">
-                ຜູ້ຈອງ: {booking.user}
-              </span>
-            </div>
-          )}
+          <div className="flex items-start gap-2 text-sm text-muted-foreground">
+            <User className="h-4 w-4 mt-0.5 flex-shrink-0" />
+            <span className="truncate font-medium">
+              ຜູ້ຈອງ: {booking.user}
+            </span>
+          </div>
           {otherAttendees.length > 0 && (
             <div className="flex items-start gap-2 text-sm text-muted-foreground">
               <Users className="h-4 w-4 mt-0.5 flex-shrink-0" />
