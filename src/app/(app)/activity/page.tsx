@@ -530,8 +530,9 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                 <TooltipProvider>
                   <Tooltip>
                     <TooltipTrigger asChild>
-                      <span className="font-medium whitespace-normal">
-                        ຜູ້ຮ່ວມເດີນທາງ: {otherAttendees.join(", ")}
+                      <span className="whitespace-normal">
+                        <span className="font-semibold">ຜູ້ຮ່ວມເດີນທາງ: </span>
+                        {otherAttendees.join(", ")}
                       </span>
                     </TooltipTrigger>
                     <TooltipContent>
@@ -698,5 +699,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     </div>
   );
 }
+
+    
 
     
