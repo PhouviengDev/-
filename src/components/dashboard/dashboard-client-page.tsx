@@ -141,6 +141,7 @@ export function DashboardClientPage() {
             const department = requester?.department || 'N/A';
 
             const startTime = b.startedAt ? format(parseISO(b.startedAt), 'HH:mm') : b.goingTime;
+            const endTime = b.finishedAt ? format(parseISO(b.finishedAt), 'HH:mm') : b.comebackTime;
 
             return {
                 'ລໍາດັບ': index + 1,
@@ -152,7 +153,7 @@ export function DashboardClientPage() {
                 'ໂຊເຟີ': b.driver,
                 'ເວລາເລີ່ມນໍາໃຊ້': startTime,
                 'ເລກກົງເຕີເລີ່ມ': b.startKilometers,
-                'ເວລານໍາໃຊ້ສໍາເລັດ': b.comebackTime,
+                'ເວລານໍາໃຊ້ສໍາເລັດ': endTime,
                 'ເລກກົງເຕີສຸດທ້າຍ': b.endKilometers,
                 'ໄລຍະທາງ (km)': distance > 0 ? distance : 0,
                 'ຈໍານວນຖ້ຽວ': 1,
@@ -396,3 +397,5 @@ export function DashboardClientPage() {
     </div>
   );
 }
+
+    
