@@ -480,6 +480,12 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
           <div className="min-w-0">
             <p className="truncate font-semibold">{booking.vehicle}</p>
             <p className="text-sm text-muted-foreground">{getDisplayDate()}</p>
+            <div className="flex items-start gap-2 text-sm text-muted-foreground mt-1">
+              <UserPlus className="h-4 w-4 mt-0.5 flex-shrink-0" />
+              <span className="truncate font-medium">
+                ໂຊເຟີ: {isSelfDriveBooking ? "ຂໍຂັບເອງ" : booking.driver}
+              </span>
+            </div>
           </div>
           <Badge
             variant={getBadgeVariant(booking.status)}
@@ -521,12 +527,6 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
               </span>
             </div>
           )}
-          <div className="flex items-start gap-2 text-sm text-muted-foreground">
-            <UserPlus className="h-4 w-4 mt-0.5 flex-shrink-0" />
-            <span className="truncate font-medium">
-              ໂຊເຟີ: {isSelfDriveBooking ? "ຂໍຂັບເອງ" : booking.driver}
-            </span>
-          </div>
           {otherAttendees.length > 0 && (
             <div className="flex items-start gap-2 text-sm text-muted-foreground">
               <Users className="h-4 w-4 mt-0.5 flex-shrink-0" />
