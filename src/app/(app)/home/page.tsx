@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect, useMemo } from "react";
@@ -22,7 +23,7 @@ import { Button } from "@/components/ui/button";
 import { AdPopup } from "@/components/ad-popup";
 
 function VehicleDisplay() {
-    const { vehicles, bookings, addBooking, loadingVehicles, user, isAttendee, isApprover } = useAppContext();
+    const { vehicles, bookings, addBooking, loadingVehicles, user, isAttendee, isApprover, announcement } = useAppContext();
     const { toast } = useToast();
     const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
     const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
@@ -36,11 +37,11 @@ function VehicleDisplay() {
 
     useEffect(() => {
         const adShown = sessionStorage.getItem('adPopupShown');
-        if (!adShown) {
+        if (!adShown && announcement?.enabled) {
             setIsAdPopupOpen(true);
             sessionStorage.setItem('adPopupShown', 'true');
         }
-    }, []);
+    }, [announcement]);
     
     const canSubmitRequest = isAttendee || isApprover;
 
@@ -318,7 +319,7 @@ function VehicleDisplay() {
                     activeTab={activeTab}
                 />
             )}
-             <AdPopup isOpen={isAdPopupOpen} onOpenChange={setIsAdPopupOpen} />
+             {announcement?.enabled && <AdPopup isOpen={isAdPopupOpen} onOpenChange={setIsAdPopupOpen} />}
              {canSubmitRequest && (
                 <Button
                     onClick={handleQuickBook}

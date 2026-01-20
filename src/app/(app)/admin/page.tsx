@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import { useState, useMemo, useEffect } from "react";
@@ -42,8 +43,9 @@ import {
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
 import { Textarea } from "@/components/ui/textarea";
+import { Switch } from "@/components/ui/switch";
 
 export default function AdminPage() {
     const { 
@@ -146,6 +148,7 @@ export default function AdminPage() {
         description: z.string().min(1, "Description is required."),
         imageUrl: z.string().url("Please enter a valid URL."),
         text: z.string().min(1, "Text is required."),
+        enabled: z.boolean(),
     });
 
     type AnnouncementFormValues = z.infer<typeof announcementSchema>;
@@ -157,6 +160,7 @@ export default function AdminPage() {
             description: "",
             imageUrl: "",
             text: "",
+            enabled: true,
         }
     });
 
@@ -605,6 +609,28 @@ export default function AdminPage() {
                     ) : (
                         <Form {...announcementForm}>
                             <form onSubmit={announcementForm.handleSubmit(handleAnnouncementSubmit)} className="space-y-4">
+                                <FormField
+                                    control={announcementForm.control}
+                                    name="enabled"
+                                    render={({ field }) => (
+                                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                                        <div className="space-y-0.5">
+                                            <FormLabel className="text-base">
+                                                Enable Popup
+                                            </FormLabel>
+                                            <FormDescription>
+                                                Show or hide the special announcement popup on the home page.
+                                            </FormDescription>
+                                        </div>
+                                        <FormControl>
+                                            <Switch
+                                                checked={field.value}
+                                                onCheckedChange={field.onChange}
+                                            />
+                                        </FormControl>
+                                        </FormItem>
+                                    )}
+                                />
                                 <FormField
                                     control={announcementForm.control}
                                     name="title"
@@ -1085,3 +1111,4 @@ export default function AdminPage() {
         </div>
     );
 } 
+    
