@@ -1,5 +1,4 @@
 
-
 "use client"
 
 import {
@@ -111,20 +110,20 @@ function UnassignedTripItem({ booking }: { booking: Booking }) {
                     </Popover>
                 </div>
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Calendar className="h-4 w-4" />
+                    <Calendar className="h-4 w-4 text-chart-1" />
                     <span>
                         {format(parseISO(booking.startDate), "LLL dd, yyyy")} at <strong>{booking.goingTime} - {booking.comebackTime}</strong>
                     </span>
                 </div>
                 <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <MapPin className="h-4 w-4" />
+                    <MapPin className="h-4 w-4 text-chart-2" />
                     <span className="font-medium">{booking.fromDestination}</span>
-                    <ArrowRight className="h-4 w-4" />
+                    <ArrowRight className="h-4 w-4 text-chart-3" />
                     <span className="font-medium">{booking.toDestination}</span>
                 </div>
                 {booking.user && (
                     <div className="flex items-start gap-2 text-sm text-muted-foreground">
-                        <User className="h-4 w-4 mt-0.5" />
+                        <User className="h-4 w-4 mt-0.5 text-chart-5" />
                         <p className="min-w-0">
                             <span className="font-semibold">ຜູ້ຈອງ: </span>
                             {booking.user}
@@ -133,8 +132,8 @@ function UnassignedTripItem({ booking }: { booking: Booking }) {
                 )}
                 {otherAttendees.length > 0 && (
                 <div className="flex items-start gap-2 text-sm text-muted-foreground">
-                    <Users className="h-4 w-4 mt-0.5" />
-                    <p className="min-w-0">
+                    <Users className="h-4 w-4 mt-0.5 text-chart-4" />
+                    <p className="min-w-0 whitespace-normal">
                         <span className="font-semibold">ຜູ້ຮ່ວມເດີນທາງ: </span>
                         {otherAttendees.join(', ')}
                     </p>

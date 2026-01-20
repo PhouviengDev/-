@@ -1,3 +1,4 @@
+
 "use client"
 
 import {
@@ -198,15 +199,15 @@ function OngoingTripCard({
 
       <CardContent className="space-y-4 text-sm">
         <div className="flex items-start gap-2">
-          <MapPin className="h-4 w-4 text-muted-foreground" />
+          <MapPin className="h-4 w-4 text-chart-2" />
           <div className="flex flex-wrap gap-1 text-muted-foreground">
             <span>{formatDestination(booking.fromDestination)}</span>
-            <ArrowRight className="h-3 w-3" />
+            <ArrowRight className="h-3 w-3 text-chart-3" />
 
             {arrivalPoints.map((p, i) => (
               <span key={i} className="flex items-center gap-1">
                 {formatArrivalPoint(p, i)}
-                <ArrowRight className="h-3 w-3" />
+                <ArrowRight className="h-3 w-3 text-chart-3" />
               </span>
             ))}
 

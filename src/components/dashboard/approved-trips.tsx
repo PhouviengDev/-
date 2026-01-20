@@ -438,7 +438,7 @@ export function ApprovedTrips({ approvedBookings, onStartTrip, onCancelTrip, onU
                                     </div>
                                     {booking.user && (
                                         <div className="flex items-start gap-2 pt-2 border-t">
-                                            <User className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+                                            <User className="h-4 w-4 text-chart-5 mt-0.5 flex-shrink-0" />
                                             <div>
                                                 <p className="font-semibold">ຜູ້ຈອງ</p>
                                                 <p className="text-muted-foreground">{booking.user}</p>
@@ -447,7 +447,7 @@ export function ApprovedTrips({ approvedBookings, onStartTrip, onCancelTrip, onU
                                     )}
                                     {otherAttendees.length > 0 && (
                                         <div className="flex items-start gap-2 pt-2 border-t">
-                                            <Users className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+                                            <Users className="h-4 w-4 text-chart-4 mt-0.5 flex-shrink-0" />
                                             <div>
                                                 <p className="font-semibold">ຜູ້ເດີນທາງ</p>
                                                 <p className="text-muted-foreground">{otherAttendees.join(', ')}</p>
@@ -456,14 +456,14 @@ export function ApprovedTrips({ approvedBookings, onStartTrip, onCancelTrip, onU
                                     )}
                                     <div className="grid grid-cols-1 md:grid-cols-3 gap-x-4 gap-y-2 text-sm mt-4">
                                         <div className="flex items-start gap-2">
-                                            <Calendar className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+                                            <Calendar className="h-4 w-4 text-chart-1 mt-0.5 flex-shrink-0" />
                                             <div>
                                                 <p className="font-semibold">ເວລາ</p>
                                                 <p className="text-muted-foreground">{booking.goingTime} - {booking.comebackTime}</p>
                                             </div>
                                         </div>
                                         <div className="flex items-start gap-2">
-                                            <MapPin className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+                                            <MapPin className="h-4 w-4 text-chart-2 mt-0.5 flex-shrink-0" />
                                             <div>
                                                 <p className="font-semibold">ປາຍທາງ</p>
                                                 <div className="flex items-center gap-1 text-muted-foreground">
@@ -472,7 +472,7 @@ export function ApprovedTrips({ approvedBookings, onStartTrip, onCancelTrip, onU
                                             </div>
                                         </div>
                                         <div className="flex items-start gap-2">
-                                            <Flag className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+                                            <Flag className="h-4 w-4 text-chart-3 mt-0.5 flex-shrink-0" />
                                             <div>
                                                 <p className="font-semibold">ຈຸດປະສົງ</p>
                                                 <p className="text-muted-foreground">{booking.purpose}</p>
