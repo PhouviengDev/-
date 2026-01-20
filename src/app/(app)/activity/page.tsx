@@ -487,12 +487,6 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
               </span>
             </div>
           </div>
-          <Badge
-            variant={getBadgeVariant(booking.status)}
-            className="flex-shrink-0 self-start sm:self-center"
-          >
-            {getStatusDisplay(booking.status)}
-          </Badge>
         </div>
 
         <div className="mt-2 space-y-2">
@@ -560,93 +554,100 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
           </div>
         )}
 
-        <div className="mt-4 flex flex-wrap items-center gap-2">
-          {showApprove && booking.status === "Requesting" && onApprove && (
-            <AlertDialog
-              open={isApproveAlertOpen}
-              onOpenChange={setIsApproveAlertOpen}
-            >
-              <AlertDialogTrigger asChild>
-                <Button variant="default" size="xs">
-                  Approve
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Confirm Approval</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    Are you sure you want to approve this booking for the{" "}
-                    {booking.vehicle}? This will confirm the schedule for the
-                    driver and vehicle.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Close</AlertDialogCancel>
-                  <AlertDialogAction onClick={() => onApprove(booking)}>
-                    Confirm Approval
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          )}
-          {showAssign &&
-            (booking.status === "Requesting" ||
-              booking.status === "Approved") &&
-            onEdit &&
-            isOwner && (
-              <Button
-                variant="outline"
-                size="xs"
-                onClick={() => onEdit(booking)}
-              >
-                <Pencil className="h-3 w-3 mr-1" />
-                ແກ້ໄຂ
-              </Button>
-            )}
-          {showCancel &&
-            (booking.status === "Requesting" ||
-              booking.status === "Approved") &&
-            onCancel && (
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            {showApprove && booking.status === "Requesting" && onApprove && (
               <AlertDialog
-                open={isCancelAlertOpen}
-                onOpenChange={setIsCancelAlertOpen}
+                open={isApproveAlertOpen}
+                onOpenChange={setIsApproveAlertOpen}
               >
                 <AlertDialogTrigger asChild>
-                  <Button variant="destructive" size="xs">
-                    ຍົກເລີກ
+                  <Button variant="default" size="xs">
+                    Approve
                   </Button>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
-                    <AlertDialogTitle>ທ່ານແນ່ໃຈບໍ່?</AlertDialogTitle>
+                    <AlertDialogTitle>Confirm Approval</AlertDialogTitle>
                     <AlertDialogDescription>
-                      ຍົກເລີກການຈອງ ແລະ ປ່ອຍລົດ ແລະ ຄົນຂັບ.
+                      Are you sure you want to approve this booking for the{" "}
+                      {booking.vehicle}? This will confirm the schedule for the
+                      driver and vehicle.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel>ປິດ</AlertDialogCancel>
-                    <AlertDialogAction onClick={() => onCancel(booking)}>
-                      ຢືນຢັນການຍົກເລີກ
+                    <AlertDialogCancel>Close</AlertDialogCancel>
+                    <AlertDialogAction onClick={() => onApprove(booking)}>
+                      Confirm Approval
                     </AlertDialogAction>
                   </AlertDialogFooter>
                 </AlertDialogContent>
               </AlertDialog>
             )}
-          {showStart &&
-            isSelfDrive &&
-            booking.status === "Approved" &&
-            onStart && (
-              <StartSelfTripDialog booking={booking} onStartTrip={onStart} />
-            )}
-          {showFinish &&
-            isSelfDrive &&
-            booking.status === "Ongoing" &&
-            onFinish && (
-              <FinishSelfTripDialog
-                booking={booking}
-                onFinishTrip={onFinish}
-              />
-            )}
+            {showAssign &&
+              (booking.status === "Requesting" ||
+                booking.status === "Approved") &&
+              onEdit &&
+              isOwner && (
+                <Button
+                  variant="outline"
+                  size="xs"
+                  onClick={() => onEdit(booking)}
+                >
+                  <Pencil className="h-3 w-3 mr-1" />
+                  ແກ້ໄຂ
+                </Button>
+              )}
+            {showCancel &&
+              (booking.status === "Requesting" ||
+                booking.status === "Approved") &&
+              onCancel && (
+                <AlertDialog
+                  open={isCancelAlertOpen}
+                  onOpenChange={setIsCancelAlertOpen}
+                >
+                  <AlertDialogTrigger asChild>
+                    <Button variant="destructive" size="xs">
+                      ຍົກເລີກ
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>ທ່ານແນ່ໃຈບໍ່?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        ຍົກເລີກການຈອງ ແລະ ປ່ອຍລົດ ແລະ ຄົນຂັບ.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>ປິດ</AlertDialogCancel>
+                      <AlertDialogAction onClick={() => onCancel(booking)}>
+                        ຢືນຢັນການຍົກເລີກ
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
+              )}
+            {showStart &&
+              isSelfDrive &&
+              booking.status === "Approved" &&
+              onStart && (
+                <StartSelfTripDialog booking={booking} onStartTrip={onStart} />
+              )}
+            {showFinish &&
+              isSelfDrive &&
+              booking.status === "Ongoing" &&
+              onFinish && (
+                <FinishSelfTripDialog
+                  booking={booking}
+                  onFinishTrip={onFinish}
+                />
+              )}
+          </div>
+          <Badge
+            variant={getBadgeVariant(booking.status)}
+          >
+            {getStatusDisplay(booking.status)}
+          </Badge>
         </div>
         {showFeedback &&
           booking.status === "Completed" &&
