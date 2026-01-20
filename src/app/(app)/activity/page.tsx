@@ -464,13 +464,13 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
 
   return (
     <div className="overflow-hidden rounded-lg border bg-card shadow-sm">
-      <div className="flex flex-col sm:flex-row items-start gap-4 p-4">
-        <div className="relative w-full h-48 sm:w-24 sm:h-24 flex-shrink-0">
+      <div className="flex items-start gap-4 p-4">
+        <div className="relative w-20 h-20 flex-shrink-0">
           <Image 
             src={imageUrl} 
             alt={booking.vehicle || 'Vehicle image'} 
             fill 
-            sizes="(max-width: 640px) 100vw, 100px"
+            sizes="80px"
             className="rounded-lg object-cover" 
             data-ai-hint={booking.dataAiHint} 
           />
@@ -613,10 +613,3 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     </div>
   )
 }
-
-    
-    
-
-    
-
-    
