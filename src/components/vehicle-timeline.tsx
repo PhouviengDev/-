@@ -15,6 +15,7 @@ import {
   set,
   getHours,
   isWithinInterval,
+  parseISO,
 } from "date-fns";
 import { useEffect, useMemo, useState } from "react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
@@ -213,6 +214,8 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
                               <p>
                                 Time: {booking.goingTime} - {booking.comebackTime}
                               </p>
+                              <p>ວັນທີໄປ: {format(parseISO(booking.startDate), "dd/MM/yyyy")}</p>
+                              <p>ວັນທີກັບ: {format(parseISO(booking.endDate), "dd/MM/yyyy")}</p>
                               {!isOwner && <p className="text-destructive font-bold">You can't edit this booking.</p>}
                             </div>
                           ) : isPastSlot ? (
