@@ -443,7 +443,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             status: 'Requesting' as const, 
             arrivalPoints: [],
             user: user.displayName || 'Unknown User',
-            userId: user.uid
+            userId: user.uid,
+            email: user.email || undefined
         };
         await addBookingFs(newBookingData);
     };
@@ -457,7 +458,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             'goingTime', 'comebackTime', 'status', 'imageUrl', 'dataAiHint', 
             'driver', 'purpose', 'updatedAt', 'finishedAt', 'fromDestination', 
             'toDestination', 'rating', 'feedback', 'attendees', 'startKilometers',
-            'endKilometers', 'arrivalPoints', 'startCoordinates', 'finishCoordinates'
+            'endKilometers', 'arrivalPoints', 'startCoordinates', 'finishCoordinates', 'startedAt'
         ];
 
         for (const key of allowedKeys) {
@@ -572,6 +573,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const startBooking = async (bookingToStart: Booking, startKilometers: number) => {
+        const startedAt = new Date().toISOString();
         if ('geolocation' in navigator) {
             navigator.geolocation.getCurrentPosition(
                 async (position) => {
@@ -580,16 +582,23 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                     moveBooking(bookingToStart.id, 'Ongoing', { 
                         startKilometers, 
                         startCoordinates: coordinates,
+                        startedAt: startedAt,
                     });
                 },
                 (error) => {
                     console.warn("Could not get location, starting trip without coordinates.", error);
-                    moveBooking(bookingToStart.id, 'Ongoing', { startKilometers });
+                    moveBooking(bookingToStart.id, 'Ongoing', { 
+                        startKilometers,
+                        startedAt: startedAt,
+                    });
                 }
             );
         } else {
             console.warn("Geolocation not available, starting trip without coordinates.");
-            moveBooking(bookingToStart.id, 'Ongoing', { startKilometers });
+            moveBooking(bookingToStart.id, 'Ongoing', { 
+                startKilometers,
+                startedAt: startedAt,
+            });
         }
     };
     

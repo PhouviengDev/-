@@ -36,6 +36,7 @@ export type Booking = {
   vehicle: string;
   user: string;
   userId?: string;
+  email?: string;
   startDate: string;
   endDate: string;
   goingTime: string;
@@ -46,6 +47,7 @@ export type Booking = {
   driver: string;
   purpose: string;
   updatedAt?: string;
+  startedAt?: string;
   finishedAt?: string;
   fromDestination: string;
   toDestination: string;

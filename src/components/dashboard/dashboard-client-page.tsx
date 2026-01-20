@@ -137,14 +137,10 @@ export function DashboardClientPage() {
             
             const userRequesting = b.user || 'N/A';
             
-            const attendeeDepartments = (b.attendees ?? [])
-                .map(attendeeName => {
-                    const attendee = attendees.find(a => a.name === attendeeName);
-                    return attendee?.department;
-                })
-                .filter(Boolean)
-                .filter((value, index, self) => self.indexOf(value) === index)
-                .join(', ');
+            const requester = attendees.find(a => a.email === b.email);
+            const department = requester?.department || 'N/A';
+
+            const startTime = b.startedAt ? format(parseISO(b.startedAt), 'HH:mm') : b.goingTime;
 
             return {
                 'ລໍາດັບ': index + 1,
@@ -152,9 +148,9 @@ export function DashboardClientPage() {
                 'ຜູ້ຂໍນໍາໃຊ້': userRequesting,
                 'ເຫດຜົນການນໍາໃຊ້ລົດ': b.purpose,
                 'ທະບຽນລົດ': vehicle?.licensePlate || 'N/A',
-                'ພາກສ່ວນຜູ້ຮ່ວມເດີນທາງ': attendeeDepartments || 'N/A',
+                'ພາກສ່ວນຜູ້ຮ່ວມເດີນທາງ': department,
                 'ໂຊເຟີ': b.driver,
-                'ເວລາເລີ່ມນໍາໃຊ້': b.goingTime,
+                'ເວລາເລີ່ມນໍາໃຊ້': startTime,
                 'ເລກກົງເຕີເລີ່ມ': b.startKilometers,
                 'ເວລານໍາໃຊ້ສໍາເລັດ': b.comebackTime,
                 'ເລກກົງເຕີສຸດທ້າຍ': b.endKilometers,
