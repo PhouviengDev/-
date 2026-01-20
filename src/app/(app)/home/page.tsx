@@ -19,6 +19,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { AdPopup } from "@/components/ad-popup";
 
 function VehicleDisplay() {
     const { vehicles, bookings, addBooking, loadingVehicles, user, isAttendee, isApprover } = useAppContext();
@@ -31,6 +32,15 @@ function VehicleDisplay() {
 
     const [searchTerm, setSearchTerm] = useState("");
     const [statusFilter, setStatusFilter] = useState<string>("all");
+    const [isAdPopupOpen, setIsAdPopupOpen] = useState(false);
+
+    useEffect(() => {
+        const adShown = sessionStorage.getItem('adPopupShown');
+        if (!adShown) {
+            setIsAdPopupOpen(true);
+            sessionStorage.setItem('adPopupShown', 'true');
+        }
+    }, []);
     
     const canSubmitRequest = isAttendee || isApprover;
 
@@ -133,7 +143,6 @@ function VehicleDisplay() {
         addBooking({
             vehicle: booking.vehicle.name,
             vehicleId: booking.vehicle.id,
-            user: booking.user,
             startDate: booking.startDate,
             endDate: booking.endDate,
             goingTime: booking.goingTime,
@@ -309,6 +318,7 @@ function VehicleDisplay() {
                     activeTab={activeTab}
                 />
             )}
+             <AdPopup isOpen={isAdPopupOpen} onOpenChange={setIsAdPopupOpen} />
              {canSubmitRequest && (
                 <Button
                     onClick={handleQuickBook}
@@ -328,7 +338,7 @@ export default function HomePage() {
     <div>
         <div className="relative bg-gradient-to-r from-primary to-accent text-primary-foreground p-1 rounded-lg shadow-md flex justify-center items-center mb-6">
             <Link href="https://community.cselao.la" target="_blank" rel="noopener noreferrer" className="md:hidden absolute left-4 top-1/2 -translate-y-1/2">
-                <Image src="https://res.cloudinary.com/dde9imf5w/image/upload/v1754448818/CSE_Logo_none_Letter_h4iy8i.jpg" alt="Logo" width={32} height={32} className="rounded-full" />
+                <Image src="https://res.cloudinary.com/dde9imf5w/image/upload/v1754448818/CSE_Logo_none_Letter_h4iy8i.jpg" alt="Logo" width={32} height={32} className="rounded-md" />
             </Link>
             
             <div className="text-center">
@@ -346,9 +356,3 @@ export default function HomePage() {
     </div>
   );
 }
-
-    
-
-    
-
-    

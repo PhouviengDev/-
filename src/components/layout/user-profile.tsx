@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useAppContext } from "@/context/app-context";
@@ -12,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 function LogoIcon() {
     return (
-      <Image src="https://res.cloudinary.com/dde9imf5w/image/upload/v1754448818/CSE_Logo_none_Letter_h4iy8i.jpg" alt="Logo" width={24} height={24} className="rounded-full" />
+      <Image src="https://res.cloudinary.com/dde9imf5w/image/upload/v1754448818/CSE_Logo_none_Letter_h4iy8i.jpg" alt="Logo" width={24} height={24} className="rounded-md" />
     )
 }
 
@@ -22,7 +21,7 @@ export function UserProfile({ isCollapsed = false }: { isCollapsed?: boolean }) 
     if (loadingAuth) {
         return (
             <div className="flex items-center gap-3">
-                <Skeleton className="h-10 w-10 rounded-full" />
+                <Skeleton className="h-10 w-10 rounded-md" />
                 <div className={cn("space-y-1", isCollapsed && "hidden")}>
                     <Skeleton className="h-4 w-24" />
                     <Skeleton className="h-3 w-32" />
