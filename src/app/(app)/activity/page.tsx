@@ -44,6 +44,7 @@ import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { BookingForm } from "@/components/booking-form";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 type TabKey = "requesting" | "approved" | "ongoing" | "history";
 
@@ -475,14 +476,14 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
       </div>
 
       <div className="min-w-0 flex-1">
-        <div className="flex items-start justify-between gap-2">
+        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
           <div className="min-w-0">
             <p className="truncate font-semibold">{booking.vehicle}</p>
             <p className="text-sm text-muted-foreground">{getDisplayDate()}</p>
           </div>
           <Badge
             variant={getBadgeVariant(booking.status)}
-            className="flex-shrink-0"
+            className="flex-shrink-0 self-start sm:self-center"
           >
             {getStatusDisplay(booking.status)}
           </Badge>
@@ -529,9 +530,18 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
           {otherAttendees.length > 0 && (
             <div className="flex items-start gap-2 text-sm text-muted-foreground">
               <Users className="h-4 w-4 mt-0.5 flex-shrink-0" />
-              <span className="truncate font-medium">
-                ຜູ້ຮ່ວມເດີນທາງ: {otherAttendees.join(", ")}
-              </span>
+              <TooltipProvider>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <span className="truncate font-medium">
+                      ຜູ້ຮ່ວມເດີນທາງ: {otherAttendees.join(", ")}
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipContent>
+                    <p>{otherAttendees.join(", ")}</p>
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
             </div>
           )}
         </div>
@@ -683,4 +693,3 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     </div>
   );
 }
-
