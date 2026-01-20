@@ -519,8 +519,8 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
           </div>
           <div className="flex items-start gap-2 text-sm text-muted-foreground">
             <User className="h-4 w-4 mt-0.5 flex-shrink-0 text-chart-3" />
-            <span className="font-medium">
-              ຜູ້ຈອງ: {booking.user}
+            <span>
+              <span className="font-semibold">ຜູ້ຈອງ: </span>{booking.user}
             </span>
           </div>
           {otherAttendees.length > 0 && (
@@ -699,6 +699,8 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     </div>
   );
 }
+
+    
 
     
 
