@@ -31,12 +31,11 @@ import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Calendar as CalendarComponent } from "../ui/calendar";
 import { useToast } from "@/hooks/use-toast";
 
-type View = 'Today' | 'Week' | 'Month' | 'Year' | 'Custom';
+type View = 'Today' | 'Week' | 'Month' | 'Year';
 
 export function DashboardClientPage() {
   const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers, attendees, approvers, reporters, startBooking, addArrival, finishBooking, cancelBooking } = useAppContext();
   const [view, setView] = useState<View>('Year');
-  const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
   const [exportDateRange, setExportDateRange] = useState<DateRange | undefined>(undefined);
   const { toast } = useToast();
 
@@ -53,9 +52,6 @@ export function DashboardClientPage() {
     const filterFn = (booking: Booking) => {
         try {
             const bookingDate = parseISO(booking.startDate);
-            if (view === 'Custom' && dateRange?.from && dateRange?.to) {
-                return isWithinInterval(bookingDate, { start: dateRange.from, end: dateRange.to });
-            }
             switch (view) {
                 case 'Today': return isToday(bookingDate);
                 case 'Week': return isThisWeek(bookingDate, { weekStartsOn: 1 });
@@ -68,18 +64,11 @@ export function DashboardClientPage() {
         }
     };
     return allBookings.filter(filterFn);
-  }, [allBookings, view, dateRange]);
+  }, [allBookings, view]);
 
   const filteredCompletedBookings = useMemo(() => {
     return filteredBookings.filter(b => b.status === 'Completed');
   }, [filteredBookings]);
-
-  const handleSetView = (newView: View) => {
-    setView(newView);
-    if (newView !== 'Custom') {
-        setDateRange(undefined);
-    }
-  };
 
   const approvedBookingsList = useMemo(() => {
     return bookings.approved.map(b => {
@@ -162,9 +151,9 @@ export function DashboardClientPage() {
             return {
                 'ລໍາດັບ': index + 1,
                 'ວັນທີ ເດືອນ ປີ': format(parseISO(b.startDate), 'd-MMM-yy'),
+                'ຜູ້ຂໍນໍາໃຊ້': b.user,
                 'ເຫດຜົນການນໍາໃຊ້ລົດ': b.purpose,
                 'ທະບຽນລົດ': vehicle?.licensePlate || 'N/A',
-                'ຜູ້ຂໍນໍາໃຊ້': b.user,
                 'ພາກສ່ວນຜູ້ຮ່ວມເດີນທາງ': attendeesDepartments || 'N/A',
                 'ໂຊເຟີ': b.driver,
                 'ເວລາເລີ່ມນໍາໃຊ້': b.goingTime,
@@ -253,55 +242,12 @@ export function DashboardClientPage() {
        <div className="flex flex-col sm:flex-row items-center justify-between gap-2 border-t pt-6">
             <h3 className="text-lg font-semibold">Dashboard View</h3>
             <div className="flex items-center justify-end gap-2 flex-wrap">
-                <Popover>
-                    <PopoverTrigger asChild>
-                        <Button
-                            id="date"
-                            variant={"outline"}
-                            size="sm"
-                            className={cn(
-                                "w-auto justify-start text-left font-normal",
-                                !dateRange && "text-muted-foreground",
-                                view === "Custom" && "border-primary"
-                            )}
-                        >
-                            <Calendar className="mr-2 h-4 w-4" />
-                            {dateRange?.from ? (
-                                dateRange.to ? (
-                                <>
-                                    {format(dateRange.from, "LLL dd, y")} -{" "}
-                                    {format(dateRange.to, "LLL dd, y")}
-                                </>
-                                ) : (
-                                format(dateRange.from, "LLL dd, y")
-                                )
-                            ) : (
-                                <span>Pick a date</span>
-                            )}
-                        </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="end">
-                        <CalendarComponent
-                            initialFocus
-                            mode="range"
-                            defaultMonth={dateRange?.from}
-                            selected={dateRange}
-                            onSelect={(range) => {
-                                setDateRange(range);
-                                if (range?.from && range?.to) {
-                                    setView('Custom');
-                                }
-                            }}
-                            numberOfMonths={2}
-                        />
-                    </PopoverContent>
-                </Popover>
                 {(['Today', 'Week', 'Month', 'Year'] as View[]).map(v => (
                     <Button 
                         key={v}
                         variant={view === v ? 'default' : 'outline'}
                         size="sm"
-                        onClick={() => handleSetView(v)}
+                        onClick={() => setView(v)}
                     >
                         {v}
                     </Button>
@@ -469,6 +415,8 @@ export function DashboardClientPage() {
     </div>
   );
 }
+
+    
 
     
 
