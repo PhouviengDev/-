@@ -524,7 +524,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
               <TooltipProvider>
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <span className="truncate font-medium">
+                    <span className="font-medium">
                       ຜູ້ຮ່ວມເດີນທາງ: {otherAttendees.join(", ")}
                     </span>
                   </TooltipTrigger>
