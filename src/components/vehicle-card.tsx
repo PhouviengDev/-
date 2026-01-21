@@ -16,6 +16,7 @@ import { parse, isWithinInterval, format, differenceInMinutes, isBefore, isAfter
 import { useAppContext } from "@/context/app-context";
 import { toast } from "@/hooks/use-toast";
 import { Badge } from "./ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
 
 type VehicleCardProps = {
   vehicle: Vehicle;
@@ -25,7 +26,7 @@ type VehicleCardProps = {
 type ApprovedState = "none" | "in_use_soon" | "departing_soon" | "in_use";
 
 export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
-  const { user } = useAppContext();
+  const { user, drivers } = useAppContext();
   const [approvedState, setApprovedState] = useState<ApprovedState>("none");
 
   useEffect(() => {
@@ -84,6 +85,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
 
   const statusInfo = getStatusInfo();
   const StatusIcon = statusInfo.icon;
+  const driver = isOngoing && vehicle.driver ? drivers.find(d => d.name === vehicle.driver) : null;
 
   return (
     <Card className={cn(
@@ -107,7 +109,18 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                     isRequesting && "bg-gray-500/70",
                     vehicle.bookingStatus === 'Approved' && "bg-blue-900/70"
                 )}>
-                    <p className="font-bold">{isOngoing ? 'ກຳລັງເດີນທາງ' : isRequesting ? 'ລໍຖ້າອະນຸມັດ' : 'ອະນຸມັດແລ້ວ'}</p>
+                    {isOngoing && driver ? (
+                        <>
+                            <Avatar className="h-10 w-10 border-2 border-white">
+                                <AvatarImage src={driver.imageUrl} alt={driver.name} />
+                                <AvatarFallback>{driver.name.charAt(0)}</AvatarFallback>
+                            </Avatar>
+                            <p className="font-bold mt-1 text-xs truncate">{driver.name}</p>
+                        </>
+                    ) : (
+                         <p className="font-bold">{isOngoing ? 'ກຳລັງເດີນທາງ' : isRequesting ? 'ລໍຖ້າອະນຸມັດ' : 'ອະນຸມັດແລ້ວ'}</p>
+                    )}
+                    
                     {vehicle.goingTime && (
                         <div className="mt-1 flex items-center gap-1">
                             <Clock className="h-3 w-3" />
