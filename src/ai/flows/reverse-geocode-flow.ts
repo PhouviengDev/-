@@ -8,7 +8,7 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import {z} from 'zod';
 
 const ReverseGeocodeInputSchema = z.object({
   lat: z.number().describe('The latitude.'),
