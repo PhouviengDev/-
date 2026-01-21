@@ -1,4 +1,3 @@
-
 "use client";
 
 import type { Vehicle, Booking, User } from "@/lib/types";
@@ -55,7 +54,11 @@ const timeSlots = Array.from({ length: 24 }, (_, i) =>
 
 export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, canBook, user }: VehicleTimelineProps) {
   const todayString = useMemo(() => format(new Date(), "yyyy-MM-dd"), []);
-  const now = useMemo(() => new Date(), []);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+  }, []);
   
   const bookingsByVehicle: Record<string, Booking[]> = useMemo(() => {
     const result: Record<string, Booking[]> = {};
@@ -169,10 +172,10 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
                 {timeSlots.map((slot) => {
                   const booking = getBookingForSlot(vehicle.id, slot);
                   const slotHour = getHours(parse(slot, "HH:mm", new Date()));
-                  const isPastSlot = isAfter(
-                    now,
-                    set(now, { hours: slotHour + 1, minutes: 0 })
-                  );
+                  const now = new Date();
+                  const isPastSlot =
+                    isClient &&
+                    isAfter(now, set(now, { hours: slotHour + 1, minutes: 0 }));
                   const isOwner = user && booking && user.displayName === booking.user;
                   const canEdit = booking && isOwner;
 
