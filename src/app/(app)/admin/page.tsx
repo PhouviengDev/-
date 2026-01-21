@@ -384,6 +384,7 @@ export default function AdminPage() {
                     )}
                     >
                         ລາຍການອະນຸມັດ
+                        {bookings.requesting.length > 0 && <Badge variant={activeTab === 'approve' ? 'default' : 'secondary'} className="rounded-full">{bookings.requesting.length}</Badge>}
                     </button>
                     <button
                     onClick={() => setActiveTab('manage')}
