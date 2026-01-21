@@ -189,11 +189,19 @@ function OngoingTripCard({
   return (
     <Card className="rounded-xl shadow-lg flex flex-col">
       <CardHeader className="flex-row items-center justify-between">
-        <CardTitle className="text-base">
-          {typeof booking.vehicle === "string"
-            ? booking.vehicle
-            : vehicle?.name || "Vehicle"}
-        </CardTitle>
+        <div className="flex items-center gap-2">
+            {driver && (
+                <Avatar className="h-8 w-8">
+                    <AvatarImage src={driver.imageUrl} alt={driver.name} />
+                    <AvatarFallback>{driver.name.charAt(0)}</AvatarFallback>
+                </Avatar>
+            )}
+            <CardTitle className="text-base">
+            {typeof booking.vehicle === "string"
+                ? booking.vehicle
+                : vehicle?.name || "Vehicle"}
+            </CardTitle>
+        </div>
         <Badge variant="outline">{vehicle?.licensePlate ?? "N/A"}</Badge>
       </CardHeader>
 
