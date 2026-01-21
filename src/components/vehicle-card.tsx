@@ -94,7 +94,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
       }
       try {
         const end = parseISO(vehicle.endDate);
-        return `${format(end, 'dd/MM')} @ ${vehicle.comebackTime}`;
+        return format(end, 'dd/MM/yyyy');
       } catch {
         return vehicle.comebackTime;
       }
