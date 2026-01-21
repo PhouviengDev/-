@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Badge } from "@/components/ui/badge";
@@ -185,11 +186,11 @@ export default function ActivityPage() {
         };
     }, [isAttendee, user, requesting, approved, ongoing, completed, availableDrivers]);
 
-    const tabItems: { key: TabKey, label: string }[] = [
-        { key: "requesting", label: "ລໍຖ້າອະນຸມັດ" },
-        { key: "approved", label: "ອະນຸມັດແລ້ວ" },
-        { key: "ongoing", label: "ກຳລັງເດີນທາງ" },
-        { key: "history", label: "ປະຫວັດ" },
+    const tabItems: { key: TabKey; label: string; count: number }[] = [
+        { key: "requesting", label: "ລໍຖ້າອະນຸມັດ", count: filteredBookings.requesting.length },
+        { key: "approved", label: "ອະນຸມັດແລ້ວ", count: filteredBookings.approved.length },
+        { key: "ongoing", label: "ກຳລັງເດີນທາງ", count: filteredBookings.ongoing.length },
+        { key: "history", label: "ປະຫວັດ", count: filteredBookings.completed.length },
     ];
 
     const handleEditBooking = (booking: Booking) => {
@@ -236,6 +237,7 @@ export default function ActivityPage() {
                                 )}
                             >
                                 {item.label}
+                                {item.count > 0 && <Badge variant={activeTab === item.key ? 'default' : 'secondary'} className="rounded-full">{item.count}</Badge>}
                             </button>
                         ))}
                     </div>
