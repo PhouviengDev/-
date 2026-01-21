@@ -88,6 +88,14 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
   const driver = isOngoing && vehicle.driver ? drivers.find(d => d.name === vehicle.driver) : null;
 
   const displayDateInfo = () => {
+    if (isRequesting && vehicle.startDate && vehicle.goingTime) {
+        try {
+            const start = parseISO(vehicle.startDate);
+            return `${format(start, 'dd/MM')} @ ${vehicle.goingTime}`;
+        } catch {
+             return `${vehicle.startDate} ${vehicle.goingTime}`;
+        }
+    }
     if (vehicle.startDate && vehicle.endDate && vehicle.goingTime && vehicle.comebackTime) {
       if (vehicle.startDate === vehicle.endDate) {
         return vehicle.comebackTime;
