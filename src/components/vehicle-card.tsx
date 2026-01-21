@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
-import { parse, isWithinInterval, format, differenceInMinutes, isBefore, isAfter } from "date-fns";
+import { parse, isWithinInterval, format, differenceInMinutes, isBefore, isAfter, parseISO } from "date-fns";
 import { useAppContext } from "@/context/app-context";
 import { toast } from "@/hooks/use-toast";
 import { Badge } from "./ui/badge";
@@ -87,6 +87,21 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
   const StatusIcon = statusInfo.icon;
   const driver = isOngoing && vehicle.driver ? drivers.find(d => d.name === vehicle.driver) : null;
 
+  const displayDateInfo = () => {
+    if (vehicle.startDate && vehicle.endDate && vehicle.goingTime && vehicle.comebackTime) {
+      if (vehicle.startDate === vehicle.endDate) {
+        return `${vehicle.goingTime} - ${vehicle.comebackTime}`;
+      }
+      try {
+        const end = parseISO(vehicle.endDate);
+        return `${format(end, 'dd/MM')} @ ${vehicle.comebackTime}`;
+      } catch {
+        return vehicle.comebackTime;
+      }
+    }
+    return vehicle.goingTime || '';
+  };
+
   return (
     <Card className={cn(
         "overflow-hidden shadow-lg transition-transform duration-300 flex flex-row items-start p-3 gap-3",
@@ -111,7 +126,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                 )}>
                     {isOngoing && driver ? (
                         <>
-                            <Avatar className="h-10 w-10 border-2 border-white">
+                            <Avatar className="h-10 w-10 border-2 border-white rounded-full">
                                 <AvatarImage src={driver.imageUrl} alt={driver.name} />
                                 <AvatarFallback>{driver.name.charAt(0)}</AvatarFallback>
                             </Avatar>
@@ -124,7 +139,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                     {vehicle.goingTime && (
                         <div className="mt-1 flex items-center gap-1">
                             <Clock className="h-3 w-3" />
-                            <span>{vehicle.goingTime}</span>
+                            <span>{displayDateInfo()}</span>
                         </div>
                     )}
                 </div>
