@@ -73,7 +73,7 @@ export default function TripManagementPage() {
                         )}
                     >
                         ລາຍການຈອງ
-                        <Badge variant={activeTab === 'unassigned' ? "default" : "secondary"} className="rounded-full">{unassignedBookingsCount}</Badge>
+                        {unassignedBookingsCount > 0 && <Badge variant={activeTab === 'unassigned' ? "default" : "secondary"} className="rounded-full">{unassignedBookingsCount}</Badge>}
                     </button>
                     <button
                         onClick={() => setActiveTab('approved')}
@@ -85,6 +85,7 @@ export default function TripManagementPage() {
                         )}
                     >
                         ກຽມເດີນທາງ
+                        {driverApprovedBookings.length > 0 && <Badge variant={activeTab === 'approved' ? "default" : "secondary"} className="rounded-full">{driverApprovedBookings.length}</Badge>}
                     </button>
                     <button
                         onClick={() => setActiveTab('ongoing')}
@@ -96,6 +97,7 @@ export default function TripManagementPage() {
                         )}
                     >
                         ກຳລັງເດີນທາງ
+                        {driverOngoingBookings.length > 0 && <Badge variant={activeTab === 'ongoing' ? "default" : "secondary"} className="rounded-full">{driverOngoingBookings.length}</Badge>}
                     </button>
                     <button
                         onClick={() => setActiveTab('drivingList')}
