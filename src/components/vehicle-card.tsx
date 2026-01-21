@@ -90,7 +90,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
   const displayDateInfo = () => {
     if (vehicle.startDate && vehicle.endDate && vehicle.goingTime && vehicle.comebackTime) {
       if (vehicle.startDate === vehicle.endDate) {
-        return `${vehicle.goingTime} - ${vehicle.comebackTime}`;
+        return vehicle.comebackTime;
       }
       try {
         const end = parseISO(vehicle.endDate);
