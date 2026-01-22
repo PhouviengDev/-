@@ -244,24 +244,22 @@ export default function ActivityPage() {
                 </div>
             </div>
             <div className="space-y-4">
-                <div className="border-b">
-                    <div className="grid grid-cols-4">
-                        {tabItems.map((item) => (
-                            <button
-                                key={item.key}
-                                onClick={() => setActiveTab(item.key)}
-                                className={cn(
-                                    "flex items-center justify-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors text-center",
-                                    activeTab === item.key
-                                    ? 'border-b-2 border-primary text-primary font-bold'
-                                    : 'text-muted-foreground hover:text-foreground'
-                                )}
-                            >
-                                {item.label}
-                                {item.count > 0 && <Badge variant={activeTab === item.key ? 'default' : 'secondary'} className="rounded-full">{item.count}</Badge>}
-                            </button>
-                        ))}
-                    </div>
+                <div className="flex items-center p-1 bg-muted rounded-full">
+                    {tabItems.map((item) => (
+                        <button
+                            key={item.key}
+                            onClick={() => setActiveTab(item.key)}
+                            className={cn(
+                                "flex-1 px-2 sm:px-4 py-2 text-sm font-medium transition-colors text-center rounded-full flex items-center justify-center gap-2",
+                                activeTab === item.key
+                                ? 'bg-primary text-primary-foreground shadow'
+                                : 'text-muted-foreground hover:bg-background/50'
+                            )}
+                        >
+                            {item.label}
+                            {item.count > 0 && <Badge variant={activeTab === item.key ? 'secondary' : 'default'} className="rounded-full">{item.count}</Badge>}
+                        </button>
+                    ))}
                 </div>
 
                 <div className="pt-2">
@@ -497,7 +495,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
           src={imageUrl}
           alt={booking.vehicle || "Vehicle image"}
           fill
-          className="rounded-md object-cover"
+          className="rounded-full object-cover"
           data-ai-hint={booking.dataAiHint}
         />
       </div>

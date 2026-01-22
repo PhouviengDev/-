@@ -383,43 +383,41 @@ export default function AdminPage() {
                 </div>
             </div>
             
-            <div className="border-b">
-                <div className="grid grid-cols-3">
-                    <button
-                    onClick={() => setActiveTab('approve')}
-                    className={cn(
-                        "flex items-center justify-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors text-center",
-                        activeTab === 'approve'
-                        ? 'border-b-2 border-primary text-primary font-bold'
-                        : 'text-muted-foreground hover:text-foreground'
-                    )}
-                    >
-                        ລາຍການອະນຸມັດ
-                        {bookings.requesting.length > 0 && <Badge variant={activeTab === 'approve' ? 'default' : 'secondary'} className="rounded-full">{bookings.requesting.length}</Badge>}
-                    </button>
-                    <button
-                    onClick={() => setActiveTab('manage')}
-                    className={cn(
-                        "flex items-center justify-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors text-center",
-                        activeTab === 'manage'
-                        ? 'border-b-2 border-primary text-primary font-bold'
-                        : 'text-muted-foreground hover:text-foreground'
-                    )}
-                    >
-                        ຈັດການລົດ&ໂຊເຟີ
-                    </button>
-                    <button
-                    onClick={() => setActiveTab('administrator')}
-                    className={cn(
-                        "flex items-center justify-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors text-center",
-                        activeTab === 'administrator'
-                        ? 'border-b-2 border-primary text-primary font-bold'
-                        : 'text-muted-foreground hover:text-foreground'
-                    )}
-                    >
-                        Administrator
-                    </button>
-                </div>
+            <div className="flex items-center p-1 bg-muted rounded-full">
+                <button
+                onClick={() => setActiveTab('approve')}
+                className={cn(
+                    "flex-1 px-2 sm:px-4 py-2 text-sm font-medium transition-colors text-center rounded-full flex items-center justify-center gap-2",
+                    activeTab === 'approve'
+                    ? 'bg-primary text-primary-foreground shadow'
+                    : 'text-muted-foreground hover:bg-background/50'
+                )}
+                >
+                    ລາຍການອະນຸມັດ
+                    {bookings.requesting.length > 0 && <Badge variant={activeTab === 'approve' ? 'secondary' : 'default'} className="rounded-full">{bookings.requesting.length}</Badge>}
+                </button>
+                <button
+                onClick={() => setActiveTab('manage')}
+                className={cn(
+                    "flex-1 px-2 sm:px-4 py-2 text-sm font-medium transition-colors text-center rounded-full flex items-center justify-center gap-2",
+                    activeTab === 'manage'
+                    ? 'bg-primary text-primary-foreground shadow'
+                    : 'text-muted-foreground hover:bg-background/50'
+                )}
+                >
+                    ຈັດການລົດ&ໂຊເຟີ
+                </button>
+                <button
+                onClick={() => setActiveTab('administrator')}
+                className={cn(
+                    "flex-1 px-2 sm:px-4 py-2 text-sm font-medium transition-colors text-center rounded-full flex items-center justify-center gap-2",
+                    activeTab === 'administrator'
+                    ? 'bg-primary text-primary-foreground shadow'
+                    : 'text-muted-foreground hover:bg-background/50'
+                )}
+                >
+                    Administrator
+                </button>
             </div>
 
             {activeTab === 'approve' && (
@@ -762,20 +760,20 @@ export default function AdminPage() {
                                 {loadingVehicles ? (
                                     Array.from({ length: 3 }).map((_, i) => (
                                     <TableRow key={i}>
-                                        {vehicleColumns.image && <TableCell><Skeleton className="h-16 w-16 rounded-md" /></TableCell>}
+                                        {vehicleColumns.image && <TableCell><Skeleton className="h-16 w-16 rounded-full" /></TableCell>}
                                         {vehicleColumns.name && <TableCell><Skeleton className="h-4 w-32" /></TableCell>}
                                         {vehicleColumns.licensePlate && <TableCell><Skeleton className="h-4 w-24" /></TableCell>}
                                         {vehicleColumns.seats && <TableCell><Skeleton className="h-4 w-12" /></TableCell>}
                                         {vehicleColumns.type && <TableCell><Skeleton className="h-4 w-20" /></TableCell>}
                                         {vehicleColumns.status && <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>}
-                                        {vehicleColumns.actions && <TableCell><Skeleton className="h-8 w-8 rounded-md" /></TableCell>}
+                                        {vehicleColumns.actions && <TableCell><Skeleton className="h-8 w-8 rounded-full" /></TableCell>}
                                     </TableRow>
                                     ))
                                 ) : (
                                     vehicles.map((vehicle) => (
                                         <TableRow key={vehicle.id}>
                                             {vehicleColumns.image && <TableCell>
-                                                <Image src={vehicle.imageUrl} alt={vehicle.name} width={64} height={64} className="rounded-md object-cover" style={{ width: '64px', height: '64px' }} />
+                                                <Image src={vehicle.imageUrl} alt={vehicle.name} width={64} height={64} className="rounded-full object-cover" style={{ width: '64px', height: '64px' }} />
                                             </TableCell>}
                                             {vehicleColumns.name && <TableCell className="font-medium">{vehicle.name}</TableCell>}
                                             {vehicleColumns.licensePlate && <TableCell>{vehicle.licensePlate}</TableCell>}
@@ -889,19 +887,19 @@ export default function AdminPage() {
                                 {loadingDrivers ? (
                                     Array.from({ length: 2 }).map((_, i) => (
                                     <TableRow key={i}>
-                                        {driverColumns.image && <TableCell><Skeleton className="h-10 w-10 rounded-md" /></TableCell>}
+                                        {driverColumns.image && <TableCell><Skeleton className="h-10 w-10 rounded-full" /></TableCell>}
                                         {driverColumns.name && <TableCell><Skeleton className="h-4 w-32" /></TableCell>}
                                         {driverColumns.mobile && <TableCell><Skeleton className="h-4 w-24" /></TableCell>}
                                         {driverColumns.email && <TableCell><Skeleton className="h-4 w-40" /></TableCell>}
                                         {driverColumns.status && <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>}
-                                        {driverColumns.actions && <TableCell><Skeleton className="h-8 w-8 rounded-md" /></TableCell>}
+                                        {driverColumns.actions && <TableCell><Skeleton className="h-8 w-8 rounded-full" /></TableCell>}
                                     </TableRow>
                                     ))
                                 ) : (
                                     filteredDrivers.map((driver) => (
                                         <TableRow key={driver.id}>
                                             {driverColumns.image && <TableCell>
-                                                <Image src={driver.imageUrl} alt={driver.name} width={40} height={40} className="rounded-md object-cover" style={{ width: '40px', height: '40px' }} />
+                                                <Image src={driver.imageUrl} alt={driver.name} width={40} height={40} className="rounded-full object-cover" style={{ width: '40px', height: '40px' }} />
                                             </TableCell>}
                                             {driverColumns.name && <TableCell className="font-medium">{driver.name}</TableCell>}
                                             {driverColumns.mobile && <TableCell>{driver.mobile}</TableCell>}
@@ -1014,13 +1012,13 @@ export default function AdminPage() {
                                 {loadingAttendees ? (
                                     Array.from({ length: 2 }).map((_, i) => (
                                     <TableRow key={i}>
-                                        {attendeeColumns.image && <TableCell><Skeleton className="h-10 w-10 rounded-md" /></TableCell>}
+                                        {attendeeColumns.image && <TableCell><Skeleton className="h-10 w-10 rounded-full" /></TableCell>}
                                         {attendeeColumns.name && <TableCell><Skeleton className="h-4 w-32" /></TableCell>}
                                         {attendeeColumns.mobile && <TableCell><Skeleton className="h-4 w-24" /></TableCell>}
                                         {attendeeColumns.department && <TableCell><Skeleton className="h-4 w-24" /></TableCell>}
                                         {attendeeColumns.email && <TableCell><Skeleton className="h-4 w-40" /></TableCell>}
                                         {attendeeColumns.status && <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>}
-                                        {attendeeColumns.actions && <TableCell><Skeleton className="h-8 w-8 rounded-md" /></TableCell>}
+                                        {attendeeColumns.actions && <TableCell><Skeleton className="h-8 w-8 rounded-full" /></TableCell>}
                                     </TableRow>
                                     ))
                                 ) : (
@@ -1028,7 +1026,7 @@ export default function AdminPage() {
                                         <TableRow key={attendee.id}>
                                             {attendeeColumns.image && (
                                                 <TableCell>
-                                                    <Image src={attendee.imageUrl || "https://placehold.co/100x100.png"} alt={attendee.name} width={40} height={40} className="rounded-md object-cover" style={{ width: '40px', height: '40px' }} />
+                                                    <Image src={attendee.imageUrl || "https://placehold.co/100x100.png"} alt={attendee.name} width={40} height={40} className="rounded-full object-cover" style={{ width: '40px', height: '40px' }} />
                                                 </TableCell>
                                             )}
                                             {attendeeColumns.name && <TableCell className="font-medium">{attendee.name}</TableCell>}

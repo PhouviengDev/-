@@ -61,56 +61,54 @@ export default function TripManagementPage() {
                 </div>
             </div>
 
-            <div className="border-b">
-                <div className="grid grid-cols-4">
-                     <button
-                        onClick={() => setActiveTab('unassigned')}
-                        className={cn(
-                            "flex items-center justify-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors text-center",
-                            activeTab === 'unassigned'
-                            ? 'border-b-2 border-primary text-primary font-bold'
-                            : 'text-muted-foreground hover:text-foreground'
-                        )}
-                    >
-                        ລາຍການຈອງ
-                        {unassignedBookingsCount > 0 && <Badge variant={activeTab === 'unassigned' ? "default" : "secondary"} className="rounded-full">{unassignedBookingsCount}</Badge>}
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('approved')}
-                        className={cn(
-                            "flex items-center justify-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors text-center",
-                            activeTab === 'approved'
-                            ? 'border-b-2 border-primary text-primary font-bold'
-                            : 'text-muted-foreground hover:text-foreground'
-                        )}
-                    >
-                        ກຽມເດີນທາງ
-                        {driverApprovedBookings.length > 0 && <Badge variant={activeTab === 'approved' ? "default" : "secondary"} className="rounded-full">{driverApprovedBookings.length}</Badge>}
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('ongoing')}
-                        className={cn(
-                            "flex items-center justify-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors text-center",
-                            activeTab === 'ongoing'
-                            ? 'border-b-2 border-primary text-primary font-bold'
-                            : 'text-muted-foreground hover:text-foreground'
-                        )}
-                    >
-                        ກຳລັງເດີນທາງ
-                        {driverOngoingBookings.length > 0 && <Badge variant={activeTab === 'ongoing' ? "default" : "secondary"} className="rounded-full">{driverOngoingBookings.length}</Badge>}
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('drivingList')}
-                        className={cn(
-                            "flex items-center justify-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors text-center",
-                            activeTab === 'drivingList'
-                            ? 'border-b-2 border-primary text-primary font-bold'
-                            : 'text-muted-foreground hover:text-foreground'
-                        )}
-                    >
-                        ທັງໝົດ
-                    </button>
-                </div>
+            <div className="flex items-center p-1 bg-muted rounded-full">
+                 <button
+                    onClick={() => setActiveTab('unassigned')}
+                    className={cn(
+                        "flex-1 px-2 sm:px-4 py-2 text-sm font-medium transition-colors text-center rounded-full flex items-center justify-center gap-2",
+                        activeTab === 'unassigned'
+                        ? 'bg-primary text-primary-foreground shadow'
+                        : 'text-muted-foreground hover:bg-background/50'
+                    )}
+                >
+                    ລາຍການຈອງ
+                    {unassignedBookingsCount > 0 && <Badge variant={activeTab === 'unassigned' ? "secondary" : "default"} className="rounded-full">{unassignedBookingsCount}</Badge>}
+                </button>
+                <button
+                    onClick={() => setActiveTab('approved')}
+                    className={cn(
+                        "flex-1 px-2 sm:px-4 py-2 text-sm font-medium transition-colors text-center rounded-full flex items-center justify-center gap-2",
+                        activeTab === 'approved'
+                        ? 'bg-primary text-primary-foreground shadow'
+                        : 'text-muted-foreground hover:bg-background/50'
+                    )}
+                >
+                    ກຽມເດີນທາງ
+                    {driverApprovedBookings.length > 0 && <Badge variant={activeTab === 'approved' ? "secondary" : "default"} className="rounded-full">{driverApprovedBookings.length}</Badge>}
+                </button>
+                <button
+                    onClick={() => setActiveTab('ongoing')}
+                    className={cn(
+                        "flex-1 px-2 sm:px-4 py-2 text-sm font-medium transition-colors text-center rounded-full flex items-center justify-center gap-2",
+                        activeTab === 'ongoing'
+                        ? 'bg-primary text-primary-foreground shadow'
+                        : 'text-muted-foreground hover:bg-background/50'
+                    )}
+                >
+                    ກຳລັງເດີນທາງ
+                    {driverOngoingBookings.length > 0 && <Badge variant={activeTab === 'ongoing' ? "secondary" : "default"} className="rounded-full">{driverOngoingBookings.length}</Badge>}
+                </button>
+                <button
+                    onClick={() => setActiveTab('drivingList')}
+                    className={cn(
+                        "flex-1 px-2 sm:px-4 py-2 text-sm font-medium transition-colors text-center rounded-full flex items-center justify-center gap-2",
+                        activeTab === 'drivingList'
+                        ? 'bg-primary text-primary-foreground shadow'
+                        : 'text-muted-foreground hover:bg-background/50'
+                    )}
+                >
+                    ທັງໝົດ
+                </button>
             </div>
 
             <div className="pt-2">
