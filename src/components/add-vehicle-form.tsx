@@ -86,13 +86,23 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
   async function onSubmit(data: AddVehicleFormValues) {
     try {
         if (isEditMode && vehicle) {
-            onVehicleEdited({ ...vehicle, ...data });
+            const updatedData: Partial<Vehicle> = { ...data };
+            if (data.status === 'Maintenance' && vehicle.status !== 'Maintenance') {
+                updatedData.maintenanceSince = new Date().toISOString();
+            } else if (data.status !== 'Maintenance' && vehicle.status === 'Maintenance') {
+                updatedData.maintenanceSince = undefined;
+            }
+            onVehicleEdited({ ...vehicle, ...updatedData });
             toast({
                 title: "Vehicle Updated",
                 description: `${data.name} has been updated.`,
             });
         } else {
-            onVehicleAdded(data);
+            const newVehicleData: any = { ...data };
+            if (data.status === 'Maintenance') {
+                newVehicleData.maintenanceSince = new Date().toISOString();
+            }
+            onVehicleAdded(newVehicleData);
             toast({
                 title: "Vehicle Added",
                 description: `${data.name} has been added to the fleet.`,

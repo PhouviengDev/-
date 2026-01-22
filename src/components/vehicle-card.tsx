@@ -7,8 +7,8 @@ import {
   Card,
 } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import { useEffect, useState } from "react";
-import { parse, isWithinInterval, format, differenceInMinutes, isBefore, isAfter, parseISO } from "date-fns";
+import { useEffect, useMemo, useState } from "react";
+import { parse, isWithinInterval, format, differenceInMinutes, isBefore, isAfter, parseISO, differenceInDays } from "date-fns";
 import { useAppContext } from "@/context/app-context";
 import { toast } from "@/hooks/use-toast";
 import { Badge } from "./ui/badge";
@@ -83,6 +83,23 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
   const StatusIcon = statusInfo.icon;
   const driver = isOngoing && vehicle.driver ? drivers.find(d => d.name === vehicle.driver) : null;
 
+  const maintenanceDuration = useMemo(() => {
+    if (isMaintenance && vehicle.maintenanceSince) {
+        try {
+            const since = parseISO(vehicle.maintenanceSince);
+            const days = differenceInDays(new Date(), since);
+            if (days < 1) return "(Today)";
+            if (days === 1) return "(1 day)";
+            return `(${days} days)`;
+        } catch (e) {
+            console.error("Could not parse maintenanceSince date", e);
+            return null;
+        }
+    }
+    return null;
+  }, [isMaintenance, vehicle.maintenanceSince]);
+
+
   const displayDateInfo = () => {
     if (isRequesting && vehicle.startDate && vehicle.goingTime) {
         try {
@@ -132,6 +149,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                          <>
                             <Wrench className="h-6 w-6 text-white" />
                             <p className="font-bold mt-1 text-sm">ກຳລັງສ້ອມແປງ</p>
+                            {maintenanceDuration && <p className="text-xs">{maintenanceDuration}</p>}
                         </>
                     ) : isOngoing && driver ? (
                         <>
