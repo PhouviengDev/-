@@ -35,7 +35,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { useState, useEffect, useMemo } from "react";
-import { format, parseISO } from 'date-fns';
+import { format, parseISO, isSameDay } from 'date-fns';
 import { Star, MapPin, ArrowRight, User, UserPlus, Pencil, History, ShieldCheck, Clock, CheckCircle, Hourglass, Shield, ListVideo, Pin, Users, Gauge, Calendar } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/hooks/use-toast";
@@ -442,12 +442,12 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
         return `ສຳເລັດເມື່ອ ${format(new Date(booking.finishedAt), "LLL dd, yyyy 'ເວລາ' hh:mm a")}`;
     }
     try {
-        const startDateStr = format(parseISO(booking.startDate), "LLL dd, yyyy");
-        const endDateStr = format(parseISO(booking.endDate), "LLL dd, yyyy");
-        if (startDateStr === endDateStr) {
-          return `${startDateStr} ເວລາ ${booking.goingTime} - ${booking.comebackTime}`;
+        const startDate = parseISO(booking.startDate);
+        const endDate = parseISO(booking.endDate);
+        if (isSameDay(startDate, endDate)) {
+          return `${format(startDate, "LLL dd, yyyy")} ເວລາ ${booking.goingTime} - ${booking.comebackTime}`;
         }
-        return `${startDateStr} - ${endDateStr}`;
+        return `${format(startDate, "dd/MM/yy")} @ ${booking.goingTime} - ${format(endDate, "dd/MM/yy")} @ ${booking.comebackTime}`;
     } catch {
         return "Invalid date"
     }

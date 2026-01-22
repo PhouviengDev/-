@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { useEffect, useMemo, useState } from "react";
-import { parse, isWithinInterval, format, differenceInMinutes, isBefore, isAfter, parseISO, differenceInDays } from "date-fns";
+import { parse, isWithinInterval, format, differenceInMinutes, isBefore, isAfter, parseISO, differenceInDays, isSameDay } from "date-fns";
 import { useAppContext } from "@/context/app-context";
 import { toast } from "@/hooks/use-toast";
 import { Badge } from "./ui/badge";
@@ -84,16 +84,17 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
 
 
   const displayDateInfo = () => {
-    if ((isRequesting || isApproved) && vehicle.startDate && vehicle.goingTime) {
+    if ((isRequesting || isApproved) && vehicle.startDate && vehicle.goingTime && vehicle.endDate && vehicle.comebackTime) {
         try {
             const start = parseISO(vehicle.startDate);
-            const today = new Date();
-            if (format(start, 'yyyy-MM-dd') === format(today, 'yyyy-MM-dd')) {
-                return `ມື້ນີ້ @ ${vehicle.goingTime}`;
+            const end = parseISO(vehicle.endDate);
+
+            if (isSameDay(start, end)) {
+                return `${format(start, 'dd/MM')} @ ${vehicle.goingTime} - ${vehicle.comebackTime}`;
             }
-            return `${format(start, 'dd/MM')} @ ${vehicle.goingTime}`;
+            return `${format(start, 'dd/MM')} @ ${vehicle.goingTime} - ${format(end, 'dd/MM')} @ ${vehicle.comebackTime}`;
         } catch {
-             return `${vehicle.startDate} ${vehicle.goingTime}`;
+             return `${vehicle.startDate} ${vehicle.goingTime} - ${vehicle.endDate} ${vehicle.comebackTime}`;
         }
     }
     return '';
@@ -154,17 +155,19 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                                     {vehicle.purpose}
                                 </span>
                             </div>
-                            {isMultiDayOngoing && vehicle.startDate && vehicle.endDate ? (
-                                <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                                    <Clock className="h-3 w-3" />
-                                    <span>({format(parseISO(vehicle.startDate), 'dd/MM')} - {format(parseISO(vehicle.endDate), 'dd/MM')})</span>
-                                </div>
-                            ) : vehicle.goingTime && vehicle.comebackTime ? (
-                                <div className="flex items-center gap-1 text-xs text-muted-foreground">
-                                    <Clock className="h-3 w-3" />
-                                    <span>{vehicle.goingTime} - {vehicle.comebackTime}</span>
-                                </div>
-                            ) : null}
+                            <div className="flex items-start gap-1 text-sm text-foreground">
+                                <Clock className="h-3 w-3 mt-0.5 flex-shrink-0" />
+                                {isMultiDayOngoing && vehicle.startDate && vehicle.endDate ? (
+                                    <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                                        
+                                        <span>({format(parseISO(vehicle.startDate), 'dd/MM')} - {format(parseISO(vehicle.endDate!), 'dd/MM')})</span>
+                                    </span>
+                                ) : vehicle.goingTime && vehicle.comebackTime ? (
+                                    <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                                        <span>{vehicle.goingTime} - {vehicle.comebackTime}</span>
+                                    </span>
+                                ) : null}
+                            </div>
                         </div>
                     ) : (isRequesting || isApproved) && (bookedByUserName || vehicle.goingTime) ? (
                         <div className="min-w-0 text-xs text-muted-foreground">
