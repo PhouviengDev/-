@@ -7,6 +7,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
+  CardFooter,
 } from "@/components/ui/card"
 import type { Booking, Vehicle } from "@/lib/types"
 import { Button } from "@/components/ui/button"
@@ -19,6 +20,7 @@ import { checkOverlap } from "@/lib/utils"
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "../ui/command"
 import { cn } from "@/lib/utils"
+import { Badge } from "../ui/badge"
 
 function UnassignedTripItem({ booking }: { booking: Booking }) {
     const { user, approveBooking, updateBooking, vehicles, allBookings } = useAppContext();
@@ -33,7 +35,7 @@ function UnassignedTripItem({ booking }: { booking: Booking }) {
         );
     
         return vehicles.filter(vehicle => {
-            if (vehicle.firestoreStatus === 'Maintenance') {
+            if (vehicle.status === 'Maintenance') {
                 return false;
             }
             const vehicleBookings = otherBookings.filter(b => b.vehicleId === vehicle.id);
@@ -67,16 +69,16 @@ function UnassignedTripItem({ booking }: { booking: Booking }) {
     };
 
     return (
-        <div key={booking.id} className="flex flex-col md:flex-row items-start md:items-center justify-between p-3 rounded-lg border bg-card shadow-sm gap-4">
-            <div className="space-y-1.5 flex-1">
-                 <div className="flex items-center gap-2">
+        <Card className="bg-card shadow-lg rounded-xl overflow-hidden animate-fade-in flex flex-col">
+            <CardHeader className="bg-secondary/50 p-3 border-b flex-row items-center justify-between">
+                <div className="flex items-center gap-3">
                     <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
                         <PopoverTrigger asChild>
                             <Button
                             variant="outline"
                             role="combobox"
                             aria-expanded={popoverOpen}
-                            className="w-[250px] justify-between"
+                            className="w-full sm:w-auto justify-between"
                             >
                             <span className="truncate">{currentVehicle ? `${currentVehicle.name} (${currentVehicle.licensePlate})` : booking.vehicle}</span>
                             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -109,47 +111,60 @@ function UnassignedTripItem({ booking }: { booking: Booking }) {
                         </PopoverContent>
                     </Popover>
                 </div>
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Calendar className="h-4 w-4 text-chart-1" />
-                    <span>
-                        {format(parseISO(booking.startDate), "LLL dd, yyyy")} at <strong>{booking.goingTime} - {booking.comebackTime}</strong>
-                    </span>
+                <Badge variant="outline">{currentVehicle?.licensePlate || "N/A"}</Badge>
+            </CardHeader>
+            <CardContent className="p-4 space-y-3 text-sm flex-grow">
+                 <div className="flex items-start gap-2">
+                    <Calendar className="h-4 w-4 text-chart-1 mt-0.5" />
+                    <div>
+                        <p className="font-semibold">ເວລາ</p>
+                        <p className="text-muted-foreground">{format(parseISO(booking.startDate), "LLL dd, yyyy")} at {booking.goingTime} - {booking.comebackTime}</p>
+                    </div>
                 </div>
-                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <MapPin className="h-4 w-4 text-chart-2" />
-                    <span className="font-medium">{booking.fromDestination}</span>
-                    <ArrowRight className="h-4 w-4 text-chart-3" />
-                    <span className="font-medium">{booking.toDestination}</span>
+                <div className="flex items-start gap-2">
+                    <MapPin className="h-4 w-4 text-chart-2 mt-0.5" />
+                    <div>
+                        <p className="font-semibold">ເສັ້ນທາງ</p>
+                        <div className="flex items-center gap-1 text-muted-foreground">
+                            <span>{booking.fromDestination}</span>
+                            <ArrowRight className="h-3 w-3" />
+                            <span>{booking.toDestination}</span>
+                        </div>
+                    </div>
                 </div>
                 {booking.user && (
-                    <div className="flex items-start gap-2 text-sm text-muted-foreground">
-                        <User className="h-4 w-4 mt-0.5 text-chart-5" />
-                        <p className="min-w-0">
-                            <span className="font-semibold">ຜູ້ຈອງ: </span>
-                            {booking.user}
-                        </p>
+                     <div className="flex items-start gap-2">
+                        <User className="h-4 w-4 text-chart-5 mt-0.5" />
+                        <div>
+                            <p className="font-semibold">ຜູ້ຈອງ</p>
+                            <p className="text-muted-foreground">{booking.user}</p>
+                        </div>
                     </div>
                 )}
                 {otherAttendees.length > 0 && (
-                <div className="flex items-start gap-2 text-sm text-muted-foreground">
-                    <Users className="h-4 w-4 mt-0.5 text-chart-4" />
-                    <p className="min-w-0 whitespace-normal">
-                        <span className="font-semibold">ຜູ້ຮ່ວມເດີນທາງ: </span>
-                        {otherAttendees.join(', ')}
-                    </p>
-                </div>
+                   <div className="flex items-start gap-2">
+                        <Users className="h-4 w-4 text-chart-4 mt-0.5" />
+                        <div>
+                            <p className="font-semibold">ຜູ້ຮ່ວມເດີນທາງ</p>
+                            <p className="text-muted-foreground">{otherAttendees.join(', ')}</p>
+                        </div>
+                    </div>
                 )}
-            </div>
-            <Button size="sm" onClick={handleAcceptTrip}>
-                <Hand className="h-4 w-4 mr-2" />
-                ຮັບຖ້ຽວນີ້
-            </Button>
-        </div>
+            </CardContent>
+            <CardFooter className="p-3 border-t mt-auto">
+                <div className="flex items-center justify-end w-full">
+                    <Button size="sm" onClick={handleAcceptTrip}>
+                        <Hand className="h-4 w-4 mr-2" />
+                        ຮັບຖ້ຽວນີ້
+                    </Button>
+                </div>
+            </CardFooter>
+        </Card>
     );
 }
 
 export function UnassignedTrips() {
-    const { bookings, approveBooking } = useAppContext();
+    const { bookings } = useAppContext();
     const unassignedBookings = bookings.requesting.filter(b => b.driver === 'ກຳນົດໃຫ້ໂອໂຕ');
     
     if (unassignedBookings.length === 0) {
