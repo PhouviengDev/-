@@ -27,6 +27,11 @@ import type { Vehicle } from "@/lib/types"
 import { Input } from "./ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select"
 import { useEffect } from "react"
+import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover"
+import { Calendar } from "./ui/calendar"
+import { CalendarIcon } from "lucide-react"
+import { format, parseISO } from "date-fns"
+import { cn } from "@/lib/utils"
 
 const addVehicleFormSchema = z.object({
   name: z.string().min(1, "Model is required."),
@@ -35,6 +40,7 @@ const addVehicleFormSchema = z.object({
   seats: z.coerce.number().int().min(1, "Seating capacity must be at least 1."),
   type: z.enum(['ລົດກະບະສູງ', 'ລົດກະບະຕ່ຳ', 'ລົດເກງ', 'ລົດຈິບ', 'ລົດຕູ້', 'ລົດຈັກ']),
   status: z.enum(['Available', 'Maintenance', 'Ongoing', 'Approved', 'Requesting']),
+  maintenanceSince: z.date().optional(),
 })
 
 type AddVehicleFormValues = z.infer<typeof addVehicleFormSchema>
@@ -57,10 +63,12 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
       seats: 5,
       type: "ລົດຕູ້",
       status: "Available",
+      maintenanceSince: undefined,
     }
   })
 
   const isEditMode = !!vehicle;
+  const watchStatus = form.watch("status");
 
   useEffect(() => {
     if (isOpen) {
@@ -68,6 +76,7 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
             form.reset({
                 ...vehicle,
                 status: vehicle.status || 'Available', 
+                maintenanceSince: vehicle.maintenanceSince ? parseISO(vehicle.maintenanceSince) : undefined,
             });
         } else {
             form.reset({
@@ -77,6 +86,7 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
                 seats: 5,
                 type: "ລົດຕູ້",
                 status: "Available",
+                maintenanceSince: undefined,
             });
         }
     }
@@ -85,24 +95,30 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
 
   async function onSubmit(data: AddVehicleFormValues) {
     try {
+        const vehiclePayload = {
+            ...data,
+            maintenanceSince: data.status === 'Maintenance'
+                ? (data.maintenanceSince || new Date()).toISOString()
+                : undefined,
+        };
+
         if (isEditMode && vehicle) {
-            const updatedData: Partial<Vehicle> = { ...data };
-            if (data.status === 'Maintenance' && vehicle.status !== 'Maintenance') {
-                updatedData.maintenanceSince = new Date().toISOString();
-            } else if (data.status !== 'Maintenance' && vehicle.status === 'Maintenance') {
-                updatedData.maintenanceSince = undefined;
-            }
-            onVehicleEdited({ ...vehicle, ...updatedData });
+            onVehicleEdited({ ...vehicle, ...vehiclePayload });
             toast({
                 title: "Vehicle Updated",
                 description: `${data.name} has been updated.`,
             });
         } else {
-            const newVehicleData: any = { ...data };
-            if (data.status === 'Maintenance') {
-                newVehicleData.maintenanceSince = new Date().toISOString();
+            const newVehicle = {
+              name: vehiclePayload.name,
+              licensePlate: vehiclePayload.licensePlate,
+              imageUrl: vehiclePayload.imageUrl,
+              seats: vehiclePayload.seats,
+              type: vehiclePayload.type,
+              status: vehiclePayload.status,
+              maintenanceSince: vehiclePayload.maintenanceSince
             }
-            onVehicleAdded(newVehicleData);
+            onVehicleAdded(newVehicle as any);
             toast({
                 title: "Vehicle Added",
                 description: `${data.name} has been added to the fleet.`,
@@ -228,7 +244,43 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
                     <FormMessage />
                   </FormItem>
                 )}
-              />
+            />
+            {watchStatus === 'Maintenance' && (
+                <FormField
+                    control={form.control}
+                    name="maintenanceSince"
+                    render={({ field }) => (
+                        <FormItem className="flex flex-col">
+                            <FormLabel>Maintenance Since</FormLabel>
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <FormControl>
+                                        <Button
+                                            variant={"outline"}
+                                            className={cn(
+                                                "w-full pl-3 text-left font-normal",
+                                                !field.value && "text-muted-foreground"
+                                            )}
+                                        >
+                                            {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}
+                                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                                        </Button>
+                                    </FormControl>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0" align="start">
+                                    <Calendar
+                                        mode="single"
+                                        selected={field.value}
+                                        onSelect={field.onChange}
+                                        initialFocus
+                                    />
+                                </PopoverContent>
+                            </Popover>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                />
+            )}
             <DialogFooter className="pt-4">
               <DialogClose asChild>
                   <Button type="button" variant="ghost">Cancel</Button>
