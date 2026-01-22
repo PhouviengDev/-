@@ -159,7 +159,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                 />
                 
                 {isMaintenance && (
-                    <div className="absolute inset-0 bg-black/30 backdrop-blur-sm flex flex-col items-center justify-center text-white p-2 text-center rounded-md">
+                    <div className="absolute inset-0 bg-black/10 flex flex-col items-center justify-center text-white p-2 text-center rounded-md">
                         <Wrench className="h-6 w-6 drop-shadow-lg" />
                         {maintenanceDuration && <span className="text-xs font-bold drop-shadow-lg mt-1">({maintenanceDuration})</span>}
                     </div>
