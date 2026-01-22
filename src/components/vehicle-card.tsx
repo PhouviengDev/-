@@ -138,7 +138,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                 <h3 className="font-headline font-semibold text-lg truncate">{vehicle.name}</h3>
                 <p className="text-sm text-muted-foreground truncate">{vehicle.licensePlate}</p>
                 
-                <div className="mt-2 space-y-1 text-xs text-muted-foreground">
+                <div className="mt-2 space-y-1">
                     {(isOngoing || isApproved) && (driver || selfDriveAttendee) ? (
                         <div className="flex flex-col items-start gap-1">
                             <div className="flex items-center gap-2">
@@ -146,28 +146,28 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                                     <AvatarImage src={driver?.imageUrl || selfDriveAttendee?.imageUrl} />
                                     <AvatarFallback className="text-[10px]">{(driver?.name || selfDriveAttendee?.name)?.charAt(0)}</AvatarFallback>
                                 </Avatar>
-                                <p className="font-semibold truncate text-foreground">{driver?.name || selfDriveAttendee?.name}</p>
+                                <p className="font-semibold text-sm truncate text-foreground">{driver?.name || selfDriveAttendee?.name}</p>
                             </div>
-                            <p className="flex items-start gap-1">
+                            <div className="flex items-start gap-1 text-sm text-foreground">
                                 <Flag className="h-3 w-3 mt-0.5 flex-shrink-0"/>
                                 <span className="whitespace-normal">
                                     {vehicle.purpose}
-                                    {vehicle.startDate && vehicle.endDate && vehicle.startDate !== vehicle.endDate && (
-                                        <span className="flex items-center gap-1">
-                                            <Clock className="h-3 w-3" />
-                                            ({format(parseISO(vehicle.startDate), 'dd/MM')} - {format(parseISO(vehicle.endDate), 'dd/MM')})
-                                        </span>
-                                    )}
                                 </span>
-                            </p>
+                            </div>
+                            {vehicle.startDate && vehicle.endDate && vehicle.startDate !== vehicle.endDate && (
+                                <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                                    <Clock className="h-3 w-3" />
+                                    <span>({format(parseISO(vehicle.startDate), 'dd/MM')} - {format(parseISO(vehicle.endDate), 'dd/MM')})</span>
+                                </div>
+                            )}
                         </div>
                     ) : (isRequesting || isApproved) && (bookedByUserName || vehicle.goingTime) ? (
-                        <div className="min-w-0">
+                        <div className="min-w-0 text-xs text-muted-foreground">
                            <p><span className="font-semibold">ຈອງໂດຍ:</span> {bookedByUserName}</p>
                            <p className="flex items-center gap-1"><Clock className="h-3 w-3"/> {displayDateInfo()}</p>
                         </div>
                     ) : (
-                        <div className="flex items-start gap-4">
+                        <div className="flex items-start gap-4 text-xs text-muted-foreground">
                             <div className="flex items-center gap-1.5">
                                 <Car className="h-3 w-3 text-primary" />
                                 <span>{vehicle.type}</span>
