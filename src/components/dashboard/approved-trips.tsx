@@ -103,8 +103,8 @@ function TripCountdown({ startDate, goingTime }: { startDate: string, goingTime:
 
     const urgencyStyles = {
         low: "text-muted-foreground",
-        medium: "text-yellow-600 font-semibold",
-        high: "text-red-600 font-bold animate-pulse",
+        medium: "text-chart-4",
+        high: "text-destructive font-bold animate-pulse",
     };
 
     return (

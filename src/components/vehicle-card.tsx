@@ -72,13 +72,13 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
     if (isOngoing) {
         const isMultiDay = vehicle.startDate && vehicle.endDate && vehicle.startDate !== vehicle.endDate;
         const text = isMultiDay ? 'ເດີນທາງຕ່າງແຂວງ' : 'ກຳລັງເດີນທາງ';
-        return { text, icon: Car, variant: 'default' as const, className: 'bg-orange-500 hover:bg-orange-600' };
+        return { text, icon: Car, variant: 'default' as const, className: 'bg-chart-2 hover:bg-chart-2/90' };
     }
     if (isRequesting) return { text: 'ລໍຖ້າອະນຸມັດ', icon: Hourglass, variant: 'secondary' as const, className: 'text-foreground border-2 border-white/50' };
     if (isApproved) {
         if (approvedState === 'in_use') return { text: 'ກຳລັງໃຊ້ງານ', icon: Clock, variant: 'default' as const, className: 'bg-destructive text-destructive-foreground' };
-        if (approvedState === 'departing_soon') return { text: 'ກຽມອອກເດີນທາງ', icon: AlertTriangle, variant: 'default' as const, className: 'bg-blue-500 hover:bg-blue-600 text-white animate-pulse' };
-        return { text: 'ອະນຸມັດແລ້ວ', icon: ShieldCheck, variant: 'default' as const, className: 'bg-blue-500 hover:bg-blue-600 text-white' };
+        if (approvedState === 'departing_soon') return { text: 'ກຽມອອກເດີນທາງ', icon: AlertTriangle, variant: 'default' as const, className: 'bg-chart-3 hover:bg-chart-3/90 text-white animate-pulse' };
+        return { text: 'ອະນຸມັດແລ້ວ', icon: ShieldCheck, variant: 'default' as const, className: 'bg-chart-3 hover:bg-chart-3/90 text-white' };
     }
     return { text: 'ຫວ່າງ', icon: CheckCircle, variant: 'default' as const, className: 'bg-primary/80 border-2 border-white/50' };
   };
@@ -162,13 +162,13 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                 {isMaintenance && (
                     <div className="absolute inset-0 bg-red-900/20 rounded-full flex flex-col items-center justify-center p-2 text-center">
                         <Wrench className="h-6 w-6 text-white drop-shadow-lg" />
-                        {maintenanceDuration && <span className="text-sm font-semibold text-white drop-shadow-lg mt-1">({maintenanceDuration})</span>}
+                        {maintenanceDuration && <span className="text-xs font-semibold text-white drop-shadow-lg mt-1">({maintenanceDuration})</span>}
                     </div>
                 )}
                  {isOngoing && (
                     <div className="absolute inset-0 bg-black/30 backdrop-blur-sm rounded-full flex flex-col items-center justify-center text-white p-2 text-center">
                         <StatusIcon className="h-5 w-5 drop-shadow-lg" />
-                        <p className="mt-1 text-sm font-semibold drop-shadow-lg">{statusInfo.text}</p>
+                        <p className="mt-1 text-xs font-semibold drop-shadow-lg">{statusInfo.text}</p>
                     </div>
                 )}
             </div>

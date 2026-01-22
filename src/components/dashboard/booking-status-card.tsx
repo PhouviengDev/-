@@ -16,41 +16,41 @@ type BookingStatusCardProps = {
 }
 
 const variantStyles = {
-  approved: {
-    bg: "bg-green-100 dark:bg-green-900/30",
-    iconBg: "bg-green-500",
-    iconColor: "text-white",
-    countColor: "text-green-600 dark:text-green-400",
-    subtitleColor: "text-green-700 dark:text-green-300",
-  },
-  ongoing: {
-    bg: "bg-orange-100 dark:bg-orange-900/30",
-    iconBg: "bg-orange-500",
-    iconColor: "text-white",
-    countColor: "text-orange-600 dark:text-orange-400",
-    subtitleColor: "text-orange-700 dark:text-orange-300",
-  },
-  available: {
-    bg: "bg-blue-100 dark:bg-blue-900/30",
-    iconBg: "bg-blue-500",
-    iconColor: "text-white",
-    countColor: "text-blue-600 dark:text-blue-400",
-    subtitleColor: "text-blue-700 dark:text-blue-300",
-  },
-  maintenance: {
-    bg: "bg-red-100 dark:bg-red-900/30",
-    iconBg: "bg-red-500",
-    iconColor: "text-white",
-    countColor: "text-red-600 dark:text-red-400",
-    subtitleColor: "text-red-700 dark:text-red-300",
-  },
-  requesting: {
-    bg: "bg-yellow-100 dark:bg-yellow-900/30",
-    iconBg: "bg-yellow-500",
-    iconColor: "text-white",
-    countColor: "text-yellow-600 dark:text-yellow-400",
-    subtitleColor: "text-yellow-700 dark:text-yellow-300",
-  },
+    approved: {
+        bg: "bg-chart-3/10 dark:bg-chart-3/20",
+        iconBg: "bg-chart-3",
+        iconColor: "text-white",
+        countColor: "text-chart-3",
+        subtitleColor: "text-chart-3/90 dark:text-chart-3/70",
+    },
+    ongoing: {
+        bg: "bg-chart-2/10 dark:bg-chart-2/20",
+        iconBg: "bg-chart-2",
+        iconColor: "text-white",
+        countColor: "text-chart-2",
+        subtitleColor: "text-chart-2/90 dark:text-chart-2/70",
+    },
+    available: {
+        bg: "bg-chart-1/10 dark:bg-chart-1/20",
+        iconBg: "bg-chart-1",
+        iconColor: "text-primary-foreground",
+        countColor: "text-chart-1",
+        subtitleColor: "text-chart-1/90 dark:text-chart-1/70",
+    },
+    maintenance: {
+        bg: "bg-destructive/10 dark:bg-destructive/20",
+        iconBg: "bg-destructive",
+        iconColor: "text-destructive-foreground",
+        countColor: "text-destructive",
+        subtitleColor: "text-destructive/90 dark:text-destructive/70",
+    },
+    requesting: {
+        bg: "bg-chart-4/10 dark:bg-chart-4/20",
+        iconBg: "bg-chart-4",
+        iconColor: "text-white",
+        countColor: "text-chart-4",
+        subtitleColor: "text-chart-4/90 dark:text-chart-4/70",
+    },
 }
 
 export function BookingStatusCard({

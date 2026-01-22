@@ -265,19 +265,19 @@ function VehicleDisplay() {
                     <div className="space-y-4">
                         <div className="flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-6 gap-y-2 text-sm text-muted-foreground">
                             <div className="flex items-center gap-2">
-                                <div className="h-4 w-4 rounded-sm bg-green-100 border"></div>
+                                <div className="h-4 w-4 rounded-sm bg-primary/10 border"></div>
                                 <span>ຫວ່າງ</span>
                             </div>
                             <div className="flex items-center gap-2">
-                                <div className="h-4 w-4 rounded-sm bg-yellow-300"></div>
+                                <div className="h-4 w-4 rounded-sm bg-chart-4/50"></div>
                                 <span>ລໍຖ້າອະນຸມັດ</span>
                             </div>
                             <div className="flex items-center gap-2">
-                                <div className="h-4 w-4 rounded-sm bg-blue-300"></div>
+                                <div className="h-4 w-4 rounded-sm bg-chart-3/50"></div>
                                 <span>ອະນຸມັດແລ້ວ</span>
                             </div>
                             <div className="flex items-center gap-2">
-                                <div className="h-4 w-4 rounded-sm bg-orange-300"></div>
+                                <div className="h-4 w-4 rounded-sm bg-chart-2/50"></div>
                                 <span>ກຳລັງເດີນທາງ</span>
                             </div>
                             <div className="flex items-center gap-2">

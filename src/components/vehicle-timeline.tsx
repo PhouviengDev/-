@@ -1,3 +1,4 @@
+
 "use client";
 
 import type { Vehicle, Booking, User } from "@/lib/types";
@@ -112,9 +113,9 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
     if (booking) {
         let bookingClass = "cursor-pointer";
         switch (booking.status) {
-            case "Approved": bookingClass += " bg-blue-300 hover:bg-blue-400"; break;
-            case "Ongoing": bookingClass += " bg-orange-300 hover:bg-orange-400"; break;
-            case "Requesting": bookingClass += " bg-yellow-300 hover:bg-yellow-400"; break;
+            case "Approved": bookingClass += " bg-chart-3/80 hover:bg-chart-3"; break;
+            case "Ongoing": bookingClass += " bg-chart-2/80 hover:bg-chart-2"; break;
+            case "Requesting": bookingClass += " bg-chart-4/80 hover:bg-chart-4"; break;
             default: bookingClass += " bg-accent hover:bg-accent/80"; break;
         }
         return cn(baseClass, bookingClass);
@@ -128,7 +129,7 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
         return cn(baseClass, disabledClass);
     }
 
-    return cn(baseClass, "cursor-pointer bg-green-100 hover:bg-green-200");
+    return cn(baseClass, "cursor-pointer bg-primary/10 hover:bg-primary/20");
   };
   
   const gridTemplateColumns = `minmax(120px, 1.5fr) repeat(${timeSlots.length}, minmax(40px, 1fr))`;
