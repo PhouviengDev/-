@@ -148,8 +148,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                     {isMaintenance ? (
                          <>
                             <Wrench className="h-6 w-6 text-white" />
-                            <p className="font-bold mt-1 text-sm">ກຳລັງສ້ອມແປງ</p>
-                            {maintenanceDuration && <p className="text-xs">{maintenanceDuration}</p>}
+                            {maintenanceDuration && <p className="text-xs mt-1">{maintenanceDuration}</p>}
                         </>
                     ) : isOngoing && driver ? (
                         <>
