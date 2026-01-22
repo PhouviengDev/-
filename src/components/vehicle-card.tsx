@@ -62,8 +62,9 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
 
   const isOngoing = vehicle.bookingStatus === 'Ongoing';
   const isRequesting = vehicle.bookingStatus === 'Requesting';
+  const isApproved = vehicle.bookingStatus === 'Approved';
   const isMaintenance = vehicle.status === 'Maintenance';
-  const isUnavailable = isOngoing || isMaintenance || approvedState === 'in_use' || approvedState === 'departing_soon' || isRequesting;
+  const isUnavailable = isOngoing || isMaintenance || isRequesting || isApproved;
 
   const getStatusInfo = () => {
     if (isMaintenance) return { text: 'ກຳລັງສ້ອມແປງ', icon: Wrench, variant: 'destructive' as const, className: '' };
@@ -73,9 +74,11 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
         return { text, icon: Clock, variant: 'default' as const, className: 'bg-yellow-500 hover:bg-yellow-600' };
     }
     if (isRequesting) return { text: 'ລໍຖ້າອະນຸມັດ', icon: Hourglass, variant: 'default' as const, className: 'bg-black/20 text-foreground hover:bg-black/30' };
-    if (approvedState === 'in_use') return { text: 'ກຳລັງໃຊ້ງານ', icon: Clock, variant: 'destructive' as const, className: 'bg-destructive/30 text-destructive-foreground hover:bg-destructive/40' };
-    if (approvedState === 'departing_soon') return { text: 'ກຽມອອກເດີນທາງ', icon: AlertTriangle, variant: 'default' as const, className: 'bg-blue-500 hover:bg-blue-600 text-white' };
-    if (approvedState === 'in_use_soon') return { text: 'ຈະຖືກໃຊ້ງານໃນໄວໆນີ້', icon: ShieldCheck, variant: 'default' as const, className: 'bg-blue-500 hover:bg-blue-600 text-white' };
+    if (isApproved) {
+        if (approvedState === 'in_use') return { text: 'ກຳລັງໃຊ້ງານ', icon: Clock, variant: 'destructive' as const, className: 'bg-destructive/30 text-destructive-foreground hover:bg-destructive/40' };
+        if (approvedState === 'departing_soon') return { text: 'ກຽມອອກເດີນທາງ', icon: AlertTriangle, variant: 'default' as const, className: 'bg-blue-500 hover:bg-blue-600 text-white' };
+        return { text: 'ອະນຸມັດແລ້ວ', icon: ShieldCheck, variant: 'default' as const, className: 'bg-blue-500 hover:bg-blue-600 text-white' };
+    }
     return { text: 'ຫວ່າງ', icon: CheckCircle, variant: 'default' as const, className: '' };
   };
 
@@ -113,7 +116,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
 
 
   const displayDateInfo = () => {
-    if (isRequesting && vehicle.startDate && vehicle.goingTime) {
+    if ((isRequesting || isApproved) && vehicle.startDate && vehicle.goingTime) {
         try {
             const start = parseISO(vehicle.startDate);
             return `${format(start, 'dd/MM')} @ ${vehicle.goingTime}`;
@@ -150,12 +153,12 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                 data-ai-hint={vehicle.dataAiHint}
                 priority
             />
-            {(isOngoing || (vehicle.bookingStatus === 'Approved' && approvedState === 'none') || isRequesting || isMaintenance) && (
+            {(isOngoing || isApproved || isRequesting || isMaintenance) && (
                 <div className={cn(
                     "absolute inset-0 flex flex-col items-center justify-center p-2 text-center text-white text-xs rounded-md",
                     (isOngoing || isMaintenance) && "bg-black/60",
                     isRequesting && "bg-gray-500/70",
-                    vehicle.bookingStatus === 'Approved' && "bg-blue-900/70"
+                    isApproved && "bg-blue-900/70"
                 )}>
                     {isMaintenance ? (
                          <>
