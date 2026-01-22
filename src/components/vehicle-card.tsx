@@ -163,13 +163,13 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                 {isMaintenance && (
                     <div className="absolute inset-0 bg-black/10 flex flex-col items-center justify-center text-white p-2 text-center rounded-md">
                         <Wrench className="h-8 w-8 drop-shadow-lg" />
-                        {maintenanceDuration && <span className="text-base font-semibold drop-shadow-lg mt-1">({maintenanceDuration})</span>}
+                        {maintenanceDuration && <span className="text-lg font-semibold drop-shadow-lg mt-1">({maintenanceDuration})</span>}
                     </div>
                 )}
                  {isOngoing && (
                     <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center text-white p-2 text-center rounded-md">
                         <StatusIcon className="h-6 w-6 drop-shadow-lg" />
-                        <p className="mt-1 text-xs font-semibold drop-shadow-lg">{statusInfo.text}</p>
+                        <p className="mt-1 text-[10px] font-semibold drop-shadow-lg">{statusInfo.text}</p>
                     </div>
                 )}
             </div>
