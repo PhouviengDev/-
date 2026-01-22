@@ -123,7 +123,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                             {maintenanceDuration && <span className="text-xs font-semibold text-white drop-shadow-lg mt-1">({maintenanceDuration})</span>}
                         </div>
                     </div>
-                ) : (isOngoing || isApproved) && !isRequesting ? (
+                ) : isOngoing && !isRequesting ? (
                     <div className={cn(
                         "absolute inset-0 rounded-full flex flex-col items-center justify-center text-primary-foreground p-2 text-center",
                         isOngoing ? 'bg-chart-2/80' : 'bg-chart-3/80'
@@ -170,7 +170,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                                 <span className="truncate">ເຖິງ: {vehicle.toDestination}</span>
                             </p>
                         </div>
-                    ) : (isRequesting) && bookedByUserName ? (
+                    ) : (isRequesting || isApproved) && (bookedByUserName || vehicle.goingTime) ? (
                         <div className="min-w-0">
                            <p><span className="font-semibold">ຈອງໂດຍ:</span> {bookedByUserName}</p>
                            <p className="flex items-center gap-1"><Clock className="h-3 w-3"/> {displayDateInfo()}</p>
