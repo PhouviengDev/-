@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect, useMemo } from "react";
@@ -241,18 +242,18 @@ function VehicleDisplay() {
                     <div className="space-y-4">
                         <div className="p-1 bg-card/60 backdrop-blur-lg border rounded-full flex items-center gap-0 shadow-lg">
                             <div className="relative flex-grow">
-                                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                 <Input
                                     placeholder="ຄົ້ນຫາລົດ..."
-                                    className="pl-11 pr-4 w-full bg-transparent border-0 focus-visible:ring-0 focus-visible:ring-offset-0"
+                                    className="h-9 pl-11 pr-4 w-full bg-transparent border-0 focus-visible:ring-0 focus-visible:ring-offset-0"
                                     value={searchTerm}
                                     onChange={e => setSearchTerm(e.target.value)}
                                 />
                             </div>
-                            <div className="h-6 w-px bg-border mx-1 self-center"></div>
+                            <div className="h-5 w-px bg-border mx-1 self-center"></div>
                             <div className="pr-2">
                                 <Select value={statusFilter} onValueChange={setStatusFilter}>
-                                    <SelectTrigger className="w-full sm:w-auto bg-transparent border-0 focus:ring-0 focus:ring-offset-0">
+                                    <SelectTrigger className="h-9 w-full sm:w-auto bg-transparent border-0 focus:ring-0 focus:ring-offset-0">
                                         <SelectValue placeholder="ທຸກສະຖານະ" />
                                     </SelectTrigger>
                                     <SelectContent>
@@ -385,3 +386,5 @@ export default function HomePage() {
     </div>
   );
 }
+
+    
