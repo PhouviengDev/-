@@ -26,7 +26,6 @@ const isIOS = () => {
   return [
     'iPad Simulator',
     'iPhone Simulator',
-
     'iPod Simulator',
     'iPad',
     'iPhone',
@@ -170,6 +169,9 @@ export function BookingForm({
   const [isIOSDevice, setIsIOSDevice] = useState(false)
 
   const isMotorcycle = currentVehicle.type === "ລົດຈັກ";
+  
+  const currentUserAttendee = user ? attendees.find(a => a.email === user.email) : null;
+  const currentUserName = currentUserAttendee?.name || user?.displayName;
 
   const driverOptions = useMemo(() => {
     if (isMotorcycle) {
@@ -218,7 +220,7 @@ export function BookingForm({
       : ""
 
     const initialAttendees = (
-      isMotorcycle || (isAttendee && user?.displayName) ? [user?.displayName] : []
+      isMotorcycle || (isAttendee && currentUserName) ? [currentUserName] : []
     ).filter(Boolean) as string[]
     const initialDriver = isMotorcycle ? "ຂໍຂັບເອງ" : "ກຳນົດໃຫ້ໂອໂຕ"
 
@@ -233,7 +235,7 @@ export function BookingForm({
       attendees: initialAttendees,
       driver: initialDriver,
     }
-  }, [isEditMode, booking, initialTime, isMotorcycle, user, isAttendee])
+  }, [isEditMode, booking, initialTime, isMotorcycle, currentUserName, isAttendee])
 
   const form = useForm<BookingFormValues>({
     resolver: zodResolver(bookingFormSchema),
@@ -306,30 +308,30 @@ export function BookingForm({
   useEffect(() => {
     if (!isEditMode) {
       if (isMotorcycle) {
-        if (user?.displayName) {
-          form.setValue("attendees", [user.displayName])
+        if (currentUserName) {
+          form.setValue("attendees", [currentUserName])
         }
         form.setValue("driver", "ຂໍຂັບເອງ")
       } else {
         if (form.getValues("driver") !== 'ຂໍຂັບເອງ') {
-            if (isAttendee && user?.displayName) {
-              form.setValue("attendees", [user.displayName])
+            if (isAttendee && currentUserName) {
+              form.setValue("attendees", [currentUserName])
             }
             form.setValue("driver", "ກຳນົດໃຫ້ໂອໂຕ")
         }
       }
     }
-  }, [currentVehicle, isEditMode, user, form, isAttendee, isMotorcycle])
+  }, [currentVehicle, isEditMode, currentUserName, form, isAttendee, isMotorcycle])
   
   useEffect(() => {
-    if (isSelfDrive && user?.displayName) {
+    if (isSelfDrive && currentUserName) {
       // Don't overwrite attendees if an admin is editing another user's self-drive booking
-      if (isEditMode && booking?.userId !== user.uid && booking?.driver === 'ຂໍຂັບເອງ') {
+      if (isEditMode && booking?.userId !== user?.uid && booking?.driver === 'ຂໍຂັບເອງ') {
         return; 
       }
-      form.setValue('attendees', [user.displayName]);
+      form.setValue('attendees', [currentUserName]);
     }
-  }, [isSelfDrive, user, form, isEditMode, booking]);
+  }, [isSelfDrive, currentUserName, form, isEditMode, booking, user]);
 
   function onSubmit(data: BookingFormValues) {
     if (isEditMode && booking) {
@@ -522,7 +524,7 @@ export function BookingForm({
                               !field.value && "text-muted-foreground"
                             )}
                           >
-                            {field.value === 'ຂໍຂັບເອງ' && user?.displayName ? user.displayName : (field.value || "ເລືອກຄົນຂັບ")}
+                            {field.value === 'ຂໍຂັບເອງ' && currentUserName ? currentUserName : (field.value || "ເລືອກຄົນຂັບ")}
                             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                           </Button>
                         </FormControl>
@@ -550,7 +552,7 @@ export function BookingForm({
                                         : "opacity-0"
                                     )}
                                   />
-                                  {option.name === 'ຂໍຂັບເອງ' && user?.displayName ? user.displayName : option.name}
+                                  {option.name === 'ຂໍຂັບເອງ' && currentUserName ? currentUserName : option.name}
                                 </CommandItem>
                               ))}
                             </CommandGroup>

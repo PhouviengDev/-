@@ -20,6 +20,8 @@ export function UserProfile({ isCollapsed = false }: { isCollapsed?: boolean }) 
 
     const attendeeProfile = user ? attendees.find(a => a.email === user.email) : null;
     const profileImageUrl = attendeeProfile?.imageUrl || user?.photoURL;
+    const displayName = attendeeProfile?.name || user?.displayName;
+    const displayInitial = displayName ? displayName.charAt(0).toUpperCase() : <UserIcon />;
 
     if (loadingAuth) {
         return (
@@ -60,16 +62,16 @@ export function UserProfile({ isCollapsed = false }: { isCollapsed?: boolean }) 
              <div className="flex items-center gap-3 overflow-hidden">
                 <Avatar className="h-10 w-10 flex-shrink-0">
                     {profileImageUrl ? (
-                        <AvatarImage src={profileImageUrl} alt={user.displayName || "User"} />
+                        <AvatarImage src={profileImageUrl} alt={displayName || "User"} />
                     ) : (
                         <UserIcon className="h-5 w-5" />
                     )}
                     <AvatarFallback>
-                        {user.displayName ? user.displayName.charAt(0).toUpperCase() : <UserIcon />}
+                        {displayInitial}
                     </AvatarFallback>
                 </Avatar>
                 <div className={cn("transition-opacity", isCollapsed && "sr-only")}>
-                    <p className="text-sm font-semibold truncate">{user.displayName}</p>
+                    <p className="text-sm font-semibold truncate">{displayName}</p>
                     <p className="text-xs text-muted-foreground truncate">{user.email}</p>
                 </div>
             </div>
@@ -84,19 +86,19 @@ export function UserProfile({ isCollapsed = false }: { isCollapsed?: boolean }) 
                 <PopoverTrigger asChild>
                     <Avatar className="h-10 w-10 cursor-pointer">
                         {profileImageUrl ? (
-                            <AvatarImage src={profileImageUrl} alt={user.displayName || "User"} />
+                            <AvatarImage src={profileImageUrl} alt={displayName || "User"} />
                         ) : (
                             <UserIcon className="h-5 w-5" />
                         )}
                         <AvatarFallback>
-                            {user.displayName ? user.displayName.charAt(0).toUpperCase() : <UserIcon />}
+                            {displayInitial}
                         </AvatarFallback>
                     </Avatar>
                 </PopoverTrigger>
                 <PopoverContent className="w-56 p-2">
                     <div className="space-y-2">
                         <div className="p-2">
-                            <p className="text-sm font-semibold truncate">{user.displayName}</p>
+                            <p className="text-sm font-semibold truncate">{displayName}</p>
                             <p className="text-xs text-muted-foreground truncate">{user.email}</p>
                         </div>
                         <Button variant="ghost" className="w-full justify-start" onClick={signOut}>

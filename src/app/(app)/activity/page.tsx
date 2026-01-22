@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Badge } from "@/components/ui/badge";
@@ -351,7 +350,7 @@ type BookingCardProps = {
 
 
 function BookingCard({ booking, showCancel = false, showApprove = false, showStart = false, showFinish = false, showFeedback = false, showAssign = false, onApprove, onStart, onFinish, onCancel, onAssign, onEdit, onSubmitFeedback, availableDrivers = [] }: BookingCardProps) {
-  const { user, drivers, vehicles } = useAppContext();
+  const { user, drivers, vehicles, attendees } = useAppContext();
   const [isCancelAlertOpen, setIsCancelAlertOpen] = useState(false);
   const [isApproveAlertOpen, setIsApproveAlertOpen] = useState(false);
   const [isAssignDialogOpen, setIsAssignDialogOpen] = useState(false);
@@ -359,6 +358,9 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
 
   const [rating, setRating] = useState(booking.rating || 0);
   const [feedbackText, setFeedbackText] = useState(booking.feedback || "");
+  
+  const bookerAttendee = booking.email ? attendees.find(a => a.email === booking.email) : null;
+  const bookerName = bookerAttendee?.name || booking.user;
 
   const vehicle = vehicles.find(v => v.id === booking.vehicleId);
 
@@ -517,14 +519,14 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
             <UserPlus className="h-4 w-4 mt-0.5 flex-shrink-0 text-chart-4" />
             <div className="min-w-0">
               <span className="font-semibold">ໂຊເຟີ: </span> 
-              <span>{booking.driver === 'ຂໍຂັບເອງ' ? booking.user : booking.driver}</span>
+              <span>{booking.driver === 'ຂໍຂັບເອງ' ? bookerName : booking.driver}</span>
             </div>
           </div>
           <div className="flex items-start gap-2 text-sm text-muted-foreground">
             <User className="h-4 w-4 mt-0.5 flex-shrink-0 text-chart-5" />
             <div className="min-w-0">
                 <span className="font-semibold">ຜູ້ຈອງ: </span>
-                <span>{booking.user}</span>
+                <span>{bookerName}</span>
             </div>
           </div>
           {otherAttendees.length > 0 && (
