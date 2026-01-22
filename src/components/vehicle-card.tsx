@@ -40,14 +40,14 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
     
     if (isOngoing) {
         if (isMultiDayOngoing) {
-            return { text: 'ເດີນທາງຕ່າງແຂວງ', icon: Car, variant: 'default' as const, className: 'bg-primary/80' };
+            return { text: 'ເດີນທາງຕ່າງແຂວງ', icon: Car, variant: 'default' as const, className: 'bg-chart-2' };
         }
         return { text: 'ກຳລັງເດີນທາງ', icon: Car, variant: 'default' as const, className: 'bg-chart-2' };
     }
 
     if (isRequesting) return { text: 'ລໍຖ້າອະນຸມັດ', icon: Hourglass, variant: 'secondary' as const, className: 'text-foreground' };
     if (isApproved) {
-        return { text: 'ອະນຸມັດແລ້ວ', icon: ShieldCheck, variant: 'default' as const };
+        return { text: 'ອະນຸມັດແລ້ວ', icon: ShieldCheck, variant: 'default' as const, className: 'bg-chart-3/80' };
     }
     return { text: 'ຫວ່າງ', icon: CheckCircle, variant: 'default' as const, className: 'bg-primary/80' };
   };
