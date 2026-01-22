@@ -760,7 +760,7 @@ export default function AdminPage() {
                                 {loadingVehicles ? (
                                     Array.from({ length: 3 }).map((_, i) => (
                                     <TableRow key={i}>
-                                        {vehicleColumns.image && <TableCell><Skeleton className="h-16 w-16 rounded-full" /></TableCell>}
+                                        {vehicleColumns.image && <TableCell><Skeleton className="h-10 w-10 rounded-full" /></TableCell>}
                                         {vehicleColumns.name && <TableCell><Skeleton className="h-4 w-32" /></TableCell>}
                                         {vehicleColumns.licensePlate && <TableCell><Skeleton className="h-4 w-24" /></TableCell>}
                                         {vehicleColumns.seats && <TableCell><Skeleton className="h-4 w-12" /></TableCell>}
@@ -773,7 +773,7 @@ export default function AdminPage() {
                                     vehicles.map((vehicle) => (
                                         <TableRow key={vehicle.id}>
                                             {vehicleColumns.image && <TableCell>
-                                                <Image src={vehicle.imageUrl} alt={vehicle.name} width={64} height={64} className="rounded-full object-cover" style={{ width: '64px', height: '64px' }} />
+                                                <Image src={vehicle.imageUrl} alt={vehicle.name} width={40} height={40} className="rounded-full object-cover" style={{ width: '40px', height: '40px' }} />
                                             </TableCell>}
                                             {vehicleColumns.name && <TableCell className="font-medium">{vehicle.name}</TableCell>}
                                             {vehicleColumns.licensePlate && <TableCell>{vehicle.licensePlate}</TableCell>}

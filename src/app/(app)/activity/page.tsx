@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Badge } from "@/components/ui/badge";
@@ -44,6 +45,7 @@ import { BookingForm } from "@/components/booking-form";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Card } from "@/components/ui/card";
 
 type TabKey = "requesting" | "approved" | "ongoing" | "history";
 
@@ -372,10 +374,7 @@ type BookingCardProps = {
 function BookingCard({ booking, showCancel = false, showApprove = false, showStart = false, showFinish = false, showFeedback = false, showAssign = false, onApprove, onStart, onFinish, onCancel, onAssign, onEdit, onSubmitFeedback, availableDrivers = [] }: BookingCardProps) {
   const { user, drivers, vehicles, attendees } = useAppContext();
   const [isCancelAlertOpen, setIsCancelAlertOpen] = useState(false);
-  const [isApproveAlertOpen, setIsApproveAlertOpen] = useState(false);
-  const [isAssignDialogOpen, setIsAssignDialogOpen] = useState(false);
-  const [selectedDriver, setSelectedDriver] = useState<string>("");
-
+  
   const [rating, setRating] = useState(booking.rating || 0);
   const [feedbackText, setFeedbackText] = useState(booking.feedback || "");
   
@@ -392,19 +391,16 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
 
   const isUserAnAttendee = useMemo(() => {
     if (!user) return false;
-    // Check by UID if possible
     const userDriverProfile = drivers.find(d => d.uid === user.uid);
     if (userDriverProfile && booking.attendees?.includes(userDriverProfile.name)) {
         return true;
     }
-    // Fallback to display name
     return booking.attendees?.includes(user.displayName || '') || false;
   }, [user, booking.attendees, drivers]);
 
   const isSelfDrive = isSelfDriveBooking && (isOwner || isUserAnAttendee);
 
-
-  const otherAttendees = (booking.attendees || []).filter(name => name !== booking.user);
+  const otherAttendees = (booking.attendees || []).filter(name => name !== booking.user && name !== bookerName);
 
 
   const getStatusDisplay = (status: Booking['status']) => {
@@ -473,244 +469,135 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     }
   }
 
-  const handleAssignDriver = () => {
-    if (onAssign && selectedDriver) {
-      onAssign(booking, selectedDriver);
-      setIsAssignDialogOpen(false);
-    } else {
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Please select a driver to assign.",
-      });
-    }
-  };
-
   const imageUrl = booking.imageUrl || "https://placehold.co/600x400.png";
 
   return (
-    <div className="flex items-center gap-4 rounded-lg border bg-card p-4 shadow-sm">
-      <div className="relative h-20 w-20 flex-shrink-0">
-        <Image
-          src={imageUrl}
-          alt={booking.vehicle || "Vehicle image"}
-          fill
-          className="rounded-full object-cover"
-          data-ai-hint={booking.dataAiHint}
-        />
-      </div>
-
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
-          <div className="min-w-0">
-            <p className="truncate font-semibold">{booking.vehicle}{vehicle && ` (${vehicle.licensePlate})`}</p>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Calendar className="h-4 w-4 flex-shrink-0 text-primary" />
-              <span className="whitespace-normal">{getDisplayDate()}</span>
+    <Card className="rounded-xl shadow-lg overflow-hidden transition-all hover:shadow-2xl bg-card">
+        <div className="p-4">
+            <div className="flex items-start gap-4">
+                <div className="relative h-16 w-16 flex-shrink-0">
+                    <Image
+                        src={imageUrl}
+                        alt={booking.vehicle || "Vehicle image"}
+                        fill
+                        className="rounded-full object-cover border-2 border-primary/20"
+                        data-ai-hint={booking.dataAiHint}
+                    />
+                </div>
+                <div className="flex-1 min-w-0">
+                    <div className="flex justify-between items-start">
+                        <p className="font-headline text-lg font-bold truncate pr-2">{booking.vehicle}{vehicle && ` (${vehicle.licensePlate})`}</p>
+                        <Badge variant={getBadgeVariant(booking.status)} className="ml-2 flex-shrink-0">{getStatusDisplay(booking.status)}</Badge>
+                    </div>
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground mt-1">
+                        <Calendar className="h-4 w-4 flex-shrink-0" />
+                        <span className="whitespace-normal">{getDisplayDate()}</span>
+                    </div>
+                </div>
             </div>
-          </div>
+            <div className="mt-4 pt-4 border-t space-y-3 text-sm">
+                <div className="flex items-start gap-3">
+                    <MapPin className="h-5 w-5 text-chart-2 mt-0.5 flex-shrink-0" />
+                    <div>
+                        <p className="font-semibold text-card-foreground">ເສັ້ນທາງ</p>
+                        <p className="text-muted-foreground flex flex-wrap items-center gap-1">
+                            <span>{typeof booking.fromDestination === "string" ? booking.fromDestination : 'Location'}</span>
+                            <ArrowRight className="h-3 w-3" />
+                            {arrivalPoints.map((point, index) => (
+                            <span key={index} className="flex items-center gap-1">
+                                {point.name || `Point ${index + 1}`}
+                                <ArrowRight className="h-3 w-3" />
+                            </span>
+                            ))}
+                            <span>{typeof booking.toDestination === "string" ? booking.toDestination : 'Location'}</span>
+                        </p>
+                    </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="flex items-start gap-3">
+                        <UserPlus className="h-5 w-5 text-chart-4 mt-0.5 flex-shrink-0" />
+                        <div>
+                            <p className="font-semibold text-card-foreground">ໂຊເຟີ</p>
+                            <p className="text-muted-foreground">{booking.driver === 'ຂໍຂັບເອງ' ? bookerName : booking.driver}</p>
+                        </div>
+                    </div>
+                    <div className="flex items-start gap-3">
+                        <Users className="h-5 w-5 text-chart-1 mt-0.5 flex-shrink-0" />
+                        <div>
+                            <p className="font-semibold text-card-foreground">ຜູ້ໂດຍສານ</p>
+                            <p className="text-muted-foreground truncate" title={`${bookerName}${otherAttendees.length > 0 ? ', ' + otherAttendees.join(', ') : ''}`}>
+                                <span className="font-medium">{bookerName} (ຜູ້ຈອງ)</span>
+                                {otherAttendees.length > 0 && <span>, {otherAttendees.join(', ')}</span>}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <div className="mt-2 space-y-2">
-          <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-            <MapPin className="h-4 w-4 flex-shrink-0 text-chart-2" />
-            <span className="font-medium">
-              {typeof booking.fromDestination === "string"
-                ? booking.fromDestination
-                : `Location`}
-            </span>
-            <ArrowRight className="h-4 w-4 text-chart-3" />
-            {arrivalPoints.map((point, index) => (
-              <span
-                key={index}
-                className="font-medium flex items-center gap-2"
-              >
-                {point.name || `Point ${index + 1}`}
-                <ArrowRight className="h-4 w-4 text-chart-3" />
-              </span>
-            ))}
-            <span className="font-medium">
-              {typeof booking.toDestination === "string"
-                ? booking.toDestination
-                : `Location`}
-            </span>
-          </div>
-          <div className="flex items-start gap-2 text-sm text-muted-foreground">
-            <UserPlus className="h-4 w-4 mt-0.5 flex-shrink-0 text-chart-4" />
-            <div className="min-w-0">
-              <span className="font-semibold">ໂຊເຟີ: </span> 
-              <span>{booking.driver === 'ຂໍຂັບເອງ' ? bookerName : booking.driver}</span>
+        {(showCancel || showAssign || showStart || showFinish) && (
+            <div className="bg-muted/50 p-3 flex items-center justify-end gap-2">
+                {showAssign && (booking.status === "Requesting" || booking.status === "Approved") && onEdit && isOwner && (
+                    <Button variant="outline" size="xs" onClick={() => onEdit(booking)}>
+                        <Pencil className="h-3 w-3 mr-1 text-chart-3" />
+                        ແກ້ໄຂ
+                    </Button>
+                )}
+                {showCancel && (booking.status === "Requesting" || booking.status === "Approved") && onCancel && (
+                    <AlertDialog open={isCancelAlertOpen} onOpenChange={setIsCancelAlertOpen}>
+                        <AlertDialogTrigger asChild>
+                            <Button variant="destructive" size="xs">
+                                ຍົກເລີກ
+                            </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>ທ່ານແນ່ໃຈບໍ່?</AlertDialogTitle>
+                                <AlertDialogDescription>ຍົກເລີກການຈອງ ແລະ ປ່ອຍລົດ ແລະ ຄົນຂັບ.</AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel>ປິດ</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => onCancel(booking)}>ຢືນຢັນການຍົກເລີກ</AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                )}
+                {showStart && isSelfDrive && booking.status === "Approved" && onStart && (
+                    <StartSelfTripDialog booking={booking} onStartTrip={onStart} />
+                )}
+                {showFinish && isSelfDrive && booking.status === "Ongoing" && onFinish && (
+                    <FinishSelfTripDialog booking={booking} onFinishTrip={onFinish} />
+                )}
             </div>
-          </div>
-          <div className="flex items-start gap-2 text-sm text-muted-foreground">
-            <User className="h-4 w-4 mt-0.5 flex-shrink-0 text-chart-5" />
-            <div className="min-w-0">
-                <span className="font-semibold">ຜູ້ຈອງ: </span>
-                <span>{bookerName}</span>
-            </div>
-          </div>
-          {otherAttendees.length > 0 && (
-            <div className="flex items-start gap-2 text-sm text-muted-foreground">
-              <Users className="h-4 w-4 mt-0.5 flex-shrink-0 text-chart-1" />
-              <div className="min-w-0 whitespace-normal">
-                <span className="font-semibold">ຜູ້ຮ່ວມເດີນທາງ: </span>
-                <span>{otherAttendees.join(", ")}</span>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {arrivalPoints.length > 0 && booking.status === "Completed" && (
-          <div className="mt-4">
-            <p className="text-sm font-medium">ຈຸດສົ່ງ:</p>
-            <ol className="list-decimal list-inside text-sm text-muted-foreground space-y-1 mt-1">
-              {arrivalPoints.map((point, index) => (
-                <li key={index} className="flex items-center gap-2">
-                  <Pin className="h-3 w-3 text-chart-2" />{" "}
-                  {point.name || `Point ${index + 1}`}
-                </li>
-              ))}
-            </ol>
-          </div>
         )}
 
-        <div className="mt-4 flex flex-wrap items-end justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-2">
-            {showApprove && booking.status === "Requesting" && onApprove && (
-              <AlertDialog
-                open={isApproveAlertOpen}
-                onOpenChange={setIsApproveAlertOpen}
-              >
-                <AlertDialogTrigger asChild>
-                  <Button variant="default" size="xs">
-                    Approve
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>Confirm Approval</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      Are you sure you want to approve this booking for the{" "}
-                      {booking.vehicle}? This will confirm the schedule for the
-                      driver and vehicle.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Close</AlertDialogCancel>
-                    <AlertDialogAction onClick={() => onApprove(booking)}>
-                      Confirm Approval
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            )}
-            {showAssign &&
-              (booking.status === "Requesting" ||
-                booking.status === "Approved") &&
-              onEdit &&
-              isOwner && (
-                <Button
-                  variant="outline"
-                  size="xs"
-                  onClick={() => onEdit(booking)}
-                >
-                  <Pencil className="h-3 w-3 mr-1 text-chart-3" />
-                  ແກ້ໄຂ
-                </Button>
-              )}
-            {showCancel &&
-              (booking.status === "Requesting" ||
-                booking.status === "Approved") &&
-              onCancel && (
-                <AlertDialog
-                  open={isCancelAlertOpen}
-                  onOpenChange={setIsCancelAlertOpen}
-                >
-                  <AlertDialogTrigger asChild>
-                    <Button variant="destructive" size="xs">
-                      ຍົກເລີກ
-                    </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>ທ່ານແນ່ໃຈບໍ່?</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        ຍົກເລີກການຈອງ ແລະ ປ່ອຍລົດ ແລະ ຄົນຂັບ.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>ປິດ</AlertDialogCancel>
-                      <AlertDialogAction onClick={() => onCancel(booking)}>
-                        ຢືນຢັນການຍົກເລີກ
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-              )}
-            {showStart &&
-              isSelfDrive &&
-              booking.status === "Approved" &&
-              onStart && (
-                <StartSelfTripDialog booking={booking} onStartTrip={onStart} />
-              )}
-            {showFinish &&
-              isSelfDrive &&
-              booking.status === "Ongoing" &&
-              onFinish && (
-                <FinishSelfTripDialog
-                  booking={booking}
-                  onFinishTrip={onFinish}
-                />
-              )}
-          </div>
-          <Badge
-            variant={getBadgeVariant(booking.status)}
-          >
-            {getStatusDisplay(booking.status)}
-          </Badge>
-        </div>
-        {showFeedback &&
-          booking.status === "Completed" &&
-          !isSelfDrive && (
-            <div className="mt-4 space-y-2">
-              <p className="text-sm font-medium">ຄຳຕິຊົມຂອງໂຊເຟີ</p>
-              <div className="flex items-center gap-1">
-                {[1, 2, 3, 4, 5].map((star) => (
-                  <Star
-                    key={star}
-                    className={`h-5 w-5 ${
-                      rating >= star
-                        ? "text-yellow-400 fill-yellow-400"
-                        : "text-muted-foreground"
-                    } ${
-                      !hasSubmittedFeedback
-                        ? "cursor-pointer"
-                        : "cursor-default"
-                    }`}
-                    onClick={() => !hasSubmittedFeedback && setRating(star)}
-                  />
-                ))}
-              </div>
-              {hasSubmittedFeedback ? (
-                <p className="text-sm text-muted-foreground italic">
-                  {booking.feedback || "No comment provided."}
-                </p>
-              ) : (
-                <>
-                  <Textarea
-                    placeholder="ຂຽນຄຳເຫັນ..."
-                    value={feedbackText}
-                    onChange={(e) => setFeedbackText(e.target.value)}
-                    className="text-sm"
-                  />
-                  <Button size="sm" onClick={handleFeedbackSubmit}>
-                    ສົ່ງຄຳຕິຊົມ
-                  </Button>
-                </>
-              )}
+        {showFeedback && booking.status === "Completed" && !isSelfDrive && (
+            <div className="p-4 border-t">
+                <p className="text-sm font-medium">ຄຳຕິຊົມຂອງໂຊເຟີ</p>
+                <div className="flex items-center gap-1 mt-2">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                        <Star
+                            key={star}
+                            className={`h-5 w-5 ${rating >= star ? "text-yellow-400 fill-yellow-400" : "text-muted-foreground"} ${!hasSubmittedFeedback ? "cursor-pointer" : "cursor-default"}`}
+                            onClick={() => !hasSubmittedFeedback && setRating(star)}
+                        />
+                    ))}
+                </div>
+                {hasSubmittedFeedback ? (
+                    <p className="text-sm text-muted-foreground italic mt-2">{booking.feedback || "No comment provided."}</p>
+                ) : (
+                    <div className="mt-2 space-y-2">
+                        <Textarea
+                            placeholder="ຂຽນຄຳເຫັນ..."
+                            value={feedbackText}
+                            onChange={(e) => setFeedbackText(e.target.value)}
+                            className="text-sm"
+                        />
+                        <Button size="sm" onClick={handleFeedbackSubmit}>ສົ່ງຄຳຕິຊົມ</Button>
+                    </div>
+                )}
             </div>
-          )}
-      </div>
-    </div>
+        )}
+    </Card>
   );
 }
