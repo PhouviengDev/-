@@ -1,3 +1,4 @@
+
 import Image from "next/image";
 import { Users, Car, UserCheck, ShieldCheck, Clock, MapPin, Wrench, ArrowRight, AlertTriangle, HelpCircle, Hourglass, CheckCircle } from "lucide-react";
 import type { Vehicle } from "@/lib/types";
@@ -140,7 +141,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
     )}>
         <div className="flex items-center gap-4 p-3">
             <div className="relative h-24 w-24 sm:h-28 sm:w-28 flex-shrink-0">
-                <Badge variant={statusInfo.variant} className={cn("absolute -top-2 left-1/2 -translate-x-1/2 z-10 text-[10px] shadow-md px-1.5 py-0.5", statusInfo.className)}>
+                <Badge variant={statusInfo.variant} className={cn("absolute -top-2 left-1/2 -translate-x-1/2 z-10 text-[10px] shadow-md px-1.5 py-0.5 whitespace-nowrap", statusInfo.className)}>
                     <StatusIcon className="h-2.5 w-2.5 mr-1" />
                     {statusInfo.text}
                 </Badge>
