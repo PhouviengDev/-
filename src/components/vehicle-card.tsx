@@ -153,7 +153,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                     sizes="(max-width: 640px) 96px, 112px"
                 />
                 
-                <Badge variant={statusInfo.variant} className={cn("absolute top-1.5 right-1.5 text-xs shadow-md", statusInfo.className)}>
+                <Badge variant={statusInfo.variant} className={cn("absolute top-1.5 right-1.5 text-xs shadow-md whitespace-nowrap px-2 py-[1px]", statusInfo.className)}>
                     <StatusIcon className="h-3 w-3 mr-1" />
                     {statusInfo.text}
                 </Badge>
