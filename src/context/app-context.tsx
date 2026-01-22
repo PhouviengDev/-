@@ -313,6 +313,24 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             if (approvedBookings.some(b => b.driver === driver.name)) return { ...driver, status: 'Approved' as const };
             return { ...driver, status: 'Available' as const };
         });
+
+        const statusOrder: { [key: string]: number } = {
+            'Ongoing': 1,
+            'On trip province': 2,
+            'Approved': 3,
+            'Available': 4,
+            'Take leave': 5,
+        };
+
+        updatedDrivers.sort((a, b) => {
+            const orderA = statusOrder[a.status] || 99;
+            const orderB = statusOrder[b.status] || 99;
+            if (orderA !== orderB) {
+                return orderA - orderB;
+            }
+            return a.name.localeCompare(b.name);
+        });
+
         setDrivers(updatedDrivers);
         setAvailableDrivers(updatedDrivers.filter(d => d.status === 'Available' || d.status === 'Approved'));
 
@@ -794,5 +812,6 @@ export const useAppContext = () => {
     
 
     
+
 
 
