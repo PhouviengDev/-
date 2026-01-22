@@ -88,9 +88,9 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
         try {
             const since = parseISO(vehicle.maintenanceSince);
             const days = differenceInDays(new Date(), since);
-            if (days < 1) return "(Today)";
-            if (days === 1) return "(1 day)";
-            return `(${days} days)`;
+            if (days < 1) return "(ມື້ນີ້)";
+            if (days === 1) return `(1 ມື້)`;
+            return `(${days} ມື້)`;
         } catch (e) {
             console.error("Could not parse maintenanceSince date", e);
             return null;
@@ -183,7 +183,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                 </div>
                 <div className="flex items-center gap-1">
                     <Users className="h-3 w-3 text-accent-foreground" />
-                    <span>{vehicle.seats} seats</span>
+                    <span>{vehicle.seats} ບ່ອນນັ່ງ</span>
                 </div>
             </div>
              <div className="mt-2">
