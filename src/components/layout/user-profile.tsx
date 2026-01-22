@@ -16,7 +16,10 @@ function LogoIcon() {
 }
 
 export function UserProfile({ isCollapsed = false }: { isCollapsed?: boolean }) {
-    const { user, loadingAuth, signIn, signOut } = useAppContext();
+    const { user, loadingAuth, signIn, signOut, attendees } = useAppContext();
+
+    const attendeeProfile = user ? attendees.find(a => a.email === user.email) : null;
+    const profileImageUrl = attendeeProfile?.imageUrl || user?.photoURL;
 
     if (loadingAuth) {
         return (
@@ -56,8 +59,8 @@ export function UserProfile({ isCollapsed = false }: { isCollapsed?: boolean }) 
         <div className={cn("hidden md:flex items-center w-full", isCollapsed ? "justify-center" : "justify-between")}>
              <div className="flex items-center gap-3 overflow-hidden">
                 <Avatar className="h-10 w-10 flex-shrink-0">
-                    {user.photoURL ? (
-                        <AvatarImage src={user.photoURL} alt={user.displayName || "User"} />
+                    {profileImageUrl ? (
+                        <AvatarImage src={profileImageUrl} alt={user.displayName || "User"} />
                     ) : (
                         <UserIcon className="h-5 w-5" />
                     )}
@@ -80,8 +83,8 @@ export function UserProfile({ isCollapsed = false }: { isCollapsed?: boolean }) 
             <Popover>
                 <PopoverTrigger asChild>
                     <Avatar className="h-10 w-10 cursor-pointer">
-                        {user.photoURL ? (
-                            <AvatarImage src={user.photoURL} alt={user.displayName || "User"} />
+                        {profileImageUrl ? (
+                            <AvatarImage src={profileImageUrl} alt={user.displayName || "User"} />
                         ) : (
                             <UserIcon className="h-5 w-5" />
                         )}
