@@ -42,11 +42,11 @@ const getStatusInfo = (driver: Driver, allDriverBookings: Booking[]) => {
     if (isOngoing) {
         const ongoingBooking = allDriverBookings.find(b => b.status === "Ongoing");
         const isMultiDay = ongoingBooking ? ongoingBooking.startDate !== ongoingBooking.endDate : false;
-        const text = isMultiDay ? "ກຳລັງເດີນທາງ ຕ່າງແຂວງ" : "ກຳລັງເດີນທາງ";
+        const text = isMultiDay ? "ເດີນທາງຕ່າງແຂວງ" : "ກຳລັງເດີນທາງ";
         return { text, icon: Car, color: 'text-white', bg: 'bg-orange-500' };
     }
     if (driver.status === 'Take leave') return { text: "ລາພັກ", icon: Moon, color: 'text-gray-500', bg: 'bg-gray-100' };
-    if (driver.status === 'On trip province') return { text: "ຕິດຖ້ຽວຕ່າງແຂວງ", icon: Car, color: 'text-white', bg: 'bg-purple-500' };
+    if (driver.status === 'On trip province') return { text: "ເດີນທາງຕ່າງແຂວງ", icon: Car, color: 'text-white', bg: 'bg-purple-500' };
     if (hasApproved) return { text: "ມີຄິວ", icon: Car, color: 'text-white', bg: 'bg-blue-500' };
     
     return { text: "ຫວ່າງ", icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-100' };

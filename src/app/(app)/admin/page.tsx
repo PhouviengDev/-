@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useMemo, useEffect } from "react";
@@ -346,6 +347,17 @@ export default function AdminPage() {
                 return 'secondary';
             default:
                 return 'outline';
+        }
+    }
+
+    const translateDriverStatus = (status: string) => {
+        switch (status) {
+            case 'Available': return 'ຫວ່າງ';
+            case 'Take leave': return 'ລາພັກ';
+            case 'On trip province': return 'ເດີນທາງຕ່າງແຂວງ';
+            case 'Ongoing': return 'ກຳລັງເດີນທາງ';
+            case 'Approved': return 'ອະນຸມັດແລ້ວ';
+            default: return status;
         }
     }
     
@@ -895,7 +907,7 @@ export default function AdminPage() {
                                             {driverColumns.mobile && <TableCell>{driver.mobile}</TableCell>}
                                             {driverColumns.email && <TableCell>{driver.email}</TableCell>}
                                             {driverColumns.status && <TableCell>
-                                                <Badge variant={getDriverStatusVariant(driver.status)}>{driver.status}</Badge>
+                                                <Badge variant={getDriverStatusVariant(driver.status)}>{translateDriverStatus(driver.status)}</Badge>
                                             </TableCell>}
                                             {driverColumns.actions && <TableCell>
                                                 <div className="flex items-center">

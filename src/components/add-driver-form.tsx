@@ -181,9 +181,9 @@ export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded, onDriverEdi
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="Available">Available</SelectItem>
-                      <SelectItem value="Take leave">Take leave</SelectItem>
-                      <SelectItem value="On trip province">On trip province</SelectItem>
+                      <SelectItem value="Available">ຫວ່າງ</SelectItem>
+                      <SelectItem value="Take leave">ລາພັກ</SelectItem>
+                      <SelectItem value="On trip province">ເດີນທາງຕ່າງແຂວງ</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />
