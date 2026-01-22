@@ -98,7 +98,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
       }
       try {
         const end = parseISO(vehicle.endDate);
-        return format(end, 'dd/MM/yyyy');
+        return format(end, 'dd/MM');
       } catch {
         return vehicle.comebackTime;
       }
@@ -175,7 +175,10 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                         {statusInfo.text}
                     </Badge>
                 ) : (
-                     <Button onClick={() => onBookNow(vehicle)} size="sm">ຈອງລົດ</Button>
+                     <Button onClick={() => onBookNow(vehicle)} size="sm">
+                        <CheckCircle className="h-4 w-4 mr-2" />
+                        ຈອງລົດ
+                    </Button>
                 )}
             </div>
         </div>
