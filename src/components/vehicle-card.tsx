@@ -84,11 +84,16 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
   const driver = isOngoing && vehicle.driver ? drivers.find(d => d.name === vehicle.driver) : null;
 
   const selfDriveAttendee = useMemo(() => {
-    if (isOngoing && vehicle.driver === 'ຂໍຂັບເອງ' && vehicle.bookedBy) {
-      return attendees.find(a => a.name === vehicle.bookedBy);
+    if (isOngoing && vehicle.driver === 'ຂໍຂັບເອງ') {
+      if (vehicle.bookedByEmail) {
+          return attendees.find(a => a.email === vehicle.bookedByEmail);
+      }
+      if (vehicle.bookedBy) {
+        return attendees.find(a => a.name === vehicle.bookedBy);
+      }
     }
     return null;
-  }, [isOngoing, vehicle.driver, vehicle.bookedBy, attendees]);
+  }, [isOngoing, vehicle.driver, vehicle.bookedBy, vehicle.bookedByEmail, attendees]);
 
   const maintenanceDuration = useMemo(() => {
     if (isMaintenance && vehicle.maintenanceSince) {

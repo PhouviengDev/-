@@ -12,6 +12,7 @@ export type Vehicle = {
   firestoreStatus?: 'Available' | 'Maintenance'; // Raw status from DB
   bookingStatus?: 'Ongoing' | 'Approved' | 'Requesting';
   bookedBy?: string;
+  bookedByEmail?: string;
   goingTime?: string;
   comebackTime?: string;
   toDestination?: string;
@@ -124,4 +125,5 @@ export type Announcement = {
     
 
     
+
 

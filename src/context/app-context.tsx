@@ -288,7 +288,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                 return { 
                     ...v, 
                     bookingStatus: booking.status, 
-                    bookedBy: booking.user, 
+                    bookedBy: booking.user,
+                    bookedByEmail: booking.email, 
                     goingTime: booking.goingTime, 
                     comebackTime: booking.comebackTime, 
                     toDestination: booking.toDestination, 
@@ -792,3 +793,4 @@ export const useAppContext = () => {
     
 
     
+
