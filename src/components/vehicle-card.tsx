@@ -42,7 +42,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
         if (isMultiDayOngoing) {
             return { text: 'ເດີນທາງຕ່າງແຂວງ', icon: Car, variant: 'default' as const, className: 'bg-primary/80' };
         }
-        return { text: 'ກຳລັງເດີນທາງ', icon: Car, variant: 'default' as const };
+        return { text: 'ກຳລັງເດີນທາງ', icon: Car, variant: 'default' as const, className: 'bg-chart-2' };
     }
 
     if (isRequesting) return { text: 'ລໍຖ້າອະນຸມັດ', icon: Hourglass, variant: 'secondary' as const, className: 'text-foreground' };
@@ -110,7 +110,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
     )}>
         <div className="p-4 flex flex-row items-center gap-4">
             <div className="relative h-24 w-24 sm:h-32 sm:w-32 flex-shrink-0">
-                {(!isMaintenance && !isSingleDayOngoing && !isApproved) && (
+                {(!isMaintenance && !isApproved) && (
                     <Badge variant={statusInfo.variant} className={cn("absolute -top-2 left-1/2 -translate-x-1/2 z-10 text-[10px] shadow-md px-1.5 py-0.5 whitespace-nowrap", 'className' in statusInfo && statusInfo.className)}>
                         <StatusIcon className="h-2.5 w-2.5 mr-1" />
                         {statusInfo.text}
@@ -136,22 +136,17 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                         </div>
                     </div>
                 )}
-                {(isSingleDayOngoing || isApproved) && (
+                {isApproved && (
                     <div className={cn(
                         "absolute inset-0 rounded-full flex flex-col items-center justify-center text-primary-foreground p-2 text-center",
-                        isSingleDayOngoing ? "bg-chart-2/80" : "bg-chart-3/80"
+                        "bg-chart-3/80"
                     )}>
-                       {isSingleDayOngoing ? (
-                         <>
-                           <Car className="h-5 w-5" />
-                           <p className="mt-1 text-xs font-semibold">{statusInfo.text}</p>
-                         </>
-                       ) : (
+                       
                          <>
                            <ShieldCheck className="h-5 w-5" />
                            <p className="mt-1 text-xs font-semibold">{statusInfo.text}</p>
                          </>
-                       )}
+                       
                     </div>
                 )}
             </div>
