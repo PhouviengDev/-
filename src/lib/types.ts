@@ -89,6 +89,7 @@ export type Attendee = {
     email?: string;
     status: 'Active' | 'Inactive';
     department?: string;
+    imageUrl?: string;
 };
 
 export type Approver = {
@@ -123,3 +124,4 @@ export type Announcement = {
     
 
     
+

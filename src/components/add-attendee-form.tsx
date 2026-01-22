@@ -34,6 +34,7 @@ const addAttendeeFormSchema = z.object({
   name: z.string().min(1, "Attendee name is required."),
   mobile: z.string().min(1, "Mobile phone is required."),
   department: departmentEnum,
+  imageUrl: z.string().url("Please enter a valid image URL.").optional().or(z.literal('')),
   email: z.string().email("Please enter a valid email address.").optional().or(z.literal('')),
   status: z.enum(['Active', 'Inactive']),
 })
@@ -71,6 +72,7 @@ export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAtten
       email: "",
       status: "Active",
       department: "ADM",
+      imageUrl: "",
     }
   })
 
@@ -83,7 +85,8 @@ export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAtten
               ...attendee, 
               email: attendee.email || '', 
               status: attendee.status || 'Active',
-              department: attendee.department || 'ADM'
+              department: attendee.department || 'ADM',
+              imageUrl: attendee.imageUrl || '',
             });
         } else {
             form.reset({
@@ -92,6 +95,7 @@ export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAtten
                 email: "",
                 status: "Active",
                 department: "ADM",
+                imageUrl: "",
             });
         }
     }
@@ -99,14 +103,19 @@ export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAtten
 
   async function onSubmit(data: AddAttendeeFormValues) {
     try {
+        const dataWithDefaultImage = {
+            ...data,
+            imageUrl: data.imageUrl || "https://placehold.co/100x100.png",
+        };
+
         if (isEditMode && attendee) {
-            onAttendeeEdited({ ...attendee, ...data });
+            onAttendeeEdited({ ...attendee, ...dataWithDefaultImage });
             toast({
                 title: "Attendee Updated",
                 description: `${data.name}'s details have been updated.`,
             });
         } else {
-            onAttendeeAdded(data);
+            onAttendeeAdded(dataWithDefaultImage);
             toast({
                 title: "Attendee Added",
                 description: `${data.name} has been added.`,
@@ -178,6 +187,19 @@ export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAtten
             />
             <FormField
               control={form.control}
+              name="imageUrl"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Image URL</FormLabel>
+                  <FormControl>
+                    <Input placeholder="https://placehold.co/100x100.png" {...field} value={field.value ?? ''} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
               name="email"
               render={({ field }) => (
                 <FormItem>
@@ -222,5 +244,3 @@ export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAtten
     </Dialog>
   )
 }
-
-  
