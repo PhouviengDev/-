@@ -22,7 +22,7 @@ type VehicleCardProps = {
 type ApprovedState = "none" | "in_use_soon" | "departing_soon" | "in_use";
 
 export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
-  const { user, drivers } = useAppContext();
+  const { user, drivers, attendees } = useAppContext();
   const [approvedState, setApprovedState] = useState<ApprovedState>("none");
 
   useEffect(() => {
@@ -82,6 +82,13 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
   const statusInfo = getStatusInfo();
   const StatusIcon = statusInfo.icon;
   const driver = isOngoing && vehicle.driver ? drivers.find(d => d.name === vehicle.driver) : null;
+
+  const selfDriveAttendee = useMemo(() => {
+    if (isOngoing && vehicle.driver === 'ຂໍຂັບເອງ' && vehicle.bookedBy) {
+      return attendees.find(a => a.name === vehicle.bookedBy);
+    }
+    return null;
+  }, [isOngoing, vehicle.driver, vehicle.bookedBy, attendees]);
 
   const maintenanceDuration = useMemo(() => {
     if (isMaintenance && vehicle.maintenanceSince) {
@@ -158,6 +165,14 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                                     <AvatarFallback>{driver.name.charAt(0)}</AvatarFallback>
                                 </Avatar>
                                 <p className="font-bold mt-1 text-xs truncate">{driver.name}</p>
+                            </>
+                        ) : selfDriveAttendee ? (
+                            <>
+                                <Avatar className="h-8 w-8 border-2 border-white rounded-full">
+                                    {selfDriveAttendee.imageUrl && <AvatarImage src={selfDriveAttendee.imageUrl} alt={selfDriveAttendee.name} />}
+                                    <AvatarFallback>{selfDriveAttendee.name.charAt(0)}</AvatarFallback>
+                                </Avatar>
+                                <p className="font-bold mt-1 text-xs truncate">{selfDriveAttendee.name}</p>
                             </>
                         ) : vehicle.driver === 'ຂໍຂັບເອງ' && vehicle.bookedBy ? (
                             <>
