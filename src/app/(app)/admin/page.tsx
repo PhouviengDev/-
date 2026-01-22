@@ -1,5 +1,3 @@
-
-
 "use client"
 
 import { useState, useMemo, useEffect } from "react";
@@ -135,6 +133,7 @@ export default function AdminPage() {
     });
 
     const [attendeeColumns, setAttendeeColumns] = useState({
+        image: true,
         name: true,
         mobile: true,
         department: true,
@@ -990,6 +989,7 @@ export default function AdminPage() {
                         <Table>
                             <TableHeader>
                                 <TableRow>
+                                    {attendeeColumns.image && <TableHead>Image</TableHead>}
                                     {attendeeColumns.name && <TableHead>ຊື່</TableHead>}
                                     {attendeeColumns.mobile && <TableHead>ເບີໂທ</TableHead>}
                                     {attendeeColumns.department && <TableHead>Department</TableHead>}
@@ -1002,6 +1002,7 @@ export default function AdminPage() {
                                 {loadingAttendees ? (
                                     Array.from({ length: 2 }).map((_, i) => (
                                     <TableRow key={i}>
+                                        {attendeeColumns.image && <TableCell><Skeleton className="h-10 w-10 rounded-md" /></TableCell>}
                                         {attendeeColumns.name && <TableCell><Skeleton className="h-4 w-32" /></TableCell>}
                                         {attendeeColumns.mobile && <TableCell><Skeleton className="h-4 w-24" /></TableCell>}
                                         {attendeeColumns.department && <TableCell><Skeleton className="h-4 w-24" /></TableCell>}
@@ -1013,6 +1014,11 @@ export default function AdminPage() {
                                 ) : (
                                     filteredAttendees.map((attendee) => (
                                         <TableRow key={attendee.id}>
+                                            {attendeeColumns.image && (
+                                                <TableCell>
+                                                    <Image src={attendee.imageUrl || "https://placehold.co/100x100.png"} alt={attendee.name} width={40} height={40} className="rounded-md object-cover" style={{ width: '40px', height: '40px' }} />
+                                                </TableCell>
+                                            )}
                                             {attendeeColumns.name && <TableCell className="font-medium">{attendee.name}</TableCell>}
                                             {attendeeColumns.mobile && <TableCell>{attendee.mobile}</TableCell>}
                                             {attendeeColumns.department && <TableCell>{attendee.department}</TableCell>}
