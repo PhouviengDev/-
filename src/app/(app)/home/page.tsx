@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect, useMemo } from "react";
@@ -46,35 +45,67 @@ function VehicleDisplay() {
     const canSubmitRequest = isAttendee || isApprover;
 
     const filteredVehicles = useMemo(() => {
-        return vehicles.filter(vehicle => {
-            if (vehicle.type === 'ລົດຈັກ') {
-                return false;
-            }
-            const matchesSearch = searchTerm === "" ||
-                vehicle.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                vehicle.licensePlate.toLowerCase().includes(searchTerm.toLowerCase());
+        const statusOrder: { [key: string]: number } = {
+            'Available': 1,
+            'Requesting': 2,
+            'Approved': 3,
+            'Ongoing': 4,
+            'Maintenance': 5,
+        };
 
-            const currentStatus = vehicle.bookingStatus || vehicle.status;
-            const matchesStatus = statusFilter === "all" || currentStatus === statusFilter;
+        return vehicles
+            .filter(vehicle => {
+                if (vehicle.type === 'ລົດຈັກ') {
+                    return false;
+                }
+                const matchesSearch = searchTerm === "" ||
+                    vehicle.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    vehicle.licensePlate.toLowerCase().includes(searchTerm.toLowerCase());
 
-            return matchesSearch && matchesStatus;
-        });
+                const currentStatus = vehicle.bookingStatus || vehicle.status;
+                const matchesStatus = statusFilter === "all" || currentStatus === statusFilter;
+
+                return matchesSearch && matchesStatus;
+            })
+            .sort((a, b) => {
+                const statusA = a.bookingStatus || a.status;
+                const statusB = b.bookingStatus || b.status;
+                const orderA = statusOrder[statusA as keyof typeof statusOrder] || 99;
+                const orderB = statusOrder[statusB as keyof typeof statusOrder] || 99;
+                return orderA - orderB;
+            });
     }, [vehicles, searchTerm, statusFilter]);
 
     const filteredMotorcycles = useMemo(() => {
-        return vehicles.filter(vehicle => {
-            if (vehicle.type !== 'ລົດຈັກ') {
-                return false;
-            }
-            const matchesSearch = searchTerm === "" ||
-                vehicle.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                vehicle.licensePlate.toLowerCase().includes(searchTerm.toLowerCase());
+        const statusOrder: { [key: string]: number } = {
+            'Available': 1,
+            'Requesting': 2,
+            'Approved': 3,
+            'Ongoing': 4,
+            'Maintenance': 5,
+        };
+        
+        return vehicles
+            .filter(vehicle => {
+                if (vehicle.type !== 'ລົດຈັກ') {
+                    return false;
+                }
+                const matchesSearch = searchTerm === "" ||
+                    vehicle.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+                    vehicle.licensePlate.toLowerCase().includes(searchTerm.toLowerCase());
 
-            const currentStatus = vehicle.bookingStatus || vehicle.status;
-            const matchesStatus = statusFilter === "all" || currentStatus === statusFilter;
+                const currentStatus = vehicle.bookingStatus || vehicle.status;
+                const matchesStatus = statusFilter === "all" || currentStatus === statusFilter;
 
-            return matchesSearch && matchesStatus;
-        });
+                return matchesSearch && matchesStatus;
+            })
+            .sort((a, b) => {
+                const statusA = a.bookingStatus || a.status;
+                const statusB = b.bookingStatus || b.status;
+                const orderA = statusOrder[statusA as keyof typeof statusOrder] || 99;
+                const orderB = statusOrder[statusB as keyof typeof statusOrder] || 99;
+                return orderA - orderB;
+            });
     }, [vehicles, searchTerm, statusFilter]);
 
     const handleBookVehicle = (vehicle: Vehicle, time?: string) => {
