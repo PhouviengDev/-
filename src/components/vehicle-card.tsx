@@ -139,11 +139,10 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
         "w-full transition-all duration-300 group hover:shadow-xl overflow-hidden",
         isUnavailable ? "bg-card" : "bg-card"
     )}>
-        <div className="p-4 flex flex-col items-center text-center">
-            
-            <div className="relative h-32 w-32 mb-4">
+        <div className="p-4 flex flex-row items-center gap-4">
+            <div className="relative h-24 w-24 sm:h-32 sm:w-32 flex-shrink-0">
                 {!isMaintenance && !isOngoing && (
-                    <Badge variant={statusInfo.variant} className={cn("absolute top-0 right-0 z-10 text-[10px] shadow-md px-1.5 py-0.5 whitespace-nowrap", statusInfo.className)}>
+                    <Badge variant={statusInfo.variant} className={cn("absolute -top-2 left-1/2 -translate-x-1/2 z-10 text-[10px] shadow-md px-1.5 py-0.5 whitespace-nowrap", statusInfo.className)}>
                         <StatusIcon className="h-2.5 w-2.5 mr-1" />
                         {statusInfo.text}
                     </Badge>
@@ -157,11 +156,11 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                         isUnavailable ? "border-muted grayscale-[50%]" : "border-primary/20 group-hover:scale-105"
                     )}
                     data-ai-hint={vehicle.dataAiHint}
-                    sizes="(max-width: 640px) 128px, 128px"
+                    sizes="(max-width: 640px) 96px, 128px"
                 />
                 
                 {isMaintenance && (
-                    <div className="absolute inset-0 bg-red-900/20 rounded-full flex flex-col items-center justify-center p-2 text-center">
+                    <div className="absolute inset-0 bg-red-500/10 rounded-full flex flex-col items-center justify-center p-2 text-center">
                         <Wrench className="h-6 w-6 text-red-500 drop-shadow-lg" />
                         {maintenanceDuration && <span className="text-[10px] font-semibold text-red-500 drop-shadow-lg mt-1">({maintenanceDuration})</span>}
                     </div>
@@ -169,18 +168,18 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                  {isOngoing && (
                     <div className="absolute inset-0 bg-black/40 rounded-full flex flex-col items-center justify-center text-white p-2 text-center">
                         <StatusIcon className="h-6 w-6 drop-shadow-lg" />
-                        <p className="mt-1 text-[10px] font-semibold drop-shadow-lg">{statusInfo.text}</p>
+                        <p className="mt-1 text-sm font-semibold drop-shadow-lg">{statusInfo.text}</p>
                     </div>
                 )}
             </div>
             
-            <div className="flex-1 min-w-0 w-full">
+            <div className="flex-1 min-w-0">
                 <h3 className="font-headline font-semibold text-lg truncate">{vehicle.name}</h3>
                 <p className="text-sm text-muted-foreground truncate">{vehicle.licensePlate}</p>
                 
                 <div className="mt-2 space-y-1 text-xs text-muted-foreground h-12">
                     {(isOngoing || isApproved) && (driver || selfDriveAttendee) ? (
-                        <div className="flex flex-col items-center gap-1">
+                        <div className="flex flex-col items-start gap-1">
                             <div className="flex items-center gap-2">
                                 <Avatar className="h-5 w-5 border-white/80 flex-shrink-0">
                                     <AvatarImage src={driver?.imageUrl || selfDriveAttendee?.imageUrl} />
@@ -196,10 +195,10 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                     ) : (isRequesting || isApproved) && bookedByUserName ? (
                         <div className="min-w-0">
                            <p><span className="font-semibold">ຈອງໂດຍ:</span> {bookedByUserName}</p>
-                           <p className="flex items-center justify-center gap-1"><Clock className="h-3 w-3"/> {displayDateInfo()}</p>
+                           <p className="flex items-center gap-1"><Clock className="h-3 w-3"/> {displayDateInfo()}</p>
                         </div>
                     ) : (
-                        <div className="flex items-center justify-center gap-4">
+                        <div className="flex items-start gap-4">
                             <div className="flex items-center gap-1.5">
                                 <Car className="h-3 w-3 text-primary" />
                                 <span>{vehicle.type}</span>
@@ -211,12 +210,11 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                         </div>
                     )}
                 </div>
-            </div>
-
-            <div className="mt-4 w-full">
-                <Button onClick={() => onBookNow(vehicle)} size="sm" className="w-full" disabled={isUnavailable}>
-                    {isUnavailable ? "ບໍ່ສາມາດຈອງໄດ້" : "ຈອງລົດ"}
-                </Button>
+                 <div className="mt-4 w-full">
+                    <Button onClick={() => onBookNow(vehicle)} size="sm" className="w-full sm:w-auto" disabled={isUnavailable}>
+                        {isUnavailable ? "ບໍ່ສາມາດຈອງໄດ້" : "ຈອງລົດ"}
+                    </Button>
+                </div>
             </div>
         </div>
     </Card>
