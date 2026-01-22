@@ -2,7 +2,7 @@
 "use client"
 
 import Image from "next/image";
-import { Users, Car, UserCheck, ShieldCheck, Clock, MapPin, Wrench, ArrowRight, AlertTriangle, HelpCircle, Hourglass, CheckCircle } from "lucide-react";
+import { Users, Car, UserCheck, ShieldCheck, Clock, MapPin, Wrench, ArrowRight, AlertTriangle, HelpCircle, Hourglass, CheckCircle, Flag } from "lucide-react";
 import type { Vehicle } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -149,8 +149,8 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                                 <p className="font-semibold truncate text-foreground">{driver?.name || selfDriveAttendee?.name}</p>
                             </div>
                             <p className="flex items-center gap-1">
-                                <MapPin className="h-3 w-3"/>
-                                <span className="truncate">ເຖິງ: {vehicle.toDestination}</span>
+                                <Flag className="h-3 w-3"/>
+                                <span className="truncate">ຈຸດປະສົງ: {vehicle.purpose}</span>
                             </p>
                         </div>
                     ) : (isRequesting || isApproved) && (bookedByUserName || vehicle.goingTime) ? (

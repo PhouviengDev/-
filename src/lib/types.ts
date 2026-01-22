@@ -20,6 +20,7 @@ export type Vehicle = {
   attendees?: string[];
   startDate?: string;
   endDate?: string;
+  purpose?: string;
 };
 
 export type Coordinates = {
@@ -125,5 +126,3 @@ export type Announcement = {
     
 
     
-
-

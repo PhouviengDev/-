@@ -292,7 +292,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                     bookedByEmail: booking.email, 
                     goingTime: booking.goingTime, 
                     comebackTime: booking.comebackTime, 
-                    toDestination: booking.toDestination, 
+                    toDestination: booking.toDestination,
+                    purpose: booking.purpose,
                     attendees: booking.attendees,
                     driver: booking.driver,
                     startDate: booking.startDate,
@@ -793,4 +794,5 @@ export const useAppContext = () => {
     
 
     
+
 
