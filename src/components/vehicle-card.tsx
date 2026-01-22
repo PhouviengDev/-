@@ -1,3 +1,4 @@
+
 "use client"
 
 import Image from "next/image";
@@ -152,7 +153,8 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                                 <span className="whitespace-normal">
                                     {vehicle.purpose}
                                     {vehicle.startDate && vehicle.endDate && vehicle.startDate !== vehicle.endDate && (
-                                        <span className="block text-xs text-muted-foreground">
+                                        <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                                            <Clock className="h-3 w-3" />
                                             ({format(parseISO(vehicle.startDate), 'dd/MM')} - {format(parseISO(vehicle.endDate), 'dd/MM')})
                                         </span>
                                     )}
