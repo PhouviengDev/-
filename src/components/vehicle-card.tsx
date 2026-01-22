@@ -5,10 +5,6 @@ import type { Vehicle } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import {
   Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
 } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { useEffect, useState } from "react";
@@ -112,58 +108,57 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
 
   return (
     <Card className={cn(
-        "overflow-hidden shadow-lg transition-transform duration-300 hover:scale-[1.02] flex flex-col",
+        "flex items-center gap-4 p-3 transition-colors",
         isUnavailable && "bg-muted/50"
     )}>
-        <CardHeader className="p-0">
-            <div className="relative aspect-video">
-                <Image
-                    src={vehicle.imageUrl}
-                    alt={vehicle.name}
-                    fill
-                    sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                    className="object-cover"
-                    data-ai-hint={vehicle.dataAiHint}
-                    priority
-                />
-                 {(isOngoing || (vehicle.bookingStatus === 'Approved' && approvedState === 'none') || isRequesting || isMaintenance) && (
-                    <div className={cn(
-                        "absolute inset-0 flex flex-col items-center justify-center p-2 text-center text-white text-xs rounded-t-lg",
-                        (isOngoing || isMaintenance) && "bg-black/60",
-                        isRequesting && "bg-gray-500/70",
-                        vehicle.bookingStatus === 'Approved' && "bg-blue-900/70"
-                    )}>
-                        {isMaintenance ? (
-                             <>
-                                <Wrench className="h-8 w-8 text-white" />
-                                <p className="font-bold mt-1 text-sm">ກຳລັງສ້ອມແປງ</p>
-                            </>
-                        ) : isOngoing && driver ? (
-                            <>
-                                <Avatar className="h-10 w-10 border-2 border-white rounded-full">
-                                    <AvatarImage src={driver.imageUrl} alt={driver.name} />
-                                    <AvatarFallback>{driver.name.charAt(0)}</AvatarFallback>
-                                </Avatar>
-                                <p className="font-bold mt-1 text-xs truncate">{driver.name}</p>
-                            </>
-                        ) : (
-                             <p className="font-bold">{isOngoing ? 'ກຳລັງເດີນທາງ' : isRequesting ? 'ລໍຖ້າອະນຸມັດ' : 'ອະນຸມັດແລ້ວ'}</p>
-                        )}
-                        
-                        {vehicle.goingTime && !isMaintenance && (
-                            <div className="mt-1 flex items-center gap-1">
-                                <Clock className="h-3 w-3" />
-                                <span>{displayDateInfo()}</span>
-                            </div>
-                        )}
-                    </div>
-                )}
-            </div>
-        </CardHeader>
-        <CardContent className="p-3 flex-1">
-            <CardTitle className="font-headline text-base md:text-lg">{vehicle.name}</CardTitle>
+        <div className="relative h-24 w-32 flex-shrink-0">
+            <Image
+                src={vehicle.imageUrl}
+                alt={vehicle.name}
+                fill
+                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                className="rounded-md object-cover"
+                data-ai-hint={vehicle.dataAiHint}
+                priority
+            />
+            {(isOngoing || (vehicle.bookingStatus === 'Approved' && approvedState === 'none') || isRequesting || isMaintenance) && (
+                <div className={cn(
+                    "absolute inset-0 flex flex-col items-center justify-center p-2 text-center text-white text-xs rounded-md",
+                    (isOngoing || isMaintenance) && "bg-black/60",
+                    isRequesting && "bg-gray-500/70",
+                    vehicle.bookingStatus === 'Approved' && "bg-blue-900/70"
+                )}>
+                    {isMaintenance ? (
+                         <>
+                            <Wrench className="h-6 w-6 text-white" />
+                            <p className="font-bold mt-1 text-sm">ກຳລັງສ້ອມແປງ</p>
+                        </>
+                    ) : isOngoing && driver ? (
+                        <>
+                            <Avatar className="h-8 w-8 border-2 border-white rounded-full">
+                                <AvatarImage src={driver.imageUrl} alt={driver.name} />
+                                <AvatarFallback>{driver.name.charAt(0)}</AvatarFallback>
+                            </Avatar>
+                            <p className="font-bold mt-1 text-xs truncate">{driver.name}</p>
+                        </>
+                    ) : (
+                         <p className="font-bold">{isOngoing ? 'ກຳລັງເດີນທາງ' : isRequesting ? 'ລໍຖ້າອະນຸມັດ' : 'ອະນຸມັດແລ້ວ'}</p>
+                    )}
+                    
+                    {vehicle.goingTime && !isMaintenance && (
+                        <div className="mt-1 flex items-center gap-1">
+                            <Clock className="h-3 w-3" />
+                            <span>{displayDateInfo()}</span>
+                        </div>
+                    )}
+                </div>
+            )}
+        </div>
+
+        <div className="flex-1">
+            <h3 className="font-headline font-semibold text-base md:text-lg">{vehicle.name}</h3>
             <p className="text-xs text-muted-foreground">{vehicle.licensePlate}</p>
-            <div className="mt-2 flex items-center space-x-3 text-xs text-muted-foreground">
+            <div className="mt-1 flex items-center space-x-3 text-xs text-muted-foreground">
                 <div className="flex items-center gap-1">
                     <Car className="h-3 w-3 text-accent-foreground" />
                     <span>{vehicle.type}</span>
@@ -173,17 +168,17 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                     <span>{vehicle.seats} seats</span>
                 </div>
             </div>
-        </CardContent>
-        <CardFooter className="p-3 pt-0">
-             {isUnavailable ? (
-                <Badge variant={statusInfo.variant} className={cn("w-full justify-center text-xs", statusInfo.className)}>
-                    <StatusIcon className="h-3 w-3 mr-1.5" />
-                    {statusInfo.text}
-                </Badge>
-            ) : (
-                 <Button onClick={() => onBookNow(vehicle)} size="sm" className="w-full">ຈອງລົດ</Button>
-            )}
-        </CardFooter>
+             <div className="mt-2">
+                {isUnavailable ? (
+                    <Badge variant={statusInfo.variant} className={cn("text-xs", statusInfo.className)}>
+                        <StatusIcon className="h-3 w-3 mr-1.5" />
+                        {statusInfo.text}
+                    </Badge>
+                ) : (
+                     <Button onClick={() => onBookNow(vehicle)} size="sm">ຈອງລົດ</Button>
+                )}
+            </div>
+        </div>
     </Card>
   );
 }
