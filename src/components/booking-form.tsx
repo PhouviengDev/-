@@ -322,12 +322,14 @@ export function BookingForm({
   }, [currentVehicle, isEditMode, user, form, isAttendee, isMotorcycle])
   
   useEffect(() => {
-    if (isSelfDrive) {
-      if (user?.displayName) {
-        form.setValue('attendees', [user.displayName]);
+    if (isSelfDrive && user?.displayName) {
+      // Don't overwrite attendees if an admin is editing another user's self-drive booking
+      if (isEditMode && booking?.userId !== user.uid && booking?.driver === 'ຂໍຂັບເອງ') {
+        return; 
       }
+      form.setValue('attendees', [user.displayName]);
     }
-  }, [isSelfDrive, user, form]);
+  }, [isSelfDrive, user, form, isEditMode, booking]);
 
   function onSubmit(data: BookingFormValues) {
     if (isEditMode && booking) {
