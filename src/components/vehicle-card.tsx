@@ -30,8 +30,8 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
   const isMaintenance = vehicle.status === 'Maintenance';
 
   const isMultiDayOngoing = useMemo(() => {
-    return isOngoing && vehicle.startDate && vehicle.endDate && vehicle.startDate !== vehicle.endDate;
-  }, [isOngoing, vehicle.startDate, vehicle.endDate]);
+    return (isOngoing || isApproved) && vehicle.startDate && vehicle.endDate && vehicle.startDate !== vehicle.endDate;
+  }, [isOngoing, isApproved, vehicle.startDate, vehicle.endDate]);
   
   const isUnavailable = isOngoing || isMaintenance || isApproved || isRequesting;
 
@@ -154,12 +154,17 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                                     {vehicle.purpose}
                                 </span>
                             </div>
-                            {vehicle.startDate && vehicle.endDate && vehicle.startDate !== vehicle.endDate && (
+                            {isMultiDayOngoing && vehicle.startDate && vehicle.endDate ? (
                                 <div className="flex items-center gap-1 text-xs text-muted-foreground">
                                     <Clock className="h-3 w-3" />
                                     <span>({format(parseISO(vehicle.startDate), 'dd/MM')} - {format(parseISO(vehicle.endDate), 'dd/MM')})</span>
                                 </div>
-                            )}
+                            ) : vehicle.goingTime && vehicle.comebackTime ? (
+                                <div className="flex items-center gap-1 text-xs text-muted-foreground">
+                                    <Clock className="h-3 w-3" />
+                                    <span>{vehicle.goingTime} - {vehicle.comebackTime}</span>
+                                </div>
+                            ) : null}
                         </div>
                     ) : (isRequesting || isApproved) && (bookedByUserName || vehicle.goingTime) ? (
                         <div className="min-w-0 text-xs text-muted-foreground">
