@@ -39,7 +39,8 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
     if (isMaintenance) return { text: 'ກຳລັງສ້ອມແປງ', icon: Wrench, variant: 'destructive' as const };
     
     if (isOngoing) {
-        return { text: isMultiDayOngoing ? 'ເດີນທາງຕ່າງແຂວງ' : 'ກຳລັງເດີນທາງ', icon: Car, variant: 'default' as const, className: 'bg-chart-2' };
+        const text = isMultiDayOngoing ? 'ເດີນທາງຕ່າງແຂວງ' : 'ກຳລັງເດີນທາງ';
+        return { text, icon: Car, variant: 'default' as const, className: 'bg-chart-2' };
     }
 
     if (isRequesting) return { text: 'ລໍຖ້າອະນຸມັດ', icon: Hourglass, variant: 'secondary' as const, className: 'text-foreground' };
@@ -100,6 +101,14 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
 
   const bookedByUserName = vehicle.bookedBy;
 
+  const getBorderColorClass = () => {
+    if (isMaintenance) return 'border-destructive';
+    if (isOngoing) return 'border-chart-2';
+    if (isApproved) return 'border-chart-3';
+    if (isRequesting) return 'border-chart-4';
+    return 'border-primary/20 group-hover:border-primary';
+  };
+
   return (
     <Card className={cn(
         "w-full transition-all duration-300 group hover:shadow-xl overflow-hidden",
@@ -114,10 +123,10 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                             {maintenanceDuration && <span className="text-xs font-semibold text-white drop-shadow-lg mt-1">({maintenanceDuration})</span>}
                         </div>
                     </div>
-                ) : isApproved ? (
+                ) : (isOngoing || isApproved) ? (
                     <div className={cn(
                         "absolute inset-0 rounded-full flex flex-col items-center justify-center text-primary-foreground p-2 text-center",
-                        "bg-chart-3/80"
+                        isOngoing ? 'bg-chart-2/80' : 'bg-chart-3/80'
                     )}>
                         <StatusIcon className="h-5 w-5" />
                         <p className="mt-1 text-xs font-semibold">{statusInfo.text}</p>
@@ -134,7 +143,8 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                     fill
                     className={cn(
                         "rounded-full object-cover transition-transform duration-300 border-4",
-                        isUnavailable ? "border-muted grayscale-[50%]" : "border-primary/20 group-hover:scale-105"
+                        getBorderColorClass(),
+                        isUnavailable ? "grayscale-[50%]" : "group-hover:scale-105"
                     )}
                     data-ai-hint={vehicle.dataAiHint}
                     sizes="(max-width: 640px) 96px, 128px"
