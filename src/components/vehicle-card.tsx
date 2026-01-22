@@ -170,9 +170,20 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                             </div>
                         </div>
                     ) : (isRequesting || isApproved) && (bookedByUserName || vehicle.goingTime) ? (
-                        <div className="min-w-0 text-xs text-muted-foreground">
-                           <p><span className="font-semibold">ຈອງໂດຍ:</span> {bookedByUserName}</p>
-                           <p className="flex items-center gap-1"><Clock className="h-3 w-3"/> {displayDateInfo()}</p>
+                        <div className="min-w-0 text-xs text-muted-foreground space-y-1">
+                           {bookedByUserName && <p><span className="font-semibold">ຈອງໂດຍ:</span> {bookedByUserName}</p>}
+                           {(isRequesting || isApproved) && vehicle.startDate && vehicle.goingTime && vehicle.endDate && vehicle.comebackTime ? (
+                                <p className="flex items-center gap-1">
+                                    <Clock className="h-3 w-3 flex-shrink-0" />
+                                    {displayDateInfo()}
+                                </p>
+                            ) : null}
+                            {vehicle.purpose && (
+                                <p className="flex items-center gap-1">
+                                    <Flag className="h-3 w-3 flex-shrink-0" />
+                                    <span className="truncate">{vehicle.purpose}</span>
+                                </p>
+                            )}
                         </div>
                     ) : (
                         <div className="flex items-start gap-4 text-xs text-muted-foreground">
