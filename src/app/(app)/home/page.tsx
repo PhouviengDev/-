@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect, useMemo } from "react";
@@ -199,44 +198,42 @@ function VehicleDisplay() {
 
     return (
         <div>
-            <div className="border-b">
-                <div className="grid grid-cols-3">
-                    <button
-                        onClick={() => setActiveTab('vehicles')}
-                        className={cn(
-                            "flex items-center justify-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors text-center",
-                            activeTab === 'vehicles'
-                                ? 'border-b-2 border-primary text-primary font-bold'
-                                : 'text-muted-foreground hover:text-foreground'
-                        )}
-                    >
-                        ລົດໃຫ່ຍ
-                        <Badge variant={activeTab === 'vehicles' ? "default" : "secondary"} className="rounded-full">{filteredVehicles.length}</Badge>
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('motorcycles')}
-                        className={cn(
-                            "flex items-center justify-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors text-center",
-                            activeTab === 'motorcycles'
-                                ? 'border-b-2 border-primary text-primary font-bold'
-                                : 'text-muted-foreground hover:text-foreground'
-                        )}
-                    >
-                        ລົດຈັກ
-                        <Badge variant={activeTab === 'motorcycles' ? "default" : "secondary"} className="rounded-full">{filteredMotorcycles.length}</Badge>
-                    </button>
-                    <button
-                        onClick={() => setActiveTab('timeline')}
-                        className={cn(
-                            "flex items-center justify-center gap-2 px-2 sm:px-4 py-3 text-sm font-medium transition-colors text-center",
-                            activeTab === 'timeline'
-                                ? 'border-b-2 border-primary text-primary font-bold'
-                                : 'text-muted-foreground hover:text-foreground'
-                        )}
-                    >
-                        ຈອງຕາມຊ່ວງເວລາ
-                    </button>
-                </div>
+            <div className="flex items-center p-1 bg-muted rounded-full">
+                <button
+                    onClick={() => setActiveTab('vehicles')}
+                    className={cn(
+                        "flex-1 px-2 sm:px-4 py-2 text-sm font-medium transition-colors text-center rounded-full flex items-center justify-center gap-2",
+                        activeTab === 'vehicles'
+                            ? 'bg-primary text-primary-foreground shadow'
+                            : 'text-muted-foreground hover:bg-background/50'
+                    )}
+                >
+                    ລົດໃຫ່ຍ
+                    <Badge variant={activeTab === 'vehicles' ? "secondary" : "default"} className="rounded-full">{filteredVehicles.length}</Badge>
+                </button>
+                <button
+                    onClick={() => setActiveTab('motorcycles')}
+                    className={cn(
+                        "flex-1 px-2 sm:px-4 py-2 text-sm font-medium transition-colors text-center rounded-full flex items-center justify-center gap-2",
+                        activeTab === 'motorcycles'
+                        ? 'bg-primary text-primary-foreground shadow'
+                        : 'text-muted-foreground hover:bg-background/50'
+                    )}
+                >
+                    ລົດຈັກ
+                    <Badge variant={activeTab === 'motorcycles' ? "secondary" : "default"} className="rounded-full">{filteredMotorcycles.length}</Badge>
+                </button>
+                <button
+                    onClick={() => setActiveTab('timeline')}
+                    className={cn(
+                        "flex-1 px-2 sm:px-4 py-2 text-sm font-medium transition-colors text-center rounded-full",
+                        activeTab === 'timeline'
+                        ? 'bg-primary text-primary-foreground shadow'
+                        : 'text-muted-foreground hover:bg-background/50'
+                    )}
+                >
+                    ຈອງຕາມຊ່ວງເວລາ
+                </button>
             </div>
 
             <div className="pt-4">
