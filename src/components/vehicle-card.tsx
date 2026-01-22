@@ -150,16 +150,27 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                             <Wrench className="h-6 w-6 text-white" />
                             {maintenanceDuration && <p className="text-xs mt-1">{maintenanceDuration}</p>}
                         </>
-                    ) : isOngoing && driver ? (
-                        <>
-                            <Avatar className="h-8 w-8 border-2 border-white rounded-full">
-                                <AvatarImage src={driver.imageUrl} alt={driver.name} />
-                                <AvatarFallback>{driver.name.charAt(0)}</AvatarFallback>
-                            </Avatar>
-                            <p className="font-bold mt-1 text-xs truncate">{driver.name}</p>
-                        </>
+                    ) : isOngoing ? (
+                        driver ? (
+                            <>
+                                <Avatar className="h-8 w-8 border-2 border-white rounded-full">
+                                    <AvatarImage src={driver.imageUrl} alt={driver.name} />
+                                    <AvatarFallback>{driver.name.charAt(0)}</AvatarFallback>
+                                </Avatar>
+                                <p className="font-bold mt-1 text-xs truncate">{driver.name}</p>
+                            </>
+                        ) : vehicle.driver === 'ຂໍຂັບເອງ' && vehicle.bookedBy ? (
+                            <>
+                                <Avatar className="h-8 w-8 border-2 border-white rounded-full">
+                                    <AvatarFallback>{vehicle.bookedBy.charAt(0)}</AvatarFallback>
+                                </Avatar>
+                                <p className="font-bold mt-1 text-xs truncate">{vehicle.bookedBy}</p>
+                            </>
+                        ) : (
+                            <Clock className="h-6 w-6 text-white" />
+                        )
                     ) : (
-                         <p className="font-bold">{isOngoing ? 'ກຳລັງເດີນທາງ' : isRequesting ? 'ລໍຖ້າອະນຸມັດ' : 'ອະນຸມັດແລ້ວ'}</p>
+                         <p className="font-bold">{isRequesting ? 'ລໍຖ້າອະນຸມັດ' : 'ອະນຸມັດແລ້ວ'}</p>
                     )}
                     
                     {vehicle.goingTime && !isMaintenance && (
