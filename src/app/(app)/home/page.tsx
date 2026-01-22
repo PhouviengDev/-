@@ -51,7 +51,16 @@ function VehicleDisplay() {
             'Requesting': 2,
             'Approved': 3,
             'Ongoing': 4,
-            'Maintenance': 5,
+            'On trip province': 5,
+            'Maintenance': 6,
+        };
+
+        const getSortStatus = (v: Vehicle) => {
+            const baseStatus = v.bookingStatus || v.status;
+            if (baseStatus === 'Ongoing' && v.startDate && v.endDate && v.startDate !== v.endDate) {
+                return 'On trip province';
+            }
+            return baseStatus;
         };
 
         return vehicles
@@ -69,8 +78,8 @@ function VehicleDisplay() {
                 return matchesSearch && matchesStatus;
             })
             .sort((a, b) => {
-                const statusA = a.bookingStatus || a.status;
-                const statusB = b.bookingStatus || b.status;
+                const statusA = getSortStatus(a);
+                const statusB = getSortStatus(b);
                 const orderA = statusOrder[statusA as keyof typeof statusOrder] || 99;
                 const orderB = statusOrder[statusB as keyof typeof statusOrder] || 99;
                 return orderA - orderB;
@@ -83,9 +92,18 @@ function VehicleDisplay() {
             'Requesting': 2,
             'Approved': 3,
             'Ongoing': 4,
-            'Maintenance': 5,
+            'On trip province': 5,
+            'Maintenance': 6,
         };
         
+        const getSortStatus = (v: Vehicle) => {
+            const baseStatus = v.bookingStatus || v.status;
+            if (baseStatus === 'Ongoing' && v.startDate && v.endDate && v.startDate !== v.endDate) {
+                return 'On trip province';
+            }
+            return baseStatus;
+        };
+
         return vehicles
             .filter(vehicle => {
                 if (vehicle.type !== 'ລົດຈັກ') {
@@ -101,8 +119,8 @@ function VehicleDisplay() {
                 return matchesSearch && matchesStatus;
             })
             .sort((a, b) => {
-                const statusA = a.bookingStatus || a.status;
-                const statusB = b.bookingStatus || b.status;
+                const statusA = getSortStatus(a);
+                const statusB = getSortStatus(b);
                 const orderA = statusOrder[statusA as keyof typeof statusOrder] || 99;
                 const orderB = statusOrder[statusB as keyof typeof statusOrder] || 99;
                 return orderA - orderB;
@@ -386,5 +404,3 @@ export default function HomePage() {
     </div>
   );
 }
-
-    
