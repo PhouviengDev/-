@@ -236,6 +236,9 @@ export function BookingForm({
     defaultValues,
   })
 
+  const watchedDriver = form.watch("driver");
+  const isSelfDrive = watchedDriver === 'ຂໍຂັບເອງ';
+
   const availableVehiclesForBooking = useMemo(() => {
     const newBookingData = form.getValues();
     if (!newBookingData.date || !newBookingData.returnDate) {
@@ -305,13 +308,23 @@ export function BookingForm({
         }
         form.setValue("driver", "ຂໍຂັບເອງ")
       } else {
-        if (isAttendee && user?.displayName) {
-          form.setValue("attendees", [user.displayName])
+        if (form.getValues("driver") !== 'ຂໍຂັບເອງ') {
+            if (isAttendee && user?.displayName) {
+              form.setValue("attendees", [user.displayName])
+            }
+            form.setValue("driver", "ກຳນົດໃຫ້ໂອໂຕ")
         }
-        form.setValue("driver", "ກຳນົດໃຫ້ໂອໂຕ")
       }
     }
   }, [currentVehicle, isEditMode, user, form, isAttendee])
+  
+  useEffect(() => {
+    if (isSelfDrive) {
+      if (user?.displayName) {
+        form.setValue('attendees', [user.displayName]);
+      }
+    }
+  }, [isSelfDrive, user, form]);
 
   function onSubmit(data: BookingFormValues) {
     if (isEditMode && booking) {
@@ -656,6 +669,7 @@ export function BookingForm({
                               variant="outline"
                               role="combobox"
                               className="w-full justify-between font-normal"
+                              disabled={isSelfDrive}
                             >
                               <span className="truncate">
                                 {field.value && field.value.length > 0
