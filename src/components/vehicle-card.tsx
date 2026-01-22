@@ -135,39 +135,61 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
 
   return (
     <Card className={cn(
-        "overflow-hidden transition-all duration-300 group hover:shadow-xl w-full",
+        "w-full transition-all duration-300 group hover:shadow-md",
         isUnavailable ? "bg-card" : "bg-card"
     )}>
-        <div className="relative">
-            <Image
-                src={vehicle.imageUrl}
-                alt={vehicle.name}
-                width={400}
-                height={300}
-                className={cn(
-                    "object-cover w-full aspect-[4/3] group-hover:scale-105 transition-transform duration-300",
-                    isUnavailable && "grayscale-[50%] opacity-70"
+        <div className="flex items-center gap-4 p-3">
+            <div className="relative h-24 w-24 sm:h-28 sm:w-28 flex-shrink-0">
+                <Image
+                    src={vehicle.imageUrl}
+                    alt={vehicle.name}
+                    fill
+                    className={cn(
+                        "rounded-md object-cover transition-transform duration-300",
+                        !isUnavailable && "group-hover:scale-105",
+                        isUnavailable && "grayscale-[50%] opacity-80"
+                    )}
+                    data-ai-hint={vehicle.dataAiHint}
+                    sizes="(max-width: 640px) 96px, 112px"
+                />
+                
+                <Badge variant={statusInfo.variant} className={cn("absolute top-1.5 right-1.5 text-xs shadow-md", statusInfo.className)}>
+                    <StatusIcon className="h-3 w-3 mr-1" />
+                    {statusInfo.text}
+                </Badge>
+                
+                {isMaintenance && (
+                    <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center text-white p-2 text-center rounded-md">
+                        <Wrench className="h-6 w-6" />
+                        <p className="mt-1 text-xs font-semibold">ກຳລັງສ້ອມແປງ</p>
+                        {maintenanceDuration && <p className="text-[10px] mt-0.5">({maintenanceDuration})</p>}
+                    </div>
                 )}
-                data-ai-hint={vehicle.dataAiHint}
-                priority
-            />
+            </div>
             
-            <Badge variant={statusInfo.variant} className={cn("absolute top-2 right-2 text-xs shadow-lg", statusInfo.className)}>
-                <StatusIcon className="h-3 w-3 mr-1.5" />
-                {statusInfo.text}
-            </Badge>
-            
-            {(isOngoing || isApproved || isRequesting) && (
-                <div className="absolute bottom-0 left-0 right-0 h-2/3 bg-gradient-to-t from-black/80 to-transparent p-3 flex flex-col justify-end">
+            <div className="flex-1 min-w-0">
+                <div className="flex justify-between items-start">
+                    <div>
+                        <h3 className="font-headline font-semibold text-base md:text-lg truncate">{vehicle.name}</h3>
+                        <p className="text-sm text-muted-foreground truncate">{vehicle.licensePlate}</p>
+                    </div>
+                    <div className="hidden sm:block">
+                        <Button onClick={() => onBookNow(vehicle)} size="sm" disabled={isUnavailable}>
+                            {isUnavailable ? "ບໍ່ສາມາດຈອງໄດ້" : "ຈອງລົດ"}
+                        </Button>
+                    </div>
+                </div>
+                
+                <div className="mt-2 space-y-2 text-sm text-muted-foreground">
                     {(isOngoing || isApproved) && (driver || selfDriveAttendee) ? (
                         <div className="flex items-center gap-2">
-                            <Avatar className="h-8 w-8 border-2 border-white/80 flex-shrink-0">
+                            <Avatar className="h-6 w-6 border-white/80 flex-shrink-0">
                                 <AvatarImage src={driver?.imageUrl || selfDriveAttendee?.imageUrl} />
                                 <AvatarFallback>{(driver?.name || selfDriveAttendee?.name)?.charAt(0)}</AvatarFallback>
                             </Avatar>
                             <div className="min-w-0">
-                                <p className="text-white font-bold text-sm truncate">{driver?.name || selfDriveAttendee?.name}</p>
-                                <p className="text-white/80 text-xs flex items-center gap-1">
+                                <p className="font-semibold text-xs truncate text-foreground">{driver?.name || selfDriveAttendee?.name}</p>
+                                <p className="text-xs flex items-center gap-1">
                                     <MapPin className="h-3 w-3"/>
                                     <span className="truncate">ເຖິງ: {vehicle.toDestination}</span>
                                 </p>
@@ -175,38 +197,29 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                         </div>
                     ) : (isRequesting || isApproved) && bookedByUserName ? (
                         <div className="min-w-0">
-                           <p className="text-white font-bold text-sm truncate">ຈອງໂດຍ: {bookedByUserName}</p>
-                           <p className="text-white/80 text-xs flex items-center gap-1"><Clock className="h-3 w-3"/> {displayDateInfo()}</p>
+                           <p className="text-xs text-muted-foreground"><span className="font-semibold">ຈອງໂດຍ:</span> {bookedByUserName}</p>
+                           <p className="text-xs flex items-center gap-1"><Clock className="h-3 w-3"/> {displayDateInfo()}</p>
                         </div>
-                    ) : null}
+                    ) : (
+                        <div className="flex items-center gap-4">
+                            <div className="flex items-center gap-1.5">
+                                <Car className="h-4 w-4 text-primary" />
+                                <span>{vehicle.type}</span>
+                            </div>
+                            <div className="flex items-center gap-1.5">
+                                <Users className="h-4 w-4 text-primary" />
+                                <span>{vehicle.seats} ບ່ອນນັ່ງ</span>
+                            </div>
+                        </div>
+                    )}
                 </div>
-            )}
-             {isMaintenance && (
-                 <div className="absolute inset-0 bg-black/60 flex flex-col items-center justify-center text-white p-4">
-                    <Wrench className="h-8 w-8" />
-                    <p className="mt-2 font-semibold">ກຳລັງສ້ອມແປງ</p>
-                    {maintenanceDuration && <p className="text-xs mt-1">({maintenanceDuration})</p>}
-                 </div>
-             )}
-        </div>
-        <div className="p-4">
-            <h3 className="font-headline font-semibold text-base md:text-lg truncate">{vehicle.name}</h3>
-            <p className="text-sm text-muted-foreground">{vehicle.licensePlate}</p>
-            <div className="mt-2 flex items-center justify-between text-sm text-muted-foreground">
-                <div className="flex items-center gap-1.5">
-                    <Car className="h-4 w-4 text-primary" />
-                    <span>{vehicle.type}</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                    <Users className="h-4 w-4 text-primary" />
-                    <span>{vehicle.seats} ບ່ອນນັ່ງ</span>
+
+                <div className="mt-3 block sm:hidden">
+                    <Button onClick={() => onBookNow(vehicle)} size="sm" className="w-full" disabled={isUnavailable}>
+                        {isUnavailable ? "ບໍ່ສາມາດຈອງໄດ້" : "ຈອງລົດ"}
+                    </Button>
                 </div>
             </div>
-        </div>
-        <div className="p-4 pt-0">
-            <Button onClick={() => onBookNow(vehicle)} size="sm" className="w-full" disabled={isUnavailable}>
-                 {isUnavailable ? "ບໍ່ສາມາດຈອງໄດ້" : "ຈອງລົດ"}
-            </Button>
         </div>
     </Card>
   );
