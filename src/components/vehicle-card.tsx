@@ -1,4 +1,3 @@
-
 "use client"
 
 import Image from "next/image";
@@ -138,7 +137,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                 <h3 className="font-headline font-semibold text-lg truncate">{vehicle.name}</h3>
                 <p className="text-sm text-muted-foreground truncate">{vehicle.licensePlate}</p>
                 
-                <div className="mt-2 space-y-1 text-xs text-muted-foreground h-12">
+                <div className="mt-2 space-y-1 text-xs text-muted-foreground">
                     {(isOngoing || isApproved) && (driver || selfDriveAttendee) ? (
                         <div className="flex flex-col items-start gap-1">
                             <div className="flex items-center gap-2">
@@ -148,9 +147,12 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                                 </Avatar>
                                 <p className="font-semibold truncate text-foreground">{driver?.name || selfDriveAttendee?.name}</p>
                             </div>
-                            <p className="flex items-center gap-1">
-                                <Flag className="h-3 w-3"/>
-                                <span className="truncate">ຈຸດປະສົງ: {vehicle.purpose}</span>
+                            <p className="flex items-start gap-1">
+                                <Flag className="h-3 w-3 mt-0.5 flex-shrink-0"/>
+                                <span className="whitespace-normal">
+                                    <span className="font-semibold">ຈຸດປະສົງ: </span>
+                                    {vehicle.purpose}
+                                </span>
                             </p>
                         </div>
                     ) : (isRequesting || isApproved) && (bookedByUserName || vehicle.goingTime) ? (
