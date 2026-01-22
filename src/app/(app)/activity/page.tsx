@@ -517,7 +517,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
             <UserPlus className="h-4 w-4 mt-0.5 flex-shrink-0 text-chart-4" />
             <div className="min-w-0">
               <span className="font-semibold">ໂຊເຟີ: </span> 
-              <span>{isSelfDriveBooking ? "ຂໍຂັບເອງ" : booking.driver}</span>
+              <span>{booking.driver === 'ຂໍຂັບເອງ' ? booking.user : booking.driver}</span>
             </div>
           </div>
           <div className="flex items-start gap-2 text-sm text-muted-foreground">

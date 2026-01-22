@@ -522,7 +522,7 @@ export function BookingForm({
                               !field.value && "text-muted-foreground"
                             )}
                           >
-                            {field.value || "ເລືອກຄົນຂັບ"}
+                            {field.value === 'ຂໍຂັບເອງ' && user?.displayName ? user.displayName : (field.value || "ເລືອກຄົນຂັບ")}
                             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                           </Button>
                         </FormControl>
@@ -550,7 +550,7 @@ export function BookingForm({
                                         : "opacity-0"
                                     )}
                                   />
-                                  {option.name}
+                                  {option.name === 'ຂໍຂັບເອງ' && user?.displayName ? user.displayName : option.name}
                                 </CommandItem>
                               ))}
                             </CommandGroup>
