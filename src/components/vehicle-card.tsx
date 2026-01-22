@@ -26,20 +26,30 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
   const isRequesting = vehicle.bookingStatus === 'Requesting';
   const isApproved = vehicle.bookingStatus === 'Approved';
   const isMaintenance = vehicle.status === 'Maintenance';
+
+  const isMultiDayOngoing = useMemo(() => {
+    return isOngoing && vehicle.startDate && vehicle.endDate && vehicle.startDate !== vehicle.endDate;
+  }, [isOngoing, vehicle.startDate, vehicle.endDate]);
+  
+  const isSingleDayOngoing = isOngoing && !isMultiDayOngoing;
+
   const isUnavailable = isOngoing || isMaintenance || isRequesting || isApproved;
 
   const getStatusInfo = () => {
-    if (isMaintenance) return { text: 'ກຳລັງສ້ອມແປງ', icon: Wrench, variant: 'destructive' as const, className: 'border-2 border-white/50' };
+    if (isMaintenance) return { text: 'ກຳລັງສ້ອມແປງ', icon: Wrench, variant: 'destructive' as const };
+    
     if (isOngoing) {
-        const isMultiDay = vehicle.startDate && vehicle.endDate && vehicle.startDate !== vehicle.endDate;
-        const text = isMultiDay ? 'ເດີນທາງຕ່າງແຂວງ' : 'ກຳລັງເດີນທາງ';
-        return { text, icon: Car, variant: 'default' as const, className: 'bg-chart-2 hover:bg-chart-2/90' };
+        if (isMultiDayOngoing) {
+            return { text: 'ເດີນທາງຕ່າງແຂວງ', icon: Car, variant: 'default' as const, className: 'bg-primary/80' };
+        }
+        return { text: 'ກຳລັງເດີນທາງ', icon: Car, variant: 'default' as const };
     }
-    if (isRequesting) return { text: 'ລໍຖ້າອະນຸມັດ', icon: Hourglass, variant: 'secondary' as const, className: 'text-foreground border-2 border-white/50' };
+
+    if (isRequesting) return { text: 'ລໍຖ້າອະນຸມັດ', icon: Hourglass, variant: 'secondary' as const, className: 'text-foreground' };
     if (isApproved) {
-        return { text: 'ອະນຸມັດແລ້ວ', icon: ShieldCheck, variant: 'default' as const, className: 'bg-chart-3 hover:bg-chart-3/90 text-white' };
+        return { text: 'ອະນຸມັດແລ້ວ', icon: ShieldCheck, variant: 'default' as const };
     }
-    return { text: 'ຫວ່າງ', icon: CheckCircle, variant: 'default' as const, className: 'bg-primary/80 border-2 border-white/50' };
+    return { text: 'ຫວ່າງ', icon: CheckCircle, variant: 'default' as const, className: 'bg-primary/80' };
   };
 
   const statusInfo = getStatusInfo();
@@ -100,8 +110,8 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
     )}>
         <div className="p-4 flex flex-row items-center gap-4">
             <div className="relative h-24 w-24 sm:h-32 sm:w-32 flex-shrink-0">
-                {!isMaintenance && !isOngoing && !isApproved && (
-                    <Badge variant={statusInfo.variant} className={cn("absolute -top-2 left-1/2 -translate-x-1/2 z-10 text-[10px] shadow-md px-1.5 py-0.5 whitespace-nowrap", statusInfo.className)}>
+                {(!isMaintenance && !isSingleDayOngoing && !isApproved) && (
+                    <Badge variant={statusInfo.variant} className={cn("absolute -top-2 left-1/2 -translate-x-1/2 z-10 text-[10px] shadow-md px-1.5 py-0.5 whitespace-nowrap", 'className' in statusInfo && statusInfo.className)}>
                         <StatusIcon className="h-2.5 w-2.5 mr-1" />
                         {statusInfo.text}
                     </Badge>
@@ -126,12 +136,12 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                         </div>
                     </div>
                 )}
-                {(isOngoing || isApproved) && (
+                {(isSingleDayOngoing || isApproved) && (
                     <div className={cn(
                         "absolute inset-0 rounded-full flex flex-col items-center justify-center text-primary-foreground p-2 text-center",
-                        isOngoing ? "bg-chart-2/80" : "bg-chart-3/80"
+                        isSingleDayOngoing ? "bg-chart-2/80" : "bg-chart-3/80"
                     )}>
-                       {isOngoing ? (
+                       {isSingleDayOngoing ? (
                          <>
                            <Car className="h-5 w-5" />
                            <p className="mt-1 text-xs font-semibold">{statusInfo.text}</p>
