@@ -89,8 +89,8 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
             const since = parseISO(vehicle.maintenanceSince);
             const days = differenceInDays(new Date(), since);
             if (days < 1) return "(ມື້ນີ້)";
-            if (days === 1) return `(1 ມື້)`;
-            return `(${days} ມື້)`;
+            if (days === 1) return `(1 ມື້ແລ້ວ)`;
+            return `(${days} ມື້ແລ້ວ)`;
         } catch (e) {
             console.error("Could not parse maintenanceSince date", e);
             return null;
