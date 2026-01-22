@@ -43,7 +43,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
         return { text, icon: Car, variant: 'default' as const, className: 'bg-chart-2' };
     }
 
-    if (isRequesting) return { text: 'ລໍຖ້າອະນຸມັດ', icon: Hourglass, variant: 'secondary' as const, className: 'text-foreground' };
+    if (isRequesting) return { text: 'ລໍຖ້າອະນຸມັດ', icon: Hourglass, variant: 'default' as const, className: 'bg-chart-4' };
     if (isApproved) {
         return { text: 'ອະນຸມັດແລ້ວ', icon: ShieldCheck, variant: 'default' as const, className: 'bg-chart-3/80' };
     }
@@ -123,7 +123,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                             {maintenanceDuration && <span className="text-xs font-semibold text-white drop-shadow-lg mt-1">({maintenanceDuration})</span>}
                         </div>
                     </div>
-                ) : (isOngoing || isApproved) ? (
+                ) : (isOngoing || isApproved) && !isRequesting ? (
                     <div className={cn(
                         "absolute inset-0 rounded-full flex flex-col items-center justify-center text-primary-foreground p-2 text-center",
                         isOngoing ? 'bg-chart-2/80' : 'bg-chart-3/80'
