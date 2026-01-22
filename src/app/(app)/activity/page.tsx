@@ -146,7 +146,7 @@ function FinishSelfTripDialog({ booking, onFinishTrip }: { booking: Booking, onF
 }
 
 export default function ActivityPage() {
-    const { user, isAttendee, vehicles, bookings, approveBooking, startBooking, finishBooking, cancelBooking, submitFeedback, assignDriver, availableDrivers, updateBooking: contextUpdateBooking } = useAppContext();
+    const { user, isAttendee, vehicles, bookings, approveBooking, startBooking, finishBooking, cancelBooking, submitFeedback, assignDriver, availableDrivers, updateBooking: contextUpdateBooking, attendees, drivers } = useAppContext();
     const { requesting, approved, ongoing, completed } = bookings;
     const [activeTab, setActiveTab] = useState<TabKey>("requesting");
     
@@ -156,34 +156,56 @@ export default function ActivityPage() {
 
     const filteredBookings = useMemo(() => {
         if (!user) return { requesting: [], approved: [], ongoing: [], completed: [] };
-    
-        const isUserInBooking = (b: Booking) => {
+
+        // A robust function to check if the current user is involved in a booking
+        const isUserInvolved = (b: Booking) => {
+            if (!user) return false;
+
+            // 1. Most reliable: check if the user is the one who created the booking
             if (b.userId === user.uid) return true;
-            if (b.attendees?.some(attendeeName => {
-                const attendee = availableDrivers.find(d => d.name === attendeeName);
-                return attendee?.uid === user.uid;
-            })) return true;
-             if (b.driver === user.displayName) return true;
+            
+            // 2. Check if user is the driver
+            // First try to find driver profile by email for accuracy
+            const userAsDriver = drivers.find(d => d.email === user.email);
+            if (userAsDriver && b.driver === userAsDriver.name) return true;
+            
+            // Fallback to display name for driver check
+            if (b.driver === user.displayName) return true;
+
+            // 3. Check if user is an attendee
+            // First try to find attendee profile by email
+            const userAsAttendee = attendees.find(a => a.email === user.email);
+            if (userAsAttendee && b.attendees?.includes(userAsAttendee.name)) {
+                return true;
+            }
+
+            // Fallback to display name for attendee check
+            if (user.displayName && b.attendees?.includes(user.displayName)) {
+                return true;
+            }
+
             return false;
         };
 
-        if (isAttendee && user?.displayName) {
-             const userName = user.displayName;
-             return {
-                requesting: requesting.filter(b => b.attendees?.includes(userName) || b.user === userName),
-                approved: approved.filter(b => isUserInBooking(b)),
-                ongoing: ongoing.filter(b => isUserInBooking(b)),
-                completed: completed.filter(b => b.attendees?.includes(userName) || b.user === userName || b.driver === userName),
+        // If user has the Attendee role, they should see everything they are involved in.
+        if (isAttendee) {
+            return {
+                requesting: requesting.filter(isUserInvolved),
+                approved: approved.filter(isUserInvolved),
+                ongoing: ongoing.filter(isUserInvolved),
+                completed: completed.filter(isUserInvolved),
             };
         }
         
+        // Fallback for users who are not "Attendees" (e.g. just a Driver)
+        // They should only see trips assigned to them.
         return { 
-            requesting, 
-            approved: approved.filter(b => isUserInBooking(b)),
-            ongoing: ongoing.filter(b => isUserInBooking(b)),
-            completed,
+            requesting: [], // Drivers don't see unassigned requests on this page
+            approved: approved.filter(b => b.driver === user.displayName),
+            ongoing: ongoing.filter(b => b.driver === user.displayName),
+            completed: completed.filter(b => b.driver === user.displayName),
         };
-    }, [isAttendee, user, requesting, approved, ongoing, completed, availableDrivers]);
+    }, [isAttendee, user, requesting, approved, ongoing, completed, attendees, drivers]);
 
     const tabItems: { key: TabKey; label: string; count: number }[] = [
         { key: "requesting", label: "ລໍຖ້າອະນຸມັດ", count: filteredBookings.requesting.length },
@@ -694,12 +716,3 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
     </div>
   );
 }
-
-    
-
-    
-
-    
-
-
-    
