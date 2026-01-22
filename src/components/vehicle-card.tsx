@@ -150,8 +150,12 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                             <p className="flex items-start gap-1">
                                 <Flag className="h-3 w-3 mt-0.5 flex-shrink-0"/>
                                 <span className="whitespace-normal">
-                                    <span className="font-semibold">ຈຸດປະສົງ: </span>
                                     {vehicle.purpose}
+                                    {vehicle.startDate && vehicle.endDate && vehicle.startDate !== vehicle.endDate && (
+                                        <span className="block text-xs text-muted-foreground">
+                                            ({format(parseISO(vehicle.startDate), 'dd/MM')} - {format(parseISO(vehicle.endDate), 'dd/MM')})
+                                        </span>
+                                    )}
                                 </span>
                             </p>
                         </div>
