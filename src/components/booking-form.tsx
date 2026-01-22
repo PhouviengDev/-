@@ -169,7 +169,12 @@ export function BookingForm({
   const [currentVehicle, setCurrentVehicle] = useState<Vehicle>(vehicle)
   const [isIOSDevice, setIsIOSDevice] = useState(false)
 
+  const isMotorcycle = currentVehicle.type === "ລົດຈັກ";
+
   const driverOptions = useMemo(() => {
+    if (isMotorcycle) {
+      return [{ id: "self", name: "ຂໍຂັບເອງ" }];
+    }
     const baseOptions = [
       { id: "auto", name: "ກຳນົດໃຫ້ໂອໂຕ" },
       { id: "self", name: "ຂໍຂັບເອງ" },
@@ -179,7 +184,7 @@ export function BookingForm({
       return [...baseOptions, ...driverList];
     }
     return baseOptions;
-  }, [availableDrivers]);
+  }, [availableDrivers, isMotorcycle]);
 
   useEffect(() => {
     setIsIOSDevice(isIOS())
@@ -212,7 +217,6 @@ export function BookingForm({
       ? format(addHours(parse(initialTime, "HH:mm", new Date()), 1), "HH:mm")
       : ""
 
-    const isMotorcycle = currentVehicle.type === "ລົດຈັກ"
     const initialAttendees = (
       isMotorcycle || (isAttendee && user?.displayName) ? [user?.displayName] : []
     ).filter(Boolean) as string[]
@@ -229,7 +233,7 @@ export function BookingForm({
       attendees: initialAttendees,
       driver: initialDriver,
     }
-  }, [isEditMode, booking, initialTime, currentVehicle.type, user, isAttendee])
+  }, [isEditMode, booking, initialTime, isMotorcycle, user, isAttendee])
 
   const form = useForm<BookingFormValues>({
     resolver: zodResolver(bookingFormSchema),
@@ -300,7 +304,6 @@ export function BookingForm({
   }, [isOpen, defaultValues, form, isEditMode, booking])
 
   useEffect(() => {
-    const isMotorcycle = currentVehicle.type === "ລົດຈັກ"
     if (!isEditMode) {
       if (isMotorcycle) {
         if (user?.displayName) {
@@ -316,7 +319,7 @@ export function BookingForm({
         }
       }
     }
-  }, [currentVehicle, isEditMode, user, form, isAttendee])
+  }, [currentVehicle, isEditMode, user, form, isAttendee, isMotorcycle])
   
   useEffect(() => {
     if (isSelfDrive) {
