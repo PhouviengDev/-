@@ -141,10 +141,12 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
     )}>
         <div className="flex items-center gap-4 p-3">
             <div className="relative h-24 w-24 sm:h-28 sm:w-28 flex-shrink-0">
-                <Badge variant={statusInfo.variant} className={cn("absolute -top-2 left-1/2 -translate-x-1/2 z-10 text-[10px] shadow-md px-1.5 py-0.5 whitespace-nowrap", statusInfo.className)}>
-                    <StatusIcon className="h-2.5 w-2.5 mr-1" />
-                    {statusInfo.text}
-                </Badge>
+                {!isMaintenance && !isOngoing && (
+                    <Badge variant={statusInfo.variant} className={cn("absolute -top-2 left-1/2 -translate-x-1/2 z-10 text-[10px] shadow-md px-1.5 py-0.5 whitespace-nowrap", statusInfo.className)}>
+                        <StatusIcon className="h-2.5 w-2.5 mr-1" />
+                        {statusInfo.text}
+                    </Badge>
+                )}
                 <Image
                     src={vehicle.imageUrl}
                     alt={vehicle.name}
@@ -159,9 +161,15 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                 />
                 
                 {isMaintenance && (
-                    <div className="absolute inset-0 bg-black/10 flex flex-col items-center justify-center text-white p-2 text-center rounded-md">
+                    <div className="absolute inset-0 bg-black/10 flex items-center justify-center text-white p-2 text-center rounded-md">
                         <Wrench className="h-6 w-6 drop-shadow-lg" />
-                        {maintenanceDuration && <span className="text-xs font-bold drop-shadow-lg mt-1">({maintenanceDuration})</span>}
+                        {maintenanceDuration && <span className="text-sm font-semibold drop-shadow-lg mt-1">({maintenanceDuration})</span>}
+                    </div>
+                )}
+                 {isOngoing && (
+                    <div className="absolute inset-0 bg-black/40 flex flex-col items-center justify-center text-white p-2 text-center rounded-md">
+                        <StatusIcon className="h-6 w-6 drop-shadow-lg" />
+                        <p className="mt-1 text-sm font-semibold drop-shadow-lg">{statusInfo.text}</p>
                     </div>
                 )}
             </div>
