@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect, useMemo } from "react";
@@ -241,34 +242,33 @@ function VehicleDisplay() {
             <div className="pt-4">
                 {(activeTab === 'vehicles' || activeTab === 'motorcycles') && (
                     <div className="space-y-4">
-                        <Card>
-                            <CardContent className="p-2 flex flex-row gap-4">
-                                <div className="relative flex-grow">
-                                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                    <Input
-                                        placeholder="ຄົ້ນຫາລົດ"
-                                        className="pl-10"
-                                        value={searchTerm}
-                                        onChange={e => setSearchTerm(e.target.value)}
-                                    />
-                                </div>
-                                <div className="flex-none">
-                                    <Select value={statusFilter} onValueChange={setStatusFilter}>
-                                        <SelectTrigger className="w-full sm:w-40">
-                                            <SelectValue placeholder="ທຸກສະຖານະ" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="all">ທຸກສະຖານະ</SelectItem>
-                                            <SelectItem value="Available">ຫວ່າງ</SelectItem>
-                                            <SelectItem value="Requesting">ລໍຖ້າອະນຸມັດ</SelectItem>
-                                            <SelectItem value="Approved">ອະນຸມັດແລ້ວ</SelectItem>
-                                            <SelectItem value="Ongoing">ກຳລັງເດີນທາງ</SelectItem>
-                                            <SelectItem value="Maintenance">ສ້ອມແປງ</SelectItem>
-                                        </SelectContent>
-                                    </Select>
-                                </div>
-                            </CardContent>
-                        </Card>
+                        <div className="p-1 bg-card/60 backdrop-blur-lg border rounded-full flex items-center gap-0 shadow-lg">
+                            <div className="relative flex-grow">
+                                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                                <Input
+                                    placeholder="ຄົ້ນຫາລົດ..."
+                                    className="pl-11 pr-4 h-11 w-full bg-transparent border-0 focus-visible:ring-0 focus-visible:ring-offset-0"
+                                    value={searchTerm}
+                                    onChange={e => setSearchTerm(e.target.value)}
+                                />
+                            </div>
+                            <div className="h-6 w-px bg-border mx-1 self-center"></div>
+                            <div className="pr-2">
+                                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                                    <SelectTrigger className="w-full sm:w-auto bg-transparent border-0 focus:ring-0 focus:ring-offset-0 h-10">
+                                        <SelectValue placeholder="ທຸກສະຖານະ" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="all">ທຸກສະຖານະ</SelectItem>
+                                        <SelectItem value="Available">ຫວ່າງ</SelectItem>
+                                        <SelectItem value="Requesting">ລໍຖ້າອະນຸມັດ</SelectItem>
+                                        <SelectItem value="Approved">ອະນຸມັດແລ້ວ</SelectItem>
+                                        <SelectItem value="Ongoing">ກຳລັງເດີນທາງ</SelectItem>
+                                        <SelectItem value="Maintenance">ສ້ອມແປງ</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                        </div>
                          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                             {loadingVehicles ? (
                                 Array.from({ length: 8 }).map((_, i) => (
