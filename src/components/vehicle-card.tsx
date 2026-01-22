@@ -21,46 +21,7 @@ type ApprovedState = "none" | "in_use_soon" | "departing_soon" | "in_use";
 
 export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
   const { user, drivers, attendees } = useAppContext();
-  const [approvedState, setApprovedState] = useState<ApprovedState>("none");
-
-  useEffect(() => {
-    if (vehicle.bookingStatus === 'Approved' && vehicle.goingTime && vehicle.comebackTime && vehicle.startDate) {
-      const now = new Date();
-      try {
-        const todayString = format(now, 'yyyy-MM-dd');
-        if(vehicle.startDate === todayString) {
-          const startTime = parse(vehicle.goingTime, 'HH:mm', new Date());
-          const endTime = parse(vehicle.comebackTime, 'HH:mm', new Date());
-
-          if (isAfter(now, endTime)) {
-            setApprovedState("none");
-          } else if (isWithinInterval(now, { start: startTime, end: endTime })) {
-            setApprovedState("in_use");
-          } else if (isBefore(now, startTime)) {
-            const diff = differenceInMinutes(startTime, now);
-            if (diff <= 15) {
-              setApprovedState("departing_soon");
-            } else {
-              setApprovedState("in_use_soon");
-            }
-          } else {
-            setApprovedState("none");
-          }
-        } else if (isBefore(now, parseISO(vehicle.startDate))) {
-          // Booking is for a future date
-          setApprovedState("in_use_soon");
-        } else {
-            setApprovedState("none");
-        }
-      } catch (error) {
-        console.error("Error parsing date/time for interval check", error);
-        setApprovedState("none");
-      }
-    } else {
-      setApprovedState("none");
-    }
-  }, [vehicle.bookingStatus, vehicle.goingTime, vehicle.comebackTime, vehicle.startDate]);
-
+  
   const isOngoing = vehicle.bookingStatus === 'Ongoing';
   const isRequesting = vehicle.bookingStatus === 'Requesting';
   const isApproved = vehicle.bookingStatus === 'Approved';
@@ -139,7 +100,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
     )}>
         <div className="p-4 flex flex-row items-center gap-4">
             <div className="relative h-24 w-24 sm:h-32 sm:w-32 flex-shrink-0">
-                {!isMaintenance && !isOngoing && (
+                {!isMaintenance && !isOngoing && !isApproved && (
                     <Badge variant={statusInfo.variant} className={cn("absolute -top-2 left-1/2 -translate-x-1/2 z-10 text-[10px] shadow-md px-1.5 py-0.5 whitespace-nowrap", statusInfo.className)}>
                         <StatusIcon className="h-2.5 w-2.5 mr-1" />
                         {statusInfo.text}
@@ -158,17 +119,26 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                 />
                 
                  {isMaintenance && (
-                    <div className="absolute inset-0 bg-red-500/10 rounded-full flex flex-col items-center justify-center p-2 text-center">
-                        <div className="relative z-10 text-destructive-foreground">
-                            <Wrench className="h-6 w-6 text-white drop-shadow-lg" />
+                    <div className="absolute inset-0 bg-black/50 backdrop-blur-sm rounded-full flex flex-col items-center justify-center p-2 text-center ring-2 ring-destructive/80">
+                        <div className="relative z-10">
+                            <Wrench className="h-6 w-6 text-white drop-shadow-lg mx-auto" />
                             {maintenanceDuration && <span className="text-xs font-semibold text-white drop-shadow-lg mt-1">({maintenanceDuration})</span>}
                         </div>
                     </div>
                 )}
-                 {isOngoing && (
-                     <div className="absolute inset-0 bg-chart-2/80 rounded-full flex flex-col items-center justify-center text-primary-foreground p-2 text-center">
-                        <StatusIcon className="h-5 w-5 mx-auto" />
-                        <p className="mt-1 text-xs font-semibold">{statusInfo.text}</p>
+                {(isOngoing || isApproved) && (
+                    <div className="absolute inset-0 bg-black/30 backdrop-blur-sm rounded-full flex flex-col items-center justify-center text-white p-2 text-center">
+                       {isOngoing ? (
+                         <>
+                           <Car className="h-5 w-5" />
+                           <p className="mt-1 text-xs font-semibold">{statusInfo.text}</p>
+                         </>
+                       ) : (
+                         <>
+                           <ShieldCheck className="h-5 w-5" />
+                           <p className="mt-1 text-xs font-semibold">{statusInfo.text}</p>
+                         </>
+                       )}
                     </div>
                 )}
             </div>
@@ -192,7 +162,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                                 <span className="truncate">ເຖິງ: {vehicle.toDestination}</span>
                             </p>
                         </div>
-                    ) : (isRequesting || isApproved) && bookedByUserName ? (
+                    ) : (isRequesting) && bookedByUserName ? (
                         <div className="min-w-0">
                            <p><span className="font-semibold">ຈອງໂດຍ:</span> {bookedByUserName}</p>
                            <p className="flex items-center gap-1"><Clock className="h-3 w-3"/> {displayDateInfo()}</p>
