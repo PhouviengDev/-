@@ -194,7 +194,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                 ) : (
                      <Button onClick={() => onBookNow(vehicle)} size="sm">
                         <CheckCircle className="h-4 w-4 mr-2" />
-                        ຈອງລົດ
+                        ກົດຈອງ
                     </Button>
                 )}
             </div>
