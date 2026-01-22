@@ -168,10 +168,14 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                     </div>
                 </div>
             </div>
-            <Badge variant={statusInfo.variant} className={cn("w-full justify-center mt-2 text-xs", statusInfo.className)}>
-                <StatusIcon className="h-3 w-3 mr-1.5" />
-                {statusInfo.text}
-            </Badge>
+            {isUnavailable ? (
+                <Badge variant={statusInfo.variant} className={cn("w-full justify-center mt-2 text-xs", statusInfo.className)}>
+                    <StatusIcon className="h-3 w-3 mr-1.5" />
+                    {statusInfo.text}
+                </Badge>
+            ) : (
+                 <Button onClick={() => onBookNow(vehicle)} size="sm" className="w-full mt-2">ຈອງລົດ</Button>
+            )}
         </div>
     </Card>
   );
