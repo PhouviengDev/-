@@ -141,7 +141,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
     )}>
         <div className="p-4 flex flex-row items-center gap-4">
             <div className="relative h-24 w-24 sm:h-32 sm:w-32 flex-shrink-0">
-                {!isMaintenance && !isOngoing && (
+                {!isMaintenance && !isOngoing && !isApproved && (
                     <Badge variant={statusInfo.variant} className={cn("absolute -top-2 left-1/2 -translate-x-1/2 z-10 text-[10px] shadow-md px-1.5 py-0.5 whitespace-nowrap", statusInfo.className)}>
                         <StatusIcon className="h-2.5 w-2.5 mr-1" />
                         {statusInfo.text}
@@ -160,15 +160,28 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                 />
                 
                 {isMaintenance && (
-                    <div className="absolute inset-0 bg-red-500/10 rounded-full flex flex-col items-center justify-center p-2 text-center">
+                    <div className="absolute inset-0 bg-red-500/10 backdrop-blur-sm rounded-full flex flex-col items-center justify-center p-2 text-center">
                         <Wrench className="h-6 w-6 text-white drop-shadow-lg" />
                         {maintenanceDuration && <span className="text-xs font-semibold text-white drop-shadow-lg mt-1">({maintenanceDuration})</span>}
                     </div>
                 )}
                  {isOngoing && (
-                    <div className="absolute inset-0 rounded-full flex items-center justify-center text-center p-2">
+                    <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-2">
                         <span className="absolute h-full w-full animate-ping rounded-full bg-chart-2 opacity-75"></span>
                         <div className="absolute inset-0 rounded-full bg-chart-2/80"></div>
+                        <div className="relative z-10 text-primary-foreground">
+                            <StatusIcon className="h-5 w-5 mx-auto" />
+                            <p className="mt-1 text-xs font-semibold">{statusInfo.text}</p>
+                        </div>
+                    </div>
+                )}
+                {isApproved && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center p-2 text-center">
+                        {approvedState === 'departing_soon' && <span className="absolute h-full w-full animate-ping rounded-full bg-chart-3 opacity-75"></span>}
+                        <div className={cn(
+                            "absolute inset-0 rounded-full",
+                            approvedState === 'in_use' ? 'bg-destructive/80' : 'bg-chart-3/80'
+                        )}></div>
                         <div className="relative z-10 text-primary-foreground">
                             <StatusIcon className="h-5 w-5 mx-auto" />
                             <p className="mt-1 text-xs font-semibold">{statusInfo.text}</p>
