@@ -143,7 +143,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                     {(isOngoing || isApproved) && (driver || selfDriveAttendee) ? (
                         <div className="flex flex-col items-start gap-1">
                             <div className="flex items-center gap-2">
-                                <Avatar className="h-5 w-5 border-white/80 flex-shrink-0">
+                                <Avatar className="h-8 w-8 border-white/80 flex-shrink-0">
                                     <AvatarImage src={driver?.imageUrl || selfDriveAttendee?.imageUrl} />
                                     <AvatarFallback className="text-[10px]">{(driver?.name || selfDriveAttendee?.name)?.charAt(0)}</AvatarFallback>
                                 </Avatar>
