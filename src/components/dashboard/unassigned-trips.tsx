@@ -1,4 +1,3 @@
-
 "use client"
 
 import {
@@ -35,7 +34,7 @@ function UnassignedTripItem({ booking }: { booking: Booking }) {
         );
     
         return vehicles.filter(vehicle => {
-            if (vehicle.status === 'Maintenance') {
+            if (vehicle.status === 'Maintenance' || vehicle.type === 'ລົດຈັກ') {
                 return false;
             }
             const vehicleBookings = otherBookings.filter(b => b.vehicleId === vehicle.id);
