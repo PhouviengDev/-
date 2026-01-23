@@ -50,6 +50,7 @@ function VehicleDisplay() {
         const status = searchParams.get('status');
         if (status) {
             setStatusFilter(status);
+            setTimelineStatusFilter(status);
         }
     }, [searchParams]);
 
