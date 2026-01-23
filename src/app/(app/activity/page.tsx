@@ -1,3 +1,4 @@
-// This file has been intentionally left blank to resolve a Next.js server startup
-// error caused by an invalid directory name "(app/activity)" in the route structure.
-// The correct page is located at `src/app/(app)/activity/page.tsx`.
+// This file intentionally exports a non-component to prevent a Next.js routing error
+// caused by an invalid directory name "(app/activity)".
+const NotAPage = "This is not a page.";
+export default NotAPage;
