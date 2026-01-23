@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Car, Users, CalendarCheck, CheckCircle, XCircle, Wrench, ShieldCheck, UserCheck, UserX, Clock, ThumbsUp, Truck, Activity, ChevronLeft, ChevronRight, Calendar, User, LineChart, Star, BarChart as BarChartIcon, ClipboardList, PlaneTakeoff, Hourglass, Shield, UserCog, FileText, FileDown } from "lucide-react";
@@ -30,6 +29,7 @@ import { DateRange } from "react-day-picker";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Calendar as CalendarComponent } from "../ui/calendar";
 import { useToast } from "@/hooks/use-toast";
+import { useRouter } from "next/navigation";
 
 type View = 'Today' | 'Week' | 'Month' | 'Year';
 
@@ -37,6 +37,11 @@ export function DashboardClientPage() {
   const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers, attendees, approvers, reporters, startBooking, addArrival, finishBooking, cancelBooking } = useAppContext();
   const [exportDateRange, setExportDateRange] = useState<DateRange | undefined>(undefined);
   const { toast } = useToast();
+  const router = useRouter();
+
+  const handleStatusClick = (status: string) => {
+    router.push(`/home?status=${status}`);
+  };
 
   const allBookings = useMemo(() => [
     ...bookings.requesting,
@@ -266,6 +271,7 @@ export function DashboardClientPage() {
                                 icon={Hourglass}
                                 variant="requesting"
                                 items={requestingBookingsList}
+                                onClick={() => handleStatusClick('Requesting')}
                             />
                             <BookingStatusCard
                                 title="ອະນຸມັດແລ້ວ"
@@ -274,6 +280,7 @@ export function DashboardClientPage() {
                                 icon={ShieldCheck}
                                 variant="approved"
                                 items={approvedBookingsList}
+                                onClick={() => handleStatusClick('Approved')}
                             />
                             <BookingStatusCard
                                 title="ກຳລັງເດີນທາງ"
@@ -282,6 +289,7 @@ export function DashboardClientPage() {
                                 icon={Clock}
                                 variant="ongoing"
                                 items={ongoingBookingsList}
+                                onClick={() => handleStatusClick('Ongoing')}
                             />
                         </CardContent>
                     </Card>
@@ -297,6 +305,7 @@ export function DashboardClientPage() {
                                 icon={CheckCircle}
                                 variant="available"
                                 items={availableCarsList.map(v => `${v.name} (${v.licensePlate})`)}
+                                onClick={() => handleStatusClick('Available')}
                             />
                             <BookingStatusCard
                                 title="ລົດກຳລັງສ້ອມແປງ"
@@ -305,6 +314,7 @@ export function DashboardClientPage() {
                                 icon={Wrench}
                                 variant="maintenance"
                                 items={maintenanceCarsList.map(v => `${v.name} (${v.licensePlate})`)}
+                                onClick={() => handleStatusClick('Maintenance')}
                             />
                             <Separator className="my-2.5" />
                             <BookingStatusCard
@@ -397,5 +407,3 @@ export function DashboardClientPage() {
     </div>
   );
 }
-
-    

@@ -1,4 +1,3 @@
-
 "use client"
 
 import { Card, CardContent } from "@/components/ui/card"
@@ -13,6 +12,7 @@ type BookingStatusCardProps = {
   icon: LucideIcon
   variant: "approved" | "ongoing" | "available" | "maintenance" | "requesting"
   items: string[]
+  onClick?: () => void;
 }
 
 const variantStyles = {
@@ -60,11 +60,12 @@ export function BookingStatusCard({
   icon: Icon,
   variant,
   items,
+  onClick,
 }: BookingStatusCardProps) {
   const styles = variantStyles[variant]
 
   return (
-    <Card className={cn("p-2 rounded-lg shadow-sm flex flex-col", styles.bg)}>
+    <Card className={cn("p-2 rounded-lg shadow-sm flex flex-col", styles.bg, onClick && "cursor-pointer transition-all hover:ring-2 hover:ring-primary/80")} onClick={onClick}>
       <CardContent className="p-0 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div

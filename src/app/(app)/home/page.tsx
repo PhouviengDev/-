@@ -1,7 +1,6 @@
-
 "use client"
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, Suspense } from "react";
 import { VehicleCard } from "@/components/vehicle-card";
 import { BookingForm } from "@/components/booking-form";
 import type { Vehicle, Booking } from "@/lib/types";
@@ -21,10 +20,12 @@ import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AdPopup } from "@/components/ad-popup";
+import { useSearchParams } from "next/navigation";
 
 function VehicleDisplay() {
     const { vehicles, bookings, addBooking, loadingVehicles, user, isAttendee, isApprover, announcement } = useAppContext();
     const { toast } = useToast();
+    const searchParams = useSearchParams();
     const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
     const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
     const [isBookingFormOpen, setIsBookingFormOpen] = useState(false);
@@ -43,6 +44,13 @@ function VehicleDisplay() {
         }
     }, [announcement]);
     
+    useEffect(() => {
+        const status = searchParams.get('status');
+        if (status) {
+            setStatusFilter(status);
+        }
+    }, [searchParams]);
+
     const canSubmitRequest = isAttendee || isApprover;
 
     const filteredVehicles = useMemo(() => {
@@ -72,7 +80,7 @@ function VehicleDisplay() {
                     vehicle.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                     vehicle.licensePlate.toLowerCase().includes(searchTerm.toLowerCase());
 
-                const currentStatus = vehicle.bookingStatus || vehicle.status;
+                const currentStatus = getSortStatus(vehicle);
                 const matchesStatus = statusFilter === "all" || currentStatus === statusFilter;
 
                 return matchesSearch && matchesStatus;
@@ -113,7 +121,7 @@ function VehicleDisplay() {
                     vehicle.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                     vehicle.licensePlate.toLowerCase().includes(searchTerm.toLowerCase());
 
-                const currentStatus = vehicle.bookingStatus || vehicle.status;
+                const currentStatus = getSortStatus(vehicle);
                 const matchesStatus = statusFilter === "all" || currentStatus === statusFilter;
 
                 return matchesSearch && matchesStatus;
@@ -381,26 +389,34 @@ function VehicleDisplay() {
     );
 }
 
+function HomePageContent() {
+    return (
+      <div>
+          <div className="relative bg-gradient-to-r from-primary to-accent text-primary-foreground p-1 rounded-lg shadow-md flex justify-center items-center mb-6">
+              <Link href="https://community.cselao.la" target="_blank" rel="noopener noreferrer" className="md:hidden absolute left-4 top-1/2 -translate-y-1/2">
+                  <Image src="https://res.cloudinary.com/dde9imf5w/image/upload/v1754448818/CSE_Logo_none_Letter_h4iy8i.jpg" alt="Logo" width={32} height={32} className="rounded-md" />
+              </Link>
+              
+              <div className="text-center">
+                  <h1 className="font-headline text-xl md:text-2xl font-bold">ລະບົບຈອງລົດ</h1>
+                  <p className="mt-1 text-sm text-primary-foreground/80">
+                      ທ່ານສາມາດຈອງລົດໄດ້ເລີຍ
+                  </p>
+              </div>
+  
+              <div className="md:hidden absolute right-4 top-1/2 -translate-y-1/2">
+                  <UserProfile />
+              </div>
+          </div>
+        <VehicleDisplay />
+      </div>
+    );
+}
+
 export default function HomePage() {
   return (
-    <div>
-        <div className="relative bg-gradient-to-r from-primary to-accent text-primary-foreground p-1 rounded-lg shadow-md flex justify-center items-center mb-6">
-            <Link href="https://community.cselao.la" target="_blank" rel="noopener noreferrer" className="md:hidden absolute left-4 top-1/2 -translate-y-1/2">
-                <Image src="https://res.cloudinary.com/dde9imf5w/image/upload/v1754448818/CSE_Logo_none_Letter_h4iy8i.jpg" alt="Logo" width={32} height={32} className="rounded-md" />
-            </Link>
-            
-            <div className="text-center">
-                <h1 className="font-headline text-xl md:text-2xl font-bold">ລະບົບຈອງລົດ</h1>
-                <p className="mt-1 text-sm text-primary-foreground/80">
-                    ທ່ານສາມາດຈອງລົດໄດ້ເລີຍ
-                </p>
-            </div>
-
-            <div className="md:hidden absolute right-4 top-1/2 -translate-y-1/2">
-                <UserProfile />
-            </div>
-        </div>
-      <VehicleDisplay />
-    </div>
+    <Suspense>
+        <HomePageContent/>
+    </Suspense>
   );
 }
