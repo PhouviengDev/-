@@ -1,3 +1,4 @@
+
 "use client"
 
 import {
@@ -37,6 +38,12 @@ function UnassignedTripItem({ booking }: { booking: Booking }) {
             if (vehicle.status === 'Maintenance' || vehicle.type === 'ລົດຈັກ') {
                 return false;
             }
+
+            const isMultiDayTrip = (vehicle.bookingStatus === 'Ongoing' || vehicle.bookingStatus === 'Approved') && vehicle.startDate && vehicle.endDate && vehicle.startDate !== vehicle.endDate;
+            if (isMultiDayTrip) {
+                return false;
+            }
+
             const vehicleBookings = otherBookings.filter(b => b.vehicleId === vehicle.id);
             return !vehicleBookings.some(b => checkOverlap(b, booking));
         });
