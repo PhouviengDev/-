@@ -218,11 +218,11 @@ export function DriverScheduleBoard({ drivers, bookings, vehicles }: DriverSched
                                                         </div>
                                                         <div className="flex items-center gap-1.5">
                                                             <MapPin className="h-3 w-3 shrink-0" />
-                                                            <span className="truncate">{booking.toDestination}</span>
+                                                            <span className="whitespace-normal">{booking.toDestination}</span>
                                                         </div>
                                                         <div className="flex items-center gap-1.5">
                                                             <Flag className="h-3 w-3 shrink-0" />
-                                                            <span className="truncate">{booking.purpose}</span>
+                                                            <span className="whitespace-normal">{booking.purpose}</span>
                                                         </div>
                                                     </div>
                                                 </TooltipTrigger>
