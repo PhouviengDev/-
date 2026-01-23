@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect, useMemo, Suspense } from "react";
@@ -31,6 +32,7 @@ function VehicleDisplay() {
     const [isBookingFormOpen, setIsBookingFormOpen] = useState(false);
     const [selectedTime, setSelectedTime] = useState<string | null>(null);
     const [activeTab, setActiveTab] = useState<'vehicles' | 'motorcycles' | 'timeline'>('vehicles');
+    const [timelineStatusFilter, setTimelineStatusFilter] = useState<string | null>(null);
 
     const [searchTerm, setSearchTerm] = useState("");
     const [statusFilter, setStatusFilter] = useState<string>("all");
@@ -53,6 +55,14 @@ function VehicleDisplay() {
 
     const canSubmitRequest = isAttendee || isApprover;
 
+    const getSortStatus = (v: Vehicle) => {
+        const baseStatus = v.bookingStatus || v.status;
+        if ((baseStatus === 'Ongoing' || baseStatus === 'Approved') && v.startDate && v.endDate && v.startDate !== v.endDate) {
+            return 'On trip province';
+        }
+        return baseStatus;
+    };
+
     const filteredVehicles = useMemo(() => {
         const statusOrder: { [key: string]: number } = {
             'Available': 1,
@@ -61,14 +71,6 @@ function VehicleDisplay() {
             'Ongoing': 4,
             'On trip province': 5,
             'Maintenance': 6,
-        };
-
-        const getSortStatus = (v: Vehicle) => {
-            const baseStatus = v.bookingStatus || v.status;
-            if (baseStatus === 'Ongoing' && v.startDate && v.endDate && v.startDate !== v.endDate) {
-                return 'On trip province';
-            }
-            return baseStatus;
         };
 
         return vehicles
@@ -104,14 +106,6 @@ function VehicleDisplay() {
             'Maintenance': 6,
         };
         
-        const getSortStatus = (v: Vehicle) => {
-            const baseStatus = v.bookingStatus || v.status;
-            if (baseStatus === 'Ongoing' && v.startDate && v.endDate && v.startDate !== v.endDate) {
-                return 'On trip province';
-            }
-            return baseStatus;
-        };
-
         return vehicles
             .filter(vehicle => {
                 if (vehicle.type !== 'ລົດຈັກ') {
@@ -134,6 +128,13 @@ function VehicleDisplay() {
                 return orderA - orderB;
             });
     }, [vehicles, searchTerm, statusFilter]);
+
+    const timelineVehicles = useMemo(() => {
+        if (!timelineStatusFilter) {
+            return vehicles.filter(v => v.type !== 'ລົດຈັກ');
+        }
+        return vehicles.filter(v => v.type !== 'ລົດຈັກ' && getSortStatus(v) === timelineStatusFilter);
+    }, [vehicles, timelineStatusFilter]);
 
     const handleBookVehicle = (vehicle: Vehicle, time?: string) => {
         if (!user) {
@@ -221,6 +222,23 @@ function VehicleDisplay() {
         ...bookings.approved,
         ...bookings.ongoing
     ];
+
+    const timelineLegendItems = [
+        { label: "ຫວ່າງ", status: "Available", colorClass: "bg-primary/10 border" },
+        { label: "ລໍຖ້າອະນຸມັດ", status: "Requesting", colorClass: "bg-chart-4/50" },
+        { label: "ອະນຸມັດແລ້ວ", status: "Approved", colorClass: "bg-chart-3/50" },
+        { label: "ກຳລັງເດີນທາງ", status: "Ongoing", colorClass: "bg-chart-2/50" },
+        { label: "ເດີນທາງຕ່າງແຂວງ", status: "On trip province", colorClass: "bg-chart-5/50" },
+        { label: "ສ້ອມແປງ", status: "Maintenance", colorClass: "bg-destructive/10" },
+    ];
+    
+    const handleTimelineFilterClick = (status: string | null) => {
+        if (timelineStatusFilter === status) {
+            setTimelineStatusFilter(null);
+        } else {
+            setTimelineStatusFilter(status);
+        }
+    };
 
 
     return (
@@ -319,27 +337,16 @@ function VehicleDisplay() {
                 )}
                 {activeTab === 'timeline' && (
                     <div className="space-y-4">
-                        <div className="flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-6 gap-y-2 text-sm text-muted-foreground">
-                            <div className="flex items-center gap-2">
-                                <div className="h-4 w-4 rounded-sm bg-primary/10 border"></div>
-                                <span>ຫວ່າງ</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <div className="h-4 w-4 rounded-sm bg-chart-4/50"></div>
-                                <span>ລໍຖ້າອະນຸມັດ</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <div className="h-4 w-4 rounded-sm bg-chart-3/50"></div>
-                                <span>ອະນຸມັດແລ້ວ</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <div className="h-4 w-4 rounded-sm bg-chart-2/50"></div>
-                                <span>ກຳລັງເດີນທາງ</span>
-                            </div>
-                            <div className="flex items-center gap-2">
-                                <div className="h-4 w-4 rounded-sm bg-destructive/10"></div>
-                                <span>ສ້ອມແປງ</span>
-                            </div>
+                        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 text-sm text-muted-foreground">
+                            <button onClick={() => handleTimelineFilterClick(null)} className={cn("flex items-center gap-2 rounded-full px-3 py-1 transition-all text-xs sm:text-sm", !timelineStatusFilter ? 'bg-muted ring-2 ring-primary' : 'hover:bg-muted/50')}>
+                                <span>ທັງໝົດ</span>
+                            </button>
+                            {timelineLegendItems.map(item => (
+                                <button key={item.status} onClick={() => handleTimelineFilterClick(item.status)} className={cn("flex items-center gap-2 rounded-full px-3 py-1 transition-all text-xs sm:text-sm", timelineStatusFilter === item.status ? 'bg-muted ring-2 ring-primary' : 'hover:bg-muted/50')}>
+                                    <div className={cn("h-3 w-3 rounded-sm", item.colorClass)}></div>
+                                    <span>{item.label}</span>
+                                </button>
+                            ))}
                         </div>
                         {loadingVehicles ? (
                             <div className="space-y-4">
@@ -352,7 +359,7 @@ function VehicleDisplay() {
                             </div>
                         ) : (
                             <VehicleTimeline 
-                                vehicles={vehicles} 
+                                vehicles={timelineVehicles} 
                                 bookings={activeBookings} 
                                 onBookNow={handleBookVehicle} 
                                 onEditBooking={handleEditBooking} 
