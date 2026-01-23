@@ -288,6 +288,7 @@ function VehicleDisplay() {
                                         <SelectItem value="Requesting">ລໍຖ້າອະນຸມັດ</SelectItem>
                                         <SelectItem value="Approved">ອະນຸມັດແລ້ວ</SelectItem>
                                         <SelectItem value="Ongoing">ກຳລັງເດີນທາງ</SelectItem>
+                                        <SelectItem value="On trip province">ເດີນທາງຕ່າງແຂວງ</SelectItem>
                                         <SelectItem value="Maintenance">ສ້ອມແປງ</SelectItem>
                                     </SelectContent>
                                 </Select>
