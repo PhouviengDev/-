@@ -185,6 +185,11 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                                 </p>
                             )}
                         </div>
+                    ) : isMaintenance && maintenanceDuration ? (
+                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                            <Wrench className="h-3 w-3 text-destructive" />
+                            <span>ສ້ອມແປງມາໄດ້ {maintenanceDuration}</span>
+                        </div>
                     ) : (
                         <div className="flex items-start gap-4 text-xs text-muted-foreground">
                             <div className="flex items-center gap-1.5">
