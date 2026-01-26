@@ -155,6 +155,12 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                                     {vehicle.purpose}
                                 </span>
                             </div>
+                             <div className="flex items-start gap-1 text-sm text-muted-foreground">
+                                <MapPin className="h-3 w-3 mt-0.5 flex-shrink-0" />
+                                <span className="whitespace-normal">
+                                    {vehicle.toDestination}
+                                </span>
+                            </div>
                             <div className="flex items-start gap-1 text-sm text-foreground">
                                 <Clock className="h-3 w-3 mt-0.5 flex-shrink-0" />
                                 {isMultiDayOngoing && vehicle.startDate && vehicle.endDate ? (
@@ -170,18 +176,24 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                             </div>
                         </div>
                     ) : (isRequesting || isApproved) && (bookedByUserName || vehicle.goingTime) ? (
-                        <div className="min-w-0 text-xs text-muted-foreground space-y-1">
-                           {bookedByUserName && <p><span className="font-semibold">ຈອງໂດຍ:</span> {bookedByUserName}</p>}
+                        <div className="min-w-0 text-sm space-y-1">
+                           {bookedByUserName && <p className="text-muted-foreground"><span className="font-semibold">ຈອງໂດຍ:</span> {bookedByUserName}</p>}
                            {(isRequesting || isApproved) && vehicle.startDate && vehicle.goingTime && vehicle.endDate && vehicle.comebackTime ? (
-                                <p className="flex items-center gap-1">
+                                <p className="flex items-center gap-1 text-muted-foreground">
                                     <Clock className="h-3 w-3 flex-shrink-0" />
                                     {displayDateInfo()}
                                 </p>
                             ) : null}
                             {vehicle.purpose && (
-                                <p className="flex items-start gap-1 text-sm text-foreground">
+                                <p className="flex items-start gap-1 text-foreground">
                                     <Flag className="h-3 w-3 flex-shrink-0 mt-0.5" />
                                     <span className="whitespace-normal">{vehicle.purpose}</span>
+                                </p>
+                            )}
+                            {vehicle.toDestination && (
+                                <p className="flex items-start gap-1 text-muted-foreground">
+                                    <MapPin className="h-3 w-3 flex-shrink-0 mt-0.5" />
+                                    <span className="whitespace-normal">{vehicle.toDestination}</span>
                                 </p>
                             )}
                         </div>
