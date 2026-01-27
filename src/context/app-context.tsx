@@ -308,9 +308,34 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         setVehicles(updatedVehicles);
 
         const updatedDrivers = rawDrivers.map(driver => {
-            if (driver.status === 'Take leave' || driver.status === 'On trip province') return driver;
-            if (ongoingBookings.some(b => b.driver === driver.name)) return { ...driver, status: 'Ongoing' as const };
-            if (approvedBookings.some(b => b.driver === driver.name)) return { ...driver, status: 'Approved' as const };
+            // Highest priority: manual leave status
+            if (driver.status === 'Take leave') {
+                return { ...driver, status: 'Take leave' as const };
+            }
+
+            const ongoing = ongoingBookings.filter(b => b.driver === driver.name);
+            if (ongoing.length > 0) {
+                // If any ongoing booking is multi-day, show 'On trip province'
+                if (ongoing.some(b => b.startDate !== b.endDate)) {
+                    return { ...driver, status: 'On trip province' as const };
+                }
+                return { ...driver, status: 'Ongoing' as const };
+            }
+
+            const approved = approvedBookings.filter(b => b.driver === driver.name);
+            if (approved.length > 0) {
+                 // If any approved booking is multi-day, show 'On trip province'
+                if (approved.some(b => b.startDate !== b.endDate)) {
+                    return { ...driver, status: 'On trip province' as const };
+                }
+                return { ...driver, status: 'Approved' as const };
+            }
+
+            // Fallback to manual 'On trip province' if there are no active bookings
+            if (driver.status === 'On trip province') {
+                return { ...driver, status: 'On trip province' as const };
+            }
+
             return { ...driver, status: 'Available' as const };
         });
 
@@ -812,6 +837,7 @@ export const useAppContext = () => {
     
 
     
+
 
 
 
