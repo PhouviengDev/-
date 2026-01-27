@@ -315,10 +315,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         });
 
         const statusOrder: { [key: string]: number } = {
-            'Ongoing': 1,
-            'On trip province': 2,
-            'Approved': 3,
-            'Available': 4,
+            'Available': 1,
+            'Approved': 2,
+            'Ongoing': 3,
+            'On trip province': 4,
             'Take leave': 5,
         };
 
@@ -812,6 +812,7 @@ export const useAppContext = () => {
     
 
     
+
 
 
 
