@@ -24,6 +24,15 @@ import { AdPopup } from "@/components/ad-popup";
 import { useSearchParams } from "next/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
+function WhatsAppIcon() {
+    return (
+        <svg role="img" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="#25D366">
+            <title>WhatsApp</title>
+            <path d="M17.472 14.382c-.297-.149-.88-.436-1.017-.487-.137-.05-.282-.075-.41.025-.128.1-.217.225-.307.35-.09.125-.18.15-.33.05-.15-.1-.617-.225-1.175-.712-.428-.36-.713-.812-.803-.937-.09-.125-.013-.188.05-.25.063-.063.125-.15.188-.213.062-.062.075-.124.112-.2.038-.075.013-.15-.025-.225-.037-.075-.412-1-.562-1.375-.15-.375-.3-.325-.413-.325-.112 0-.25.0-.375.0-.125 0-.325.05-.5.25-.175.2-.65.625-.65 1.525 0 .9.675 1.775.775 1.9.1.125 1.35 2.05 3.25 2.875.45.187.8.3 1.075.375.275.075.5.062.675-.025.2-.1.881-.362 1.012-.712.132-.35.132-.65.088-.712-.05-.062-.175-.1-.325-.175z" />
+        </svg>
+    );
+}
+
 function DriverCard({ driver }: { driver: Driver }) {
     const getDriverStatusInfo = (status: Driver['status'] | 'Ongoing' | 'Approved') => {
         switch (status) {
@@ -44,6 +53,7 @@ function DriverCard({ driver }: { driver: Driver }) {
 
     const statusInfo = getDriverStatusInfo(driver.status as any);
     const StatusIcon = statusInfo.icon;
+    const whatsappNumber = driver.mobile.replace(/[^0-9]/g, "");
 
     return (
         <Card className="w-full transition-all duration-300 group hover:shadow-xl overflow-hidden">
@@ -60,11 +70,15 @@ function DriverCard({ driver }: { driver: Driver }) {
                 </div>
                 <div className="flex-1 min-w-0">
                     <h3 className="font-headline font-semibold text-lg truncate">{driver.name}</h3>
-                    <div className="mt-2 space-y-1 text-sm text-muted-foreground">
-                        <div className="flex items-center gap-2">
+                    <div className="mt-2 space-y-2 text-sm text-muted-foreground">
+                        <a href={`tel:${driver.mobile}`} className="flex items-center gap-2 transition-colors hover:text-primary">
                            <Phone className="h-4 w-4 text-primary" />
                            <span>{driver.mobile}</span>
-                        </div>
+                        </a>
+                        <a href={`https://wa.me/${whatsappNumber}`} target="_blank" rel="noopener noreferrer" className="flex items-center gap-2 transition-colors hover:text-primary">
+                           <WhatsAppIcon />
+                           <span>WhatsApp</span>
+                        </a>
                     </div>
                 </div>
             </div>
@@ -522,6 +536,8 @@ export default function HomePage() {
     </Suspense>
   );
 }
+
+    
 
     
 
