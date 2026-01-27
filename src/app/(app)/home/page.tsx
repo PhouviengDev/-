@@ -1,15 +1,14 @@
-
 "use client"
 
 import { useState, useEffect, useMemo, Suspense } from "react";
 import { VehicleCard } from "@/components/vehicle-card";
 import { BookingForm } from "@/components/booking-form";
-import type { Vehicle, Booking } from "@/lib/types";
+import type { Vehicle, Booking, Driver } from "@/lib/types";
 import { useAppContext } from "@/context/app-context";
 import { Skeleton } from "@/components/ui/skeleton";
 import { VehicleTimeline } from "@/components/vehicle-timeline";
 import { cn } from "@/lib/utils";
-import { Search, Plus } from "lucide-react";
+import { Search, Plus, Phone, Car, HelpCircle, ShieldCheck, Wrench, CheckCircle } from "lucide-react";
 import { TimeSlotView } from "@/components/time-slot-view";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -22,16 +21,84 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { AdPopup } from "@/components/ad-popup";
 import { useSearchParams } from "next/navigation";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+
+function DriverCard({ driver }: { driver: Driver }) {
+    const getDriverStatusInfo = (status: Driver['status'] | 'Ongoing' | 'Approved') => {
+        switch (status) {
+            case 'Available':
+                return { text: 'ຫວ່າງ', icon: CheckCircle, variant: 'default' as const, className: 'bg-primary/80' };
+            case 'Ongoing':
+                return { text: 'ກຳລັງເດີນທາງ', icon: Car, variant: 'default' as const, className: 'bg-chart-2' };
+            case 'Approved':
+                 return { text: 'ມີຄິວ', icon: ShieldCheck, variant: 'default' as const, className: 'bg-chart-3' };
+            case 'On trip province':
+                return { text: 'ເດີນທາງຕ່າງແຂວງ', icon: Car, variant: 'default' as const, className: 'bg-chart-5' };
+            case 'Take leave':
+                return { text: 'ລາພັກ', icon: Wrench, variant: 'destructive' as const };
+            default:
+                return { text: status, icon: HelpCircle, variant: 'secondary' as const };
+        }
+    };
+
+    const statusInfo = getDriverStatusInfo(driver.status as any);
+    const StatusIcon = statusInfo.icon;
+
+    return (
+        <Card className="w-full transition-all duration-300 group hover:shadow-xl overflow-hidden">
+            <div className="p-4 flex flex-row items-center gap-4">
+                <div className="relative h-24 w-24 sm:h-28 sm:w-28 flex-shrink-0">
+                    <Badge variant={statusInfo.variant} className={cn("absolute -top-2 left-1/2 -translate-x-1/2 z-10 text-[10px] shadow-md px-1.5 py-0.5 whitespace-nowrap", statusInfo.className)}>
+                        <StatusIcon className="h-2.5 w-2.5 mr-1" />
+                        {statusInfo.text}
+                    </Badge>
+                    <Avatar className="h-full w-full border-4 border-primary/20 group-hover:border-primary transition-colors duration-300">
+                        <AvatarImage src={driver.imageUrl} alt={driver.name} className="object-cover" />
+                        <AvatarFallback className="text-4xl">{driver.name.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                </div>
+                <div className="flex-1 min-w-0">
+                    <h3 className="font-headline font-semibold text-lg truncate">{driver.name}</h3>
+                    <div className="mt-2 space-y-1 text-sm text-muted-foreground">
+                        <div className="flex items-center gap-2">
+                           <Phone className="h-4 w-4 text-primary" />
+                           <span>{driver.mobile}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </Card>
+    );
+}
+
+function DriverList({ drivers }: { drivers: Driver[] }) {
+    if (drivers.length === 0) {
+        return (
+            <div className="col-span-full flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
+                <h3 className="text-xl font-medium">No Drivers Found</h3>
+                <p className="text-sm text-muted-foreground">There are no drivers in the system yet.</p>
+            </div>
+        );
+    }
+
+    return (
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {drivers.map(driver => (
+                <DriverCard key={driver.id} driver={driver} />
+            ))}
+        </div>
+    );
+}
 
 function VehicleDisplay() {
-    const { vehicles, bookings, addBooking, loadingVehicles, user, isAttendee, isApprover, announcement } = useAppContext();
+    const { vehicles, bookings, addBooking, loadingVehicles, user, isAttendee, isApprover, announcement, drivers, loadingDrivers } = useAppContext();
     const { toast } = useToast();
     const searchParams = useSearchParams();
     const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
     const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
     const [isBookingFormOpen, setIsBookingFormOpen] = useState(false);
     const [selectedTime, setSelectedTime] = useState<string | null>(null);
-    const [activeTab, setActiveTab] = useState<'vehicles' | 'motorcycles' | 'timeline'>('vehicles');
+    const [activeTab, setActiveTab] = useState<'vehicles' | 'motorcycles' | 'drivers' | 'timeline'>('vehicles');
     const [timelineStatusFilter, setTimelineStatusFilter] = useState<string | null>(null);
 
     const [searchTerm, setSearchTerm] = useState("");
@@ -269,6 +336,18 @@ function VehicleDisplay() {
                     ລົດຈັກ
                     <Badge variant={activeTab === 'motorcycles' ? "secondary" : "default"} className="rounded-full">{filteredMotorcycles.length}</Badge>
                 </button>
+                 <button
+                    onClick={() => setActiveTab('drivers')}
+                    className={cn(
+                        "flex-1 px-2 sm:px-4 py-2 text-sm font-medium transition-colors text-center rounded-full flex items-center justify-center gap-2",
+                        activeTab === 'drivers'
+                        ? 'bg-primary text-primary-foreground shadow'
+                        : 'text-muted-foreground hover:bg-background/50'
+                    )}
+                >
+                    ໂຊເຟີ
+                    <Badge variant={activeTab === 'drivers' ? "secondary" : "default"} className="rounded-full">{drivers.length}</Badge>
+                </button>
                 <button
                     onClick={() => setActiveTab('timeline')}
                     className={cn(
@@ -336,6 +415,19 @@ function VehicleDisplay() {
                         </div>
                     </div>
                 )}
+                 {activeTab === 'drivers' && (
+                    <div className="space-y-4">
+                        {loadingDrivers ? (
+                            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                                {Array.from({ length: 4 }).map((_, i) => (
+                                    <div key={i} className="p-4 border rounded-lg"><Skeleton className="h-28 w-full" /></div>
+                                ))}
+                            </div>
+                        ) : (
+                            <DriverList drivers={drivers} />
+                        )}
+                    </div>
+                )}
                 {activeTab === 'timeline' && (
                     <div className="space-y-4">
                         <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 text-sm text-muted-foreground">
@@ -380,7 +472,7 @@ function VehicleDisplay() {
                     onBookingCreated={handleBookingCreated}
                     initialTime={selectedTime}
                     bookings={activeBookings}
-                    activeTab={activeTab}
+                    activeTab={activeTab === 'drivers' ? 'vehicles' : activeTab}
                 />
             )}
              {announcement?.enabled && <AdPopup isOpen={isAdPopupOpen} onOpenChange={setIsAdPopupOpen} />}

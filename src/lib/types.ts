@@ -79,7 +79,7 @@ export type Driver = {
     mobile: string;
     email: string;
     imageUrl: string;
-    status: 'Available' | 'Take leave' | 'On trip province';
+    status: 'Available' | 'Take leave' | 'On trip province' | 'Ongoing' | 'Approved';
     experience?: number;
     fcmToken?: string; // Fallback field
 };
@@ -126,3 +126,4 @@ export type Announcement = {
     
 
     
+
