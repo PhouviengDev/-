@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect, useMemo, Suspense } from "react";
@@ -48,7 +49,7 @@ function DriverCard({ driver }: { driver: Driver }) {
         <Card className="w-full transition-all duration-300 group hover:shadow-xl overflow-hidden">
             <div className="p-4 flex flex-row items-center gap-4">
                 <div className="relative h-24 w-24 sm:h-28 sm:w-28 flex-shrink-0">
-                    <Badge variant={statusInfo.variant} className={cn("absolute -top-2 left-1/2 -translate-x-1/2 z-10 text-[10px] shadow-md px-1.5 py-0.5 whitespace-nowrap", statusInfo.className)}>
+                    <Badge variant={statusInfo.variant} className={cn("absolute bottom-0 left-1/2 -translate-x-1/2 z-10 text-[10px] shadow-md px-1.5 py-0.5 whitespace-nowrap", statusInfo.className)}>
                         <StatusIcon className="h-2.5 w-2.5 mr-1" />
                         {statusInfo.text}
                     </Badge>
@@ -521,5 +522,7 @@ export default function HomePage() {
     </Suspense>
   );
 }
+
+    
 
     
