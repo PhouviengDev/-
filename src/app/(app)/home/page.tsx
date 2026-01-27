@@ -278,7 +278,7 @@ function VehicleDisplay() {
                         : 'text-muted-foreground hover:bg-background/50'
                     )}
                 >
-                    ຈອງຕາມຊ່ວງເວລາ
+                    ຊ່ວງເວລາ
                 </button>
             </div>
 
@@ -429,3 +429,5 @@ export default function HomePage() {
     </Suspense>
   );
 }
+
+    
