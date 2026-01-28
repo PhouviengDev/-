@@ -120,7 +120,7 @@ const createBookingFormSchema = (
       if (checkOverlap(existingBooking, newBooking)) {
         ctx.addIssue({
           code: z.ZodIssueCode.custom,
-          message: `ຊ່ວງເວລານີ້ຊ້ຳກັບການຈອງອື່ນ: ${format(
+          message: `ຊ່ວງເວລານີ້ຊ້ຳກັບການຈອງອື່ນ (${existingBooking.status}): ${format(
             parseISO(existingBooking.startDate),
             "MMM d"
           )} ${existingBooking.goingTime}-${existingBooking.comebackTime}`,
@@ -256,7 +256,7 @@ export function BookingForm({
           (b) =>
             b.vehicleId === currentVehicle.id &&
             b.id !== booking?.id &&
-            (b.status === "Approved" || b.status === "Ongoing")
+            (b.status === "Approved" || b.status === "Ongoing" || b.status === "Requesting")
         );
 
         const newBooking = {
@@ -269,7 +269,7 @@ export function BookingForm({
         let warning = null;
         for (const existingBooking of vehicleBookings) {
           if (checkOverlap(existingBooking, newBooking)) {
-            warning = `ຊ່ວງເວລານີ້ຊ້ຳກັບການຈອງອື່ນ: ${format(
+            warning = `ຊ່ວງເວລານີ້ຊ້ຳກັບການຈອງອື່ນ (${existingBooking.status}): ${format(
                 parseISO(existingBooking.startDate),
                 "MMM d"
               )} ${existingBooking.goingTime}-${existingBooking.comebackTime}`;
