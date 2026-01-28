@@ -124,13 +124,32 @@ export function DriverScheduleBoard({ drivers, bookings, vehicles }: DriverSched
       bookings: bookings.filter((b) => b.driver === driver.name && (b.status === "Approved" || b.status === "Ongoing")),
     }));
 
+    const statusOrder: { [key: string]: number } = {
+        "ຫວ່າງ": 1,
+        "ມີຄິວ": 2,
+        "ກຳລັງເດີນທາງ": 3,
+        "ເດີນທາງຕ່າງແຂວງ": 4,
+        "ລາພັກ": 5,
+    };
+
     schedules.sort((a, b) => {
+        const statusA = getStatusInfo(a, a.bookings).text;
+        const statusB = getStatusInfo(b, b.bookings).text;
+
+        const orderA = statusOrder[statusA] || 99;
+        const orderB = statusOrder[statusB] || 99;
+
+        if (orderA !== orderB) {
+            return orderA - orderB;
+        }
+
         const aTrips = a.bookings.length;
         const bTrips = b.bookings.length;
         if (aTrips !== bTrips) {
-            return bTrips - aTrips; // Sort by number of trips descending
+            return bTrips - aTrips;
         }
-        return a.name.localeCompare(b.name); // Then alphabetically
+
+        return a.name.localeCompare(b.name);
     });
     
     return schedules;
