@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button"
 import { useAppContext } from "@/context/app-context"
 import { toast } from "@/hooks/use-toast"
 import { format, parseISO } from 'date-fns';
-import { MapPin, ArrowRight, Users, Calendar, Hand, ChevronsUpDown, Check, User } from "lucide-react";
+import { MapPin, ArrowRight, Users, Calendar, Hand, ChevronsUpDown, Check, User, AlertTriangle } from "lucide-react";
 import { useState } from "react"
 import { checkOverlap } from "@/lib/utils"
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
@@ -27,6 +27,12 @@ function UnassignedTripItem({ booking }: { booking: Booking }) {
     const [popoverOpen, setPopoverOpen] = useState(false);
     const currentVehicle = vehicles.find(v => v.id === booking.vehicleId);
     const otherAttendees = (booking.attendees || []).filter(name => name !== booking.user);
+
+    const otherRequests = allBookings.filter(b => 
+        b.id !== booking.id &&
+        b.vehicleId === booking.vehicleId &&
+        b.status === 'Requesting'
+    );
 
 
     const getAvailableVehiclesForBooking = (booking: Booking): Vehicle[] => {
@@ -120,6 +126,12 @@ function UnassignedTripItem({ booking }: { booking: Booking }) {
                 <Badge variant="outline">{currentVehicle?.licensePlate || "N/A"}</Badge>
             </CardHeader>
             <CardContent className="p-4 space-y-3 text-sm flex-grow">
+                {otherRequests.length > 0 && (
+                    <Badge variant="destructive">
+                        <AlertTriangle className="h-4 w-4 mr-2" />
+                        ມີຄຳຂໍອື່ນໆສຳລັບລົດຄັນນີ້ ({otherRequests.length})
+                    </Badge>
+                 )}
                  <div className="flex items-start gap-2">
                     <Calendar className="h-4 w-4 text-chart-1 mt-0.5" />
                     <div>

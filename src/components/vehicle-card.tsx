@@ -33,7 +33,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
     return (isOngoing || isApproved) && vehicle.startDate && vehicle.endDate && vehicle.startDate !== vehicle.endDate;
   }, [isOngoing, isApproved, vehicle.startDate, vehicle.endDate]);
   
-  const isUnavailable = isOngoing || isMaintenance || isApproved || isRequesting;
+  const isUnavailable = isOngoing || isMaintenance || isApproved;
 
   const getStatusInfo = () => {
     if (isMaintenance) return { text: 'ກຳລັງສ້ອມແປງ', icon: Wrench, variant: 'destructive' as const };
@@ -113,7 +113,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
   return (
     <Card className={cn(
         "w-full transition-all duration-300 group hover:shadow-xl overflow-hidden",
-        isUnavailable ? "bg-card" : "bg-card"
+        isUnavailable || isRequesting ? "bg-card" : "bg-card"
     )}>
         <div className="p-4 flex flex-row items-center gap-4">
             <div className="relative h-24 w-24 sm:h-32 sm:w-32 flex-shrink-0">
@@ -149,9 +149,9 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                                 </Avatar>
                                 <p className="font-semibold text-sm truncate text-foreground">{driver?.name || selfDriveAttendee?.name}</p>
                             </div>
-                            <div className="flex items-start gap-1 text-sm text-foreground">
+                            <div className="flex items-start gap-1 text-sm text-foreground whitespace-normal">
                                 <Flag className="h-3 w-3 mt-0.5 flex-shrink-0"/>
-                                <span className="whitespace-normal">
+                                <span>
                                     {vehicle.purpose}
                                 </span>
                             </div>
@@ -185,9 +185,9 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                                 </p>
                             ) : null}
                             {vehicle.purpose && (
-                                <p className="flex items-start gap-1 text-foreground">
+                                <p className="flex items-start gap-1 text-sm text-foreground whitespace-normal">
                                     <Flag className="h-3 w-3 flex-shrink-0 mt-0.5" />
-                                    <span className="whitespace-normal">{vehicle.purpose}</span>
+                                    <span>{vehicle.purpose}</span>
                                 </p>
                             )}
                             {vehicle.toDestination && (

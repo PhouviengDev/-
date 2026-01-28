@@ -25,12 +25,13 @@ import { useAppContext } from "@/context/app-context"
 import { toast } from "@/hooks/use-toast"
 import { format, parseISO } from 'date-fns';
 import Image from "next/image"
-import { MapPin, ArrowRight, Pencil, Users, Calendar, Check, ChevronsUpDown } from "lucide-react";
+import { MapPin, ArrowRight, Pencil, Users, Calendar, Check, ChevronsUpDown, AlertTriangle } from "lucide-react";
 import { useMemo, useState } from "react"
 import { checkOverlap } from "@/lib/utils"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
 import { cn } from "@/lib/utils"
+import { Badge } from "@/components/ui/badge"
 
 type ApproveRequestItemProps = {
     booking: Booking;
@@ -44,8 +45,14 @@ type ApproveRequestItemProps = {
 function ApproveRequestItem({ booking, onEdit, onApprove, onCancel, onVehicleChange, getAvailableVehiclesForBooking }: ApproveRequestItemProps) {
     const [vehiclePopoverOpen, setVehiclePopoverOpen] = useState(false);
     const availableVehicles = getAvailableVehiclesForBooking(booking);
-    const { vehicles } = useAppContext();
+    const { vehicles, allBookings } = useAppContext();
     const currentVehicle = vehicles.find(v => v.id === booking.vehicleId);
+
+    const otherRequestsForVehicle = allBookings.filter(b => 
+        b.id !== booking.id && 
+        b.vehicleId === booking.vehicleId && 
+        b.status === 'Requesting'
+    );
 
     return (
         <div key={booking.id} className="flex flex-col md:flex-row items-start md:items-center justify-between p-3 rounded-lg border bg-card shadow-sm gap-4">
@@ -59,7 +66,13 @@ function ApproveRequestItem({ booking, onEdit, onApprove, onCancel, onVehicleCha
                     style={{ width: '80px', height: '80px' }}
                 />
                 <div className="space-y-1.5 flex-1">
-                    <div className="flex items-center gap-2">
+                    {otherRequestsForVehicle.length > 0 && (
+                        <Badge variant="destructive" className="text-xs">
+                           <AlertTriangle className="h-3 w-3 mr-1" />
+                           {otherRequestsForVehicle.length} other request(s) for this vehicle
+                        </Badge>
+                     )}
+                    <div className="flex items-center gap-2 mt-2">
                         <Popover open={vehiclePopoverOpen} onOpenChange={setVehiclePopoverOpen}>
                             <PopoverTrigger asChild>
                                 <Button
