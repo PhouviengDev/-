@@ -718,10 +718,10 @@ export function BookingForm({
                         name="extendReason"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>Reason for Extension</FormLabel>
+                                <FormLabel>ເຫດຜົນໃນການຕໍ່ເວລາ</FormLabel>
                                 <FormControl>
                                     <Textarea
-                                        placeholder="e.g. Meeting ran late, unexpected traffic..."
+                                        placeholder="ຕົວຢ່າງ: ກອງປະຊຸມເລີກຊ້າ, ລົດຕິດ..."
                                         {...field}
                                     />
                                 </FormControl>
