@@ -24,7 +24,7 @@ import { Badge } from "../ui/badge"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 
 function UnassignedTripItem({ booking }: { booking: Booking }) {
-    const { user, approveBooking, updateBooking, vehicles, allBookings } = useAppContext();
+    const { user, approveBooking, updateBooking, vehicles, allBookings, isApprover } = useAppContext();
     const [popoverOpen, setPopoverOpen] = useState(false);
     const currentVehicle = vehicles.find(v => v.id === booking.vehicleId);
     const otherAttendees = (booking.attendees || []).filter(name => name !== booking.user);
@@ -205,7 +205,7 @@ function UnassignedTripItem({ booking }: { booking: Booking }) {
                 <div className="flex items-center justify-end w-full">
                     <Button size="sm" onClick={handleAcceptTrip}>
                         <Hand className="h-4 w-4 mr-2" />
-                        ຮັບຖ້ຽວນີ້
+                        {isApprover ? 'ອະນຸມັດ' : 'ຮັບຖ້ຽວນີ້'}
                     </Button>
                 </div>
             </CardFooter>
@@ -214,8 +214,20 @@ function UnassignedTripItem({ booking }: { booking: Booking }) {
 }
 
 export function UnassignedTrips() {
-    const { bookings, user, isDriver, drivers } = useAppContext();
+    const { bookings, user, isDriver, drivers, isApprover } = useAppContext();
     const unassignedBookings = useMemo(() => {
+        if (isApprover) {
+            return bookings.requesting.sort((a, b) => {
+                try {
+                    const timeA = new Date(`${a.startDate}T${a.goingTime}`).getTime();
+                    const timeB = new Date(`${b.startDate}T${b.goingTime}`).getTime();
+                    return timeA - timeB;
+                } catch (e) {
+                    return 0;
+                }
+            });
+        }
+        
         const loggedInDriver = isDriver && user ? drivers.find(d => d.email === user.email) : null;
         
         return bookings.requesting
@@ -239,7 +251,7 @@ export function UnassignedTrips() {
                     return 0;
                 }
             });
-    }, [bookings.requesting, user, isDriver, drivers]);
+    }, [bookings.requesting, user, isDriver, drivers, isApprover]);
     
     if (unassignedBookings.length === 0) {
         return (

@@ -25,6 +25,7 @@ export default function TripManagementPage() {
         updateBooking,
         user,
         isDriver,
+        isApprover,
     } = useAppContext();
 
     const [activeTab, setActiveTab] = useState<'unassigned' | 'approved' | 'ongoing' | 'drivingList'>('unassigned');
@@ -33,6 +34,9 @@ export default function TripManagementPage() {
     const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
     
     const unassignedBookingsCount = useMemo(() => {
+        if (isApprover) {
+            return bookings.requesting.length;
+        }
         const loggedInDriver = isDriver && user ? drivers.find(d => d.email === user.email) : null;
         return bookings.requesting.filter(b => {
             if (b.driver === 'ກຳນົດໃຫ້ໂອໂຕ') {
@@ -43,7 +47,7 @@ export default function TripManagementPage() {
             }
             return false;
         }).length;
-    }, [bookings.requesting, user, isDriver, drivers]);
+    }, [bookings.requesting, user, isDriver, isApprover, drivers]);
     
     const driverApprovedBookings = useMemo(() => {
         if (isDriver && user && user.email) {
