@@ -37,7 +37,7 @@ const isIOS = () => {
 const createBookingFormSchema = (
   bookings: Booking[],
   vehicleId: string,
-  bookingId: string | undefined
+  booking: Booking | null
 ) =>
   z.object({
     date: z.date({ required_error: "A booking date is required." }),
@@ -49,17 +49,23 @@ const createBookingFormSchema = (
     toDestination: z.string().min(1, "To destination is required."),
     attendees: z.array(z.string()).optional(),
     driver: z.string().min(1, "Driver selection is required."),
+    extendReason: z.string().optional(),
   }).refine(
     (data) => {
       if (!data.date || !data.goingTime) return true
+      if (booking?.status === 'Ongoing') return true;
       try {
         const bookingDateTime = parse(
           `${format(data.date, "yyyy-MM-dd")} ${data.goingTime}`,
           "yyyy-MM-dd HH:mm",
           new Date()
         )
-        // Prevent booking in the past, applies to both new and edited bookings.
-        return !isBefore(bookingDateTime, new Date())
+        // For new bookings, prevent booking in the past.
+        if (!booking) {
+             return !isBefore(bookingDateTime, new Date())
+        }
+        // For edits, allow past times (as they are disabled)
+        return true;
       } catch {
         return true // Ignore parse errors if time is incomplete
       }
@@ -105,7 +111,7 @@ const createBookingFormSchema = (
     const vehicleBookings = bookings.filter(
       (b) =>
         b.vehicleId === vehicleId &&
-        b.id !== bookingId &&
+        b.id !== booking?.id &&
         (b.status === "Approved" || b.status === "Ongoing" || b.status === "Requesting")
     )
 
@@ -127,6 +133,23 @@ const createBookingFormSchema = (
           path: ["goingTime"],
         })
         break
+      }
+    }
+    
+    if (booking && booking.status === 'Ongoing') {
+      try {
+        const originalEndDateTime = parse(`${booking.endDate} ${booking.comebackTime}`, 'yyyy-MM-dd HH:mm', new Date());
+        const newEndDateTime = parse(`${format(data.returnDate, 'yyyy-MM-dd')} ${data.comebackTime}`, 'yyyy-MM-dd HH:mm', new Date());
+
+        if (isAfter(newEndDateTime, originalEndDateTime) && (!data.extendReason || data.extendReason.trim() === '')) {
+            ctx.addIssue({
+                code: z.ZodIssueCode.custom,
+                message: "A reason is required to extend the trip.",
+                path: ["extendReason"],
+            });
+        }
+      } catch (e) {
+        // ignore
       }
     }
   })
@@ -198,7 +221,8 @@ export function BookingForm({
   }, [vehicle])
 
   const isEditMode = !!booking
-  const bookingFormSchema = createBookingFormSchema(bookings, currentVehicle.id, booking?.id)
+  const isOngoingExtension = isEditMode && booking.status === 'Ongoing';
+  const bookingFormSchema = createBookingFormSchema(bookings, currentVehicle.id, booking)
 
   const defaultValues = useMemo(() => {
     if (isEditMode && booking) {
@@ -212,6 +236,7 @@ export function BookingForm({
         toDestination: booking.toDestination,
         attendees: booking.attendees || [],
         driver: booking.driver,
+        extendReason: booking.extendReason || '',
       }
     }
 
@@ -235,6 +260,7 @@ export function BookingForm({
       toDestination: "",
       attendees: initialAttendees,
       driver: initialDriver,
+      extendReason: '',
     }
   }, [isEditMode, booking, initialTime, isMotorcycle, currentUserName, isAttendee])
 
@@ -338,6 +364,7 @@ export function BookingForm({
           returnDate: parseISO(booking.endDate),
           driver: booking.driver,
           attendees: booking.attendees || [],
+          extendReason: booking.extendReason || '',
         })
       } else {
         form.reset(defaultValues)
@@ -439,7 +466,7 @@ export function BookingForm({
     attendeeSearch &&
     !attendees.some((att) => att.name.toLowerCase() === attendeeSearch.toLowerCase())
 
-  const renderDateField = (field: any, label: string, minDate?: Date) => {
+  const renderDateField = (field: any, label: string, minDate?: Date, disabled: boolean = false) => {
     if (isIOSDevice) {
       return (
         <FormItem>
@@ -447,6 +474,7 @@ export function BookingForm({
           <FormControl>
             <Input
               type="date"
+              disabled={disabled}
               value={field.value ? format(field.value, "yyyy-MM-dd") : ""}
               onChange={(e) => {
                 const dateString = e.target.value;
@@ -475,6 +503,7 @@ export function BookingForm({
             <FormControl>
               <Button
                 variant={"outline"}
+                disabled={disabled}
                 className={cn(
                   "w-full pl-3 text-left font-normal",
                   !field.value && "text-muted-foreground"
@@ -490,7 +519,7 @@ export function BookingForm({
               mode="single"
               selected={field.value}
               onSelect={field.onChange}
-              disabled={(date) => isBefore(date, startOfDay(new Date()))}
+              disabled={(date) => (minDate ? isBefore(date, startOfDay(minDate)) : isBefore(date, startOfDay(new Date())))}
               initialFocus
             />
           </PopoverContent>
@@ -509,10 +538,10 @@ export function BookingForm({
         >
           <DialogHeader>
             <div className="flex items-center gap-2 flex-wrap">
-              <DialogTitle>{isEditMode ? "ແກ້ໄຂການຈອງ" : "ຈອງລົດ"}</DialogTitle>
-              <Popover open={vehicleComboboxOpen} onOpenChange={setVehicleComboboxOpen}>
+              <DialogTitle>{isOngoingExtension ? "Extend Trip" : isEditMode ? "ແກ້ໄຂການຈອງ" : "ຈອງລົດ"}</DialogTitle>
+              <Popover open={!isOngoingExtension && vehicleComboboxOpen} onOpenChange={setVehicleComboboxOpen}>
                 <PopoverTrigger asChild>
-                  <Button variant="outline" role="combobox" className="w-auto justify-between">
+                  <Button variant="outline" role="combobox" className="w-auto justify-between" disabled={isOngoingExtension}>
                     <span className="truncate">
                       {currentVehicle.name} ({currentVehicle.licensePlate})
                     </span>
@@ -553,12 +582,13 @@ export function BookingForm({
                 name="driver"
                 render={({ field }) => (
                   <FormItem>
-                    <Popover open={driverComboboxOpen} onOpenChange={setDriverComboboxOpen}>
+                    <Popover open={!isOngoingExtension && driverComboboxOpen} onOpenChange={setDriverComboboxOpen}>
                       <PopoverTrigger asChild>
                         <FormControl>
                           <Button
                             variant="outline"
                             role="combobox"
+                            disabled={isOngoingExtension}
                             className={cn(
                               "w-auto justify-between",
                               !field.value && "text-muted-foreground"
@@ -623,7 +653,7 @@ export function BookingForm({
                   <FormField
                     control={form.control}
                     name="date"
-                    render={({ field }) => renderDateField(field, "ວັນທີເລີ່ມ")}
+                    render={({ field }) => renderDateField(field, "ວັນທີເລີ່ມ", undefined, isOngoingExtension)}
                   />
                   <FormField
                     control={form.control}
@@ -645,7 +675,7 @@ export function BookingForm({
                       <FormItem>
                         <FormLabel>ເວລາໄປ</FormLabel>
                         <FormControl>
-                          <Input type="time" {...field} />
+                          <Input type="time" {...field} disabled={isOngoingExtension} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -675,12 +705,31 @@ export function BookingForm({
                         <Textarea
                           placeholder="ເຊັ່ນ: ໄປປະຊຸມ, ສົ່ງເອກະສານ, etc."
                           {...field}
+                          disabled={isOngoingExtension}
                         />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
+                 {isOngoingExtension && (
+                    <FormField
+                        control={form.control}
+                        name="extendReason"
+                        render={({ field }) => (
+                            <FormItem>
+                                <FormLabel>Reason for Extension</FormLabel>
+                                <FormControl>
+                                    <Textarea
+                                        placeholder="e.g. Meeting ran late, unexpected traffic..."
+                                        {...field}
+                                    />
+                                </FormControl>
+                                <FormMessage />
+                            </FormItem>
+                        )}
+                    />
+                )}
                 <div className="grid grid-cols-2 gap-4">
                   <FormField
                     control={form.control}
@@ -689,7 +738,7 @@ export function BookingForm({
                       <FormItem>
                         <FormLabel>ຕົ້ນທາງ</FormLabel>
                         <FormControl>
-                          <Input placeholder="ຕົວຢ່າງ:​ ສຳນັກງານໃຫ່ຍ CSE" {...field} />
+                          <Input placeholder="ຕົວຢ່າງ:​ ສຳນັກງານໃຫ່ຍ CSE" {...field} disabled={isOngoingExtension}/>
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -702,7 +751,7 @@ export function BookingForm({
                       <FormItem>
                         <FormLabel>ປາຍທາງ</FormLabel>
                         <FormControl>
-                          <Input placeholder="ຕົວຢ່າງ: ທະນາຄານ XYZ" {...field} />
+                          <Input placeholder="ຕົວຢ່າງ: ທະນາຄານ XYZ" {...field} disabled={isOngoingExtension} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -715,14 +764,14 @@ export function BookingForm({
                   render={({ field }) => (
                     <FormItem className="flex flex-col">
                       <FormLabel>ຜູ້ຮ່ວມເດີນທາງ</FormLabel>
-                      <Popover open={attendeeComboboxOpen} onOpenChange={setAttendeeComboboxOpen}>
+                      <Popover open={!isOngoingExtension && attendeeComboboxOpen} onOpenChange={setAttendeeComboboxOpen}>
                         <PopoverTrigger asChild>
                           <FormControl>
                             <Button
                               variant="outline"
                               role="combobox"
                               className="w-full justify-between font-normal"
-                              disabled={isSelfDrive}
+                              disabled={isSelfDrive || isOngoingExtension}
                             >
                               <span className="truncate">
                                 {field.value && field.value.length > 0

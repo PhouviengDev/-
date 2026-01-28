@@ -62,6 +62,7 @@ export type Booking = {
   arrivalPoints?: ArrivalPoint[];
   finishCoordinates?: Coordinates;
   endKilometers?: number;
+  extendReason?: string;
 };
 
 export type Notification = {
@@ -126,4 +127,5 @@ export type Announcement = {
     
 
     
+
 

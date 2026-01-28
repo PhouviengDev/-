@@ -536,7 +536,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             'goingTime', 'comebackTime', 'status', 'imageUrl', 'dataAiHint', 
             'driver', 'purpose', 'updatedAt', 'finishedAt', 'fromDestination', 
             'toDestination', 'rating', 'feedback', 'attendees', 'startKilometers',
-            'endKilometers', 'arrivalPoints', 'startCoordinates', 'finishCoordinates', 'startedAt'
+            'endKilometers', 'arrivalPoints', 'startCoordinates', 'finishCoordinates', 'startedAt',
+            'extendReason'
         ];
 
         for (const key of allowedKeys) {
