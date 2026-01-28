@@ -1,3 +1,4 @@
+
 "use client"
 
 import {
@@ -225,12 +226,12 @@ function OngoingTripCard({
       </CardContent>
 
       <CardFooter className="mt-auto flex justify-between">
-        <TripDuration updatedAt={booking.updatedAt} />
+        <TripDuration updatedAt={booking.startedAt} />
         <div className="flex items-center gap-2">
           {onEditTrip && (
             <Button variant="outline" size="xs" onClick={() => onEditTrip(booking)}>
               <Pencil className="mr-1 h-3 w-3" />
-              Extend
+              ຕໍ່ເວລາ
             </Button>
           )}
           <FinishTripDialog booking={booking} onFinishTrip={onFinishTrip} />
