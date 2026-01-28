@@ -616,7 +616,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         }
         
         if (bookingToApprove.driver === "ຂໍຂັບເອງ") {
-            // It's a self-drive booking, ensure it stays that way.
             assignedDriver = "ຂໍຂັບເອງ";
         } else if (assignedDriver === "ກຳນົດໃຫ້ໂອໂຕ") {
             const driverInfo = rawDrivers.find(d => d.email === approverUser?.email);
@@ -649,6 +648,19 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             }
         }
         
+        // Vehicle conflict check
+        const vehicleBookings = activeBookings.filter(b => b.vehicleId === bookingToApprove.vehicleId);
+        const vehicleHasConflict = vehicleBookings.some(b => checkOverlap(b, bookingToApprove));
+
+        if (vehicleHasConflict) {
+             toast({
+                variant: "destructive",
+                title: "Vehicle Conflict",
+                description: `This vehicle is already booked for an overlapping time.`,
+             });
+             return;
+        }
+
         await moveBooking(bookingToApprove.id, 'Approved', { driver: assignedDriver });
     };
 
@@ -837,6 +849,7 @@ export const useAppContext = () => {
     
 
     
+
 
 
 

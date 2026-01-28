@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import {
@@ -67,9 +68,9 @@ function ApproveRequestItem({ booking, onEdit, onApprove, onCancel, onVehicleCha
                 />
                 <div className="space-y-1.5 flex-1">
                     {otherRequestsForVehicle.length > 0 && (
-                        <Badge variant="destructive" className="text-xs">
-                           <AlertTriangle className="h-3 w-3 mr-1" />
-                           {otherRequestsForVehicle.length} other request(s) for this vehicle
+                        <Badge variant="destructive">
+                            <AlertTriangle className="h-4 w-4 mr-2" />
+                            ມີຄຳຂໍອື່ນໆສຳລັບລົດຄັນນີ້ ({otherRequestsForVehicle.length})
                         </Badge>
                      )}
                     <div className="flex items-center gap-2 mt-2">
