@@ -115,6 +115,17 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
     return 'border-primary/20 group-hover:border-primary';
   };
 
+  const isPastStartTime = useMemo(() => {
+    if (!vehicle.startDate || !vehicle.goingTime) return false;
+    if (vehicle.bookingStatus !== 'Requesting' && vehicle.bookingStatus !== 'Approved') return false;
+    try {
+      const startDateTime = parse(`${vehicle.startDate} ${vehicle.goingTime}`, 'yyyy-MM-dd HH:mm', new Date());
+      return isBefore(startDateTime, new Date());
+    } catch {
+      return false;
+    }
+  }, [vehicle.startDate, vehicle.goingTime, vehicle.bookingStatus]);
+
   return (
     <Card className={cn(
         "w-full transition-all duration-300 group hover:shadow-xl overflow-hidden",
@@ -193,6 +204,12 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
 
                            {(isRequesting || isApproved) && vehicle.startDate && vehicle.goingTime && vehicle.endDate && vehicle.comebackTime ? (
                                 <div className="space-y-1">
+                                    {isPastStartTime && (
+                                        <Badge variant="destructive" className="text-xs font-normal">
+                                            <AlertTriangle className="h-3 w-3 mr-1.5" />
+                                            ເວລາເລີ່ມຕົ້ນຜ່ານໄປແລ້ວ
+                                        </Badge>
+                                    )}
                                     <p className="flex items-center gap-1 text-muted-foreground">
                                         <Clock className="h-3 w-3 flex-shrink-0" />
                                         {displayDateInfo()}
