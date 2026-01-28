@@ -23,7 +23,7 @@ import { Button } from "@/components/ui/button";
 import { AdPopup } from "@/components/ad-popup";
 import { useSearchParams } from "next/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { isAfter, parseISO } from "date-fns";
+import { isAfter, parseISO, format } from "date-fns";
 import { Clock } from "lucide-react";
 
 function WhatsAppIcon() {
@@ -84,7 +84,11 @@ function DriverCard({ driver, booking }: { driver: Driver; booking?: Booking }) 
                         {booking && (
                              <div className="flex items-center gap-2 text-xs pt-2 border-t border-dashed">
                                 <Clock className="h-3 w-3 text-primary" />
-                                <span>{booking.goingTime} - {booking.comebackTime}</span>
+                                {(driver.status === 'On trip province' || (booking.startDate !== booking.endDate)) && booking.startDate && booking.endDate ? (
+                                    <span>{format(parseISO(booking.startDate), 'dd/MM/yy')} - {format(parseISO(booking.endDate), 'dd/MM/yy')}</span>
+                                ) : (
+                                    <span>{booking.goingTime} - {booking.comebackTime}</span>
+                                )}
                             </div>
                         )}
                     </div>
@@ -105,29 +109,33 @@ function DriverList({ drivers, bookings }: { drivers: Driver[]; bookings: Bookin
     }
     
     const findDriverBooking = (driver: Driver): Booking | undefined => {
-        if (driver.status === 'Ongoing' || driver.status === 'On trip province') {
-            return bookings.find(b => b.driver === driver.name && b.status === 'Ongoing');
-        }
+        const now = new Date();
 
-        if (driver.status === 'Approved') {
-            const approvedBookingsForDriver = bookings
-                .filter(b => b.driver === driver.name && b.status === 'Approved')
-                .sort((a, b) => {
-                    try {
-                        const timeA = parseISO(`${a.startDate}T${a.goingTime}`).getTime();
-                        const timeB = parseISO(`${b.startDate}T${b.goingTime}`).getTime();
-                        return timeA - timeB;
-                    } catch { return 0; }
-                });
-            
-            const now = new Date();
-            return approvedBookingsForDriver.find(b => {
-                 try {
-                    return isAfter(parseISO(`${b.endDate}T${b.comebackTime}`), now)
-                 } catch { return false; }
-            });
+        // 1. Find the current ongoing booking
+        const ongoingBooking = bookings.find(b => b.driver === driver.name && b.status === 'Ongoing');
+        if (ongoingBooking) {
+            return ongoingBooking;
         }
-        return undefined;
+        
+        // 2. If no ongoing, find the next approved booking that hasn't ended yet
+        const upcomingApprovedBookings = bookings
+            .filter(b => {
+                if (b.driver !== driver.name || b.status !== 'Approved') return false;
+                try {
+                    return isAfter(parseISO(`${b.endDate}T${b.comebackTime}`), now);
+                } catch {
+                    return false;
+                }
+            })
+            .sort((a, b) => {
+                try {
+                    return parseISO(`${a.startDate}T${a.goingTime}`).getTime() - parseISO(`${b.startDate}T${b.goingTime}`).getTime();
+                } catch {
+                    return 0;
+                }
+            });
+            
+        return upcomingApprovedBookings[0];
     };
 
     return (
@@ -570,6 +578,8 @@ export default function HomePage() {
     </Suspense>
   );
 }
+
+    
 
     
 
