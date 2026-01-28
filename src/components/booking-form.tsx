@@ -3,7 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { format, isBefore, parse, parseISO, addHours, startOfDay, isAfter } from "date-fns"
-import { CalendarIcon, Check, ChevronsUpDown, PlusCircle } from "lucide-react"
+import { CalendarIcon, Check, ChevronsUpDown, PlusCircle, AlertTriangle } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
@@ -167,6 +167,7 @@ export function BookingForm({
   const [attendeeSearch, setAttendeeSearch] = useState("")
   const [currentVehicle, setCurrentVehicle] = useState<Vehicle>(vehicle)
   const [isIOSDevice, setIsIOSDevice] = useState(false)
+  const [conflictWarning, setConflictWarning] = useState<string | null>(null);
 
   const isMotorcycle = currentVehicle.type === "ລົດຈັກ";
   
@@ -241,6 +242,45 @@ export function BookingForm({
     resolver: zodResolver(bookingFormSchema),
     defaultValues,
   })
+
+  useEffect(() => {
+    const subscription = form.watch((value, { name, type }) => {
+      if (type === 'change' && ['date', 'returnDate', 'goingTime', 'comebackTime'].includes(name as string)) {
+        const { date, returnDate, goingTime, comebackTime } = value;
+        if (!date || !returnDate || !goingTime || !comebackTime) {
+          setConflictWarning(null);
+          return;
+        }
+
+        const vehicleBookings = bookings.filter(
+          (b) =>
+            b.vehicleId === currentVehicle.id &&
+            b.id !== booking?.id &&
+            (b.status === "Approved" || b.status === "Ongoing")
+        );
+
+        const newBooking = {
+          startDate: format(date, "yyyy-MM-dd"),
+          endDate: format(returnDate, "yyyy-MM-dd"),
+          goingTime,
+          comebackTime,
+        };
+
+        let warning = null;
+        for (const existingBooking of vehicleBookings) {
+          if (checkOverlap(existingBooking, newBooking)) {
+            warning = `ຊ່ວງເວລານີ້ຊ້ຳກັບການຈອງອື່ນ: ${format(
+                parseISO(existingBooking.startDate),
+                "MMM d"
+              )} ${existingBooking.goingTime}-${existingBooking.comebackTime}`;
+            break;
+          }
+        }
+        setConflictWarning(warning);
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [form, bookings, currentVehicle.id, booking?.id]);
 
   const watchedDriver = form.watch("driver");
   const isSelfDrive = watchedDriver === 'ຂໍຂັບເອງ';
@@ -570,6 +610,12 @@ export function BookingForm({
                 ? "ອັບເດດລາຍລະອຽດສຳລັບການຈອງນີ້."
                 : "ກະລຸນາຕື່ມແບບຟອມຂ້າງລຸ່ມນີ້ເພື່ອຂໍຈອງລົດຄັນນີ້."}
             </DialogDescription>
+            {conflictWarning && (
+              <div className="bg-destructive/10 border border-destructive/20 text-destructive p-3 rounded-md text-sm flex items-center gap-2 mt-2">
+                <AlertTriangle className="h-4 w-4 flex-shrink-0" />
+                <p>{conflictWarning}</p>
+              </div>
+            )}
           </DialogHeader>
           <div className="flex-1 overflow-y-auto pr-6 -mr-6">
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
