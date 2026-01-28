@@ -15,7 +15,7 @@ import { useAppContext } from "@/context/app-context"
 import { toast } from "@/hooks/use-toast"
 import { format, parseISO } from 'date-fns';
 import { MapPin, ArrowRight, Users, Calendar, Hand, ChevronsUpDown, Check, User, AlertTriangle } from "lucide-react";
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { checkOverlap } from "@/lib/utils"
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "../ui/command"
@@ -76,6 +76,19 @@ function UnassignedTripItem({ booking }: { booking: Booking }) {
             return;
         }
         
+        // This is where the conflict check should happen before approving.
+        const vehicleBookings = allBookings.filter(b => b.vehicleId === booking.vehicleId && (b.status === 'Approved' || b.status === 'Ongoing'));
+        const hasConflict = vehicleBookings.some(b => checkOverlap(b, booking));
+
+        if (hasConflict) {
+             toast({
+                variant: "destructive",
+                title: "Vehicle Conflict",
+                description: `This vehicle is already booked for an overlapping time. Please choose another vehicle.`,
+             });
+             return;
+        }
+
         approveBooking(booking, user);
         toast({ title: "Trip Approved", description: `You have approved the trip for ${booking.vehicle}.`});
     };
@@ -183,7 +196,19 @@ function UnassignedTripItem({ booking }: { booking: Booking }) {
 
 export function UnassignedTrips() {
     const { bookings } = useAppContext();
-    const unassignedBookings = bookings.requesting.filter(b => b.driver === 'ກຳນົດໃຫ້ໂອໂຕ');
+    const unassignedBookings = useMemo(() => {
+        return bookings.requesting
+            .filter(b => b.driver === 'ກຳນົດໃຫ້ໂອໂຕ')
+            .sort((a, b) => {
+                try {
+                    const timeA = new Date(`${a.startDate}T${a.goingTime}`).getTime();
+                    const timeB = new Date(`${b.startDate}T${b.goingTime}`).getTime();
+                    return timeA - timeB;
+                } catch (e) {
+                    return 0;
+                }
+            });
+    }, [bookings.requesting]);
     
     if (unassignedBookings.length === 0) {
         return (
