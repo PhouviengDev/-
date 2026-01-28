@@ -23,6 +23,7 @@ import {
   ArrowRight,
   Users,
   Gauge,
+  Pencil,
 } from "lucide-react"
 import { format, parseISO, differenceInMinutes } from "date-fns"
 import { toast } from "@/hooks/use-toast"
@@ -177,12 +178,14 @@ function OngoingTripCard({
   driver,
   onAddArrival,
   onFinishTrip,
+  onEditTrip,
 }: {
   booking: Booking
   vehicle?: Vehicle
   driver?: Driver
   onAddArrival: (booking: Booking) => Promise<void>
   onFinishTrip: (booking: Booking, endKilometers: number) => void
+  onEditTrip?: (booking: Booking) => void
 }) {
   const arrivalPoints = booking.arrivalPoints || []
 
@@ -226,7 +229,15 @@ function OngoingTripCard({
 
       <CardFooter className="mt-auto flex justify-between">
         <TripDuration updatedAt={booking.updatedAt} />
-        <FinishTripDialog booking={booking} onFinishTrip={onFinishTrip} />
+        <div className="flex items-center gap-2">
+          {onEditTrip && (
+            <Button variant="outline" size="xs" onClick={() => onEditTrip(booking)}>
+              <Pencil className="mr-1 h-3 w-3" />
+              ແກ້ໄຂ
+            </Button>
+          )}
+          <FinishTripDialog booking={booking} onFinishTrip={onFinishTrip} />
+        </div>
       </CardFooter>
     </Card>
   )
@@ -242,12 +253,14 @@ export function OngoingTrips({
   drivers,
   onAddArrival,
   onFinishTrip,
+  onEditTrip,
 }: {
   ongoingBookings: Booking[]
   vehicles: Vehicle[]
   drivers: Driver[]
   onAddArrival: (booking: Booking) => Promise<void>
   onFinishTrip: (booking: Booking, endKilometers: number) => void
+  onEditTrip?: (booking: Booking) => void
 }) {
   const grouped = useMemo(() => {
     return ongoingBookings.reduce((acc, b) => {
@@ -276,6 +289,7 @@ export function OngoingTrips({
                 driver={drivers.find((d) => d.name === b.driver)}
                 onAddArrival={onAddArrival}
                 onFinishTrip={onFinishTrip}
+                onEditTrip={onEditTrip}
               />
             ))}
           </div>

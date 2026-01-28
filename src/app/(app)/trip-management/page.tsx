@@ -9,6 +9,10 @@ import { cn } from "@/lib/utils";
 import { UnassignedTrips } from "@/components/dashboard/unassigned-trips";
 import { DriverScheduleBoard } from "@/components/dashboard/driver-schedule-board";
 import { Badge } from "@/components/ui/badge";
+import { toast } from "@/hooks/use-toast";
+import type { Booking, Vehicle } from "@/lib/types";
+import { BookingForm } from "@/components/booking-form";
+import { format } from "date-fns";
 
 export default function TripManagementPage() {
     const { 
@@ -25,6 +29,9 @@ export default function TripManagementPage() {
     } = useAppContext();
 
     const [activeTab, setActiveTab] = useState<'unassigned' | 'approved' | 'ongoing' | 'drivingList'>('unassigned');
+    const [isBookingFormOpen, setIsBookingFormOpen] = useState(false);
+    const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
+    const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
     
     const unassignedBookingsCount = useMemo(() => {
         const loggedInDriver = isDriver && user ? drivers.find(d => d.email === user.email) : null;
@@ -58,6 +65,21 @@ export default function TripManagementPage() {
         }
         return bookings.ongoing;
     }, [bookings.ongoing, isDriver, user, drivers]);
+
+    const handleEditBooking = (booking: Booking) => {
+        const vehicle = vehicles.find(v => v.id === booking.vehicleId);
+        if (vehicle) {
+            setSelectedBooking(booking);
+            setSelectedVehicle(vehicle);
+            setIsBookingFormOpen(true);
+        } else {
+            toast({
+                variant: "destructive",
+                title: "Error",
+                description: "Could not find the associated vehicle for this booking.",
+            });
+        }
+    };
 
     return (
         <div className="space-y-6">
@@ -142,13 +164,27 @@ export default function TripManagementPage() {
                             drivers={drivers}
                             onAddArrival={addArrival}
                             onFinishTrip={finishBooking}
+                            onEditTrip={handleEditBooking}
                         />
                     </div>
                 )}
                  {activeTab === 'drivingList' && (
                      <DriverScheduleBoard drivers={drivers} bookings={bookings.approved.concat(bookings.ongoing)} vehicles={vehicles} />
-                )}
+                 )}
             </div>
+            {selectedVehicle && (
+                <BookingForm
+                    vehicle={selectedVehicle}
+                    booking={selectedBooking}
+                    isOpen={isBookingFormOpen}
+                    onOpenChange={setIsBookingFormOpen}
+                    onBookingCreated={() => {
+                        // This form is only opened for editing in this context,
+                        // so onBookingCreated (for new bookings) will not be called.
+                    }}
+                    bookings={bookings.requesting.concat(bookings.approved, bookings.ongoing)}
+                />
+            )}
         </div>
     );
 }
