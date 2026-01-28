@@ -225,7 +225,7 @@ export function UnassignedTrips() {
                     return true;
                 }
                 // Show trips that are specifically assigned to the logged-in driver
-                if (loggedInDriver && b.driver === loggedInDriver.name) {
+                if (loggedInDriver && b.driver?.trim() === loggedInDriver.name?.trim()) {
                     return true;
                 }
                 return false;

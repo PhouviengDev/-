@@ -32,7 +32,7 @@ export default function TripManagementPage() {
             if (b.driver === 'ກຳນົດໃຫ້ໂອໂຕ') {
                 return true;
             }
-            if (loggedInDriver && b.driver === loggedInDriver.name) {
+            if (loggedInDriver && b.driver?.trim() === loggedInDriver.name?.trim()) {
                 return true;
             }
             return false;
