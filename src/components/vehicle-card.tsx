@@ -128,7 +128,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
 
   const isPastEndTime = useMemo(() => {
     if (!vehicle.endDate || !vehicle.comebackTime) return false;
-    if (vehicle.bookingStatus !== 'Requesting' && vehicle.bookingStatus !== 'Approved') return false;
+    if (vehicle.bookingStatus !== 'Ongoing' && vehicle.bookingStatus !== 'Requesting' && vehicle.bookingStatus !== 'Approved') return false;
     try {
       const endDateTime = parse(`${vehicle.endDate} ${vehicle.comebackTime}`, 'yyyy-MM-dd HH:mm', new Date());
       return isBefore(endDateTime, new Date());
@@ -169,6 +169,12 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                 <div className="mt-2 space-y-1">
                     {(isOngoing || isApproved) && (driver || selfDriveAttendee) ? (
                         <div className="flex flex-col items-start gap-1">
+                            {isPastEndTime ? (
+                                <Badge variant="destructive" className="text-xs font-normal animate-pulse">
+                                    <AlertTriangle className="h-3 w-3 mr-1.5" />
+                                    ເວລາສິ້ນສຸດໄດ້ຜ່ານໄປແລ້ວ
+                                </Badge>
+                            ) : null }
                             <div className="flex items-center gap-2">
                                 <Avatar className="h-8 w-8 border-white/80 flex-shrink-0">
                                     <AvatarImage src={driver?.imageUrl || selfDriveAttendee?.imageUrl} />
@@ -176,17 +182,19 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                                 </Avatar>
                                 <p className="font-semibold text-sm truncate text-foreground">{driver?.name || selfDriveAttendee?.name}</p>
                             </div>
-                             <div className="flex items-start gap-1 text-sm text-foreground whitespace-normal">
-                                <MapPin className="h-3 w-3 mt-0.5 flex-shrink-0" />
-                                <span className="flex items-center gap-1">
-                                    <span>{vehicle.toDestination}</span>
-                                </span>
-                            </div>
-                            <div className="flex items-start gap-1 text-sm text-foreground whitespace-normal">
-                                <Flag className="h-3 w-3 mt-0.5 flex-shrink-0"/>
-                                <span>
-                                    {vehicle.purpose}
-                                </span>
+                           <div className="flex flex-col gap-1 text-muted-foreground pl-2 mt-1">
+                                <div className="flex items-start gap-1 text-sm text-foreground whitespace-normal">
+                                    <MapPin className="h-3 w-3 mt-0.5 flex-shrink-0" />
+                                    <span className="flex items-center gap-1">
+                                        <span>{vehicle.toDestination}</span>
+                                    </span>
+                                </div>
+                                <div className="flex items-start gap-1 text-sm text-foreground whitespace-normal">
+                                    <Flag className="h-3 w-3 mt-0.5 flex-shrink-0"/>
+                                    <span>
+                                        {vehicle.purpose}
+                                    </span>
+                                </div>
                             </div>
                             <div className="flex items-start gap-1 text-sm text-foreground">
                                 <Clock className="h-3 w-3 mt-0.5 flex-shrink-0" />
@@ -230,19 +238,19 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                                         <Clock className="h-3 w-3 flex-shrink-0" />
                                         {displayDateInfo()}
                                     </p>
-                                    <div className="flex flex-col gap-1 text-muted-foreground">
-                                        {vehicle.toDestination && (
-                                            <p className="flex items-start gap-1">
-                                                <MapPin className="h-3 w-3 flex-shrink-0 mt-0.5" />
-                                                <span className="whitespace-normal">{vehicle.toDestination}</span>
-                                            </p>
-                                        )}
-                                        {vehicle.purpose && (
-                                            <p className="flex items-start gap-1">
-                                                <Flag className="h-3 w-3 flex-shrink-0 mt-0.5" />
-                                                <span className="whitespace-normal">{vehicle.purpose}</span>
-                                            </p>
-                                        )}
+                                     <div className="flex flex-col gap-1 text-muted-foreground pl-2 mt-1">
+                                        <div className="flex items-start gap-1 text-sm text-foreground whitespace-normal">
+                                            <MapPin className="h-3 w-3 mt-0.5 flex-shrink-0" />
+                                            <span className="flex items-center gap-1">
+                                                <span>{vehicle.toDestination}</span>
+                                            </span>
+                                        </div>
+                                        <div className="flex items-start gap-1 text-sm text-foreground whitespace-normal">
+                                            <Flag className="h-3 w-3 mt-0.5 flex-shrink-0"/>
+                                            <span>
+                                                {vehicle.purpose}
+                                            </span>
+                                        </div>
                                     </div>
                                 </div>
                             ) : null}
@@ -266,8 +274,8 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                     )}
                 </div>
                  <div className="mt-4 w-full">
-                    <Button onClick={() => onBookNow(vehicle)} size="sm" className="w-full sm:w-auto" disabled={isUnavailable}>
-                        {isUnavailable ? "ບໍ່ສາມາດຈອງໄດ້" : "ຈອງລົດ"}
+                    <Button onClick={() => onBookNow(vehicle)} size="sm" className="w-full sm:w-auto" disabled={isUnavailable && !isRequesting}>
+                        {(isUnavailable && !isRequesting) ? "ບໍ່ສາມາດຈອງໄດ້" : "ຈອງລົດ"}
                     </Button>
                 </div>
             </div>
