@@ -23,6 +23,8 @@ import { Button } from "@/components/ui/button";
 import { AdPopup } from "@/components/ad-popup";
 import { useSearchParams } from "next/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { isAfter, parseISO } from "date-fns";
+import { Clock } from "lucide-react";
 
 function WhatsAppIcon() {
     return (
@@ -33,7 +35,7 @@ function WhatsAppIcon() {
     );
 }
 
-function DriverCard({ driver }: { driver: Driver }) {
+function DriverCard({ driver, booking }: { driver: Driver; booking?: Booking }) {
     const getDriverStatusInfo = (status: Driver['status'] | 'Ongoing' | 'Approved') => {
         switch (status) {
             case 'Available':
@@ -79,6 +81,12 @@ function DriverCard({ driver }: { driver: Driver }) {
                            <WhatsAppIcon />
                            <span>WhatsApp</span>
                         </a>
+                        {booking && (
+                             <div className="flex items-center gap-2 text-xs pt-2 border-t border-dashed">
+                                <Clock className="h-3 w-3 text-primary" />
+                                <span>{booking.goingTime} - {booking.comebackTime}</span>
+                            </div>
+                        )}
                     </div>
                 </div>
             </div>
@@ -86,7 +94,7 @@ function DriverCard({ driver }: { driver: Driver }) {
     );
 }
 
-function DriverList({ drivers }: { drivers: Driver[] }) {
+function DriverList({ drivers, bookings }: { drivers: Driver[]; bookings: Booking[] }) {
     if (drivers.length === 0) {
         return (
             <div className="col-span-full flex flex-col items-center justify-center rounded-lg border border-dashed p-12 text-center">
@@ -95,18 +103,44 @@ function DriverList({ drivers }: { drivers: Driver[] }) {
             </div>
         );
     }
+    
+    const findDriverBooking = (driver: Driver): Booking | undefined => {
+        if (driver.status === 'Ongoing' || driver.status === 'On trip province') {
+            return bookings.find(b => b.driver === driver.name && b.status === 'Ongoing');
+        }
+
+        if (driver.status === 'Approved') {
+            const approvedBookingsForDriver = bookings
+                .filter(b => b.driver === driver.name && b.status === 'Approved')
+                .sort((a, b) => {
+                    try {
+                        const timeA = parseISO(`${a.startDate}T${a.goingTime}`).getTime();
+                        const timeB = parseISO(`${b.startDate}T${b.goingTime}`).getTime();
+                        return timeA - timeB;
+                    } catch { return 0; }
+                });
+            
+            const now = new Date();
+            return approvedBookingsForDriver.find(b => {
+                 try {
+                    return isAfter(parseISO(`${b.endDate}T${b.comebackTime}`), now)
+                 } catch { return false; }
+            });
+        }
+        return undefined;
+    };
 
     return (
         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {drivers.map(driver => (
-                <DriverCard key={driver.id} driver={driver} />
+                <DriverCard key={driver.id} driver={driver} booking={findDriverBooking(driver)} />
             ))}
         </div>
     );
 }
 
 function VehicleDisplay() {
-    const { vehicles, bookings, addBooking, loadingVehicles, user, isAttendee, isApprover, announcement, drivers, loadingDrivers } = useAppContext();
+    const { vehicles, bookings, addBooking, loadingVehicles, user, isAttendee, isApprover, announcement, drivers, loadingDrivers, allBookings } = useAppContext();
     const { toast } = useToast();
     const searchParams = useSearchParams();
     const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
@@ -439,7 +473,7 @@ function VehicleDisplay() {
                                 ))}
                             </div>
                         ) : (
-                            <DriverList drivers={drivers} />
+                            <DriverList drivers={drivers} bookings={allBookings} />
                         )}
                     </div>
                 )}
