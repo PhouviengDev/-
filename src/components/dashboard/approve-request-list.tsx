@@ -1,5 +1,3 @@
-
-
 "use client"
 
 import {
@@ -33,6 +31,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
 import { cn } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
+import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip"
 
 type ApproveRequestItemProps = {
     booking: Booking;
@@ -68,10 +67,28 @@ function ApproveRequestItem({ booking, onEdit, onApprove, onCancel, onVehicleCha
                 />
                 <div className="space-y-1.5 flex-1">
                     {otherRequestsForVehicle.length > 0 && (
-                        <Badge variant="destructive">
-                            <AlertTriangle className="h-4 w-4 mr-2" />
-                            ມີຄຳຂໍອື່ນໆສຳລັບລົດຄັນນີ້ ({otherRequestsForVehicle.length})
-                        </Badge>
+                        <TooltipProvider>
+                            <Tooltip>
+                                <TooltipTrigger asChild>
+                                    <Badge variant="destructive" className="cursor-help">
+                                        <AlertTriangle className="h-4 w-4 mr-2" />
+                                        ມີຄຳຂໍອື່ນໆສຳລັບລົດຄັນນີ້ ({otherRequestsForVehicle.length})
+                                    </Badge>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                <div className="space-y-2 p-1">
+                                    <p className="font-semibold text-base">Other Requests</p>
+                                    {otherRequestsForVehicle.map(req => (
+                                        <div key={req.id} className="text-xs border-t pt-2">
+                                            <p><strong>User:</strong> {req.user}</p>
+                                            <p><strong>Date:</strong> {format(parseISO(req.startDate), "LLL dd, yyyy")}</p>
+                                            <p><strong>Time:</strong> {req.goingTime} - {req.comebackTime}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                                </TooltipContent>
+                            </Tooltip>
+                        </TooltipProvider>
                      )}
                     <div className="flex items-center gap-2 mt-2">
                         <Popover open={vehiclePopoverOpen} onOpenChange={setVehiclePopoverOpen}>

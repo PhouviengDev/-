@@ -1,4 +1,3 @@
-
 "use client"
 
 import {
@@ -21,6 +20,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "../ui/command"
 import { cn } from "@/lib/utils"
 import { Badge } from "../ui/badge"
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 
 function UnassignedTripItem({ booking }: { booking: Booking }) {
     const { user, approveBooking, updateBooking, vehicles, allBookings } = useAppContext();
@@ -140,10 +140,28 @@ function UnassignedTripItem({ booking }: { booking: Booking }) {
             </CardHeader>
             <CardContent className="p-4 space-y-3 text-sm flex-grow">
                 {otherRequests.length > 0 && (
-                    <Badge variant="destructive">
-                        <AlertTriangle className="h-4 w-4 mr-2" />
-                        ມີຄຳຂໍອື່ນໆສຳລັບລົດຄັນນີ້ ({otherRequests.length})
-                    </Badge>
+                    <TooltipProvider>
+                        <Tooltip>
+                            <TooltipTrigger asChild>
+                                <Badge variant="destructive" className="cursor-help">
+                                    <AlertTriangle className="h-4 w-4 mr-2" />
+                                    ມີຄຳຂໍອື່ນໆສຳລັບລົດຄັນນີ້ ({otherRequests.length})
+                                </Badge>
+                            </TooltipTrigger>
+                            <TooltipContent>
+                                <div className="space-y-2 p-1">
+                                    <p className="font-semibold text-base">Other Requests</p>
+                                    {otherRequests.map(req => (
+                                        <div key={req.id} className="text-xs border-t pt-2">
+                                            <p><strong>User:</strong> {req.user}</p>
+                                            <p><strong>Date:</strong> {format(parseISO(req.startDate), "LLL dd, yyyy")}</p>
+                                            <p><strong>Time:</strong> {req.goingTime} - {req.comebackTime}</p>
+                                        </div>
+                                    ))}
+                                </div>
+                            </TooltipContent>
+                        </Tooltip>
+                    </TooltipProvider>
                  )}
                  <div className="flex items-start gap-2">
                     <Calendar className="h-4 w-4 text-chart-1 mt-0.5" />
