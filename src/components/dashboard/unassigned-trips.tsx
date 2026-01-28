@@ -195,10 +195,22 @@ function UnassignedTripItem({ booking }: { booking: Booking }) {
 }
 
 export function UnassignedTrips() {
-    const { bookings } = useAppContext();
+    const { bookings, user, isDriver, drivers } = useAppContext();
     const unassignedBookings = useMemo(() => {
+        const loggedInDriver = isDriver && user ? drivers.find(d => d.email === user.email) : null;
+        
         return bookings.requesting
-            .filter(b => b.driver === 'ກຳນົດໃຫ້ໂອໂຕ')
+            .filter(b => {
+                // Show trips that are for auto-assignment
+                if (b.driver === 'ກຳນົດໃຫ້ໂອໂຕ') {
+                    return true;
+                }
+                // Show trips that are specifically assigned to the logged-in driver
+                if (loggedInDriver && b.driver === loggedInDriver.name) {
+                    return true;
+                }
+                return false;
+            })
             .sort((a, b) => {
                 try {
                     const timeA = new Date(`${a.startDate}T${a.goingTime}`).getTime();
@@ -208,7 +220,7 @@ export function UnassignedTrips() {
                     return 0;
                 }
             });
-    }, [bookings.requesting]);
+    }, [bookings.requesting, user, isDriver, drivers]);
     
     if (unassignedBookings.length === 0) {
         return (
