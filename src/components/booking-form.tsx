@@ -65,7 +65,7 @@ const createBookingFormSchema = (
       }
     },
     {
-      message: "Booking time cannot be in the past.",
+      message: "ບໍ່ສາມາດຈອງເວລາໃນອະດີດໄດ້.",
       path: ["goingTime"],
     }
   )
