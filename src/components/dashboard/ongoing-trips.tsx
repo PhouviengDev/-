@@ -230,7 +230,7 @@ function OngoingTripCard({
           {onEditTrip && (
             <Button variant="outline" size="xs" onClick={() => onEditTrip(booking)}>
               <Pencil className="mr-1 h-3 w-3" />
-              ອັບເດດ
+              Extend
             </Button>
           )}
           <FinishTripDialog booking={booking} onFinishTrip={onFinishTrip} />
