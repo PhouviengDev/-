@@ -176,14 +176,12 @@ function OngoingTripCard({
   booking,
   vehicle,
   driver,
-  onAddArrival,
   onFinishTrip,
   onEditTrip,
 }: {
   booking: Booking
   vehicle?: Vehicle
   driver?: Driver
-  onAddArrival: (booking: Booking) => Promise<void>
   onFinishTrip: (booking: Booking, endKilometers: number) => void
   onEditTrip?: (booking: Booking) => void
 }) {
@@ -249,19 +247,14 @@ function OngoingTripCard({
 
 export function OngoingTrips({
   ongoingBookings,
-  vehicles,
-  drivers,
-  onAddArrival,
   onFinishTrip,
   onEditTrip,
 }: {
   ongoingBookings: Booking[]
-  vehicles: Vehicle[]
-  drivers: Driver[]
-  onAddArrival: (booking: Booking) => Promise<void>
   onFinishTrip: (booking: Booking, endKilometers: number) => void
   onEditTrip?: (booking: Booking) => void
 }) {
+  const { vehicles, drivers } = useAppContext();
   const grouped = useMemo(() => {
     return ongoingBookings.reduce((acc, b) => {
       acc[b.startDate] ??= []
@@ -287,7 +280,6 @@ export function OngoingTrips({
                 booking={b}
                 vehicle={vehicles.find((v) => v.id === b.vehicleId)}
                 driver={drivers.find((d) => d.name === b.driver)}
-                onAddArrival={onAddArrival}
                 onFinishTrip={onFinishTrip}
                 onEditTrip={onEditTrip}
               />

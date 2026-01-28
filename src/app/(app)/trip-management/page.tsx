@@ -20,7 +20,6 @@ export default function TripManagementPage() {
         drivers, 
         bookings, 
         startBooking, 
-        addArrival, 
         finishBooking, 
         cancelBooking,
         updateBooking,
@@ -160,9 +159,6 @@ export default function TripManagementPage() {
                      <div className="space-y-6">
                         <OngoingTrips 
                             ongoingBookings={driverOngoingBookings}
-                            vehicles={vehicles}
-                            drivers={drivers}
-                            onAddArrival={addArrival}
                             onFinishTrip={finishBooking}
                             onEditTrip={handleEditBooking}
                         />

@@ -15,7 +15,6 @@ import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut as fir
 import { useRouter } from 'next/navigation';
 import { requestAndSaveToken, onForegroundMessage } from '@/lib/firebase-messaging';
 import { getToken } from 'firebase/messaging';
-import { reverseGeocode } from '@/ai/flows/reverse-geocode-flow';
 
 interface AppContextType {
     user: User | null;
@@ -66,7 +65,6 @@ interface AppContextType {
     updateBooking: (bookingId: string, bookingData: Partial<Booking>) => void;
     approveBooking: (booking: Booking, user?: User | null) => void;
     startBooking: (booking: Booking, startKilometers: number) => void;
-    addArrival: (booking: Booking) => void;
     finishBooking: (booking: Booking, endKilometers: number) => void;
     cancelBooking: (booking: Booking) => void;
     assignDriver: (booking: Booking, newDriver: string) => void;
@@ -694,57 +692,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         }
     };
     
-
-    const addArrival = async (booking: Booking) => {
-        if (!navigator.geolocation) {
-          toast({
-            variant: 'destructive',
-            title: 'Geolocation Not Supported',
-            description: 'Your browser does not support geolocation.',
-          });
-          return;
-        }
-      
-        const getPosition = () =>
-          new Promise<Coordinates>((resolve, reject) => {
-            navigator.geolocation.getCurrentPosition(
-              (pos) => resolve({ lat: pos.coords.latitude, lng: pos.coords.longitude }),
-              reject
-            );
-          });
-      
-        try {
-            const coordinates = await getPosition();
-            let locationName = `Arrival Point ${(booking.arrivalPoints?.length || 0) + 1}`;
-            
-            try {
-                const geocodeResult = await reverseGeocode(coordinates);
-                if (geocodeResult && geocodeResult.locationName) {
-                    locationName = geocodeResult.locationName;
-                }
-            } catch (geocodeError) {
-                console.warn("Could not reverse geocode coordinates, using default name.", geocodeError);
-            }
-        
-            const arrivalPoint: ArrivalPoint = { name: locationName, coordinates };
-            const currentArrivals = booking.arrivalPoints || [];
-            const newArrivals = [...currentArrivals, arrivalPoint];
-        
-            await fbUpdateBooking(booking.id, { arrivalPoints: newArrivals });
-        
-            toast({
-                title: 'Arrival Logged',
-                description: `Arrival at "${arrivalPoint.name}" has been saved.`,
-            });
-        } catch (error) {
-            toast({
-                variant: 'destructive',
-                title: 'Location Error',
-                description: 'Could not get location. Please enable location services.',
-            });
-        }
-      };
-    
     const finishBooking = (bookingToFinish: Booking, endKilometers: number) => {
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
@@ -828,7 +775,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         updateBooking,
         approveBooking,
         startBooking,
-        addArrival,
         finishBooking,
         cancelBooking,
         assignDriver,
@@ -845,13 +791,3 @@ export const useAppContext = () => {
     }
     return context;
 };
-
-    
-
-    
-
-
-
-
-
-

@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Car, Users, CalendarCheck, CheckCircle, XCircle, Wrench, ShieldCheck, UserCheck, UserX, Clock, ThumbsUp, Truck, Activity, ChevronLeft, ChevronRight, Calendar, User, LineChart, Star, BarChart as BarChartIcon, ClipboardList, PlaneTakeoff, Hourglass, Shield, UserCog, FileText, FileDown } from "lucide-react";
@@ -34,7 +35,7 @@ import { useRouter } from "next/navigation";
 type View = 'Today' | 'Week' | 'Month' | 'Year';
 
 export function DashboardClientPage() {
-  const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers, attendees, approvers, reporters, startBooking, addArrival, finishBooking, cancelBooking } = useAppContext();
+  const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers, attendees, approvers, reporters, startBooking, finishBooking, cancelBooking } = useAppContext();
   const [exportDateRange, setExportDateRange] = useState<DateRange | undefined>(undefined);
   const { toast } = useToast();
   const router = useRouter();
