@@ -27,8 +27,17 @@ export default function TripManagementPage() {
     const [activeTab, setActiveTab] = useState<'unassigned' | 'approved' | 'ongoing' | 'drivingList'>('unassigned');
     
     const unassignedBookingsCount = useMemo(() => {
-        return bookings.requesting.filter(b => b.driver === 'ກຳນົດໃຫ້ໂອໂຕ').length;
-    }, [bookings.requesting]);
+        const loggedInDriver = isDriver && user ? drivers.find(d => d.email === user.email) : null;
+        return bookings.requesting.filter(b => {
+            if (b.driver === 'ກຳນົດໃຫ້ໂອໂຕ') {
+                return true;
+            }
+            if (loggedInDriver && b.driver === loggedInDriver.name) {
+                return true;
+            }
+            return false;
+        }).length;
+    }, [bookings.requesting, user, isDriver, drivers]);
     
     const driverApprovedBookings = useMemo(() => {
         if (isDriver && user && user.email) {
