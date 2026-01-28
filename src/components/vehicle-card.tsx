@@ -22,7 +22,12 @@ type VehicleCardProps = {
 type ApprovedState = "none" | "in_use_soon" | "departing_soon" | "in_use";
 
 export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
-  const { user, drivers, attendees } = useAppContext();
+  const { user, drivers, attendees, allBookings } = useAppContext();
+  
+  const requestingBookingsCount = useMemo(() => {
+    if (!allBookings || !vehicle) return 0;
+    return allBookings.filter(b => b.vehicleId === vehicle.id && b.status === 'Requesting').length;
+  }, [allBookings, vehicle.id]);
   
   const isOngoing = vehicle.bookingStatus === 'Ongoing';
   const isRequesting = vehicle.bookingStatus === 'Requesting';
@@ -149,16 +154,16 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                                 </Avatar>
                                 <p className="font-semibold text-sm truncate text-foreground">{driver?.name || selfDriveAttendee?.name}</p>
                             </div>
+                             <div className="flex items-start gap-1 text-sm text-foreground whitespace-normal">
+                                <MapPin className="h-3 w-3 mt-0.5 flex-shrink-0" />
+                                <span className="flex items-center gap-1">
+                                    <span>{vehicle.toDestination}</span>
+                                </span>
+                            </div>
                             <div className="flex items-start gap-1 text-sm text-foreground whitespace-normal">
                                 <Flag className="h-3 w-3 mt-0.5 flex-shrink-0"/>
                                 <span>
                                     {vehicle.purpose}
-                                </span>
-                            </div>
-                             <div className="flex items-start gap-1 text-sm text-muted-foreground">
-                                <MapPin className="h-3 w-3 mt-0.5 flex-shrink-0" />
-                                <span className="whitespace-normal">
-                                    {vehicle.toDestination}
                                 </span>
                             </div>
                             <div className="flex items-start gap-1 text-sm text-foreground">
@@ -178,22 +183,30 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                     ) : (isRequesting || isApproved) && (bookedByUserName || vehicle.goingTime) ? (
                         <div className="min-w-0 text-sm space-y-1">
                            {bookedByUserName && <p className="text-muted-foreground"><span className="font-semibold">ຈອງໂດຍ:</span> {bookedByUserName}</p>}
+                           
+                           {requestingBookingsCount > 1 && vehicle.bookingStatus === 'Requesting' && (
+                                <Badge variant="destructive" className="text-xs font-normal">
+                                    <AlertTriangle className="h-3 w-3 mr-1.5" />
+                                    ມີ {requestingBookingsCount - 1} ຄຳຂໍອື່ນໆ
+                                </Badge>
+                           )}
+
                            {(isRequesting || isApproved) && vehicle.startDate && vehicle.goingTime && vehicle.endDate && vehicle.comebackTime ? (
                                 <p className="flex items-center gap-1 text-muted-foreground">
                                     <Clock className="h-3 w-3 flex-shrink-0" />
                                     {displayDateInfo()}
                                 </p>
                             ) : null}
-                            {vehicle.purpose && (
-                                <p className="flex items-start gap-1 text-sm text-foreground whitespace-normal">
-                                    <Flag className="h-3 w-3 flex-shrink-0 mt-0.5" />
-                                    <span>{vehicle.purpose}</span>
-                                </p>
-                            )}
                             {vehicle.toDestination && (
                                 <p className="flex items-start gap-1 text-muted-foreground">
                                     <MapPin className="h-3 w-3 flex-shrink-0 mt-0.5" />
                                     <span className="whitespace-normal">{vehicle.toDestination}</span>
+                                </p>
+                            )}
+                            {vehicle.purpose && (
+                                <p className="flex items-start gap-1 text-sm text-foreground whitespace-normal">
+                                    <Flag className="h-3 w-3 flex-shrink-0 mt-0.5" />
+                                    <span className="whitespace-normal">{vehicle.purpose}</span>
                                 </p>
                             )}
                         </div>
@@ -225,3 +238,5 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
     </Card>
   );
 }
+
+    
