@@ -38,7 +38,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
     return (isOngoing || isApproved) && vehicle.startDate && vehicle.endDate && vehicle.startDate !== vehicle.endDate;
   }, [isOngoing, isApproved, vehicle.startDate, vehicle.endDate]);
   
-  const isUnavailable = isOngoing || isMaintenance || isApproved;
+  const isUnavailable = isOngoing || isMaintenance;
 
   const getStatusInfo = () => {
     if (isMaintenance) return { text: 'ກຳລັງສ້ອມແປງ', icon: Wrench, variant: 'destructive' as const };
@@ -118,7 +118,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
   return (
     <Card className={cn(
         "w-full transition-all duration-300 group hover:shadow-xl overflow-hidden",
-        isUnavailable || isRequesting ? "bg-card" : "bg-card"
+        (isOngoing || isMaintenance || isApproved || isRequesting) ? "bg-card" : "bg-card"
     )}>
         <div className="p-4 flex flex-row items-center gap-4">
             <div className="relative h-24 w-24 sm:h-32 sm:w-32 flex-shrink-0">
@@ -133,7 +133,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                     className={cn(
                         "rounded-full object-cover transition-transform duration-300 border-4",
                         getBorderColorClass(),
-                        isUnavailable ? "grayscale-[50%]" : "group-hover:scale-105"
+                        (isOngoing || isMaintenance || isApproved) ? "grayscale-[50%]" : "group-hover:scale-105"
                     )}
                     data-ai-hint={vehicle.dataAiHint}
                     sizes="(max-width: 640px) 96px, 128px"
@@ -192,23 +192,25 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                            )}
 
                            {(isRequesting || isApproved) && vehicle.startDate && vehicle.goingTime && vehicle.endDate && vehicle.comebackTime ? (
-                                <p className="flex items-center gap-1 text-muted-foreground">
-                                    <Clock className="h-3 w-3 flex-shrink-0" />
-                                    {displayDateInfo()}
-                                </p>
+                                <div className="space-y-1">
+                                    <p className="flex items-center gap-1 text-muted-foreground">
+                                        <Clock className="h-3 w-3 flex-shrink-0" />
+                                        {displayDateInfo()}
+                                    </p>
+                                    {vehicle.toDestination && (
+                                        <p className="flex items-start gap-1 text-muted-foreground">
+                                            <MapPin className="h-3 w-3 flex-shrink-0 mt-0.5" />
+                                            <span className="whitespace-normal">{vehicle.toDestination}</span>
+                                        </p>
+                                    )}
+                                    {vehicle.purpose && (
+                                        <p className="flex items-start gap-1 text-sm text-foreground whitespace-normal">
+                                            <Flag className="h-3 w-3 flex-shrink-0 mt-0.5" />
+                                            <span className="whitespace-normal">{vehicle.purpose}</span>
+                                        </p>
+                                    )}
+                                </div>
                             ) : null}
-                            {vehicle.toDestination && (
-                                <p className="flex items-start gap-1 text-muted-foreground">
-                                    <MapPin className="h-3 w-3 flex-shrink-0 mt-0.5" />
-                                    <span className="whitespace-normal">{vehicle.toDestination}</span>
-                                </p>
-                            )}
-                            {vehicle.purpose && (
-                                <p className="flex items-start gap-1 text-sm text-foreground whitespace-normal">
-                                    <Flag className="h-3 w-3 flex-shrink-0 mt-0.5" />
-                                    <span className="whitespace-normal">{vehicle.purpose}</span>
-                                </p>
-                            )}
                         </div>
                     ) : isMaintenance && maintenanceDuration ? (
                         <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -238,5 +240,3 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
     </Card>
   );
 }
-
-    
