@@ -41,6 +41,7 @@ const addVehicleFormSchema = z.object({
   type: z.enum(['ລົດກະບະສູງ', 'ລົດກະບະຕ່ຳ', 'ລົດເກງ', 'ລົດຈິບ', 'ລົດຕູ້', 'ລົດຈັກ']),
   status: z.enum(['Available', 'Maintenance', 'Ongoing', 'Approved', 'Requesting']),
   maintenanceSince: z.date().optional(),
+  lastKilometers: z.coerce.number().min(0).optional().default(0),
 })
 
 type AddVehicleFormValues = z.infer<typeof addVehicleFormSchema>
@@ -64,6 +65,7 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
       type: "ລົດຕູ້",
       status: "Available",
       maintenanceSince: undefined,
+      lastKilometers: 0,
     }
   })
 
@@ -77,6 +79,7 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
                 ...vehicle,
                 status: vehicle.status || 'Available', 
                 maintenanceSince: vehicle.maintenanceSince ? parseISO(vehicle.maintenanceSince) : undefined,
+                lastKilometers: vehicle.lastKilometers || 0,
             });
         } else {
             form.reset({
@@ -87,6 +90,7 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
                 type: "ລົດຕູ້",
                 status: "Available",
                 maintenanceSince: undefined,
+                lastKilometers: 0,
             });
         }
     }
@@ -116,7 +120,8 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
               seats: vehiclePayload.seats,
               type: vehiclePayload.type,
               status: vehiclePayload.status,
-              maintenanceSince: vehiclePayload.maintenanceSince
+              maintenanceSince: vehiclePayload.maintenanceSince,
+              lastKilometers: vehiclePayload.lastKilometers,
             }
             onVehicleAdded(newVehicle as any);
             toast({
@@ -221,30 +226,45 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
                 )}
               />
             </div>
-            <FormField
-                control={form.control}
-                name="status"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Status</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
+            <div className="grid grid-cols-2 gap-4">
+                <FormField
+                    control={form.control}
+                    name="status"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Status</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Select status" />
+                            </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                                <SelectItem value="Available">Available</SelectItem>
+                                <SelectItem value="Maintenance">Maintenance</SelectItem>
+                                <SelectItem value="Approved">Approved</SelectItem>
+                                <SelectItem value="Ongoing">Ongoing</SelectItem>
+                                <SelectItem value="Requesting">Requesting</SelectItem>
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+                <FormField
+                    control={form.control}
+                    name="lastKilometers"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Current Kilometers</FormLabel>
                         <FormControl>
-                        <SelectTrigger>
-                            <SelectValue placeholder="Select status" />
-                        </SelectTrigger>
+                        <Input type="number" {...field} />
                         </FormControl>
-                        <SelectContent>
-                            <SelectItem value="Available">Available</SelectItem>
-                            <SelectItem value="Maintenance">Maintenance</SelectItem>
-                            <SelectItem value="Approved">Approved</SelectItem>
-                            <SelectItem value="Ongoing">Ongoing</SelectItem>
-                             <SelectItem value="Requesting">Requesting</SelectItem>
-                        </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-            />
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+            </div>
             {watchStatus === 'Maintenance' && (
                 <FormField
                     control={form.control}

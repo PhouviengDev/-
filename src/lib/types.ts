@@ -21,6 +21,7 @@ export type Vehicle = {
   startDate?: string;
   endDate?: string;
   purpose?: string;
+  lastKilometers?: number;
 };
 
 export type Coordinates = {
@@ -123,9 +124,3 @@ export type Announcement = {
   imageUrls: string[];
   enabled: boolean;
 };
-
-    
-
-    
-
-

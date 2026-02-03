@@ -49,9 +49,15 @@ import { Card } from "@/components/ui/card";
 
 type TabKey = "requesting" | "approved" | "ongoing" | "history";
 
-function StartSelfTripDialog({ booking, onStartTrip }: { booking: Booking, onStartTrip: (booking: Booking, startKilometers: number) => void }) {
+function StartSelfTripDialog({ booking, vehicle, onStartTrip }: { booking: Booking, vehicle?: Vehicle, onStartTrip: (booking: Booking, startKilometers: number) => void }) {
     const [kilometers, setKilometers] = useState<string>("");
     const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+    useEffect(() => {
+        if (isDialogOpen && vehicle?.lastKilometers !== undefined) {
+            setKilometers(vehicle.lastKilometers.toString());
+        }
+    }, [isDialogOpen, vehicle]);
 
     const handleStartTrip = () => {
         const startKilometers = parseFloat(kilometers);
@@ -154,7 +160,7 @@ export default function ActivityPage() {
     
     const [isBookingFormOpen, setIsBookingFormOpen] = useState(false);
     const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
-    const [selectedVehicle, setSelectedVehicle] = useState<Booking['vehicle'] | null>(null);
+    const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
 
     const filteredBookings = useMemo(() => {
         if (!user) return { requesting: [], approved: [], ongoing: [], completed: [] };
@@ -563,7 +569,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
                     </AlertDialog>
                 )}
                 {showStart && isSelfDrive && booking.status === "Approved" && onStart && (
-                    <StartSelfTripDialog booking={booking} onStartTrip={onStart} />
+                    <StartSelfTripDialog booking={booking} vehicle={vehicle as Vehicle} onStartTrip={onStart} />
                 )}
                 {showFinish && isSelfDrive && booking.status === "Ongoing" && onFinish && (
                     <FinishSelfTripDialog booking={booking} onFinishTrip={onFinish} />

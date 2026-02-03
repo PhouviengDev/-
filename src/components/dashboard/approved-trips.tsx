@@ -115,9 +115,15 @@ function TripCountdown({ startDate, goingTime }: { startDate: string, goingTime:
     );
 }
 
-function StartTripDialog({ booking, onStartTrip }: { booking: Booking, onStartTrip: (booking: Booking, startKilometers: number) => void }) {
+function StartTripDialog({ booking, vehicle, onStartTrip }: { booking: Booking, vehicle?: Vehicle, onStartTrip: (booking: Booking, startKilometers: number) => void }) {
     const [kilometers, setKilometers] = useState<string>("");
     const [isDialogOpen, setIsDialogOpen] = useState(false);
+
+    useEffect(() => {
+        if (isDialogOpen && vehicle?.lastKilometers !== undefined) {
+            setKilometers(vehicle.lastKilometers.toString());
+        }
+    }, [isDialogOpen, vehicle]);
 
     const handleStartTrip = () => {
         const startKilometers = parseFloat(kilometers);
@@ -506,7 +512,7 @@ export function ApprovedTrips({ approvedBookings, onStartTrip, onCancelTrip, onU
                                             </AlertDialogContent>
                                         </AlertDialog>
                                         {booking.driver !== 'ຂໍຂັບເອງ' && <TransferDriverDialog booking={booking} />}
-                                        <StartTripDialog booking={booking} onStartTrip={onStartTrip} />
+                                        <StartTripDialog booking={booking} vehicle={vehicle as Vehicle} onStartTrip={onStartTrip} />
                                     </div>
                                 </div>
                                 </CardFooter>

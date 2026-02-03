@@ -1,5 +1,4 @@
 
-
 "use client"
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
@@ -694,30 +693,31 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     };
     
     const finishBooking = (bookingToFinish: Booking, endKilometers: number) => {
+        const finishedAt = new Date().toISOString();
+        const finishTrip = (coords?: Coordinates) => {
+            moveBooking(bookingToFinish.id, 'Completed', { 
+                endKilometers,
+                finishCoordinates: coords,
+                finishedAt: finishedAt
+            });
+            // Update vehicle's last kilometers
+            updateVehicleFs(bookingToFinish.vehicleId, { lastKilometers: endKilometers });
+        };
+
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
                 (position) => {
                     const { latitude, longitude } = position.coords;
-                     moveBooking(bookingToFinish.id, 'Completed', { 
-                        endKilometers,
-                        finishCoordinates: { lat: latitude, lng: longitude },
-                        finishedAt: new Date().toISOString()
-                    });
+                    finishTrip({ lat: latitude, lng: longitude });
                 },
                 (error) => {
                     console.warn("Could not get location for finishing trip. Finishing without coordinates.", error);
-                    moveBooking(bookingToFinish.id, 'Completed', { 
-                        endKilometers,
-                        finishedAt: new Date().toISOString()
-                    });
+                    finishTrip();
                 }
             );
         } else {
              console.warn("Geolocation not supported. Finishing trip without coordinates.");
-             moveBooking(bookingToFinish.id, 'Completed', { 
-                endKilometers,
-                finishedAt: new Date().toISOString()
-            });
+             finishTrip();
         }
     };
 
