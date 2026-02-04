@@ -119,6 +119,12 @@ function StartTripDialog({ booking, vehicle, onStartTrip }: { booking: Booking, 
     const [kilometers, setKilometers] = useState<string>("");
     const [isDialogOpen, setIsDialogOpen] = useState(false);
 
+    useEffect(() => {
+        if (isDialogOpen && vehicle) {
+            setKilometers(vehicle.lastKilometers?.toString() || "");
+        }
+    }, [isDialogOpen, vehicle]);
+
     const handleStartTrip = () => {
         const startKilometers = parseFloat(kilometers);
         if (isNaN(startKilometers) || startKilometers < 0) {
