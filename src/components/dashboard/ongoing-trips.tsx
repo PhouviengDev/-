@@ -156,6 +156,7 @@ function FinishTripDialog({
           type="number"
           value={km}
           onChange={(e) => setKm(e.target.value)}
+          placeholder={`ເລີ່ມຕົ້ນ: ${booking.startKilometers || 0}`}
         />
         <DialogFooter>
           <DialogClose asChild>

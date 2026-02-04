@@ -53,12 +53,6 @@ function StartSelfTripDialog({ booking, vehicle, onStartTrip }: { booking: Booki
     const [kilometers, setKilometers] = useState<string>("");
     const [isDialogOpen, setIsDialogOpen] = useState(false);
 
-    useEffect(() => {
-        if (isDialogOpen && vehicle?.lastKilometers !== undefined) {
-            setKilometers(vehicle.lastKilometers.toString());
-        }
-    }, [isDialogOpen, vehicle]);
-
     const handleStartTrip = () => {
         const startKilometers = parseFloat(kilometers);
         if (isNaN(startKilometers) || startKilometers < 0) {
@@ -88,7 +82,7 @@ function StartSelfTripDialog({ booking, vehicle, onStartTrip }: { booking: Booki
                     <Input
                         id="start-kilometers"
                         type="number"
-                        placeholder="e.g. 15000"
+                        placeholder={`ເລີ່ມຕົ້ນ: ${vehicle?.lastKilometers || 0}`}
                         value={kilometers}
                         onChange={(e) => setKilometers(e.target.value)}
                     />
@@ -137,7 +131,7 @@ function FinishSelfTripDialog({ booking, onFinishTrip }: { booking: Booking, onF
                     <Input
                         id="end-kilometers"
                         type="number"
-                        placeholder={`e.g. > ${booking.startKilometers || 'start'}`}
+                        placeholder={`ເລີ່ມຕົ້ນ: ${booking.startKilometers || 0}`}
                         value={kilometers}
                         onChange={(e) => setKilometers(e.target.value)}
                     />
