@@ -1,4 +1,3 @@
-
 import { db } from './firebase';
 import { collection, addDoc, getDocs, doc, setDoc, updateDoc, deleteDoc, deleteField, where, query, arrayUnion, getDoc } from 'firebase/firestore';
 import type { Vehicle, Driver, Booking, Attendee, Approver, Reporter } from './types';
@@ -52,7 +51,7 @@ export const updateVehicle = async (vehicleId: string, vehicleData: Partial<Omit
             if (Object.prototype.hasOwnProperty.call(vehicleData, key)) {
                 const value = (vehicleData as any)[key];
                 if (value === undefined) {
-                    // If a value is undefined, we use deleteField to remove it from the document.
+                    // If a value is explicitly undefined, we remove it from the document.
                     cleanData[key] = deleteField();
                 } else {
                     cleanData[key] = value;
@@ -124,7 +123,19 @@ export const getDrivers = async (): Promise<Driver[]> => {
 export const updateDriver = async (driverId: string, driverData: Partial<Driver>) => {
     try {
         const driverRef = doc(db, DRIVERS_COLLECTION, driverId);
-        await updateDoc(driverRef, driverData);
+        
+        // Clean undefined values
+        const cleanData: { [key: string]: any } = {};
+        for (const key in driverData) {
+            if (Object.prototype.hasOwnProperty.call(driverData, key)) {
+                const value = (driverData as any)[key];
+                if (value !== undefined) {
+                    cleanData[key] = value;
+                }
+            }
+        }
+        
+        await updateDoc(driverRef, cleanData);
     } catch (e) {
         console.error("Error updating document: ", e);
         throw e;
@@ -172,7 +183,19 @@ export const getBookings = async (): Promise<Booking[]> => {
 export const updateBooking = async (bookingId: string, bookingData: Partial<Booking>) => {
     try {
         const bookingRef = doc(db, BOOKINGS_COLLECTION, bookingId);
-        await updateDoc(bookingRef, bookingData);
+        
+        // Clean undefined values - Firestore updateDoc fails if any value is undefined
+        const cleanData: { [key: string]: any } = {};
+        for (const key in bookingData) {
+            if (Object.prototype.hasOwnProperty.call(bookingData, key)) {
+                const value = (bookingData as any)[key];
+                if (value !== undefined) {
+                    cleanData[key] = value;
+                }
+            }
+        }
+        
+        await updateDoc(bookingRef, cleanData);
     } catch (e) {
         console.error("Error updating document: ", e);
         throw e;
@@ -209,7 +232,19 @@ export const addAttendee = async (attendeeData: Omit<Attendee, 'id'>): Promise<s
 export const updateAttendee = async (attendeeId: string, attendeeData: Partial<Attendee>) => {
     try {
         const attendeeRef = doc(db, ATTENDEES_COLLECTION, attendeeId);
-        await updateDoc(attendeeRef, attendeeData);
+        
+        // Clean undefined values
+        const cleanData: { [key: string]: any } = {};
+        for (const key in attendeeData) {
+            if (Object.prototype.hasOwnProperty.call(attendeeData, key)) {
+                const value = (attendeeData as any)[key];
+                if (value !== undefined) {
+                    cleanData[key] = value;
+                }
+            }
+        }
+        
+        await updateDoc(attendeeRef, cleanData);
     } catch (e) {
         console.error("Error updating document: ", e);
         throw e;
@@ -256,7 +291,19 @@ export const addApprover = async (approverData: Omit<Approver, 'id'>): Promise<s
 export const updateApprover = async (approverId: string, approverData: Partial<Approver>) => {
     try {
         const approverRef = doc(db, APPROVERS_COLLECTION, approverId);
-        await updateDoc(approverRef, approverData);
+        
+        // Clean undefined values
+        const cleanData: { [key: string]: any } = {};
+        for (const key in approverData) {
+            if (Object.prototype.hasOwnProperty.call(approverData, key)) {
+                const value = (approverData as any)[key];
+                if (value !== undefined) {
+                    cleanData[key] = value;
+                }
+            }
+        }
+        
+        await updateDoc(approverRef, cleanData);
     } catch (e) {
         console.error("Error updating document: ", e);
         throw e;
@@ -303,7 +350,19 @@ export const addReporter = async (reporterData: Omit<Reporter, 'id'>): Promise<s
 export const updateReporter = async (reporterId: string, reporterData: Partial<Reporter>) => {
     try {
         const reporterRef = doc(db, REPORTERS_COLLECTION, reporterId);
-        await updateDoc(reporterRef, reporterData);
+        
+        // Clean undefined values
+        const cleanData: { [key: string]: any } = {};
+        for (const key in reporterData) {
+            if (Object.prototype.hasOwnProperty.call(reporterData, key)) {
+                const value = (reporterData as any)[key];
+                if (value !== undefined) {
+                    cleanData[key] = value;
+                }
+            }
+        }
+        
+        await updateDoc(reporterRef, cleanData);
     } catch (e) {
         console.error("Error updating document: ", e);
         throw e;

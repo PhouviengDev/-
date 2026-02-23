@@ -553,20 +553,44 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         
         if (bookingToMove) {
             const updatedAt = new Date().toISOString();
-            const dataToUpdate: Partial<Booking> & { updatedAt: string } = { status: newStatus, updatedAt, ...updatedData };
+            
+            // Explicitly filter out undefined values to prevent Firestore errors
+            const cleanUpdatedData: any = {};
+            for (const key in updatedData) {
+                const val = (updatedData as any)[key];
+                if (val !== undefined) {
+                    cleanUpdatedData[key] = val;
+                }
+            }
+
+            const dataToUpdate: Partial<Booking> & { updatedAt: string } = { 
+                status: newStatus, 
+                updatedAt, 
+                ...cleanUpdatedData 
+            };
+            
             await fbUpdateBooking(bookingId, dataToUpdate);
             
             if ((newStatus === 'Completed' || newStatus === 'Cancelled' || newStatus === "Don't Approve")) {
                 const updateData: any = { status: 'Available' };
-                // Use deleteField to remove booking-related fields
+                
+                // Keep track of final kilometers on the vehicle
+                if (cleanUpdatedData.endKilometers !== undefined) {
+                    updateData.lastKilometers = cleanUpdatedData.endKilometers;
+                }
+
+                // Use deleteField to remove booking-related fields from vehicle
                 updateData.bookingStatus = deleteField();
                 updateData.bookedBy = deleteField();
+                updateData.bookedByEmail = deleteField();
                 updateData.goingTime = deleteField();
                 updateData.comebackTime = deleteField();
                 updateData.toDestination = deleteField();
                 updateData.attendees = deleteField();
                 updateData.driver = deleteField();
                 updateData.startDate = deleteField();
+                updateData.endDate = deleteField();
+                updateData.purpose = deleteField();
                 
                 await updateVehicleFs(bookingToMove.vehicleId, updateData);
             }
@@ -664,60 +688,59 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
     const startBooking = async (bookingToStart: Booking, startKilometers: number) => {
         const startedAt = new Date().toISOString();
+        const executeStart = async (coords?: Coordinates) => {
+            await moveBooking(bookingToStart.id, 'Ongoing', { 
+                startKilometers, 
+                startCoordinates: coords || undefined,
+                startedAt: startedAt,
+            });
+        };
+
         if ('geolocation' in navigator) {
             navigator.geolocation.getCurrentPosition(
                 async (position) => {
                     const { latitude, longitude } = position.coords;
                     const coordinates = { lat: latitude, lng: longitude };
-                    moveBooking(bookingToStart.id, 'Ongoing', { 
-                        startKilometers, 
-                        startCoordinates: coordinates,
-                        startedAt: startedAt,
-                    });
+                    executeStart(coordinates);
                 },
                 (error) => {
                     console.warn("Could not get location, starting trip without coordinates.", error);
-                    moveBooking(bookingToStart.id, 'Ongoing', { 
-                        startKilometers,
-                        startedAt: startedAt,
-                    });
-                }
+                    executeStart();
+                },
+                { timeout: 5000 }
             );
         } else {
             console.warn("Geolocation not available, starting trip without coordinates.");
-            moveBooking(bookingToStart.id, 'Ongoing', { 
-                startKilometers,
-                startedAt: startedAt,
-            });
+            executeStart();
         }
     };
     
-    const finishBooking = (bookingToFinish: Booking, endKilometers: number) => {
+    const finishBooking = async (bookingToFinish: Booking, endKilometers: number) => {
         const finishedAt = new Date().toISOString();
-        const finishTrip = (coords?: Coordinates) => {
-            moveBooking(bookingToFinish.id, 'Completed', { 
+        const finishTrip = async (coords?: Coordinates) => {
+            // Wait for booking to move to completed and vehicle status to reset
+            await moveBooking(bookingToFinish.id, 'Completed', { 
                 endKilometers,
-                finishCoordinates: coords,
+                finishCoordinates: coords || undefined,
                 finishedAt: finishedAt
             });
-            // Update vehicle's last kilometers
-            updateVehicleFs(bookingToFinish.vehicleId, { lastKilometers: endKilometers });
         };
 
         if (navigator.geolocation) {
             navigator.geolocation.getCurrentPosition(
-                (position) => {
+                async (position) => {
                     const { latitude, longitude } = position.coords;
-                    finishTrip({ lat: latitude, lng: longitude });
+                    await finishTrip({ lat: latitude, lng: longitude });
                 },
-                (error) => {
+                async (error) => {
                     console.warn("Could not get location for finishing trip. Finishing without coordinates.", error);
-                    finishTrip();
-                }
+                    await finishTrip();
+                },
+                { timeout: 5000 } // Add timeout to prevent hanging
             );
         } else {
              console.warn("Geolocation not supported. Finishing trip without coordinates.");
-             finishTrip();
+             await finishTrip();
         }
     };
 
