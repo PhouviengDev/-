@@ -1,5 +1,4 @@
 
-
 import { initializeApp, getApp, getApps } from 'firebase/app';
 import { getFirestore } from 'firebase/firestore';
 import { getAuth } from 'firebase/auth';
@@ -18,7 +17,7 @@ const firebaseConfig = {
 // Initialize Firebase
 const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 const db = getFirestore(app);
-const auth = getAuth(app);
+const auth = typeof window !== 'undefined' ? getAuth(app) : (null as any);
 const messaging = typeof window !== 'undefined' ? getMessaging(app) : null;
 
 export { app, db, auth, messaging };
