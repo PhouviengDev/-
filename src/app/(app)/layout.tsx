@@ -12,7 +12,7 @@ import { usePathname, useRouter } from "next/navigation";
 
 /**
  * AuthGuard Component
- * Acts as a client-side safety net to ensure auth state matches the current route.
+ * Acts as the definitive authority for client-side navigation based on auth state.
  */
 function AuthGuard({ children }: { children: React.ReactNode }) {
   const { user, loadingAuth } = useAppContext();
@@ -22,17 +22,18 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (loadingAuth) return;
 
-    // Protection logic: redirect away from internal pages if not logged in
+    // 1. If not logged in and not on welcome, go to welcome
     if (!user && pathname !== '/welcome') {
       router.replace('/welcome');
     } 
-    // Redirect away from welcome page if already logged in
+    // 2. If logged in and on welcome, go to home
     else if (user && pathname === '/welcome') {
       router.replace('/home');
     }
   }, [user, loadingAuth, pathname, router]);
 
-  // Only show loading for protected routes to avoid flickering on welcome
+  // Only show loading for protected routes when auth is still initializing
+  // This allows guest users to see the welcome page content instantly.
   if (loadingAuth && pathname !== '/welcome') {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">

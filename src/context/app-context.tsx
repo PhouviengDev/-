@@ -121,7 +121,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             if (currentUser) {
-                const isFirstLogin = !user;
+                // Set session cookie for middleware
                 document.cookie = "__session=1; path=/; max-age=31536000; SameSite=Lax";
                 setUser({
                     uid: currentUser.uid,
@@ -129,12 +129,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                     email: currentUser.email,
                     photoURL: currentUser.photoURL,
                 });
-                
-                // Direct navigation to home if they just signed in and are on welcome
-                if (isFirstLogin && window.location.pathname === '/welcome') {
-                    window.location.href = '/home';
-                }
             } else {
+                // Clear session cookie
                 document.cookie = "__session=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT";
                 setUser(null);
                 setIsApprover(false);
@@ -146,7 +142,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         });
 
         return () => unsubscribe();
-    }, [user]);
+    }, []);
 
     useEffect(() => {
         const unsubscribers = [
@@ -470,8 +466,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const signOut = async () => {
         try {
             await firebaseSignOut(auth);
+            // Clear session cookie immediately
             document.cookie = "__session=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT";
-            window.location.href = '/welcome';
         } catch (error) {
             console.error("Error signing out: ", error);
             toast({
