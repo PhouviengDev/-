@@ -22,11 +22,11 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     // 1. If not loading and no user, redirect to welcome (except if already there)
     if (!loadingAuth && !user && pathname !== '/welcome') {
-      router.replace('/welcome');
+      window.location.href = '/welcome';
     }
     // 2. If authenticated and on welcome, redirect to home
     if (!loadingAuth && user && (pathname === '/welcome' || pathname === '/')) {
-      router.replace('/home');
+      window.location.href = '/home';
     }
   }, [user, loadingAuth, pathname, router]);
 

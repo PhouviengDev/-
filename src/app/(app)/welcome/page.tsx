@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useAppContext } from "@/context/app-context";
@@ -37,7 +38,7 @@ export default function WelcomePage() {
 
     useEffect(() => {
         if (!loadingAuth && user) {
-          router.replace('/home');
+          window.location.href = '/home';
         }
       }, [user, loadingAuth, router]);
 
@@ -86,12 +87,6 @@ export default function WelcomePage() {
                             </div>
                         </div>
                     </div>
-
-                    {/* <div className="flex justify-center items-center text-xs text-gray-400 space-x-4">
-                        <a href="#" className="hover:text-primary transition-colors">Privacy Policy</a>
-                        <div className="h-4 border-l border-gray-300"></div>
-                        <a href="#" className="hover:text-primary transition-colors">Terms of Service</a>
-                    </div> */}
                 </div>
 
                 <footer className="mt-8 text-gray-400 text-sm">
