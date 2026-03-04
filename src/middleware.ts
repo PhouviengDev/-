@@ -1,37 +1,33 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
-// This function can be marked `async` if using `await` inside
+/**
+ * Middleware to handle route protection and redirection.
+ * This function checks for a '__session' cookie to determine if a user is authenticated.
+ */
 export function middleware(request: NextRequest) {
-  // Assuming the user is unauthenticated if there's no session cookie
-  // You might need to adjust this based on your actual auth implementation
   const isAuthenticated = request.cookies.has('__session');
-
   const { pathname } = request.nextUrl;
 
-  // If user is authenticated and at the root, redirect to /home
-  if (isAuthenticated && pathname === '/') {
+  // 1. If authenticated and trying to access the login page or root, go to home
+  if (isAuthenticated && (pathname === '/welcome' || pathname === '/')) {
     return NextResponse.redirect(new URL('/home', request.url));
   }
 
-  // If user is not authenticated and trying to access a protected route (or root), redirect to /welcome
+  // 2. If NOT authenticated and trying to access ANY route other than /welcome, go to /welcome
   if (!isAuthenticated && pathname !== '/welcome') {
-     // If they are at the root, redirect them to welcome
-     if (pathname === '/') {
-        return NextResponse.redirect(new URL('/welcome', request.url));
-     }
+    return NextResponse.redirect(new URL('/welcome', request.url));
   }
 
   return NextResponse.next();
 }
 
-// See "Matching Paths" below to learn more
 export const config = {
   // Match all request paths except for the ones starting with:
   // - _next/static (static files)
   // - _next/image (image optimization files)
   // - favicon.ico (favicon file)
-  // - public files
+  // - public files (images, etc.)
   matcher: [
     '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],

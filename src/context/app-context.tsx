@@ -3,17 +3,16 @@
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import type { Vehicle, Booking, Driver, Coordinates, ArrivalPoint, Attendee, Approver, User, Reporter, Announcement } from '@/lib/types';
-import { getVehicles, updateVehicle as updateVehicleFs, deleteVehicle as deleteVehicleFs, getDrivers, getBookings, addBooking as addBookingFs, updateBooking as fbUpdateBooking, addVehicle as addVehicleFs, addDriver as addDriverFs, updateDriver as updateDriverFs, deleteDriver as deleteDriverFs, getAttendees, addAttendee as addAttendeeFs, updateAttendee as updateAttendeeFs, deleteAttendee as deleteAttendeeFs, getApprovers, addApprover as addApproverFs, updateApprover as updateApproverFs, deleteApprover as deleteApproverFs, getReporters, addReporter as addReporterFs, updateReporter as updateReporterFs, deleteReporter as deleteReporterFs, saveFcmToken, getDriverByEmail } from '@/lib/firestore';
+import { updateVehicle as updateVehicleFs, deleteVehicle as deleteVehicleFs, addBooking as addBookingFs, updateBooking as fbUpdateBooking, addVehicle as addVehicleFs, addDriver as addDriverFs, updateDriver as updateDriverFs, deleteDriver as deleteDriverFs, addAttendee as addAttendeeFs, updateAttendee as updateAttendeeFs, deleteAttendee as deleteAttendeeFs, addApprover as addApproverFs, updateApprover as updateApproverFs, deleteApprover as deleteApproverFs, addReporter as addReporterFs, updateReporter as updateReporterFs, deleteReporter as deleteReporterFs, saveFcmToken } from '@/lib/firestore';
 import { collection, onSnapshot, query, deleteField, doc, setDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { toast } from '@/hooks/use-toast';
 import { isBefore, parse } from 'date-fns';
-import { checkOverlap, haversineDistance } from '@/lib/utils';
-import { auth, messaging } from '@/lib/firebase';
+import { checkOverlap } from '@/lib/utils';
+import { auth } from '@/lib/firebase';
 import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut as firebaseSignOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
-import { requestAndSaveToken, onForegroundMessage } from '@/lib/firebase-messaging';
-import { getToken } from 'firebase/messaging';
+import { requestAndSaveToken } from '@/lib/firebase-messaging';
 
 interface AppContextType {
     user: User | null;
@@ -125,6 +124,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             if (currentUser) {
+                // Set session cookie for middleware detection
+                document.cookie = "__session=1; path=/; max-age=31536000; SameSite=Lax";
                 setUser({
                     uid: currentUser.uid,
                     displayName: currentUser.displayName,
@@ -132,6 +133,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                     photoURL: currentUser.photoURL,
                 });
             } else {
+                // Clear session cookie on sign out
+                document.cookie = "__session=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT";
                 setUser(null);
                 setIsApprover(false);
                 setIsAttendee(false);
@@ -452,6 +455,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         const provider = new GoogleAuthProvider();
         try {
             await signInWithPopup(auth, provider);
+            // After popup succeeds, the onAuthStateChanged will trigger cookie setting
         } catch (error: any) {
             if (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/cancelled-popup-request') {
                 console.log("Sign-in popup closed by user.");
@@ -469,6 +473,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const signOut = async () => {
         try {
             await firebaseSignOut(auth);
+            // Clear cookie explicitly on signout
+            document.cookie = "__session=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT";
             router.push('/welcome');
         } catch (error) {
             console.error("Error signing out: ", error);
