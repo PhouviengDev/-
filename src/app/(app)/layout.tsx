@@ -12,7 +12,7 @@ import { usePathname, useRouter } from "next/navigation";
 
 /**
  * AuthGuard Component
- * Serves as the primary authority for client-side authentication state.
+ * Acts as a client-side safety net to ensure auth state matches the current route.
  */
 function AuthGuard({ children }: { children: React.ReactNode }) {
   const { user, loadingAuth } = useAppContext();
@@ -22,19 +22,17 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (loadingAuth) return;
 
-    // Handle protected route access
+    // Client-side authority check to sync UI with Firebase state
     if (!user && pathname !== '/welcome') {
-      // Force a hard reload to /welcome to ensure the middleware/cookie is synced
-      window.location.href = '/welcome';
+      router.replace('/welcome');
     } 
-    // Handle "already logged in" redirect away from welcome
-    else if (user && (pathname === '/welcome' || pathname === '/')) {
-      // Use standard router for a smooth transition to home
+    else if (user && pathname === '/welcome') {
       router.replace('/home');
     }
   }, [user, loadingAuth, pathname, router]);
 
-  // 1. Initial Load: Show a spinner for private routes while checking auth
+  // 1. Initial Load: Show a spinner for private routes while checking auth.
+  // We skip this on /welcome so the Sign-in UI appears instantly.
   if (loadingAuth && pathname !== '/welcome') {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
@@ -42,15 +40,6 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
           <p className="text-sm font-medium text-muted-foreground animate-pulse">ກຳລັງກວດສອບສິດການນຳໃຊ້...</p>
         </div>
-      </div>
-    );
-  }
-
-  // 2. Transition State: If authenticated and on welcome, show a spinner while the router.replace finishes
-  if (user && pathname === '/welcome') {
-    return (
-      <div className="flex h-screen w-full items-center justify-center bg-background">
-        <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
       </div>
     );
   }
