@@ -10,7 +10,7 @@ import { toast } from '@/hooks/use-toast';
 import { isBefore, parse } from 'date-fns';
 import { checkOverlap } from '@/lib/utils';
 import { auth } from '@/lib/firebase';
-import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut as firebaseSignOut } from 'firebase/auth';
+import { onAuthStateChanged, signInWithRedirect, getRedirectResult, GoogleAuthProvider, signOut as firebaseSignOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
 import { requestAndSaveToken } from '@/lib/firebase-messaging';
 
@@ -122,6 +122,20 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const router = useRouter();
 
     useEffect(() => {
+        // Handle redirect result if user is returning from Google Sign-in
+        if (auth) {
+            getRedirectResult(auth).catch((error) => {
+                console.error("Error getting redirect result:", error);
+                if (error.code !== 'auth/redirect-cancelled-by-user') {
+                    toast({
+                        variant: "destructive",
+                        title: "Sign-in Error",
+                        description: error.message,
+                    });
+                }
+            });
+        }
+
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             if (currentUser) {
                 // Set session cookie for middleware detection
@@ -453,24 +467,16 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
 
     const signIn = async () => {
         const provider = new GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
         try {
-            const result = await signInWithPopup(auth, provider);
-            if (result.user) {
-                // Set cookie immediately so middleware can detect it
-                document.cookie = "__session=1; path=/; max-age=31536000; SameSite=Lax";
-                // Force an immediate redirect to home
-                window.location.href = '/home';
-            }
+            // Using redirect instead of popup to bypass aggressive browser popup blockers
+            await signInWithRedirect(auth, provider);
         } catch (error: any) {
-            if (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/cancelled-popup-request') {
-                console.log("Sign-in popup closed by user.");
-                return;
-            }
-            console.error("Error signing in with Google: ", error);
+            console.error("Error starting sign-in redirect: ", error);
             toast({
                 variant: "destructive",
                 title: "Sign-in Failed",
-                description: `Could not sign in with Google. ${error.message}`,
+                description: `Could not initiate Google Sign-in. ${error.message}`,
             });
         }
     };
