@@ -27,12 +27,12 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
       router.replace('/welcome');
     } 
     else if (user && pathname === '/welcome') {
-      router.replace('/home');
+      // Use window.location for the login transition to ensure middleware sees the new cookie
+      window.location.href = '/home';
     }
   }, [user, loadingAuth, pathname, router]);
 
-  // 1. Initial Load: Show a spinner for private routes while checking auth.
-  // We skip this on /welcome so the Sign-in UI appears instantly.
+  // Initial Load: Show a spinner for private routes while checking auth.
   if (loadingAuth && pathname !== '/welcome') {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">

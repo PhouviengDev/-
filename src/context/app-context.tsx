@@ -454,7 +454,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const signIn = async () => {
         const provider = new GoogleAuthProvider();
         try {
-            await signInWithPopup(auth, provider);
+            const result = await signInWithPopup(auth, provider);
+            if (result.user) {
+                document.cookie = "__session=1; path=/; max-age=31536000; SameSite=Lax";
+            }
         } catch (error: any) {
             if (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/cancelled-popup-request') {
                 console.log("Sign-in popup closed by user.");
