@@ -121,7 +121,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             if (currentUser) {
-                // Set session cookie for middleware
+                // Set session cookie for middleware. 
+                // Using SameSite=Lax and Path=/ for consistent access across Next.js routes.
                 document.cookie = "__session=1; path=/; max-age=31536000; SameSite=Lax";
                 setUser({
                     uid: currentUser.uid,
