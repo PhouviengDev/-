@@ -20,18 +20,20 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   useEffect(() => {
-    // 1. If not loading and no user, redirect to welcome (except if already there)
-    if (!loadingAuth && !user && pathname !== '/welcome') {
-      window.location.href = '/welcome';
+    // Only perform client-side redirects once loading is complete
+    if (!loadingAuth) {
+      if (!user && pathname !== '/welcome') {
+        // Use window.location for hard redirect to sync cookies with middleware
+        window.location.href = '/welcome';
+      } else if (user && (pathname === '/welcome' || pathname === '/')) {
+        window.location.href = '/home';
+      }
     }
-    // 2. If authenticated and on welcome, redirect to home
-    if (!loadingAuth && user && (pathname === '/welcome' || pathname === '/')) {
-      window.location.href = '/home';
-    }
-  }, [user, loadingAuth, pathname, router]);
+  }, [user, loadingAuth, pathname]);
 
   // Show a loading spinner during initial authentication check
-  if (loadingAuth) {
+  // EXCEPT when on the welcome page, to allow guest access to be instant
+  if (loadingAuth && pathname !== '/welcome') {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
@@ -42,7 +44,7 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
     );
   }
 
-  // Prevent flicker on welcome page for authenticated users while redirecting
+  // If authenticated and on welcome, show a spinner while redirecting to avoid FOUC
   if (user && pathname === '/welcome') {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">

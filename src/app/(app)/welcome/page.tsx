@@ -2,8 +2,6 @@
 "use client"
 
 import { useAppContext } from "@/context/app-context";
-import { useRouter } from "next/navigation";
-import { useEffect }from "react";
 import Image from "next/image";
 
 function GoogleIcon() {
@@ -33,18 +31,10 @@ function Logo() {
 }
 
 export default function WelcomePage() {
-    const { user, loadingAuth, signIn } = useAppContext();
-    const router = useRouter();
+    const { signIn } = useAppContext();
 
-    useEffect(() => {
-        if (!loadingAuth && user) {
-          window.location.href = '/home';
-        }
-      }, [user, loadingAuth, router]);
-
-    if (loadingAuth || user) {
-        return null; // Don't render anything while loading or if user is logged in
-    }
+    // Redirection logic is now handled globally by the AuthGuard in layout.tsx
+    // to prevent conflicting loops and flickering.
 
     return (
         <div className="relative flex items-center justify-center min-h-screen bg-gradient-to-br from-sky-100 via-white to-purple-100 overflow-hidden">
