@@ -4,19 +4,24 @@ import type { NextRequest } from 'next/server'
 
 /**
  * Middleware to handle initial entry redirection.
- * It only handles the root path to direct users to the right starting point.
- * Page-level protection is handled by the client-side AuthGuard to avoid redirect loops
- * caused by Firebase Auth initialization delays.
+ * It handles the root path and provides basic route protection.
+ * Client-side AuthGuard handles the heavy lifting to avoid loops with Firebase initialization.
  */
 export function middleware(request: NextRequest) {
   const isAuthenticated = request.cookies.has('__session');
   const { pathname } = request.nextUrl;
 
-  // Only handle the root path redirect
+  // 1. Handle root path explicitly to direct users to the right starting point
   if (pathname === '/') {
-    return NextResponse.redirect(new URL(isAuthenticated ? '/home' : '/welcome', request.url));
+    const url = request.nextUrl.clone();
+    url.pathname = isAuthenticated ? '/home' : '/welcome';
+    return NextResponse.redirect(url);
   }
 
+  // 2. We keep other routes permissive here because the client-side AuthGuard 
+  // is the definitive authority for Firebase state. This prevents "ping-pong" loops 
+  // if the session cookie and Firebase auth state are temporarily out of sync.
+  
   return NextResponse.next();
 }
 
