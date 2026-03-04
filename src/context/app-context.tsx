@@ -3,15 +3,14 @@
 
 import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import type { Vehicle, Booking, Driver, Coordinates, ArrivalPoint, Attendee, Approver, User, Reporter, Announcement } from '@/lib/types';
-import { updateVehicle as updateVehicleFs, deleteVehicle as deleteVehicleFs, addBooking as addBookingFs, updateBooking as fbUpdateBooking, addVehicle as addVehicleFs, addDriver as addDriverFs, updateDriver as updateDriverFs, deleteDriver as deleteDriverFs, addAttendee as addAttendeeFs, updateAttendee as updateAttendeeFs, deleteAttendee as deleteAttendeeFs, addApprover as addApproverFs, updateApprover as updateApproverFs, deleteApprover as deleteApproverFs, addReporter as addReporterFs, updateReporter as updateReporterFs, deleteReporter as deleteReporterFs, saveFcmToken } from '@/lib/firestore';
+import { updateVehicle as updateVehicleFs, deleteVehicle as deleteVehicleFs, addBooking as addBookingFs, updateBooking as fbUpdateBooking, addVehicle as addVehicleFs, addDriver as addDriverFs, updateDriver as updateDriverFs, deleteDriver as deleteDriverFs, addAttendee as addAttendeeFs, updateAttendee as updateAttendeeFs, deleteAttendee as deleteAttendeeFs, addApprover as addApproverFs, updateApprover as updateApproverFs, deleteApprover as deleteApproverFs, addReporter as addReporterFs, updateReporter as updateReporterFs, deleteReporter as deleteReporterFs } from '@/lib/firestore';
 import { collection, onSnapshot, query, deleteField, doc, setDoc } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { toast } from '@/hooks/use-toast';
 import { isBefore, parse } from 'date-fns';
 import { checkOverlap } from '@/lib/utils';
 import { auth } from '@/lib/firebase';
-import { onAuthStateChanged, signInWithRedirect, getRedirectResult, GoogleAuthProvider, signOut as firebaseSignOut } from 'firebase/auth';
-import { useRouter } from 'next/navigation';
+import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut as firebaseSignOut } from 'firebase/auth';
 import { requestAndSaveToken } from '@/lib/firebase-messaging';
 
 interface AppContextType {
@@ -119,26 +118,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const [loadingReporters, setLoadingReporters] = useState(true);
     const [loadingAnnouncement, setLoadingAnnouncement] = useState(true);
 
-    const router = useRouter();
-
     useEffect(() => {
-        // Handle redirect result if user is returning from Google Sign-in
-        if (auth) {
-            getRedirectResult(auth).catch((error) => {
-                console.error("Error getting redirect result:", error);
-                if (error.code !== 'auth/redirect-cancelled-by-user') {
-                    toast({
-                        variant: "destructive",
-                        title: "Sign-in Error",
-                        description: error.message,
-                    });
-                }
-            });
-        }
-
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
             if (currentUser) {
-                // Set session cookie for middleware detection
+                const isFirstLogin = !user;
                 document.cookie = "__session=1; path=/; max-age=31536000; SameSite=Lax";
                 setUser({
                     uid: currentUser.uid,
@@ -146,8 +129,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                     email: currentUser.email,
                     photoURL: currentUser.photoURL,
                 });
+                
+                // Direct navigation to home if they just signed in and are on welcome
+                if (isFirstLogin && window.location.pathname === '/welcome') {
+                    window.location.href = '/home';
+                }
             } else {
-                // Clear session cookie on sign out
                 document.cookie = "__session=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT";
                 setUser(null);
                 setIsApprover(false);
@@ -159,7 +146,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         });
 
         return () => unsubscribe();
-    }, []);
+    }, [user]);
 
     useEffect(() => {
         const unsubscribers = [
@@ -469,14 +456,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         const provider = new GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
         try {
-            // Using redirect instead of popup to bypass aggressive browser popup blockers
-            await signInWithRedirect(auth, provider);
+            await signInWithPopup(auth, provider);
         } catch (error: any) {
-            console.error("Error starting sign-in redirect: ", error);
+            console.error("Error during sign-in: ", error);
             toast({
                 variant: "destructive",
                 title: "Sign-in Failed",
-                description: `Could not initiate Google Sign-in. ${error.message}`,
+                description: `Authentication error: ${error.message}`,
             });
         }
     };
@@ -484,9 +470,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const signOut = async () => {
         try {
             await firebaseSignOut(auth);
-            // Clear cookie explicitly on signout
             document.cookie = "__session=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT";
-            // Force a redirect back to welcome
             window.location.href = '/welcome';
         } catch (error) {
             console.error("Error signing out: ", error);

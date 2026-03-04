@@ -22,16 +22,17 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (loadingAuth) return;
 
-    // Direct transition logic
+    // Protection logic: redirect away from internal pages if not logged in
     if (!user && pathname !== '/welcome') {
       router.replace('/welcome');
     } 
+    // Redirect away from welcome page if already logged in
     else if (user && pathname === '/welcome') {
       router.replace('/home');
     }
   }, [user, loadingAuth, pathname, router]);
 
-  // Only show loading for protected routes
+  // Only show loading for protected routes to avoid flickering on welcome
   if (loadingAuth && pathname !== '/welcome') {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
