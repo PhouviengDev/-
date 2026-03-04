@@ -12,7 +12,7 @@ import { usePathname, useRouter } from "next/navigation";
 
 /**
  * AuthGuard Component
- * Handles the application of role-based and authentication-based redirects on the client.
+ * Serves as the primary authority for client-side authentication state.
  */
 function AuthGuard({ children }: { children: React.ReactNode }) {
   const { user, loadingAuth } = useAppContext();
@@ -20,19 +20,21 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
   useEffect(() => {
-    // Only perform client-side redirects once loading is complete
-    if (!loadingAuth) {
-      if (!user && pathname !== '/welcome') {
-        // Use window.location for hard redirect to sync cookies with middleware
-        window.location.href = '/welcome';
-      } else if (user && (pathname === '/welcome' || pathname === '/')) {
-        window.location.href = '/home';
-      }
-    }
-  }, [user, loadingAuth, pathname]);
+    if (loadingAuth) return;
 
-  // Show a loading spinner during initial authentication check
-  // EXCEPT when on the welcome page, to allow guest access to be instant
+    // Handle protected route access
+    if (!user && pathname !== '/welcome') {
+      // Force a hard reload to /welcome to ensure the middleware/cookie is synced
+      window.location.href = '/welcome';
+    } 
+    // Handle "already logged in" redirect away from welcome
+    else if (user && (pathname === '/welcome' || pathname === '/')) {
+      // Use standard router for a smooth transition to home
+      router.replace('/home');
+    }
+  }, [user, loadingAuth, pathname, router]);
+
+  // 1. Initial Load: Show a spinner for private routes while checking auth
   if (loadingAuth && pathname !== '/welcome') {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
@@ -44,7 +46,7 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
     );
   }
 
-  // If authenticated and on welcome, show a spinner while redirecting to avoid FOUC
+  // 2. Transition State: If authenticated and on welcome, show a spinner while the router.replace finishes
   if (user && pathname === '/welcome') {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
@@ -96,7 +98,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
     <AppProvider>
       <AuthGuard>
         <div className="min-h-screen w-full bg-background flex flex-col">
-          {/* Only show navigation if NOT on the welcome page */}
           {!isWelcomePage && (
             <div className="hidden md:block">
               <SidebarNav 
@@ -118,7 +119,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             </div>
           </main>
 
-          {/* Only show mobile nav if NOT on the welcome page */}
           {!isWelcomePage && (
             <div className="md:hidden">
               <MobileNav />

@@ -4,21 +4,22 @@ import type { NextRequest } from 'next/server'
 
 /**
  * Middleware to handle route protection and redirection.
- * This function checks for a '__session' cookie to determine if a user is authenticated.
+ * This version is designed to prevent redirect loops by only enforcing
+ * protection on private routes, leaving "logged-in" redirects to the client.
  */
 export function middleware(request: NextRequest) {
   const isAuthenticated = request.cookies.has('__session');
   const { pathname } = request.nextUrl;
 
-  // 1. If authenticated and trying to access the login page or root, go to home
-  if (isAuthenticated && (pathname === '/welcome' || pathname === '/')) {
-    return NextResponse.redirect(new URL('/home', request.url));
-  }
-
-  // 2. If NOT authenticated and trying to access ANY route other than /welcome, go to /welcome
-  if (!isAuthenticated && pathname !== '/welcome') {
+  // 1. Only redirect to /welcome if the user is NOT authenticated 
+  // and is trying to access a protected route.
+  if (!isAuthenticated && pathname !== '/welcome' && pathname !== '/') {
     return NextResponse.redirect(new URL('/welcome', request.url));
   }
+
+  // Note: We deliberately DO NOT redirect from /welcome to /home here.
+  // This prevents infinite loops if the session cookie is stale but the 
+  // Firebase Auth state is actually logged out.
 
   return NextResponse.next();
 }
