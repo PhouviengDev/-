@@ -22,24 +22,25 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (loadingAuth) return;
 
-    // 1. If not logged in and not on welcome, go to welcome
-    if (!user && pathname !== '/welcome') {
-      router.replace('/welcome');
+    // 1. If logged in and on welcome, force a hard redirect to home.
+    // We use window.location.href here to ensure the middleware sees the fresh cookie.
+    if (user && pathname === '/welcome') {
+      window.location.href = '/home';
     } 
-    // 2. If logged in and on welcome, go to home
-    else if (user && pathname === '/welcome') {
-      router.replace('/home');
+    // 2. If not logged in and not on welcome, go to welcome
+    else if (!user && pathname !== '/welcome') {
+      router.replace('/welcome');
     }
   }, [user, loadingAuth, pathname, router]);
 
-  // Only show loading for protected routes when auth is still initializing
-  // This allows guest users to see the welcome page content instantly.
+  // Show loading for protected routes when auth is still initializing.
+  // We allow the welcome page to render instantly so the Sign In button is visible.
   if (loadingAuth && pathname !== '/welcome') {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">
         <div className="flex flex-col items-center gap-4">
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-primary border-t-transparent"></div>
-          <p className="text-sm font-medium text-muted-foreground animate-pulse">ກຳລັງກວດສອບສິດການນຳໃຊ້...</p>
+          <p className="text-sm font-medium text-muted-foreground animate-pulse">ກຳລັງກວດສອບສິດ...</p>
         </div>
       </div>
     );
