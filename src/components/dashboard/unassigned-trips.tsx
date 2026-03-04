@@ -77,7 +77,6 @@ function UnassignedTripItem({ booking }: { booking: Booking }) {
             return;
         }
         
-        // This is where the conflict check should happen before approving.
         const vehicleBookings = allBookings.filter(b => b.vehicleId === booking.vehicleId && (b.status === 'Approved' || b.status === 'Ongoing'));
         const hasConflict = vehicleBookings.some(b => checkOverlap(b, booking));
 
@@ -90,7 +89,7 @@ function UnassignedTripItem({ booking }: { booking: Booking }) {
              return;
         }
 
-        approveBooking(booking, user);
+        approveBooking(booking, user, true);
         toast({ title: "Trip Approved", description: `You have approved the trip for ${booking.vehicle}.`});
     };
 
@@ -228,15 +227,14 @@ export function UnassignedTrips() {
             });
         }
         
-        const loggedInDriver = isDriver && user ? drivers.find(d => d.email === user.email) : null;
+        const userEmail = user?.email?.toLowerCase();
+        const loggedInDriver = isDriver && userEmail ? drivers.find(d => d.email?.toLowerCase() === userEmail) : null;
         
         return bookings.requesting
             .filter(b => {
-                // Show trips that are for auto-assignment
                 if (b.driver === 'ກຳນົດໃຫ້ໂອໂຕ') {
                     return true;
                 }
-                // Show trips that are specifically assigned to the logged-in driver
                 if (loggedInDriver && b.driver?.trim() === loggedInDriver.name?.trim()) {
                     return true;
                 }

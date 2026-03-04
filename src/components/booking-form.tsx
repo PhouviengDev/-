@@ -1,3 +1,4 @@
+
 "use client"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useForm } from "react-hook-form"
@@ -20,7 +21,6 @@ import { useEffect, useMemo, useState } from "react"
 import { checkOverlap } from "@/lib/utils"
 import { Badge } from "./ui/badge"
 
-// iOS detection utility
 const isIOS = () => {
   if (typeof window === 'undefined') return false
   return [
@@ -60,14 +60,12 @@ const createBookingFormSchema = (
           "yyyy-MM-dd HH:mm",
           new Date()
         )
-        // For new bookings, prevent booking in the past.
         if (!booking) {
              return !isBefore(bookingDateTime, new Date())
         }
-        // For edits, allow past times (as they are disabled)
         return true;
       } catch {
-        return true // Ignore parse errors if time is incomplete
+        return true 
       }
     },
     {
@@ -104,7 +102,6 @@ const createBookingFormSchema = (
           })
         }
       } catch (e) {
-        // ignore parse error if time is not fully entered
       }
     }
 
@@ -149,7 +146,6 @@ const createBookingFormSchema = (
             });
         }
       } catch (e) {
-        // ignore
       }
     }
   })
@@ -194,7 +190,7 @@ export function BookingForm({
 
   const isMotorcycle = currentVehicle.type === "ລົດຈັກ";
   
-  const currentUserAttendee = user ? attendees.find(a => a.email === user.email) : null;
+  const currentUserAttendee = user ? attendees.find(a => a.email?.toLowerCase() === user.email?.toLowerCase()) : null;
   const currentUserName = currentUserAttendee?.name || user?.displayName;
 
   const driverOptions = useMemo(() => {
@@ -392,7 +388,6 @@ export function BookingForm({
   
   useEffect(() => {
     if (isSelfDrive && currentUserName) {
-      // Don't overwrite attendees if an admin is editing another user's self-drive booking
       if (isEditMode && booking?.userId !== user?.uid && booking?.driver === 'ຂໍຂັບເອງ') {
         return; 
       }
@@ -402,9 +397,7 @@ export function BookingForm({
 
   function onSubmit(data: BookingFormValues) {
     if (isEditMode && booking) {
-      const { vehicle, ...restOfBooking } = booking;
       updateBooking(booking.id, {
-        ...restOfBooking,
         startDate: format(data.date, "yyyy-MM-dd"),
         endDate: format(data.returnDate, "yyyy-MM-dd"),
         vehicleId: currentVehicle.id,
@@ -480,7 +473,6 @@ export function BookingForm({
                 const dateString = e.target.value;
                 if(dateString) {
                     const [year, month, day] = dateString.split('-').map(Number);
-                    // Create date in UTC to avoid timezone shifts from browser
                     const date = new Date(Date.UTC(year, month - 1, day));
                     field.onChange(date);
                 } else {

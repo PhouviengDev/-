@@ -165,29 +165,23 @@ export default function ActivityPage() {
     const filteredBookings = useMemo(() => {
         if (!user) return { requesting: [], approved: [], ongoing: [], completed: [] };
 
-        // A robust function to check if the current user is involved in a booking
+        const userEmail = user.email?.toLowerCase();
+
         const isUserInvolved = (b: Booking) => {
             if (!user) return false;
 
-            // 1. Most reliable: check if the user is the one who created the booking
             if (b.userId === user.uid) return true;
             
-            // 2. Check if user is the driver
-            // First try to find driver profile by email for accuracy
-            const userAsDriver = drivers.find(d => d.email === user.email);
+            const userAsDriver = drivers.find(d => d.email?.toLowerCase() === userEmail);
             if (userAsDriver && b.driver === userAsDriver.name) return true;
             
-            // Fallback to display name for driver check
             if (b.driver === user.displayName) return true;
 
-            // 3. Check if user is an attendee
-            // First try to find attendee profile by email
-            const userAsAttendee = attendees.find(a => a.email === user.email);
+            const userAsAttendee = attendees.find(a => a.email?.toLowerCase() === userEmail);
             if (userAsAttendee && b.attendees?.includes(userAsAttendee.name)) {
                 return true;
             }
 
-            // Fallback to display name for attendee check
             if (user.displayName && b.attendees?.includes(user.displayName)) {
                 return true;
             }
@@ -195,7 +189,6 @@ export default function ActivityPage() {
             return false;
         };
 
-        // If user has the Attendee role, they should see everything they are involved in.
         if (isAttendee) {
             return {
                 requesting: requesting.filter(isUserInvolved),
@@ -205,13 +198,11 @@ export default function ActivityPage() {
             };
         }
         
-        // Fallback for users who are not "Attendees" (e.g. just a Driver)
-        // They should only see trips assigned to them.
         return { 
-            requesting: [], // Drivers don't see unassigned requests on this page
-            approved: approved.filter(b => b.driver === user.displayName),
-            ongoing: ongoing.filter(b => b.driver === user.displayName),
-            completed: completed.filter(b => b.driver === user.displayName),
+            requesting: [], 
+            approved: approved.filter(b => b.driver === user.displayName || (userEmail && drivers.find(d => d.email?.toLowerCase() === userEmail)?.name === b.driver)),
+            ongoing: ongoing.filter(b => b.driver === user.displayName || (userEmail && drivers.find(d => d.email?.toLowerCase() === userEmail)?.name === b.driver)),
+            completed: completed.filter(b => b.driver === user.displayName || (userEmail && drivers.find(d => d.email?.toLowerCase() === userEmail)?.name === b.driver)),
         };
     }, [isAttendee, user, requesting, approved, ongoing, completed, attendees, drivers]);
 
@@ -237,10 +228,6 @@ export default function ActivityPage() {
       }
     };
     
-    const handleUpdateBooking = (updatedBooking: Booking) => {
-        contextUpdateBooking(updatedBooking.id, updatedBooking);
-    };
-
     return (
         <div>
             <div className="relative bg-gradient-to-r from-primary to-accent text-primary-foreground p-1 rounded-lg shadow-md flex justify-center items-center mb-6">
@@ -310,11 +297,7 @@ export default function ActivityPage() {
                   booking={selectedBooking}
                   isOpen={isBookingFormOpen}
                   onOpenChange={setIsBookingFormOpen}
-                  onBookingCreated={(bookingData) => {
-                    if (selectedBooking) {
-                        handleUpdateBooking({ ...selectedBooking, ...bookingData, startDate: format(bookingData.date, 'yyyy-MM-dd'), endDate: format(bookingData.returnDate, 'yyyy-MM-dd') });
-                    }
-                  }}
+                  onBookingCreated={() => {}}
                   bookings={bookings.requesting.concat(bookings.approved, bookings.ongoing)}
                 />
             )}
@@ -384,7 +367,7 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
   const [rating, setRating] = useState(booking.rating || 0);
   const [feedbackText, setFeedbackText] = useState(booking.feedback || "");
   
-  const bookerAttendee = booking.email ? attendees.find(a => a.email === booking.email) : null;
+  const bookerAttendee = booking.email ? attendees.find(a => a.email?.toLowerCase() === booking.email?.toLowerCase()) : null;
   const bookerName = bookerAttendee?.name || booking.user;
 
   const vehicle = vehicles.find(v => v.id === booking.vehicleId);
@@ -397,7 +380,8 @@ function BookingCard({ booking, showCancel = false, showApprove = false, showSta
 
   const isUserAnAttendee = useMemo(() => {
     if (!user) return false;
-    const userDriverProfile = drivers.find(d => d.uid === user.uid);
+    const userEmail = user.email?.toLowerCase();
+    const userDriverProfile = drivers.find(d => d.uid === user.uid || (userEmail && d.email?.toLowerCase() === userEmail));
     if (userDriverProfile && booking.attendees?.includes(userDriverProfile.name)) {
         return true;
     }
