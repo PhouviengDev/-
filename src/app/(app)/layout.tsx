@@ -22,17 +22,16 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (loadingAuth) return;
 
-    // Client-side authority check to sync UI with Firebase state
+    // Direct transition logic
     if (!user && pathname !== '/welcome') {
       router.replace('/welcome');
     } 
     else if (user && pathname === '/welcome') {
-      // Use window.location for the login transition to ensure middleware sees the new cookie
-      window.location.href = '/home';
+      router.replace('/home');
     }
   }, [user, loadingAuth, pathname, router]);
 
-  // Initial Load: Show a spinner for private routes while checking auth.
+  // Only show loading for protected routes
   if (loadingAuth && pathname !== '/welcome') {
     return (
       <div className="flex h-screen w-full items-center justify-center bg-background">

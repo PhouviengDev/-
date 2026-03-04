@@ -456,7 +456,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         try {
             const result = await signInWithPopup(auth, provider);
             if (result.user) {
+                // Set cookie immediately so middleware can detect it
                 document.cookie = "__session=1; path=/; max-age=31536000; SameSite=Lax";
+                // Force an immediate redirect to home
+                window.location.href = '/home';
             }
         } catch (error: any) {
             if (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/cancelled-popup-request') {
@@ -477,7 +480,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             await firebaseSignOut(auth);
             // Clear cookie explicitly on signout
             document.cookie = "__session=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT";
-            router.push('/welcome');
+            // Force a redirect back to welcome
+            window.location.href = '/welcome';
         } catch (error) {
             console.error("Error signing out: ", error);
             toast({
