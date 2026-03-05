@@ -90,9 +90,9 @@ export function DashboardClientPage() {
   }, [bookings.requesting, vehicles]);
 
   const totalCars = vehicles.length;
-  const availableCarsList = vehicles.filter(v => v.status === 'Available');
+  const availableCarsList = vehicles.filter(v => (v.bookingStatus || v.status) === 'Available');
   const availableCars = availableCarsList.length;
-  const maintenanceCarsList = vehicles.filter(v => v.status === 'Maintenance');
+  const maintenanceCarsList = vehicles.filter(v => (v.bookingStatus || v.status) === 'Maintenance');
   const maintenanceCars = maintenanceCarsList.length;
 
 
@@ -300,7 +300,7 @@ export function DashboardClientPage() {
                         </CardHeader>
                         <CardContent className="space-y-2.5">
                              <BookingStatusCard
-                                title="ລົດຫວ່າງ"
+                                title="ລົດທີ່ມີສະຖານະຫວ່າງ"
                                 subtitle=""
                                 count={availableCars}
                                 icon={CheckCircle}
