@@ -221,28 +221,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }, [user, loadingAuth, rawApprovers, rawAttendees, rawDrivers, rawReporters, loadingApprovers, loadingAttendees, loadingDrivers, loadingReporters]);
 
     useEffect(() => {
-        const now = new Date();
-        const updatedBookings = rawBookings.map(booking => {
-            if (booking.status === 'Requesting' || booking.status === 'Approved') {
-                try {
-                    const comebackTime = parse(`${booking.endDate} ${booking.comebackTime}`, 'yyyy-MM-dd HH:mm', new Date());
-                    if (isBefore(comebackTime, now)) {
-                        const newStatus = booking.status === 'Requesting' ? "Don't Approve" as const : "Completed" as const;
-                        const updatedData = { status: newStatus, updatedAt: now.toISOString() };
-                        fbUpdateBooking(booking.id, updatedData);
-                        if (newStatus === "Completed") {
-                           updateVehicleFs(booking.vehicleId, {status: 'Available'});
-                        }
-                        return { ...booking, ...updatedData };
-                    }
-                } catch (error) {
-                     console.error("Error parsing date for booking", booking.id, error);
-                }
-            }
-            return booking;
-        });
-
-        const sorted = updatedBookings.sort(sortBookings);
+        const sorted = [...rawBookings].sort(sortBookings);
         setRequestingBookings(sorted.filter(b => b.status === 'Requesting'));
         setApprovedBookings(sorted.filter(b => b.status === 'Approved'));
         setOngoingBookings(sorted.filter(b => b.status === 'Ongoing'));
