@@ -24,6 +24,8 @@ import {
 } from "@/components/ui/form"
 import { toast } from "@/hooks/use-toast"
 import type { Approver } from "@/lib/types"
+import { BRANCHES } from "@/lib/types"
+import { useAppContext } from "@/context/app-context"
 import { Input } from "./ui/input"
 import { useEffect } from "react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select"
@@ -33,6 +35,7 @@ const addApproverFormSchema = z.object({
   mobile: z.string().min(1, "Mobile phone is required."),
   email: z.string().email("Please enter a valid email address."),
   status: z.enum(['Active', 'Inactive']),
+  branch: z.string().min(1, "Branch selection is required."),
 })
 
 type AddApproverFormValues = z.infer<typeof addApproverFormSchema>
@@ -46,6 +49,7 @@ type AddApproverFormProps = {
 }
 
 export function AddApproverForm({ isOpen, onOpenChange, onApproverAdded, onApproverEdited, approver }: AddApproverFormProps) {
+  const { userBranch } = useAppContext();
   const form = useForm<AddApproverFormValues>({
     resolver: zodResolver(addApproverFormSchema),
     defaultValues: {
@@ -53,6 +57,7 @@ export function AddApproverForm({ isOpen, onOpenChange, onApproverAdded, onAppro
       mobile: "",
       email: "",
       status: "Active",
+      branch: "HQ",
     }
   })
 
@@ -60,18 +65,22 @@ export function AddApproverForm({ isOpen, onOpenChange, onApproverAdded, onAppro
 
   useEffect(() => {
     if (isOpen) {
-        if (isEditMode) {
-            form.reset(approver);
+        if (isEditMode && approver) {
+            form.reset({
+                ...approver,
+                branch: approver.branch || "HQ",
+            });
         } else {
             form.reset({
                 name: "",
                 mobile: "",
                 email: "",
                 status: "Active",
+                branch: userBranch || "HQ",
             });
         }
     }
-  }, [isOpen, isEditMode, approver, form]);
+  }, [isOpen, isEditMode, approver, form, userBranch]);
 
   async function onSubmit(data: AddApproverFormValues) {
     try {
@@ -141,6 +150,32 @@ export function AddApproverForm({ isOpen, onOpenChange, onApproverAdded, onAppro
                   <FormControl>
                     <Input placeholder="e.g. alex@example.com" {...field} />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="branch"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Branch (ສາຂາ)</FormLabel>
+                  <Select 
+                    onValueChange={field.onChange} 
+                    value={field.value} 
+                    disabled={userBranch !== "HQ"}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select branch" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {BRANCHES.map((b) => (
+                        <SelectItem key={b} value={b}>{b}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}

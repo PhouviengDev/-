@@ -207,11 +207,16 @@ function ApproveRequestItem({ booking, onEdit, onApprove, onCancel, onVehicleCha
 
 type ApproveRequestListProps = {
     onEdit: (booking: Booking) => void;
+    selectedBranchFilter?: string;
 }
 
-export function ApproveRequestList({ onEdit }: ApproveRequestListProps) {
+export function ApproveRequestList({ onEdit, selectedBranchFilter = "all" }: ApproveRequestListProps) {
     const { bookings, approveBooking, cancelBooking, updateBooking, vehicles, allBookings } = useAppContext();
     const { requesting } = bookings;
+
+    const filteredRequesting = useMemo(() => {
+        return requesting.filter(b => selectedBranchFilter === "all" || (b.branch || "HQ") === selectedBranchFilter);
+    }, [requesting, selectedBranchFilter]);
 
     const handleApprove = (booking: Booking) => {
         approveBooking(booking);
@@ -257,7 +262,7 @@ export function ApproveRequestList({ onEdit }: ApproveRequestListProps) {
     };
 
 
-    if (requesting.length === 0) {
+    if (filteredRequesting.length === 0) {
         return null; // Don't show the card if there are no requests
     }
 
@@ -269,7 +274,7 @@ export function ApproveRequestList({ onEdit }: ApproveRequestListProps) {
             </CardHeader>
             <CardContent>
                 <div className="space-y-4">
-                    {requesting.map((booking) => (
+                    {filteredRequesting.map((booking) => (
                         <ApproveRequestItem
                             key={booking.id}
                             booking={booking}

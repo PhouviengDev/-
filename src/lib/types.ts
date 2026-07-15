@@ -1,4 +1,7 @@
 
+export const BRANCHES = ["HQ", "NK2", "NK3", "NEM", "NPS", "XNN1", "NNG3A"] as const;
+export type Branch = typeof BRANCHES[number];
+
 export type Vehicle = {
   id: string;
   name: string;
@@ -22,6 +25,7 @@ export type Vehicle = {
   endDate?: string;
   purpose?: string;
   lastKilometers?: number;
+  branch?: string;
 };
 
 export type Coordinates = {
@@ -64,6 +68,7 @@ export type Booking = {
   finishCoordinates?: Coordinates;
   endKilometers?: number;
   extendReason?: string;
+  branch?: string;
 };
 
 export type Notification = {
@@ -84,6 +89,7 @@ export type Driver = {
     status: 'Available' | 'Take leave' | 'On trip province' | 'Ongoing' | 'Approved';
     experience?: number;
     fcmToken?: string; // Fallback field
+    branch?: string;
 };
 
 export type Attendee = {
@@ -94,6 +100,7 @@ export type Attendee = {
     status: 'Active' | 'Inactive';
     department?: string;
     imageUrl?: string;
+    branch?: string;
 };
 
 export type Approver = {
@@ -102,6 +109,7 @@ export type Approver = {
     mobile: string;
     email: string;
     status: 'Active' | 'Inactive';
+    branch?: string;
 };
 
 export type Reporter = {
@@ -109,6 +117,7 @@ export type Reporter = {
     name: string;
     email: string;
     status: 'Active' | 'Inactive';
+    branch?: string;
 };
 
 export type User = {

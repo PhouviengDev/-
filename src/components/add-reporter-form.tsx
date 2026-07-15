@@ -24,6 +24,8 @@ import {
 } from "@/components/ui/form"
 import { toast } from "@/hooks/use-toast"
 import type { Reporter } from "@/lib/types"
+import { BRANCHES } from "@/lib/types"
+import { useAppContext } from "@/context/app-context"
 import { Input } from "./ui/input"
 import { useEffect } from "react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select"
@@ -32,6 +34,7 @@ const addReporterFormSchema = z.object({
   name: z.string().min(1, "Reporter name is required."),
   email: z.string().email("Please enter a valid email address."),
   status: z.enum(['Active', 'Inactive']),
+  branch: z.string().min(1, "Branch selection is required."),
 })
 
 type AddReporterFormValues = z.infer<typeof addReporterFormSchema>
@@ -45,12 +48,14 @@ type AddReporterFormProps = {
 }
 
 export function AddReporterForm({ isOpen, onOpenChange, onReporterAdded, onReporterEdited, reporter }: AddReporterFormProps) {
+  const { userBranch } = useAppContext();
   const form = useForm<AddReporterFormValues>({
     resolver: zodResolver(addReporterFormSchema),
     defaultValues: {
       name: "",
       email: "",
       status: "Active",
+      branch: "HQ",
     }
   })
 
@@ -58,17 +63,21 @@ export function AddReporterForm({ isOpen, onOpenChange, onReporterAdded, onRepor
 
   useEffect(() => {
     if (isOpen) {
-        if (isEditMode) {
-            form.reset(reporter);
+        if (isEditMode && reporter) {
+            form.reset({
+                ...reporter,
+                branch: reporter.branch || "HQ",
+            });
         } else {
             form.reset({
                 name: "",
                 email: "",
                 status: "Active",
+                branch: userBranch || "HQ",
             });
         }
     }
-  }, [isOpen, isEditMode, reporter, form]);
+  }, [isOpen, isEditMode, reporter, form, userBranch]);
 
   async function onSubmit(data: AddReporterFormValues) {
     try {
@@ -125,6 +134,32 @@ export function AddReporterForm({ isOpen, onOpenChange, onReporterAdded, onRepor
                   <FormControl>
                     <Input placeholder="e.g. alex@example.com" {...field} />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="branch"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Branch (ສາຂາ)</FormLabel>
+                  <Select 
+                    onValueChange={field.onChange} 
+                    value={field.value} 
+                    disabled={userBranch !== "HQ"}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select branch" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {BRANCHES.map((b) => (
+                        <SelectItem key={b} value={b}>{b}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}

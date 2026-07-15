@@ -202,11 +202,15 @@ export function BookingForm({
       { id: "self", name: "ຂໍຂັບເອງ" },
     ];
     if (availableDrivers && availableDrivers.length > 0) {
-      const driverList = availableDrivers.map(d => ({ id: d.id, name: d.name }));
+      const vehicleBranch = currentVehicle.branch || "HQ";
+      const branchDrivers = availableDrivers.filter(
+        d => (d.branch || "HQ") === vehicleBranch
+      );
+      const driverList = branchDrivers.map(d => ({ id: d.id, name: d.name }));
       return [...baseOptions, ...driverList];
     }
     return baseOptions;
-  }, [availableDrivers, isMotorcycle]);
+  }, [availableDrivers, isMotorcycle, currentVehicle]);
 
   useEffect(() => {
     setIsIOSDevice(isIOS())
@@ -436,6 +440,7 @@ export function BookingForm({
     const newAttendeeData = {
       name: attendeeName,
       mobile: "N/A",
+      status: 'Active' as const,
     }
     try {
       await addAttendee(newAttendeeData)

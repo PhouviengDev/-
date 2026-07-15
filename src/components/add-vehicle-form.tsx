@@ -24,6 +24,8 @@ import {
 } from "@/components/ui/form"
 import { toast } from "@/hooks/use-toast"
 import type { Vehicle } from "@/lib/types"
+import { BRANCHES } from "@/lib/types"
+import { useAppContext } from "@/context/app-context"
 import { Input } from "./ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select"
 import { useEffect } from "react"
@@ -42,6 +44,7 @@ const addVehicleFormSchema = z.object({
   status: z.enum(['Available', 'Maintenance', 'Ongoing', 'Approved', 'Requesting']),
   maintenanceSince: z.date().optional(),
   lastKilometers: z.coerce.number().min(0).optional().default(0),
+  branch: z.string().min(1, "Branch selection is required."),
 })
 
 type AddVehicleFormValues = z.infer<typeof addVehicleFormSchema>
@@ -55,6 +58,7 @@ type AddVehicleFormProps = {
 }
 
 export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicleEdited, vehicle }: AddVehicleFormProps) {
+  const { userBranch } = useAppContext();
   const form = useForm<AddVehicleFormValues>({
     resolver: zodResolver(addVehicleFormSchema),
     defaultValues: {
@@ -66,6 +70,7 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
       status: "Available",
       maintenanceSince: undefined,
       lastKilometers: 0,
+      branch: "HQ",
     }
   })
 
@@ -80,6 +85,7 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
                 status: vehicle.status || 'Available', 
                 maintenanceSince: vehicle.maintenanceSince ? parseISO(vehicle.maintenanceSince) : undefined,
                 lastKilometers: vehicle.lastKilometers || 0,
+                branch: vehicle.branch || "HQ",
             });
         } else {
             form.reset({
@@ -91,10 +97,11 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
                 status: "Available",
                 maintenanceSince: undefined,
                 lastKilometers: 0,
+                branch: userBranch || "HQ",
             });
         }
     }
-  }, [isOpen, isEditMode, vehicle, form]);
+  }, [isOpen, isEditMode, vehicle, form, userBranch]);
 
 
   async function onSubmit(data: AddVehicleFormValues) {
@@ -107,7 +114,7 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
         };
 
         if (isEditMode && vehicle) {
-            onVehicleEdited({ ...vehicle, ...vehiclePayload });
+            onVehicleEdited({ ...vehicle, ...vehiclePayload } as any);
             toast({
                 title: "Vehicle Updated",
                 description: `${data.name} has been updated.`,
@@ -122,6 +129,7 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
               status: vehiclePayload.status,
               maintenanceSince: vehiclePayload.maintenanceSince,
               lastKilometers: vehiclePayload.lastKilometers,
+              branch: vehiclePayload.branch,
             }
             onVehicleAdded(newVehicle as any);
             toast({
@@ -169,6 +177,32 @@ export function AddVehicleForm({ isOpen, onOpenChange, onVehicleAdded, onVehicle
                   <FormControl>
                     <Input placeholder="e.g. ABC-123" {...field} />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="branch"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Branch (ສາຂາ)</FormLabel>
+                  <Select 
+                    onValueChange={field.onChange} 
+                    value={field.value} 
+                    disabled={userBranch !== "HQ"}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select branch" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {BRANCHES.map((b) => (
+                        <SelectItem key={b} value={b}>{b}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}

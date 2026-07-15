@@ -24,6 +24,8 @@ import {
 } from "@/components/ui/form"
 import { toast } from "@/hooks/use-toast"
 import type { Attendee } from "@/lib/types"
+import { BRANCHES } from "@/lib/types"
+import { useAppContext } from "@/context/app-context"
 import { Input } from "./ui/input"
 import { useEffect, useMemo } from "react"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select"
@@ -37,6 +39,7 @@ const addAttendeeFormSchema = z.object({
   imageUrl: z.string().url("Please enter a valid image URL.").optional().or(z.literal('')),
   email: z.string().email("Please enter a valid email address.").optional().or(z.literal('')),
   status: z.enum(['Active', 'Inactive']),
+  branch: z.string().min(1, "Branch selection is required."),
 })
 
 type AddAttendeeFormValues = z.infer<typeof addAttendeeFormSchema>
@@ -51,6 +54,7 @@ type AddAttendeeFormProps = {
 }
 
 export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAttendeeEdited, attendee, allAttendees }: AddAttendeeFormProps) {
+  const { userBranch } = useAppContext();
   const formSchemaWithRefine = useMemo(() => addAttendeeFormSchema.refine(
     (data) => {
       const isDuplicate = allAttendees.some(
@@ -73,6 +77,7 @@ export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAtten
       status: "Active",
       department: "ADM",
       imageUrl: "",
+      branch: "HQ",
     }
   })
 
@@ -85,8 +90,9 @@ export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAtten
               ...attendee, 
               email: attendee.email || '', 
               status: attendee.status || 'Active',
-              department: attendee.department || 'ADM',
+              department: (attendee.department as any) || 'ADM',
               imageUrl: attendee.imageUrl || '',
+              branch: attendee.branch || "HQ",
             });
         } else {
             form.reset({
@@ -96,10 +102,11 @@ export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAtten
                 status: "Active",
                 department: "ADM",
                 imageUrl: "",
+                branch: userBranch || "HQ",
             });
         }
     }
-  }, [isOpen, isEditMode, attendee, form]);
+  }, [isOpen, isEditMode, attendee, form, userBranch]);
 
   async function onSubmit(data: AddAttendeeFormValues) {
     try {
@@ -207,6 +214,32 @@ export function AddAttendeeForm({ isOpen, onOpenChange, onAttendeeAdded, onAtten
                   <FormControl>
                     <Input placeholder="e.g. attendee@example.com" {...field} />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="branch"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Branch (ສາຂາ)</FormLabel>
+                  <Select 
+                    onValueChange={field.onChange} 
+                    value={field.value} 
+                    disabled={userBranch !== "HQ"}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select branch" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {BRANCHES.map((b) => (
+                        <SelectItem key={b} value={b}>{b}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}

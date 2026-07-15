@@ -10,10 +10,21 @@ const APPROVERS_COLLECTION = 'approvers';
 const REPORTERS_COLLECTION = 'reporters';
 const FCM_TOKENS_COLLECTION = 'fcmTokens';
 
+// Clean undefined values from object - Firestore does not support 'undefined'
+const cleanUndefined = (data: any) => {
+    const clean: any = {};
+    for (const key in data) {
+        if (data[key] !== undefined) {
+            clean[key] = data[key];
+        }
+    }
+    return clean;
+};
+
 // Add a new vehicle to Firestore
 export const addVehicle = async (vehicleData: Omit<Vehicle, 'id'>): Promise<string> => {
     try {
-        const docRef = await addDoc(collection(db, VEHICLES_COLLECTION), vehicleData);
+        const docRef = await addDoc(collection(db, VEHICLES_COLLECTION), cleanUndefined(vehicleData));
         return docRef.id;
     } catch (e) {
         console.error("Error adding document: ", e);
@@ -80,7 +91,7 @@ export const deleteVehicle = async (vehicleId: string) => {
 // Add a new driver to Firestore
 export const addDriver = async (driverData: Omit<Driver, 'id'>): Promise<string> => {
     try {
-        const docRef = await addDoc(collection(db, DRIVERS_COLLECTION), driverData);
+        const docRef = await addDoc(collection(db, DRIVERS_COLLECTION), cleanUndefined(driverData));
         return docRef.id;
     } catch (e) {
         console.error("Error adding document: ", e);
@@ -156,7 +167,7 @@ export const deleteDriver = async (driverId: string) => {
 // Add a new booking to Firestore
 export const addBooking = async (bookingData: Omit<Booking, 'id'>): Promise<string> => {
     try {
-        const docRef = await addDoc(collection(db, BOOKINGS_COLLECTION), bookingData);
+        const docRef = await addDoc(collection(db, BOOKINGS_COLLECTION), cleanUndefined(bookingData));
         return docRef.id;
     } catch (e) {
         console.error("Error adding document: ", e);
@@ -220,7 +231,7 @@ export const getAttendees = async (): Promise<Attendee[]> => {
 // Add a new attendee to Firestore
 export const addAttendee = async (attendeeData: Omit<Attendee, 'id'>): Promise<string> => {
     try {
-        const docRef = await addDoc(collection(db, ATTENDEES_COLLECTION), attendeeData);
+        const docRef = await addDoc(collection(db, ATTENDEES_COLLECTION), cleanUndefined(attendeeData));
         return docRef.id;
     } catch (e) {
         console.error("Error adding document: ", e);
@@ -279,7 +290,7 @@ export const getApprovers = async (): Promise<Approver[]> => {
 // Add a new approver to Firestore
 export const addApprover = async (approverData: Omit<Approver, 'id'>): Promise<string> => {
     try {
-        const docRef = await addDoc(collection(db, APPROVERS_COLLECTION), approverData);
+        const docRef = await addDoc(collection(db, APPROVERS_COLLECTION), cleanUndefined(approverData));
         return docRef.id;
     } catch (e) {
         console.error("Error adding document: ", e);
@@ -338,7 +349,7 @@ export const getReporters = async (): Promise<Reporter[]> => {
 // Add a new reporter to Firestore
 export const addReporter = async (reporterData: Omit<Reporter, 'id'>): Promise<string> => {
     try {
-        const docRef = await addDoc(collection(db, REPORTERS_COLLECTION), reporterData);
+        const docRef = await addDoc(collection(db, REPORTERS_COLLECTION), cleanUndefined(reporterData));
         return docRef.id;
     } catch (e) {
         console.error("Error adding document: ", e);

@@ -1,7 +1,7 @@
 
 "use client"
 
-import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useEffect, useMemo } from 'react';
 import type { Vehicle, Booking, Driver, Coordinates, ArrivalPoint, Attendee, Approver, User, Reporter, Announcement } from '@/lib/types';
 import { updateVehicle as updateVehicleFs, deleteVehicle as deleteVehicleFs, addBooking as addBookingFs, updateBooking as fbUpdateBooking, addVehicle as addVehicleFs, addDriver as addDriverFs, updateDriver as updateDriverFs, deleteDriver as deleteDriverFs, addAttendee as addAttendeeFs, updateAttendee as updateAttendeeFs, deleteAttendee as deleteAttendeeFs, addApprover as addApproverFs, updateApprover as updateApproverFs, deleteApprover as deleteApproverFs, addReporter as addReporterFs, updateReporter as updateReporterFs, deleteReporter as deleteReporterFs } from '@/lib/firestore';
 import { collection, onSnapshot, query, deleteField, doc, setDoc } from 'firebase/firestore';
@@ -16,6 +16,7 @@ import { requestAndSaveToken } from '@/lib/firebase-messaging';
 interface AppContextType {
     user: User | null;
     loadingAuth: boolean;
+    userBranch: string;
     isApprover: boolean;
     isAttendee: boolean;
     isDriver: boolean;
@@ -89,6 +90,7 @@ const sortBookings = (a: Booking, b: Booking) => {
 export const AppProvider = ({ children }: { children: ReactNode }) => {
     const [user, setUser] = useState<User | null>(null);
     const [loadingAuth, setLoadingAuth] = useState(true);
+    const [userBranch, setUserBranch] = useState<string>("HQ");
     const [isApprover, setIsApprover] = useState(false);
     const [isAttendee, setIsAttendee] = useState(false);
     const [isDriver, setIsDriver] = useState(false);
@@ -134,6 +136,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                 // Clear session cookie
                 document.cookie = "__session=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT";
                 setUser(null);
+                setUserBranch("HQ");
                 setIsApprover(false);
                 setIsAttendee(false);
                 setIsDriver(false);
@@ -206,11 +209,27 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             if (!user) return;
 
             const userEmail = user.email?.toLowerCase();
-            const userIsDriver = rawDrivers.some(d => d.email?.toLowerCase() === userEmail);
-            setIsDriver(userIsDriver);
-            setIsApprover(rawApprovers.some(a => a.email?.toLowerCase() === userEmail && a.status === 'Active'));
-            setIsAttendee(rawAttendees.some(a => a.email?.toLowerCase() === userEmail && a.status === 'Active'));
-            setIsReporter(rawReporters.some(r => r.email?.toLowerCase() === userEmail && r.status === 'Active'));
+            const matchingDriver = rawDrivers.find(d => d.email?.toLowerCase() === userEmail);
+            const matchingApprover = rawApprovers.find(a => a.email?.toLowerCase() === userEmail && a.status === 'Active');
+            const matchingAttendee = rawAttendees.find(a => a.email?.toLowerCase() === userEmail && a.status === 'Active');
+            const matchingReporter = rawReporters.find(r => r.email?.toLowerCase() === userEmail && r.status === 'Active');
+
+            setIsDriver(!!matchingDriver);
+            setIsApprover(!!matchingApprover);
+            setIsAttendee(!!matchingAttendee);
+            setIsReporter(!!matchingReporter);
+            
+            let branch = "HQ";
+            if (matchingApprover?.branch) {
+                branch = matchingApprover.branch;
+            } else if (matchingAttendee?.branch) {
+                branch = matchingAttendee.branch;
+            } else if (matchingDriver?.branch) {
+                branch = matchingDriver.branch;
+            } else if (matchingReporter?.branch) {
+                branch = matchingReporter.branch;
+            }
+            setUserBranch(branch);
             
             await requestAndSaveToken(user.uid);
         };
@@ -221,12 +240,16 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     }, [user, loadingAuth, rawApprovers, rawAttendees, rawDrivers, rawReporters, loadingApprovers, loadingAttendees, loadingDrivers, loadingReporters]);
 
     useEffect(() => {
-        const sorted = [...rawBookings].sort(sortBookings);
+        let filteredRawBookings = [...rawBookings];
+        if (userBranch !== "HQ") {
+            filteredRawBookings = filteredRawBookings.filter(b => (b.branch || "HQ") === userBranch);
+        }
+        const sorted = filteredRawBookings.sort(sortBookings);
         setRequestingBookings(sorted.filter(b => b.status === 'Requesting'));
         setApprovedBookings(sorted.filter(b => b.status === 'Approved'));
         setOngoingBookings(sorted.filter(b => b.status === 'Ongoing'));
         setCompletedBookings(sorted.filter(b => b.status === 'Completed' || b.status === 'Cancelled' || b.status === "Don't Approve"));
-    }, [rawBookings]);
+    }, [rawBookings, userBranch]);
     
     useEffect(() => {
         const activeBookings = [
@@ -235,7 +258,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             ...ongoingBookings
         ];
 
-        const updatedVehicles = rawVehicles.map(v => {
+        let filteredRawVehicles = [...rawVehicles];
+        if (userBranch !== "HQ") {
+            filteredRawVehicles = filteredRawVehicles.filter(v => (v.branch || "HQ") === userBranch);
+        }
+
+        const updatedVehicles = filteredRawVehicles.map(v => {
             const vehicleBookings = activeBookings
                 .filter(b => b.vehicleId === v.id)
                 .sort((a, b) => new Date(`${a.startDate}T${a.goingTime}`).getTime() - new Date(`${b.startDate}T${b.goingTime}`).getTime());
@@ -244,7 +272,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             if (booking) {
                 return { 
                     ...v, 
-                    bookingStatus: booking.status, 
+                    bookingStatus: booking.status as any, 
                     bookedBy: booking.user,
                     bookedByEmail: booking.email, 
                     goingTime: booking.goingTime, 
@@ -259,12 +287,17 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             }
             return { 
                 ...v, 
-                bookingStatus: null,
+                bookingStatus: undefined,
             };
         });
         setVehicles(updatedVehicles);
 
-        const updatedDrivers = rawDrivers.map(driver => {
+        let filteredRawDrivers = [...rawDrivers];
+        if (userBranch !== "HQ") {
+            filteredRawDrivers = filteredRawDrivers.filter(d => (d.branch || "HQ") === userBranch);
+        }
+
+        const updatedDrivers = filteredRawDrivers.map(driver => {
             if (driver.status === 'Take leave') {
                 return { ...driver, status: 'Take leave' as const };
             }
@@ -312,7 +345,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         setDrivers(updatedDrivers);
         setAvailableDrivers(updatedDrivers.filter(d => d.status === 'Available' || d.status === 'Approved'));
 
-    }, [requestingBookings, approvedBookings, ongoingBookings, rawVehicles, rawDrivers]);
+    }, [requestingBookings, approvedBookings, ongoingBookings, rawVehicles, rawDrivers, userBranch]);
 
     const addVehicle = async (vehicle: Omit<Vehicle, 'id' | 'dataAiHint' | 'bookingStatus' | 'bookedBy' | 'goingTime' | 'comebackTime' | 'toDestination' | 'attendees' | 'driver' | 'startDate'>) => {
         const newVehicleData = {
@@ -469,13 +502,17 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             return;
         }
 
+        const vehicle = rawVehicles.find(v => v.id === booking.vehicleId);
+        const vehicleBranch = vehicle?.branch || userBranch || "HQ";
+
         const newBookingData = { 
             ...booking, 
             status: 'Requesting' as const, 
             arrivalPoints: [],
             user: user.displayName || 'Unknown User',
             userId: user.uid,
-            email: user.email || undefined
+            email: user.email || undefined,
+            branch: vehicleBranch
         };
         await addBookingFs(newBookingData);
     };
@@ -702,9 +739,30 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         await fbUpdateBooking(bookingId, feedbackData);
     };
 
+    const filteredAttendees = useMemo(() => {
+        if (userBranch === "HQ") return rawAttendees;
+        return rawAttendees.filter(a => (a.branch || "HQ") === userBranch);
+    }, [rawAttendees, userBranch]);
+
+    const filteredApprovers = useMemo(() => {
+        if (userBranch === "HQ") return rawApprovers;
+        return rawApprovers.filter(a => (a.branch || "HQ") === userBranch);
+    }, [rawApprovers, userBranch]);
+
+    const filteredReporters = useMemo(() => {
+        if (userBranch === "HQ") return rawReporters;
+        return rawReporters.filter(r => (r.branch || "HQ") === userBranch);
+    }, [rawReporters, userBranch]);
+
+    const filteredAllBookings = useMemo(() => {
+        if (userBranch === "HQ") return rawBookings;
+        return rawBookings.filter(b => (b.branch || "HQ") === userBranch);
+    }, [rawBookings, userBranch]);
+
     const value = {
         user,
         loadingAuth,
+        userBranch,
         isApprover,
         isAttendee,
         isDriver,
@@ -716,15 +774,15 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         drivers,
         availableDrivers,
         loadingDrivers,
-        attendees: rawAttendees,
+        attendees: filteredAttendees,
         loadingAttendees,
-        approvers: rawApprovers,
+        approvers: filteredApprovers,
         loadingApprovers,
-        reporters: rawReporters,
+        reporters: filteredReporters,
         loadingReporters,
         announcement,
         loadingAnnouncement,
-        allBookings: rawBookings,
+        allBookings: filteredAllBookings,
         bookings: {
             requesting: requestingBookings,
             approved: approvedBookings,

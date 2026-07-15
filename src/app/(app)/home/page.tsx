@@ -5,6 +5,7 @@ import { useState, useEffect, useMemo, Suspense } from "react";
 import { VehicleCard } from "@/components/vehicle-card";
 import { BookingForm } from "@/components/booking-form";
 import type { Vehicle, Booking, Driver } from "@/lib/types";
+import { BRANCHES } from "@/lib/types";
 import { useAppContext } from "@/context/app-context";
 import { Skeleton } from "@/components/ui/skeleton";
 import { VehicleTimeline } from "@/components/vehicle-timeline";
@@ -148,7 +149,7 @@ function DriverList({ drivers, bookings }: { drivers: Driver[]; bookings: Bookin
 }
 
 function VehicleDisplay() {
-    const { vehicles, bookings, addBooking, loadingVehicles, user, isAttendee, isApprover, announcement, drivers, loadingDrivers, allBookings } = useAppContext();
+    const { vehicles, bookings, addBooking, loadingVehicles, user, isAttendee, isApprover, announcement, drivers, loadingDrivers, allBookings, userBranch } = useAppContext();
     const { toast } = useToast();
     const searchParams = useSearchParams();
     const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
@@ -161,6 +162,28 @@ function VehicleDisplay() {
     const [searchTerm, setSearchTerm] = useState("");
     const [statusFilter, setStatusFilter] = useState<string>("all");
     const [isAdPopupOpen, setIsAdPopupOpen] = useState(false);
+
+    const [homeBranchFilter, setHomeBranchFilter] = useState<string>("HQ");
+
+    useEffect(() => {
+        if (userBranch) {
+            setHomeBranchFilter(userBranch);
+        }
+    }, [userBranch]);
+
+    const branchFilteredVehicles = useMemo(() => {
+        if (userBranch !== "HQ") {
+            return vehicles;
+        }
+        return vehicles.filter(v => (v.branch || "HQ") === homeBranchFilter);
+    }, [vehicles, userBranch, homeBranchFilter]);
+
+    const branchFilteredDrivers = useMemo(() => {
+        if (userBranch !== "HQ") {
+            return drivers;
+        }
+        return drivers.filter(d => (d.branch || "HQ") === homeBranchFilter);
+    }, [drivers, userBranch, homeBranchFilter]);
 
     useEffect(() => {
         const adShown = sessionStorage.getItem('adPopupShown');
@@ -198,7 +221,7 @@ function VehicleDisplay() {
             'Maintenance': 6,
         };
 
-        return vehicles
+        return branchFilteredVehicles
             .filter(vehicle => {
                 if (vehicle.type === 'ລົດຈັກ') {
                     return false;
@@ -219,7 +242,7 @@ function VehicleDisplay() {
                 const orderB = statusOrder[statusB as keyof typeof statusOrder] || 99;
                 return orderA - orderB;
             });
-    }, [vehicles, searchTerm, statusFilter]);
+    }, [branchFilteredVehicles, searchTerm, statusFilter]);
 
     const filteredMotorcycles = useMemo(() => {
         const statusOrder: { [key: string]: number } = {
@@ -231,7 +254,7 @@ function VehicleDisplay() {
             'Maintenance': 6,
         };
         
-        return vehicles
+        return branchFilteredVehicles
             .filter(vehicle => {
                 if (vehicle.type !== 'ລົດຈັກ') {
                     return false;
@@ -252,14 +275,14 @@ function VehicleDisplay() {
                 const orderB = statusOrder[statusB as keyof typeof statusOrder] || 99;
                 return orderA - orderB;
             });
-    }, [vehicles, searchTerm, statusFilter]);
+    }, [branchFilteredVehicles, searchTerm, statusFilter]);
 
     const timelineVehicles = useMemo(() => {
         if (!timelineStatusFilter) {
-            return vehicles.filter(v => v.type !== 'ລົດຈັກ');
+            return branchFilteredVehicles.filter(v => v.type !== 'ລົດຈັກ');
         }
-        return vehicles.filter(v => v.type !== 'ລົດຈັກ' && getSortStatus(v) === timelineStatusFilter);
-    }, [vehicles, timelineStatusFilter]);
+        return branchFilteredVehicles.filter(v => v.type !== 'ລົດຈັກ' && getSortStatus(v) === timelineStatusFilter);
+    }, [branchFilteredVehicles, timelineStatusFilter]);
 
     const handleBookVehicle = (vehicle: Vehicle, time?: string) => {
         if (!user) {
@@ -324,7 +347,7 @@ function VehicleDisplay() {
         setIsBookingFormOpen(true);
     };
 
-    const handleBookingCreated = (booking: Omit<Booking, 'id' | 'status'> & { vehicle: Vehicle }) => {
+    const handleBookingCreated = (booking: any) => {
         addBooking({
             vehicle: booking.vehicle.name,
             vehicleId: booking.vehicle.id,
@@ -339,6 +362,8 @@ function VehicleDisplay() {
             fromDestination: booking.fromDestination,
             toDestination: booking.toDestination,
             attendees: booking.attendees,
+            user: user?.displayName || "N/A",
+            email: user?.email || "",
         });
     };
 
@@ -368,6 +393,22 @@ function VehicleDisplay() {
 
     return (
         <div>
+            {userBranch === "HQ" && (
+                <div className="flex justify-end items-center gap-2 mb-4 bg-card/60 backdrop-blur-lg p-2 rounded-lg border shadow-sm">
+                    <span className="text-xs sm:text-sm font-medium text-muted-foreground">ສາຂາ (Branch):</span>
+                    <Select value={homeBranchFilter} onValueChange={setHomeBranchFilter}>
+                        <SelectTrigger className="w-[150px] h-8 text-xs sm:text-sm">
+                            <SelectValue placeholder="ເລືອກສາຂາ" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {BRANCHES.map(b => (
+                                <SelectItem key={b} value={b}>{b}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </div>
+            )}
+            
             <div className="flex items-center p-1 bg-muted rounded-full">
                 <button
                     onClick={() => setActiveTab('vehicles')}
@@ -403,7 +444,7 @@ function VehicleDisplay() {
                     )}
                 >
                     ໂຊເຟີ
-                    <Badge variant={activeTab === 'drivers' ? "secondary" : "default"} className="rounded-full">{drivers.length}</Badge>
+                    <Badge variant={activeTab === 'drivers' ? "secondary" : "default"} className="rounded-full">{branchFilteredDrivers.length}</Badge>
                 </button>
                 <button
                     onClick={() => setActiveTab('timeline')}
@@ -481,7 +522,7 @@ function VehicleDisplay() {
                                 ))}
                             </div>
                         ) : (
-                            <DriverList drivers={drivers} bookings={allBookings} />
+                            <DriverList drivers={branchFilteredDrivers} bookings={allBookings} />
                         )}
                     </div>
                 )}

@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import type { Vehicle, Driver, Attendee, Approver, Booking, Reporter, Announcement } from "@/lib/types";
+import { BRANCHES } from "@/lib/types";
 import { AddVehicleForm } from "@/components/add-vehicle-form";
 import { AddDriverForm } from "@/components/add-driver-form";
 import { AddAttendeeForm } from "@/components/add-attendee-form";
@@ -18,6 +19,7 @@ import { PlusCircle, Pencil, FileDown, Shield, Users, FileBarChart, Search, Tras
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAppContext } from "@/context/app-context";
 import { ApproveRequestList } from "@/components/dashboard/approve-request-list";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
@@ -71,9 +73,11 @@ export default function AdminPage() {
         deleteReporter,
         updateBooking: contextUpdateBooking,
         bookings,
+        userBranch,
     } = useAppContext();
 
     const [activeTab, setActiveTab] = useState<'approve' | 'manage' | 'administrator'>('approve');
+    const [selectedBranchFilter, setSelectedBranchFilter] = useState<string>("all");
 
     const [isAddVehicleOpen, setIsAddVehicleOpen] = useState(false);
     const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
@@ -206,6 +210,30 @@ export default function AdminPage() {
         });
     }, [drivers, driverNameFilter, driverEmailFilter]);
 
+    const filteredVehiclesForAdmin = useMemo(() => {
+        return vehicles.filter(v => selectedBranchFilter === "all" || (v.branch || "HQ") === selectedBranchFilter);
+    }, [vehicles, selectedBranchFilter]);
+
+    const filteredDriversForAdmin = useMemo(() => {
+        return filteredDrivers.filter(d => selectedBranchFilter === "all" || (d.branch || "HQ") === selectedBranchFilter);
+    }, [filteredDrivers, selectedBranchFilter]);
+
+    const filteredAttendeesForAdmin = useMemo(() => {
+        return filteredAttendees.filter(a => selectedBranchFilter === "all" || (a.branch || "HQ") === selectedBranchFilter);
+    }, [filteredAttendees, selectedBranchFilter]);
+
+    const filteredApproversForAdmin = useMemo(() => {
+        return approvers.filter(a => selectedBranchFilter === "all" || (a.branch || "HQ") === selectedBranchFilter);
+    }, [approvers, selectedBranchFilter]);
+
+    const filteredReportersForAdmin = useMemo(() => {
+        return reporters.filter(r => selectedBranchFilter === "all" || (r.branch || "HQ") === selectedBranchFilter);
+    }, [reporters, selectedBranchFilter]);
+
+    const filteredRequestingForAdmin = useMemo(() => {
+        return bookings.requesting.filter(b => selectedBranchFilter === "all" || (b.branch || "HQ") === selectedBranchFilter);
+    }, [bookings.requesting, selectedBranchFilter]);
+
 
     const handleEditBooking = (booking: Booking) => {
         const vehicle = vehicles.find(v => v.id === booking.vehicleId);
@@ -316,7 +344,7 @@ export default function AdminPage() {
         setIsAddReporterOpen(true);
     }
 
-    const getStatusVariant = (status: Vehicle['status']) => {
+    const getStatusVariant = (status: string) => {
         switch (status) {
             case 'Available':
                 return 'default';
@@ -382,6 +410,23 @@ export default function AdminPage() {
                     </p>
                 </div>
             </div>
+
+            {userBranch === "HQ" && (
+                <div className="flex justify-end items-center gap-2 mb-4 bg-card p-3 rounded-lg border shadow-sm">
+                    <span className="text-sm font-medium text-muted-foreground">ກັ່ນຕອງຕາມສາຂາ (Filter by Branch):</span>
+                    <Select value={selectedBranchFilter} onValueChange={setSelectedBranchFilter}>
+                        <SelectTrigger className="w-[200px]">
+                            <SelectValue placeholder="ເລືອກສາຂາ" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            <SelectItem value="all">ທັງໝົດ (All Branches)</SelectItem>
+                            {BRANCHES.map(b => (
+                                <SelectItem key={b} value={b}>{b}</SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
+                </div>
+            )}
             
             <div className="flex items-center p-1 bg-muted rounded-full">
                 <button
@@ -394,7 +439,7 @@ export default function AdminPage() {
                 )}
                 >
                     ລາຍການອະນຸມັດ
-                    {bookings.requesting.length > 0 && <Badge variant={activeTab === 'approve' ? 'secondary' : 'default'} className="rounded-full">{bookings.requesting.length}</Badge>}
+                    {filteredRequestingForAdmin.length > 0 && <Badge variant={activeTab === 'approve' ? 'secondary' : 'default'} className="rounded-full">{filteredRequestingForAdmin.length}</Badge>}
                 </button>
                 <button
                 onClick={() => setActiveTab('manage')}
@@ -421,7 +466,7 @@ export default function AdminPage() {
             </div>
 
             {activeTab === 'approve' && (
-                <ApproveRequestList onEdit={handleEditBooking} />
+                <ApproveRequestList onEdit={handleEditBooking} selectedBranchFilter={selectedBranchFilter} />
             )}
 
             {activeTab === 'administrator' && (
@@ -466,6 +511,7 @@ export default function AdminPage() {
                                 {approverColumns.name && <TableHead>Name</TableHead>}
                                 {approverColumns.mobile && <TableHead>Mobile Phone</TableHead>}
                                 {approverColumns.email && <TableHead>Email</TableHead>}
+                                <TableHead>Branch</TableHead>
                                 {approverColumns.status && <TableHead>Status</TableHead>}
                                 {approverColumns.actions && <TableHead>Actions</TableHead>}
                             </TableRow>
@@ -477,16 +523,18 @@ export default function AdminPage() {
                                     {approverColumns.name && <TableCell><Skeleton className="h-4 w-32" /></TableCell>}
                                     {approverColumns.mobile && <TableCell><Skeleton className="h-4 w-24" /></TableCell>}
                                     {approverColumns.email && <TableCell><Skeleton className="h-4 w-40" /></TableCell>}
+                                    <TableCell><Skeleton className="h-4 w-16" /></TableCell>
                                     {approverColumns.status && <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>}
                                     {approverColumns.actions && <TableCell><Skeleton className="h-8 w-8 rounded-md" /></TableCell>}
                                 </TableRow>
                                 ))
                             ) : (
-                                approvers.map((approver) => (
+                                filteredApproversForAdmin.map((approver) => (
                                     <TableRow key={approver.id}>
                                         {approverColumns.name && <TableCell className="font-medium">{approver.name}</TableCell>}
                                         {approverColumns.mobile && <TableCell>{approver.mobile}</TableCell>}
                                         {approverColumns.email && <TableCell>{approver.email}</TableCell>}
+                                        <TableCell><Badge variant="outline">{approver.branch || "HQ"}</Badge></TableCell>
                                         {approverColumns.status && <TableCell>
                                             <Badge variant={getApproverStatusVariant(approver.status)}>{approver.status}</Badge>
                                         </TableCell>}
@@ -565,6 +613,7 @@ export default function AdminPage() {
                             <TableRow>
                                 {reporterColumns.name && <TableHead>Name</TableHead>}
                                 {reporterColumns.email && <TableHead>Email</TableHead>}
+                                <TableHead>Branch</TableHead>
                                 {reporterColumns.status && <TableHead>Status</TableHead>}
                                 {reporterColumns.actions && <TableHead>Actions</TableHead>}
                             </TableRow>
@@ -575,15 +624,17 @@ export default function AdminPage() {
                                 <TableRow key={i}>
                                     {reporterColumns.name && <TableCell><Skeleton className="h-4 w-32" /></TableCell>}
                                     {reporterColumns.email && <TableCell><Skeleton className="h-4 w-40" /></TableCell>}
+                                    <TableCell><Skeleton className="h-4 w-16" /></TableCell>
                                     {reporterColumns.status && <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>}
                                     {reporterColumns.actions && <TableCell><Skeleton className="h-8 w-8 rounded-md" /></TableCell>}
                                 </TableRow>
                                 ))
                             ) : (
-                                reporters.map((reporter) => (
+                                filteredReportersForAdmin.map((reporter) => (
                                     <TableRow key={reporter.id}>
                                         {reporterColumns.name && <TableCell className="font-medium">{reporter.name}</TableCell>}
                                         {reporterColumns.email && <TableCell>{reporter.email}</TableCell>}
+                                        <TableCell><Badge variant="outline">{reporter.branch || "HQ"}</Badge></TableCell>
                                         {reporterColumns.status && <TableCell>
                                             <Badge variant={getApproverStatusVariant(reporter.status)}>{reporter.status}</Badge>
                                         </TableCell>}
@@ -752,6 +803,7 @@ export default function AdminPage() {
                                     {vehicleColumns.licensePlate && <TableHead>License Plate</TableHead>}
                                     {vehicleColumns.seats && <TableHead>Seats</TableHead>}
                                     {vehicleColumns.type && <TableHead>Type</TableHead>}
+                                    <TableHead>Branch</TableHead>
                                     {vehicleColumns.status && <TableHead>Status</TableHead>}
                                     {vehicleColumns.actions && <TableHead>Actions</TableHead>}
                                 </TableRow>
@@ -765,12 +817,13 @@ export default function AdminPage() {
                                         {vehicleColumns.licensePlate && <TableCell><Skeleton className="h-4 w-24" /></TableCell>}
                                         {vehicleColumns.seats && <TableCell><Skeleton className="h-4 w-12" /></TableCell>}
                                         {vehicleColumns.type && <TableCell><Skeleton className="h-4 w-20" /></TableCell>}
+                                        <TableCell><Skeleton className="h-4 w-16" /></TableCell>
                                         {vehicleColumns.status && <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>}
                                         {vehicleColumns.actions && <TableCell><Skeleton className="h-8 w-8 rounded-full" /></TableCell>}
                                     </TableRow>
                                     ))
                                 ) : (
-                                    vehicles.map((vehicle) => (
+                                    filteredVehiclesForAdmin.map((vehicle) => (
                                         <TableRow key={vehicle.id}>
                                             {vehicleColumns.image && <TableCell>
                                                 <Image src={vehicle.imageUrl} alt={vehicle.name} width={40} height={40} className="rounded-full object-cover" style={{ width: '40px', height: '40px' }} />
@@ -779,6 +832,7 @@ export default function AdminPage() {
                                             {vehicleColumns.licensePlate && <TableCell>{vehicle.licensePlate}</TableCell>}
                                             {vehicleColumns.seats && <TableCell>{vehicle.seats}</TableCell>}
                                             {vehicleColumns.type && <TableCell>{vehicle.type}</TableCell>}
+                                            <TableCell><Badge variant="outline">{vehicle.branch || "HQ"}</Badge></TableCell>
                                             {vehicleColumns.status && <TableCell>
                                                 <Badge variant={getStatusVariant(vehicle.status)}>{vehicle.status}</Badge>
                                             </TableCell>}
@@ -879,6 +933,7 @@ export default function AdminPage() {
                                     {driverColumns.name && <TableHead>Name</TableHead>}
                                     {driverColumns.mobile && <TableHead>Mobile Phone</TableHead>}
                                     {driverColumns.email && <TableHead>Email</TableHead>}
+                                    <TableHead>Branch</TableHead>
                                     {driverColumns.status && <TableHead>Status</TableHead>}
                                     {driverColumns.actions && <TableHead>Actions</TableHead>}
                                 </TableRow>
@@ -891,12 +946,13 @@ export default function AdminPage() {
                                         {driverColumns.name && <TableCell><Skeleton className="h-4 w-32" /></TableCell>}
                                         {driverColumns.mobile && <TableCell><Skeleton className="h-4 w-24" /></TableCell>}
                                         {driverColumns.email && <TableCell><Skeleton className="h-4 w-40" /></TableCell>}
+                                        <TableCell><Skeleton className="h-4 w-16" /></TableCell>
                                         {driverColumns.status && <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>}
                                         {driverColumns.actions && <TableCell><Skeleton className="h-8 w-8 rounded-full" /></TableCell>}
                                     </TableRow>
                                     ))
                                 ) : (
-                                    filteredDrivers.map((driver) => (
+                                    filteredDriversForAdmin.map((driver) => (
                                         <TableRow key={driver.id}>
                                             {driverColumns.image && <TableCell>
                                                 <Image src={driver.imageUrl} alt={driver.name} width={40} height={40} className="rounded-full object-cover" style={{ width: '40px', height: '40px' }} />
@@ -904,6 +960,7 @@ export default function AdminPage() {
                                             {driverColumns.name && <TableCell className="font-medium">{driver.name}</TableCell>}
                                             {driverColumns.mobile && <TableCell>{driver.mobile}</TableCell>}
                                             {driverColumns.email && <TableCell>{driver.email}</TableCell>}
+                                            <TableCell><Badge variant="outline">{driver.branch || "HQ"}</Badge></TableCell>
                                             {driverColumns.status && <TableCell>
                                                 <Badge variant={getDriverStatusVariant(driver.status)}>{translateDriverStatus(driver.status)}</Badge>
                                             </TableCell>}
@@ -1004,6 +1061,7 @@ export default function AdminPage() {
                                     {attendeeColumns.mobile && <TableHead>ເບີໂທ</TableHead>}
                                     {attendeeColumns.department && <TableHead>Department</TableHead>}
                                     {attendeeColumns.email && <TableHead>Email</TableHead>}
+                                    <TableHead>Branch</TableHead>
                                     {attendeeColumns.status && <TableHead>ສະຖານະ</TableHead>}
                                     {attendeeColumns.actions && <TableHead>Actions</TableHead>}
                                 </TableRow>
@@ -1017,12 +1075,13 @@ export default function AdminPage() {
                                         {attendeeColumns.mobile && <TableCell><Skeleton className="h-4 w-24" /></TableCell>}
                                         {attendeeColumns.department && <TableCell><Skeleton className="h-4 w-24" /></TableCell>}
                                         {attendeeColumns.email && <TableCell><Skeleton className="h-4 w-40" /></TableCell>}
+                                        <TableCell><Skeleton className="h-4 w-16" /></TableCell>
                                         {attendeeColumns.status && <TableCell><Skeleton className="h-6 w-24 rounded-full" /></TableCell>}
                                         {attendeeColumns.actions && <TableCell><Skeleton className="h-8 w-8 rounded-full" /></TableCell>}
                                     </TableRow>
                                     ))
                                 ) : (
-                                    filteredAttendees.map((attendee) => (
+                                    filteredAttendeesForAdmin.map((attendee) => (
                                         <TableRow key={attendee.id}>
                                             {attendeeColumns.image && (
                                                 <TableCell>
@@ -1033,6 +1092,7 @@ export default function AdminPage() {
                                             {attendeeColumns.mobile && <TableCell>{attendee.mobile}</TableCell>}
                                             {attendeeColumns.department && <TableCell>{attendee.department}</TableCell>}
                                             {attendeeColumns.email && <TableCell>{attendee.email}</TableCell>}
+                                            <TableCell><Badge variant="outline">{attendee.branch || "HQ"}</Badge></TableCell>
                                             {attendeeColumns.status && <TableCell>
                                                 <Badge variant={getApproverStatusVariant(attendee.status || 'Active')}>{attendee.status || 'Active'}</Badge>
                                             </TableCell>}
@@ -1122,9 +1182,14 @@ export default function AdminPage() {
                     booking={selectedBooking}
                     isOpen={isBookingFormOpen}
                     onOpenChange={setIsBookingFormOpen}
-                    onBookingCreated={(bookingData) => {
+                    onBookingCreated={(bookingData: any) => {
                         if (selectedBooking) {
-                            handleUpdateBooking({ ...selectedBooking, ...bookingData, startDate: format(bookingData.date, 'yyyy-MM-dd'), endDate: format(bookingData.date, 'yyyy-MM-dd') });
+                            handleUpdateBooking({ 
+                                ...selectedBooking, 
+                                ...bookingData, 
+                                vehicle: bookingData.vehicle?.name || selectedBooking.vehicle,
+                                vehicleId: bookingData.vehicle?.id || selectedBooking.vehicleId,
+                            });
                         }
                     }}
                     bookings={bookings.requesting.concat(bookings.approved, bookings.ongoing)}

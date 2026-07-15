@@ -25,6 +25,8 @@ import {
 } from "@/components/ui/form"
 import { toast } from "@/hooks/use-toast"
 import type { Driver } from "@/lib/types"
+import { BRANCHES } from "@/lib/types"
+import { useAppContext } from "@/context/app-context"
 import { Input } from "./ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./ui/select"
 import { useEffect } from "react"
@@ -35,6 +37,7 @@ const addDriverFormSchema = z.object({
   email: z.string().email("Please enter a valid email address."),
   imageUrl: z.string().url("Please enter a valid image URL."),
   status: z.enum(['Available', 'Take leave', 'On trip province']),
+  branch: z.string().min(1, "Branch selection is required."),
 })
 
 type AddDriverFormValues = z.infer<typeof addDriverFormSchema>
@@ -48,6 +51,7 @@ type AddDriverFormProps = {
 }
 
 export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded, onDriverEdited, driver }: AddDriverFormProps) {
+  const { userBranch } = useAppContext();
   const form = useForm<AddDriverFormValues>({
     resolver: zodResolver(addDriverFormSchema),
     defaultValues: {
@@ -56,6 +60,7 @@ export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded, onDriverEdi
       email: "",
       imageUrl: "https://placehold.co/100x100.png",
       status: "Available",
+      branch: "HQ",
     }
   })
 
@@ -69,6 +74,7 @@ export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded, onDriverEdi
             email: "",
             imageUrl: "https://placehold.co/100x100.png",
             status: "Available" as const,
+            branch: userBranch || "HQ",
         };
 
         if (isEditMode && driver) {
@@ -76,12 +82,14 @@ export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded, onDriverEdi
                 ...defaultFormValues,
                 ...driver,
                 email: driver.email || "", 
+                branch: driver.branch || "HQ",
+                status: ((driver.status === 'Ongoing' || driver.status === 'Approved') ? 'Available' : driver.status) as any,
             });
         } else {
             form.reset(defaultFormValues);
         }
     }
-  }, [isOpen, isEditMode, driver, form]);
+  }, [isOpen, isEditMode, driver, form, userBranch]);
 
   async function onSubmit(data: AddDriverFormValues) {
     try {
@@ -151,6 +159,32 @@ export function AddDriverForm({ isOpen, onOpenChange, onDriverAdded, onDriverEdi
                   <FormControl>
                     <Input placeholder="e.g. driver@example.com" {...field} />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="branch"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Branch (ສາຂາ)</FormLabel>
+                  <Select 
+                    onValueChange={field.onChange} 
+                    value={field.value} 
+                    disabled={userBranch !== "HQ"}
+                  >
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select branch" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {BRANCHES.map((b) => (
+                        <SelectItem key={b} value={b}>{b}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}

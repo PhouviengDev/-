@@ -27,7 +27,7 @@ type View = 'Today' | 'Week' | 'Month' | 'Year';
 type Tab = "overview" | "trip-management";
 
 export default function DashboardPage() {
-  const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers, startBooking, addArrival, finishBooking, cancelBooking } = useAppContext();
+  const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers, startBooking, updateBooking, finishBooking, cancelBooking } = useAppContext();
   
   const [activeTab, setActiveTab] = useState<Tab>("overview");
 
@@ -254,20 +254,16 @@ export default function DashboardPage() {
                     <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
                 </div>
             )}
-             {activeTab === "trip-management" && (
+              {activeTab === "trip-management" && (
                 <div className="space-y-6">
                     <ApprovedTrips 
                         approvedBookings={bookings.approved}
-                        vehicles={vehicles}
-                        drivers={drivers}
                         onStartTrip={startBooking}
                         onCancelTrip={cancelBooking}
+                        onUpdateBooking={updateBooking}
                     />
                     <OngoingTrips 
                         ongoingBookings={bookings.ongoing}
-                        vehicles={vehicles}
-                        drivers={drivers}
-                        onAddArrival={addArrival}
                         onFinishTrip={finishBooking}
                     />
                 </div>
