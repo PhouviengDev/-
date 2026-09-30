@@ -193,22 +193,12 @@ export const onbookingcreated = functions.firestore.onDocumentCreated(
       webpush: {
         headers: {
           Urgency: "high",
-          TTL: "86400",
-        },
-        data: {
-          url: "/trip-management",
         },
         notification: {
           title: "New Booking Request!",
           body,
           icon: "/icons/icon-192.png",
           badge: "/icons/icon-192.png",
-          tag: `booking-request-${snapshot.id}`,
-          renotify: true,
-          requireInteraction: true,
-          silent: false,
-          vibrate: [300, 100, 300],
-          timestamp: Date.now(),
           data: {
             url: "/trip-management",
           },
@@ -282,22 +272,12 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
         webpush: {
           headers: {
             Urgency: "high",
-            TTL: "86400",
-          },
-          data: {
-            url: "/activity",
           },
           notification: {
             title: "Booking Approved!",
             body,
             icon: "/icons/icon-192.png",
             badge: "/icons/icon-192.png",
-            tag: `booking-approved-${event.params.bookingId}`,
-            renotify: true,
-            requireInteraction: true,
-            silent: false,
-            vibrate: [300, 100, 300],
-            timestamp: Date.now(),
             data: {
               url: "/activity",
             },

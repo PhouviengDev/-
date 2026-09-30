@@ -44,14 +44,6 @@ firebase.initializeApp(firebaseConfig);
 
 const messaging = firebase.messaging();
 
-messaging.onBackgroundMessage(() => {
-  // iOS may use a temporary banner even when persistence is requested. Keep
-  // an app-icon badge visible until the user opens the installed web app.
-  if ('setAppBadge' in self.navigator) {
-    self.navigator.setAppBadge(1).catch(() => {});
-  }
-});
-
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));
 
