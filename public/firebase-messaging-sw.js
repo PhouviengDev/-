@@ -1,7 +1,7 @@
 // DO NOT USE import/export in service workers
 self.addEventListener('notificationclick', (event) => {
   const message = event.notification.data?.FCM_MSG;
-  const path = message?.notification?.data?.url || '/home';
+  const path = message?.data?.url || message?.notification?.data?.url || '/home';
   const targetUrl = new URL(path, self.location.origin);
 
   // Only navigate within this application, even if malformed push data arrives.
@@ -43,6 +43,14 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 
 const messaging = firebase.messaging();
+
+messaging.onBackgroundMessage(() => {
+  // iOS may use a temporary banner even when persistence is requested. Keep
+  // an app-icon badge visible until the user opens the installed web app.
+  if ('setAppBadge' in self.navigator) {
+    self.navigator.setAppBadge(1).catch(() => {});
+  }
+});
 
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));

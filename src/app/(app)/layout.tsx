@@ -10,6 +10,7 @@ import { onForegroundMessage } from "@/lib/firebase-messaging";
 import { useToast } from "@/hooks/use-toast";
 import { usePathname, useRouter } from "next/navigation";
 import { PushNotificationSetup } from "@/components/push-notification-setup";
+import { ToastAction } from "@/components/ui/toast";
 
 /**
  * AuthGuard Component
@@ -52,26 +53,47 @@ function AuthGuard({ children }: { children: React.ReactNode }) {
 function NotificationHandler({ children }: { children: React.ReactNode }) {
   const { toast } = useToast();
   const { user } = useAppContext();
+  const router = useRouter();
 
   useEffect(() => {
     if (!user) return;
 
+    const clearAppBadge = () => {
+      if (document.visibilityState !== "visible") return;
+
+      const badgeNavigator = navigator as Navigator & {
+        clearAppBadge?: () => Promise<void>;
+      };
+      void badgeNavigator.clearAppBadge?.().catch(() => {});
+    };
+
+    clearAppBadge();
+    document.addEventListener("visibilitychange", clearAppBadge);
+
     const unsubscribe = onForegroundMessage((payload) => {
       console.log("Foreground message received:", payload);
       if (payload.notification) {
+        const targetUrl = payload.data?.url || "/activity";
         toast({
           title: payload.notification.title,
           description: payload.notification.body,
+          duration: 15000,
+          action: (
+            <ToastAction altText="View notification" onClick={() => router.push(targetUrl)}>
+              View
+            </ToastAction>
+          ),
         });
       }
     });
 
     return () => {
+      document.removeEventListener("visibilitychange", clearAppBadge);
       if (unsubscribe) {
         unsubscribe();
       }
     };
-  }, [user, toast]);
+  }, [router, user, toast]);
 
   return <>{children}</>;
 }
