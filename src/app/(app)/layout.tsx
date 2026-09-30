@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { onForegroundMessage } from "@/lib/firebase-messaging";
 import { useToast } from "@/hooks/use-toast";
 import { usePathname, useRouter } from "next/navigation";
+import { PushNotificationSetup } from "@/components/push-notification-setup";
 
 /**
  * AuthGuard Component
@@ -105,6 +106,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             )}
           >
             <div className={cn("container mx-auto", !isWelcomePage ? "p-4 sm:p-6 lg:p-8" : "p-0")}>
+              {!isWelcomePage && <PushNotificationSetup />}
               <NotificationHandler>{children}</NotificationHandler>
             </div>
           </main>

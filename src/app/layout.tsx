@@ -6,8 +6,16 @@ import { RootProvider } from '@/components/layout/root-provider';
 export const metadata: Metadata = {
   title: 'Vehicle Booking',
   description: 'Manage your vehicle bookings with ease.',
+  applicationName: 'Vehicle Booking',
+  manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'default',
+    title: 'Vehicle Booking',
+  },
   icons: {
-    icon: 'https://res.cloudinary.com/dde9imf5w/image/upload/v1754448818/CSE_Logo_none_Letter_h4iy8i.jpg',
+    icon: '/icons/icon-192.png',
+    apple: '/icons/apple-touch-icon.png',
   },
 };
 

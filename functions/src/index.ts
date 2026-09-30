@@ -1,7 +1,7 @@
 
 import * as functions from "firebase-functions";
 import * as admin from "firebase-admin";
-import {getFirestore} from "firebase-admin/firestore";
+import {DocumentReference, getFirestore} from "firebase-admin/firestore";
 import {
   getMessaging,
   MulticastMessage,
@@ -13,10 +13,69 @@ const db = getFirestore();
 const fcm = getMessaging();
 
 /**
- * Retrieves all FCM tokens for available drivers.
- * @return {Promise<string[]>} A promise that resolves with an array of tokens.
+ * A token plus all Firestore documents that reference it. Keeping the
+ * references lets us remove expired subscriptions after an FCM response.
  */
-async function getDriverTokens(): Promise<string[]> {
+type TokenRegistration = {
+  token: string;
+  refs: DocumentReference[];
+};
+
+/**
+ * Adds a Firestore token reference to a de-duplicated registration map.
+ * @param {Map<string, TokenRegistration>} registrations Existing registrations.
+ * @param {unknown} token Candidate token value from Firestore.
+ * @param {DocumentReference} ref Document that owns the token.
+ */
+function mergeRegistration(
+  registrations: Map<string, TokenRegistration>,
+  token: unknown,
+  ref: DocumentReference
+) {
+  if (typeof token !== "string" || !token.trim()) return;
+
+  const cleanToken = token.trim();
+  const existing = registrations.get(cleanToken);
+  if (existing) {
+    existing.refs.push(ref);
+  } else {
+    registrations.set(cleanToken, {token: cleanToken, refs: [ref]});
+  }
+}
+
+/**
+ * Retrieves legacy and per-device tokens for one user.
+ * @param {string} userAuthUid The user's Firebase Auth UID.
+ * @return {Promise<TokenRegistration[]>} The user's device registrations.
+ */
+async function getUserTokens(
+  userAuthUid: string
+): Promise<TokenRegistration[]> {
+  if (!userAuthUid) return [];
+
+  const userTokenRef = db.collection("fcmTokens").doc(userAuthUid);
+  const [legacySnapshot, deviceSnapshot] = await Promise.all([
+    userTokenRef.get(),
+    userTokenRef.collection("devices").get(),
+  ]);
+  const registrations = new Map<string, TokenRegistration>();
+
+  if (legacySnapshot.exists) {
+    mergeRegistration(
+      registrations,
+      legacySnapshot.data()?.token,
+      userTokenRef
+    );
+  }
+  deviceSnapshot.docs.forEach((deviceDoc) => {
+    mergeRegistration(registrations, deviceDoc.data().token, deviceDoc.ref);
+  });
+
+  return [...registrations.values()];
+}
+
+/** Retrieves all FCM tokens for available drivers on all their devices. */
+async function getDriverTokens(): Promise<TokenRegistration[]> {
   try {
     // Get all drivers who are not on leave
     const driversSnapshot = await db
@@ -32,30 +91,25 @@ async function getDriverTokens(): Promise<string[]> {
     // Extract UIDs from driver documents
     const driverUids = driversSnapshot.docs
       .map((doc) => doc.data().uid)
-      .filter((uid) => !!uid);
+      .filter((uid): uid is string => typeof uid === "string" && !!uid);
 
     if (driverUids.length === 0) {
       console.log("No drivers with UIDs found.");
       return [];
     }
 
-    // Fetch all corresponding FCM tokens in a single batch query
-    const fcmTokensSnapshot = await db
-      .collection("fcmTokens")
-      .where(admin.firestore.FieldPath.documentId(), "in", driverUids)
-      .get();
+    const perUserTokens = await Promise.all(
+      [...new Set(driverUids)].map((uid) => getUserTokens(uid))
+    );
+    const registrations = new Map<string, TokenRegistration>();
+    perUserTokens.flat().forEach((registration) => {
+      registration.refs.forEach((ref) => {
+        mergeRegistration(registrations, registration.token, ref);
+      });
+    });
 
-    if (fcmTokensSnapshot.empty) {
-      console.log(
-        "No matching FCM token documents found for the driver UIDs:",
-        driverUids
-      );
-      return [];
-    }
-
-    const tokens = fcmTokensSnapshot.docs.map((doc) => doc.data().token);
-    console.log(`Successfully collected ${tokens.length} driver tokens.`);
-    return tokens;
+    console.log(`Collected ${registrations.size} driver device tokens.`);
+    return [...registrations.values()];
   } catch (error) {
     console.error("Error in getDriverTokens:", error);
     return [];
@@ -63,34 +117,43 @@ async function getDriverTokens(): Promise<string[]> {
 }
 
 /**
- * Retrieves the FCM token for a specific user.
- * @param {string} userAuthUid The user's Firebase Auth UID
- * @return {Promise<string | null>} A promise that resolves with the user's
- * token or null if not found.
+ * Sends in FCM's supported batch size and removes expired registrations.
+ * @param {Omit<MulticastMessage, "tokens">} message Notification payload.
+ * @param {TokenRegistration[]} registrations Target device registrations.
+ * @return {Promise<object>} Aggregate success and failure counts.
  */
-async function getUserToken(userAuthUid: string): Promise<string | null> {
-  if (!userAuthUid) {
-    console.log("getUserToken called with no userAuthUid.");
-    return null;
-  }
+async function sendToDevices(
+  message: Omit<MulticastMessage, "tokens">,
+  registrations: TokenRegistration[]
+) {
+  let successCount = 0;
+  let failureCount = 0;
 
-  try {
-    const tokenDoc = await db.collection("fcmTokens").doc(userAuthUid).get();
+  for (let offset = 0; offset < registrations.length; offset += 500) {
+    const batch = registrations.slice(offset, offset + 500);
+    const response = await fcm.sendEachForMulticast({
+      ...message,
+      tokens: batch.map((registration) => registration.token),
+    });
+    successCount += response.successCount;
+    failureCount += response.failureCount;
 
-    if (tokenDoc.exists) {
-      const tokenData = tokenDoc.data();
-      if (tokenData && tokenData.token) {
-        console.log(`Found token for user UID: ${userAuthUid}`);
-        return tokenData.token;
+    const removals: Promise<unknown>[] = [];
+    response.responses.forEach((result, index) => {
+      const code = result.error?.code;
+      if (
+        code === "messaging/invalid-registration-token" ||
+        code === "messaging/registration-token-not-registered"
+      ) {
+        batch[index].refs.forEach((ref) => removals.push(ref.delete()));
+      } else if (result.error) {
+        console.error("Error sending push notification:", result.error);
       }
-    }
-
-    console.log(`No valid token found for UID ${userAuthUid}`);
-    return null;
-  } catch (error) {
-    console.error(`Error fetching user token for UID ${userAuthUid}:`, error);
-    return null;
+    });
+    await Promise.allSettled(removals);
   }
+
+  return {successCount, failureCount};
 }
 
 export const onbookingcreated = functions.firestore.onDocumentCreated(
@@ -122,47 +185,43 @@ export const onbookingcreated = functions.firestore.onDocumentCreated(
     const purpose = booking.purpose || "a trip";
     const body = `${user} has requested the ${vehicle} for ${purpose}.`;
 
-    // Use MulticastMessage for sending to multiple devices
-    const multicastMessage: MulticastMessage = {
+    const multicastMessage: Omit<MulticastMessage, "tokens"> = {
       notification: {
         title: "New Booking Request!",
         body,
       },
       webpush: {
-        fcmOptions: {
-          link: "/trip-management",
+        headers: {
+          Urgency: "high",
+        },
+        notification: {
+          title: "New Booking Request!",
+          body,
+          icon: "/icons/icon-192.png",
+          badge: "/icons/icon-192.png",
+          data: {
+            url: "/trip-management",
+          },
         },
       },
       apns: {
         payload: {
           aps: {
             "content-available": 1,
-            sound: "default",
+            "sound": "default",
           },
         },
       },
-      tokens: driverTokens,
     };
 
-    console.log(`Sending notification to ${driverTokens.length} drivers...`);
+    console.log(`Sending notification to ${driverTokens.length} devices...`);
 
     try {
-      const response = await fcm.sendEachForMulticast(multicastMessage);
+      const response = await sendToDevices(multicastMessage, driverTokens);
       console.log("Notifications sent:", {
         success: response.successCount,
         failure: response.failureCount,
       });
-
-      if (response.failureCount > 0) {
-        response.responses.forEach((result, index) => {
-          if (result.error) {
-            console.error(
-              `Error sending to driver token ${index}:`,
-              result.error
-            );
-          }
-        });
-      }
     } catch (error) {
       console.error("Error sending driver notifications:", error);
     }
@@ -196,66 +255,51 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
         return;
       }
 
-      const userToken = await getUserToken(userAuthUid);
-      if (!userToken) {
+      const userTokens = await getUserTokens(userAuthUid);
+      if (!userTokens.length) {
         console.log(`No FCM token found for user UID ${userAuthUid}`);
         return;
       }
 
-      console.log(`Using token for user ${userAuthUid}: ${userToken}`);
-
       const vehicle = after.vehicle || "vehicle";
       const body = `Your booking for the ${vehicle} has been approved.`;
 
-      const message: MulticastMessage = {
+      const message: Omit<MulticastMessage, "tokens"> = {
         notification: {
           title: "Booking Approved!",
           body,
         },
-        tokens: [userToken],
         webpush: {
-          fcmOptions: {
-            link: "/activity",
+          headers: {
+            Urgency: "high",
+          },
+          notification: {
+            title: "Booking Approved!",
+            body,
+            icon: "/icons/icon-192.png",
+            badge: "/icons/icon-192.png",
+            data: {
+              url: "/activity",
+            },
           },
         },
         apns: {
           payload: {
             aps: {
               "content-available": 1,
-              sound: "default",
+              "sound": "default",
             },
           },
         },
       };
 
       try {
-        const response = await fcm.sendEachForMulticast(message);
+        const response = await sendToDevices(message, userTokens);
         console.log(
           `Approval notification sent to UID ${userAuthUid}. ` +
           `Success: ${response.successCount}, ` +
           `Failure: ${response.failureCount}`
         );
-
-        if (response.failureCount > 0) {
-          response.responses.forEach((result) => {
-            if (result.error) {
-              const err = result.error as admin.FirebaseError;
-              console.error(
-                `Failure sending to token ${userToken}:`,
-                err
-              );
-              if (
-                err.code === "messaging/invalid-registration-token" ||
-                err.code === "messaging/registration-token-not-registered"
-              ) {
-                console.warn(
-                  `Token for user ${userAuthUid} is invalid. Deleting...`
-                );
-                db.collection("fcmTokens").doc(userAuthUid).delete();
-              }
-            }
-          });
-        }
       } catch (error) {
         console.error(
           `Error sending approval notification to UID ${userAuthUid}:`, error

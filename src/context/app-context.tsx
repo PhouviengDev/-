@@ -11,7 +11,7 @@ import { isBefore, parse } from 'date-fns';
 import { checkOverlap } from '@/lib/utils';
 import { auth } from '@/lib/firebase';
 import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut as firebaseSignOut } from 'firebase/auth';
-import { requestAndSaveToken } from '@/lib/firebase-messaging';
+import { syncExistingPushToken } from '@/lib/firebase-messaging';
 
 interface AppContextType {
     user: User | null;
@@ -231,7 +231,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             }
             setUserBranch(branch);
             
-            await requestAndSaveToken(user.uid);
+            await syncExistingPushToken(user.uid);
         };
 
         if (!loadingAuth && !loadingApprovers && !loadingAttendees && !loadingDrivers && !loadingReporters) {

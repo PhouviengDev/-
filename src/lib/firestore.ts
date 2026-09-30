@@ -1,5 +1,5 @@
 import { db } from './firebase';
-import { collection, addDoc, getDocs, doc, setDoc, updateDoc, deleteDoc, deleteField, where, query, arrayUnion, getDoc } from 'firebase/firestore';
+import { collection, addDoc, getDocs, doc, setDoc, updateDoc, deleteDoc, deleteField, where, query, arrayUnion, getDoc, serverTimestamp } from 'firebase/firestore';
 import type { Vehicle, Driver, Booking, Attendee, Approver, Reporter } from './types';
 
 const VEHICLES_COLLECTION = 'vehicles';
@@ -399,12 +399,31 @@ export const saveFcmToken = async (userId: string, token: string) => {
     }
     try {
         const tokenDocRef = doc(db, FCM_TOKENS_COLLECTION, userId);
-        await setDoc(tokenDocRef, { 
-            token: token,
-            createdAt: new Date(),
-        });
-        console.log(`✅ FCM token saved to Firestore for user ${userId}:`, token);
+        const digest = await crypto.subtle.digest(
+            'SHA-256',
+            new TextEncoder().encode(token),
+        );
+        const deviceId = Array.from(new Uint8Array(digest))
+            .map(byte => byte.toString(16).padStart(2, '0'))
+            .join('');
+        const deviceTokenRef = doc(tokenDocRef, 'devices', deviceId);
+
+        // Keep the legacy field until all deployed Cloud Functions have been
+        // upgraded, while storing every browser/device in its own document.
+        await Promise.all([
+            setDoc(tokenDocRef, {
+                token,
+                updatedAt: serverTimestamp(),
+            }, { merge: true }),
+            setDoc(deviceTokenRef, {
+                token,
+                userAgent: navigator.userAgent,
+                updatedAt: serverTimestamp(),
+            }, { merge: true }),
+        ]);
+        console.log(`FCM token saved for user ${userId} on this device.`);
     } catch (e) {
-        console.error("❌ Error saving FCM token:", e);
+        console.error("Error saving FCM token:", e);
+        throw e;
     }
 };
