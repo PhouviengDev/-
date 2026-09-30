@@ -7,13 +7,19 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
   getPushEnvironmentStatus,
+  isIphoneDevice,
+  needsIphonePushRepair,
+  PUSH_SETUP_STATUS_EVENT,
+  repairAndSaveToken,
   requestAndSaveToken,
   type PushSetupResult,
 } from "@/lib/firebase-messaging";
 
+type PushUiStatus = PushSetupResult | "ready" | "iphone-repair";
+
 export function PushNotificationSetup() {
   const { user } = useAppContext();
-  const [status, setStatus] = useState<PushSetupResult | "ready" | null>(null);
+  const [status, setStatus] = useState<PushUiStatus | null>(null);
   const [isEnabling, setIsEnabling] = useState(false);
 
   useEffect(() => {
@@ -22,7 +28,21 @@ export function PushNotificationSetup() {
       return;
     }
 
-    setStatus(getPushEnvironmentStatus());
+    const refreshStatus = () => {
+      const environment = getPushEnvironmentStatus();
+      setStatus(
+        environment === "ready" && isIphoneDevice() && needsIphonePushRepair()
+          ? "iphone-repair"
+          : environment,
+      );
+    };
+    const handlePushStatus = (event: Event) => {
+      setStatus((event as CustomEvent<PushSetupResult>).detail);
+    };
+
+    refreshStatus();
+    window.addEventListener(PUSH_SETUP_STATUS_EVENT, handlePushStatus);
+    return () => window.removeEventListener(PUSH_SETUP_STATUS_EVENT, handlePushStatus);
   }, [user]);
 
   if (!user || status === null || status === "ready" || status === "enabled" || status === "unsupported") {
@@ -31,10 +51,31 @@ export function PushNotificationSetup() {
 
   const enableNotifications = async () => {
     setIsEnabling(true);
-    const result = await requestAndSaveToken(user.uid);
+    const result = status === "iphone-repair" ||
+      (status === "error" && isIphoneDevice())
+      ? await repairAndSaveToken(user.uid)
+      : await requestAndSaveToken(user.uid);
     setStatus(result);
     setIsEnabling(false);
   };
+
+  if (status === "iphone-repair") {
+    return (
+      <Alert className="mb-4 border-amber-200 bg-amber-50 text-amber-950 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-50">
+        <Bell className="h-4 w-4" />
+        <AlertTitle>Reconnect iPhone notifications</AlertTitle>
+        <AlertDescription className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p>
+            Refresh this iPhone&apos;s notification connection so booking alerts can arrive reliably.
+          </p>
+          <Button type="button" size="sm" onClick={enableNotifications} disabled={isEnabling}>
+            {isEnabling ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Bell className="mr-2 h-4 w-4" />}
+            Reconnect
+          </Button>
+        </AlertDescription>
+      </Alert>
+    );
+  }
 
   if (status === "ios-install-required") {
     return (
