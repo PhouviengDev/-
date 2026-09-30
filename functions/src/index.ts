@@ -19,18 +19,31 @@ const fcm = getMessaging();
 type TokenRegistration = {
   token: string;
   refs: DocumentReference[];
+  platform: "android" | "standard";
 };
+
+/**
+ * Determines whether a stored web token belongs to an Android browser.
+ * @param {unknown} userAgent Browser user-agent value stored with the token.
+ * @return {"android" | "standard"} Notification payload group.
+ */
+function getDevicePlatform(userAgent: unknown): "android" | "standard" {
+  return typeof userAgent === "string" && /Android/i.test(userAgent) ?
+    "android" : "standard";
+}
 
 /**
  * Adds a Firestore token reference to a de-duplicated registration map.
  * @param {Map<string, TokenRegistration>} registrations Existing registrations.
  * @param {unknown} token Candidate token value from Firestore.
  * @param {DocumentReference} ref Document that owns the token.
+ * @param {"android" | "standard"} platform Device notification platform.
  */
 function mergeRegistration(
   registrations: Map<string, TokenRegistration>,
   token: unknown,
-  ref: DocumentReference
+  ref: DocumentReference,
+  platform: "android" | "standard" = "standard"
 ) {
   if (typeof token !== "string" || !token.trim()) return;
 
@@ -38,8 +51,13 @@ function mergeRegistration(
   const existing = registrations.get(cleanToken);
   if (existing) {
     existing.refs.push(ref);
+    if (platform === "android") existing.platform = platform;
   } else {
-    registrations.set(cleanToken, {token: cleanToken, refs: [ref]});
+    registrations.set(cleanToken, {
+      token: cleanToken,
+      refs: [ref],
+      platform,
+    });
   }
 }
 
@@ -68,7 +86,13 @@ async function getUserTokens(
     );
   }
   deviceSnapshot.docs.forEach((deviceDoc) => {
-    mergeRegistration(registrations, deviceDoc.data().token, deviceDoc.ref);
+    const device = deviceDoc.data();
+    mergeRegistration(
+      registrations,
+      device.token,
+      deviceDoc.ref,
+      getDevicePlatform(device.userAgent)
+    );
   });
 
   return [...registrations.values()];
@@ -104,7 +128,12 @@ async function getDriverTokens(): Promise<TokenRegistration[]> {
     const registrations = new Map<string, TokenRegistration>();
     perUserTokens.flat().forEach((registration) => {
       registration.refs.forEach((ref) => {
-        mergeRegistration(registrations, registration.token, ref);
+        mergeRegistration(
+          registrations,
+          registration.token,
+          ref,
+          registration.platform
+        );
       });
     });
 
@@ -154,6 +183,71 @@ async function sendToDevices(
   }
 
   return {successCount, failureCount};
+}
+
+/**
+ * Adds attention-grabbing Web Notification options only for Android. Keeping
+ * Apple's known-working payload unchanged avoids Safari delivery regressions.
+ * @param {Omit<MulticastMessage, "tokens">} message Base notification payload.
+ * @param {string} tag Stable notification identifier.
+ * @return {Omit<MulticastMessage, "tokens">} Android heads-up payload.
+ */
+function createAndroidHeadsUpMessage(
+  message: Omit<MulticastMessage, "tokens">,
+  tag: string
+): Omit<MulticastMessage, "tokens"> {
+  return {
+    ...message,
+    webpush: {
+      ...message.webpush,
+      headers: {
+        ...message.webpush?.headers,
+        Urgency: "high",
+        TTL: "86400",
+      },
+      notification: {
+        ...message.webpush?.notification,
+        tag,
+        renotify: true,
+        requireInteraction: true,
+        silent: false,
+        vibrate: [300, 100, 300, 100, 500],
+        timestamp: Date.now(),
+      },
+    },
+  };
+}
+
+/**
+ * Sends an enhanced payload to Android and the safe payload everywhere else.
+ * @param {Omit<MulticastMessage, "tokens">} message Base notification payload.
+ * @param {TokenRegistration[]} registrations Target device registrations.
+ * @param {string} tag Stable notification identifier.
+ * @return {Promise<object>} Aggregate delivery and Android device counts.
+ */
+async function sendByPlatform(
+  message: Omit<MulticastMessage, "tokens">,
+  registrations: TokenRegistration[],
+  tag: string
+) {
+  const android = registrations.filter(
+    (registration) => registration.platform === "android"
+  );
+  const standard = registrations.filter(
+    (registration) => registration.platform !== "android"
+  );
+  const [standardResponse, androidResponse] = await Promise.all([
+    sendToDevices(message, standard),
+    sendToDevices(createAndroidHeadsUpMessage(message, tag), android),
+  ]);
+
+  return {
+    successCount:
+      standardResponse.successCount + androidResponse.successCount,
+    failureCount:
+      standardResponse.failureCount + androidResponse.failureCount,
+    androidCount: android.length,
+  };
 }
 
 export const onbookingcreated = functions.firestore.onDocumentCreated(
@@ -214,10 +308,20 @@ export const onbookingcreated = functions.firestore.onDocumentCreated(
       },
     };
 
-    console.log(`Sending notification to ${driverTokens.length} devices...`);
+    const androidCount = driverTokens.filter(
+      (registration) => registration.platform === "android"
+    ).length;
+    console.log(
+      `Sending notification to ${driverTokens.length} devices ` +
+      `(${androidCount} Android heads-up)...`
+    );
 
     try {
-      const response = await sendToDevices(multicastMessage, driverTokens);
+      const response = await sendByPlatform(
+        multicastMessage,
+        driverTokens,
+        `booking-request-${snapshot.id}`
+      );
       console.log("Notifications sent:", {
         success: response.successCount,
         failure: response.failureCount,
@@ -294,11 +398,16 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
       };
 
       try {
-        const response = await sendToDevices(message, userTokens);
+        const response = await sendByPlatform(
+          message,
+          userTokens,
+          `booking-approved-${event.params.bookingId}`
+        );
         console.log(
           `Approval notification sent to UID ${userAuthUid}. ` +
           `Success: ${response.successCount}, ` +
-          `Failure: ${response.failureCount}`
+          `Failure: ${response.failureCount}, ` +
+          `Android heads-up: ${response.androidCount}`
         );
       } catch (error) {
         console.error(
