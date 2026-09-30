@@ -207,7 +207,6 @@ function createAndroidHeadsUpMessage(
       },
       notification: {
         ...message.webpush?.notification,
-        icon: "/icons/notification-vehicle.png",
         tag,
         renotify: true,
         requireInteraction: true,
