@@ -139,7 +139,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
 
   return (
     <Card className={cn(
-        "w-full transition-all duration-300 group hover:shadow-xl overflow-hidden",
+        "premium-gold-container w-full transition-all duration-300 group hover:shadow-xl overflow-hidden",
         (isOngoing || isMaintenance || isApproved || isRequesting) ? "bg-card" : "bg-card"
     )}>
         <div className="p-4 flex flex-row items-center gap-4">

@@ -59,7 +59,7 @@ function DriverCard({ driver, booking }: { driver: Driver; booking?: Booking }) 
     const whatsappNumber = driver.mobile.replace(/[^0-9]/g, "");
 
     return (
-        <Card className="w-full transition-all duration-300 group hover:shadow-xl overflow-hidden">
+        <Card className="premium-gold-container w-full transition-all duration-300 group hover:shadow-xl overflow-hidden">
             <div className="p-4 flex flex-row items-center gap-4">
                 <div className="relative h-24 w-24 sm:h-28 sm:w-28 flex-shrink-0">
                     <Badge variant={statusInfo.variant} className={cn("absolute bottom-0 left-1/2 -translate-x-1/2 z-10 text-[10px] shadow-md px-1.5 py-0.5 whitespace-nowrap", statusInfo.className)}>
@@ -394,7 +394,7 @@ function VehicleDisplay() {
     return (
         <div>
             {userBranch === "HQ" && (
-                <div className="flex justify-end items-center gap-2 mb-3 md:mb-4 bg-card/60 backdrop-blur-lg p-2 rounded-lg border shadow-sm">
+                <div className="premium-gold-container flex justify-end items-center gap-2 mb-3 md:mb-4 bg-card/60 backdrop-blur-lg p-2 rounded-lg border shadow-sm">
                     <span className="text-xs sm:text-sm font-medium text-muted-foreground">ສາຂາ (Branch):</span>
                     <Select value={homeBranchFilter} onValueChange={setHomeBranchFilter}>
                         <SelectTrigger className="w-[150px] h-8 text-xs sm:text-sm">
@@ -409,7 +409,7 @@ function VehicleDisplay() {
                 </div>
             )}
             
-            <div className="flex items-center p-1 bg-muted rounded-full">
+            <div className="premium-gold-container flex items-center rounded-full border bg-muted p-1">
                 <button
                     onClick={() => setActiveTab('vehicles')}
                     className={cn(
@@ -462,7 +462,7 @@ function VehicleDisplay() {
             <div className="pt-3 md:pt-4">
                 {(activeTab === 'vehicles' || activeTab === 'motorcycles') && (
                     <div className="space-y-3 md:space-y-4">
-                        <div className="p-1 bg-card/60 backdrop-blur-lg border rounded-full flex items-center gap-0 shadow-lg">
+                        <div className="premium-gold-container p-1 bg-card/60 backdrop-blur-lg border rounded-full flex items-center gap-0 shadow-lg">
                             <div className="relative flex-grow">
                                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                 <Input

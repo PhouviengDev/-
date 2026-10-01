@@ -23,6 +23,9 @@
     --border: 210 20% 88%;
     --input: 210 20% 88%;
     --ring: 255 75% 60%;
+    --premium-gold: 42 38% 55%;
+    --premium-gold-highlight: 44 62% 78%;
+    --premium-gold-shadow: 36 34% 28%;
     --chart-1: 255 75% 60%;
     --chart-2: 15 85% 55%;
     --chart-3: 190 70% 50%;
@@ -50,6 +53,9 @@
     --border: 210 10% 30%;
     --input: 210 10% 30%;
     --ring: 255 75% 65%;
+    --premium-gold: 42 46% 63%;
+    --premium-gold-highlight: 44 60% 76%;
+    --premium-gold-shadow: 36 42% 12%;
     --chart-1: 255 75% 65%;
     --chart-2: 15 85% 60%;
     --chart-3: 190 70% 55%;
@@ -64,6 +70,25 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+@layer utilities {
+  .premium-gold-container {
+    border-color: hsl(var(--premium-gold) / 0.78);
+    box-shadow:
+      inset 0 0 0 1px hsl(var(--premium-gold-highlight) / 0.16),
+      0 1px 2px hsl(var(--premium-gold-shadow) / 0.08),
+      0 5px 16px hsl(var(--premium-gold-shadow) / 0.06);
+    transition: border-color 200ms ease, box-shadow 200ms ease;
+  }
+
+  .premium-gold-container:hover {
+    border-color: hsl(var(--premium-gold) / 0.96);
+    box-shadow:
+      inset 0 0 0 1px hsl(var(--premium-gold-highlight) / 0.24),
+      0 2px 4px hsl(var(--premium-gold-shadow) / 0.1),
+      0 7px 20px hsl(var(--premium-gold-shadow) / 0.08);
   }
 }
 
