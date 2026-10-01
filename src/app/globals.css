@@ -5,10 +5,10 @@
 @layer base {
   :root {
     color-scheme: dark;
-    --bg-deep: #050d1c;
-    --bg-main: #071225;
-    --bg-secondary: #0b1830;
-    --bg-elevated: #10213b;
+    --bg-deep: #081827;
+    --bg-main: #10263a;
+    --bg-secondary: #163047;
+    --bg-elevated: #1b3a52;
     --surface-1: rgba(71, 87, 119, 0.3);
     --surface-2: rgba(91, 105, 137, 0.34);
     --surface-hover: rgba(100, 125, 160, 0.35);
@@ -29,7 +29,7 @@
     --radius-panel: 1rem;
     --radius-floating: 1.5rem;
     --blur-panel: 20px;
-    --background: 218 67% 9%;
+    --background: 207 55% 12%;
     --foreground: 220 100% 97%;
     --card: 218 30% 22%;
     --card-foreground: 220 100% 97%;
@@ -100,9 +100,9 @@
   .app-shell-premium {
     color-scheme: dark;
     background:
-      radial-gradient(circle at 75% 10%, rgb(61 71 150 / 0.18), transparent 32rem),
-      radial-gradient(circle at 15% 65%, rgb(16 174 190 / 0.08), transparent 40rem),
-      linear-gradient(180deg, var(--bg-main) 0%, #09172b 45%, var(--bg-deep) 100%);
+      radial-gradient(circle at 82% 8%, rgb(112 139 207 / 0.13), transparent 30rem),
+      radial-gradient(circle at 10% 58%, rgb(63 188 194 / 0.1), transparent 38rem),
+      linear-gradient(165deg, #122b40 0%, #0e2437 48%, var(--bg-deep) 100%);
     background-attachment: fixed;
     color: hsl(var(--foreground));
   }
