@@ -139,14 +139,14 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                     <StatusIcon className="h-2.5 w-2.5 mr-1" />
                     {statusInfo.text}
                 </Badge>
-                <div className="absolute inset-0 overflow-hidden rounded-full border-[3px] border-primary/55 bg-[radial-gradient(circle_at_38%_28%,rgba(255,255,255,0.98)_0%,rgba(224,248,250,0.96)_58%,rgba(116,220,226,0.78)_100%)] shadow-[0_0_0_1px_rgba(125,238,241,0.14),0_9px_22px_rgba(3,12,28,0.42),0_0_18px_rgba(75,225,229,0.18)] transition-[border-color,box-shadow,transform] duration-300 group-hover:border-primary/85 group-hover:shadow-[0_0_0_1px_rgba(125,238,241,0.2),0_10px_24px_rgba(3,12,28,0.46),0_0_22px_rgba(75,225,229,0.28)]">
+                <div className="absolute inset-0 overflow-hidden rounded-full border-[3px] border-primary/60 bg-[radial-gradient(circle_at_42%_32%,#ffffff_0%,#ffffff_68%,#eafcfd_100%)] shadow-[inset_0_-7px_12px_rgba(75,225,229,0.12),0_0_0_1px_rgba(125,238,241,0.16),0_9px_22px_rgba(3,12,28,0.42),0_0_18px_rgba(75,225,229,0.2)] transition-[border-color,box-shadow,transform] duration-300 group-hover:border-primary/90 group-hover:shadow-[inset_0_-7px_12px_rgba(75,225,229,0.14),0_0_0_1px_rgba(125,238,241,0.22),0_10px_24px_rgba(3,12,28,0.46),0_0_22px_rgba(75,225,229,0.3)]">
                     <Image
                         src={vehicle.imageUrl}
                         alt={vehicle.name}
                         fill
                         className={cn(
-                            "object-contain p-1.5 transition-transform duration-300",
-                            !(isOngoing || isMaintenance || isApproved) && "group-hover:scale-105"
+                            "scale-[1.16] object-contain transition-transform duration-300",
+                            !(isOngoing || isMaintenance || isApproved) && "group-hover:scale-[1.22]"
                         )}
                         data-ai-hint={vehicle.dataAiHint}
                         sizes="(max-width: 640px) 96px, 128px"
