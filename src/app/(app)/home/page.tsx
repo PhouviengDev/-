@@ -394,7 +394,7 @@ function VehicleDisplay() {
     return (
         <div>
             {userBranch === "HQ" && (
-                <div className="flex justify-end items-center gap-2 mb-4 bg-card/60 backdrop-blur-lg p-2 rounded-lg border shadow-sm">
+                <div className="flex justify-end items-center gap-2 mb-3 md:mb-4 bg-card/60 backdrop-blur-lg p-2 rounded-lg border shadow-sm">
                     <span className="text-xs sm:text-sm font-medium text-muted-foreground">ສາຂາ (Branch):</span>
                     <Select value={homeBranchFilter} onValueChange={setHomeBranchFilter}>
                         <SelectTrigger className="w-[150px] h-8 text-xs sm:text-sm">
@@ -459,9 +459,9 @@ function VehicleDisplay() {
                 </button>
             </div>
 
-            <div className="pt-4">
+            <div className="pt-3 md:pt-4">
                 {(activeTab === 'vehicles' || activeTab === 'motorcycles') && (
-                    <div className="space-y-4">
+                    <div className="space-y-3 md:space-y-4">
                         <div className="p-1 bg-card/60 backdrop-blur-lg border rounded-full flex items-center gap-0 shadow-lg">
                             <div className="relative flex-grow">
                                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -490,7 +490,7 @@ function VehicleDisplay() {
                                 </Select>
                             </div>
                         </div>
-                         <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 xl:grid-cols-4">
                             {loadingVehicles ? (
                                 Array.from({ length: 8 }).map((_, i) => (
                                     <div key={i} className="space-y-2">
@@ -591,7 +591,7 @@ function VehicleDisplay() {
 function HomePageContent() {
     return (
       <div>
-          <div className="relative min-h-16 bg-gradient-to-r from-primary to-accent text-primary-foreground p-1 rounded-lg shadow-md flex justify-center items-center mb-6">
+          <div className="relative min-h-16 bg-gradient-to-r from-primary to-accent text-primary-foreground p-1 rounded-lg shadow-md flex justify-center items-center mb-3 md:mb-6">
               <Link href="https://community.cselao.la" target="_blank" rel="noopener noreferrer" className="md:hidden absolute left-3 top-1/2 flex h-14 w-14 -translate-y-1/2 items-center justify-center">
                   <Image src="/icons/logo-transparent.png" alt="CSE logo" width={64} height={64} priority className="h-14 w-14 object-contain" />
               </Link>
