@@ -182,29 +182,29 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                                 </Avatar>
                                 <p className="font-semibold text-sm truncate text-foreground">{driver?.name || selfDriveAttendee?.name}</p>
                             </div>
-                           <div className="flex flex-col gap-1 text-muted-foreground pl-2 mt-1">
-                                <div className="flex items-start gap-1 text-sm text-foreground whitespace-normal">
-                                    <MapPin className="h-3 w-3 mt-0.5 flex-shrink-0" />
-                                    <span className="flex items-center gap-1">
+                           <div className="mt-1.5 space-y-1.5">
+                                <div className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 text-sm leading-5 text-foreground">
+                                    <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                                    <span className="min-w-0 break-words">
                                         <span>{vehicle.toDestination}</span>
                                     </span>
                                 </div>
-                                <div className="flex items-start gap-1 text-sm text-foreground whitespace-normal">
-                                    <Flag className="h-3 w-3 mt-0.5 flex-shrink-0"/>
-                                    <span>
+                                <div className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 text-sm leading-5 text-foreground">
+                                    <Flag className="mt-0.5 h-4 w-4 shrink-0 text-primary"/>
+                                    <span className="min-w-0 break-words">
                                         {vehicle.purpose}
                                     </span>
                                 </div>
                             </div>
-                            <div className="flex items-start gap-1 text-sm text-foreground">
-                                <Clock className="h-3 w-3 mt-0.5 flex-shrink-0" />
+                            <div className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 text-sm leading-5 text-muted-foreground">
+                                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                                 {isMultiDayOngoing && vehicle.startDate && vehicle.endDate ? (
-                                    <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                                    <span className="min-w-0">
                                         
                                         <span>({format(parseISO(vehicle.startDate), 'dd/MM')} - {format(parseISO(vehicle.endDate!), 'dd/MM')})</span>
                                     </span>
                                 ) : vehicle.goingTime && vehicle.comebackTime ? (
-                                    <span className="flex items-center gap-1 text-xs text-muted-foreground">
+                                    <span className="min-w-0">
                                         <span>{vehicle.goingTime} - {vehicle.comebackTime}</span>
                                     </span>
                                 ) : null}
@@ -234,20 +234,20 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                                             ເວລາເລີ່ມຕົ້ນຜ່ານໄປແລ້ວ
                                         </Badge>
                                     )}
-                                    <p className="flex items-center gap-1 text-muted-foreground">
-                                        <Clock className="h-3 w-3 flex-shrink-0" />
-                                        {displayDateInfo()}
+                                    <p className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 text-sm leading-5 text-muted-foreground">
+                                        <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                                        <span className="min-w-0">{displayDateInfo()}</span>
                                     </p>
-                                     <div className="flex flex-col gap-1 text-muted-foreground pl-2 mt-1">
-                                        <div className="flex items-start gap-1 text-sm text-foreground whitespace-normal">
-                                            <MapPin className="h-3 w-3 mt-0.5 flex-shrink-0" />
-                                            <span className="flex items-center gap-1">
+                                     <div className="mt-1.5 space-y-1.5">
+                                        <div className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 text-sm leading-5 text-foreground">
+                                            <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                                            <span className="min-w-0 break-words">
                                                 <span>{vehicle.toDestination}</span>
                                             </span>
                                         </div>
-                                        <div className="flex items-start gap-1 text-sm text-foreground whitespace-normal">
-                                            <Flag className="h-3 w-3 mt-0.5 flex-shrink-0"/>
-                                            <span>
+                                        <div className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 text-sm leading-5 text-foreground">
+                                            <Flag className="mt-0.5 h-4 w-4 shrink-0 text-primary"/>
+                                            <span className="min-w-0 break-words">
                                                 {vehicle.purpose}
                                             </span>
                                         </div>
@@ -256,18 +256,18 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                             ) : null}
                         </div>
                     ) : isMaintenance && maintenanceDuration ? (
-                        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                            <Wrench className="h-3 w-3 text-destructive" />
+                        <div className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 text-sm leading-5 text-muted-foreground">
+                            <Wrench className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
                             <span>ສ້ອມແປງມາໄດ້ {maintenanceDuration}</span>
                         </div>
                     ) : (
-                        <div className="flex items-start gap-4 text-xs text-muted-foreground">
-                            <div className="flex items-center gap-1.5">
-                                <Car className="h-3 w-3 text-primary" />
+                        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm leading-5 text-muted-foreground">
+                            <div className="flex items-center gap-2">
+                                <Car className="h-4 w-4 shrink-0 text-primary" />
                                 <span>{vehicle.type}</span>
                             </div>
-                            <div className="flex items-center gap-1.5">
-                                <Users className="h-3 w-3 text-primary" />
+                            <div className="flex items-center gap-2">
+                                <Users className="h-4 w-4 shrink-0 text-primary" />
                                 <span>{vehicle.seats} ບ່ອນນັ່ງ</span>
                             </div>
                         </div>
