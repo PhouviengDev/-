@@ -147,8 +147,8 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                         fill
                         className={cn(
                             "object-contain transition-transform duration-300",
-                            hasExtraImageMargin ? "scale-[1.72]" : "scale-[1.16]",
-                            !(isOngoing || isMaintenance || isApproved) && (hasExtraImageMargin ? "group-hover:scale-[1.78]" : "group-hover:scale-[1.22]")
+                            hasExtraImageMargin ? "scale-[1.38]" : "scale-[1.16]",
+                            !(isOngoing || isMaintenance || isApproved) && (hasExtraImageMargin ? "group-hover:scale-[1.44]" : "group-hover:scale-[1.22]")
                         )}
                         data-ai-hint={vehicle.dataAiHint}
                         sizes="(max-width: 640px) 96px, 128px"
