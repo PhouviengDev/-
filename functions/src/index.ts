@@ -6,6 +6,7 @@ import {
   getMessaging,
   MulticastMessage,
 } from "firebase-admin/messaging";
+import {onSchedule} from "firebase-functions/v2/scheduler";
 
 admin.initializeApp({projectId: process.env.GCLOUD_PROJECT});
 
@@ -572,5 +573,65 @@ export const updateHomeHeader = functions.https.onCall(
     }, {merge: true});
 
     return {success: true};
+  }
+);
+
+export const autoCancelExpiredBookingRequests = onSchedule(
+  {
+    schedule: "0 5 * * *",
+    timeZone: "Asia/Vientiane",
+    region: "asia-southeast1",
+  },
+  async () => {
+    const dateParts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Vientiane",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).formatToParts(new Date());
+    const getPart = (type: Intl.DateTimeFormatPartTypes) =>
+      dateParts.find((part) => part.type === type)?.value || "";
+    const today = `${getPart("year")}-${getPart("month")}-${getPart("day")}`;
+
+    const requestingSnapshot = await db
+      .collection("bookings")
+      .where("status", "==", "Requesting")
+      .get();
+    const expiredBookings = requestingSnapshot.docs.filter((bookingDoc) => {
+      const startDate = bookingDoc.data().startDate;
+      return typeof startDate === "string" &&
+        /^\d{4}-\d{2}-\d{2}$/.test(startDate) &&
+        startDate < today;
+    });
+
+    if (expiredBookings.length === 0) {
+      console.log(`No expired booking requests found before ${today}.`);
+      return;
+    }
+
+    const cancelledAt = new Date().toISOString();
+    const batchSize = 450;
+    for (let offset = 0; offset < expiredBookings.length; offset += batchSize) {
+      const batch = db.batch();
+      const bookingBatch = expiredBookings.slice(
+        offset,
+        offset + batchSize
+      );
+      bookingBatch.forEach((bookingDoc) => {
+        batch.update(bookingDoc.ref, {
+          status: "Cancelled",
+          updatedAt: cancelledAt,
+          autoCancelledAt: cancelledAt,
+          autoCancelled: true,
+          cancellationReason:
+            "Booking request was not accepted before the next morning.",
+        });
+      });
+      await batch.commit();
+    }
+
+    console.log(
+      `Auto-cancelled ${expiredBookings.length} request(s) before ${today}.`
+    );
   }
 );

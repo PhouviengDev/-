@@ -68,6 +68,9 @@ export type Booking = {
   finishCoordinates?: Coordinates;
   endKilometers?: number;
   extendReason?: string;
+  autoCancelled?: boolean;
+  autoCancelledAt?: string;
+  cancellationReason?: string;
   branch?: string;
 };
 
