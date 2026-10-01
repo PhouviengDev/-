@@ -196,6 +196,9 @@ function createAndroidHeadsUpMessage(
   message: Omit<MulticastMessage, "tokens">,
   tag: string
 ): Omit<MulticastMessage, "tokens"> {
+  const androidNotification = {...message.webpush?.notification};
+  delete androidNotification.icon;
+
   return {
     ...message,
     webpush: {
@@ -206,7 +209,8 @@ function createAndroidHeadsUpMessage(
         TTL: "86400",
       },
       notification: {
-        ...message.webpush?.notification,
+        ...androidNotification,
+        badge: "/icons/notification-suv-badge.png",
         tag,
         renotify: true,
         requireInteraction: true,
