@@ -5,7 +5,6 @@ import { useState, useEffect, useMemo, Suspense } from "react";
 import { VehicleCard } from "@/components/vehicle-card";
 import { BookingForm } from "@/components/booking-form";
 import type { Vehicle, Booking, Driver } from "@/lib/types";
-import { BRANCHES } from "@/lib/types";
 import { useAppContext } from "@/context/app-context";
 import { Skeleton } from "@/components/ui/skeleton";
 import { VehicleTimeline } from "@/components/vehicle-timeline";
@@ -149,7 +148,7 @@ function DriverList({ drivers, bookings }: { drivers: Driver[]; bookings: Bookin
 }
 
 function VehicleDisplay() {
-    const { vehicles, bookings, addBooking, loadingVehicles, user, isAttendee, isApprover, announcement, drivers, loadingDrivers, allBookings, userBranch } = useAppContext();
+    const { vehicles, bookings, addBooking, loadingVehicles, user, isAttendee, isApprover, announcement, drivers, loadingDrivers, allBookings } = useAppContext();
     const { toast } = useToast();
     const searchParams = useSearchParams();
     const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
@@ -163,27 +162,8 @@ function VehicleDisplay() {
     const [statusFilter, setStatusFilter] = useState<string>("all");
     const [isAdPopupOpen, setIsAdPopupOpen] = useState(false);
 
-    const [homeBranchFilter, setHomeBranchFilter] = useState<string>("HQ");
-
-    useEffect(() => {
-        if (userBranch) {
-            setHomeBranchFilter(userBranch);
-        }
-    }, [userBranch]);
-
-    const branchFilteredVehicles = useMemo(() => {
-        if (userBranch !== "HQ") {
-            return vehicles;
-        }
-        return vehicles.filter(v => (v.branch || "HQ") === homeBranchFilter);
-    }, [vehicles, userBranch, homeBranchFilter]);
-
-    const branchFilteredDrivers = useMemo(() => {
-        if (userBranch !== "HQ") {
-            return drivers;
-        }
-        return drivers.filter(d => (d.branch || "HQ") === homeBranchFilter);
-    }, [drivers, userBranch, homeBranchFilter]);
+    const branchFilteredVehicles = vehicles;
+    const branchFilteredDrivers = drivers;
 
     useEffect(() => {
         const adShown = sessionStorage.getItem('adPopupShown');
@@ -393,22 +373,6 @@ function VehicleDisplay() {
 
     return (
         <div>
-            {userBranch === "HQ" && (
-                <div className="glass-panel mb-3 flex items-center justify-end gap-2 rounded-xl border p-2 md:mb-4">
-                    <span className="text-xs sm:text-sm font-medium text-muted-foreground">ສາຂາ (Branch):</span>
-                    <Select value={homeBranchFilter} onValueChange={setHomeBranchFilter}>
-                        <SelectTrigger className="w-[150px] h-8 text-xs sm:text-sm">
-                            <SelectValue placeholder="ເລືອກສາຂາ" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {BRANCHES.map(b => (
-                                <SelectItem key={b} value={b}>{b}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </div>
-            )}
-            
             <div className="glass-panel flex items-center rounded-full border p-1">
                 <button
                     onClick={() => setActiveTab('vehicles')}
