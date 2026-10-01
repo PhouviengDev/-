@@ -278,14 +278,15 @@ export const onbookingcreated = functions.firestore.onDocumentCreated(
       return;
     }
 
-    const user = booking.user || "A user";
-    const vehicle = booking.vehicle || "vehicle";
-    const purpose = booking.purpose || "a trip";
-    const body = `${user} has requested the ${vehicle} for ${purpose}.`;
+    const user = booking.user || "ຜູ້ໃຊ້";
+    const vehicle = booking.vehicle || "ລົດ";
+    const purpose = booking.purpose || "ການເດີນທາງ";
+    const title = "ມີການຂໍຈອງໃໝ່!";
+    const body = `${user} ຂໍຈອງລົດ ${vehicle} ເພື່ອ ${purpose}.`;
 
     const multicastMessage: Omit<MulticastMessage, "tokens"> = {
       notification: {
-        title: "New Booking Request!",
+        title,
         body,
       },
       webpush: {
@@ -293,7 +294,7 @@ export const onbookingcreated = functions.firestore.onDocumentCreated(
           Urgency: "high",
         },
         notification: {
-          title: "New Booking Request!",
+          title,
           body,
           icon: "/icons/icon-192.png",
           badge: "/icons/icon-192.png",
@@ -369,12 +370,13 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
         return;
       }
 
-      const vehicle = after.vehicle || "vehicle";
-      const body = `Your booking for the ${vehicle} has been approved.`;
+      const vehicle = after.vehicle || "ລົດ";
+      const title = "ອະນຸມັດການຈອງແລ້ວ!";
+      const body = `ການຈອງລົດ ${vehicle} ຂອງທ່ານໄດ້ຮັບການອະນຸມັດແລ້ວ.`;
 
       const message: Omit<MulticastMessage, "tokens"> = {
         notification: {
-          title: "Booking Approved!",
+          title,
           body,
         },
         webpush: {
@@ -382,7 +384,7 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
             Urgency: "high",
           },
           notification: {
-            title: "Booking Approved!",
+            title,
             body,
             icon: "/icons/icon-192.png",
             badge: "/icons/icon-192.png",
