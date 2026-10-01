@@ -533,16 +533,16 @@ export function BookingForm({
           onOpenAutoFocus={(e) => e.preventDefault()}
           className="sm:max-w-lg max-h-[90vh] flex flex-col"
         >
-          <DialogHeader>
-            <div className="flex items-center gap-2 flex-wrap">
-              <DialogTitle>{isOngoingExtension ? "Extend Trip" : isEditMode ? "ແກ້ໄຂການຈອງ" : "ຈອງລົດ"}</DialogTitle>
+          <DialogHeader className="text-left">
+            <div className="grid grid-cols-2 items-start gap-2">
+              <DialogTitle className="col-span-2 pr-8">{isOngoingExtension ? "Extend Trip" : isEditMode ? "ແກ້ໄຂການຈອງ" : "ຈອງລົດ"}</DialogTitle>
               <Popover open={!isOngoingExtension && vehicleComboboxOpen} onOpenChange={setVehicleComboboxOpen}>
                 <PopoverTrigger asChild>
-                  <Button variant="outline" role="combobox" className="w-auto justify-between" disabled={isOngoingExtension}>
+                  <Button variant="outline" role="combobox" className="w-full min-w-0 justify-between px-3" disabled={isOngoingExtension}>
                     <span className="truncate">
                       {currentVehicle.name} ({currentVehicle.licensePlate})
                     </span>
-                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    <ChevronsUpDown className="ml-1.5 h-4 w-4 shrink-0 opacity-50" />
                   </Button>
                 </PopoverTrigger>
                 <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
@@ -578,7 +578,7 @@ export function BookingForm({
                 control={form.control}
                 name="driver"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem className="min-w-0 space-y-0">
                     <Popover open={!isOngoingExtension && driverComboboxOpen} onOpenChange={setDriverComboboxOpen}>
                       <PopoverTrigger asChild>
                         <FormControl>
@@ -587,12 +587,14 @@ export function BookingForm({
                             role="combobox"
                             disabled={isOngoingExtension}
                             className={cn(
-                              "w-auto justify-between",
+                              "w-full min-w-0 justify-between px-3",
                               !field.value && "text-muted-foreground"
                             )}
                           >
-                            {field.value === 'ຂໍຂັບເອງ' && currentUserName ? currentUserName : (field.value || "ເລືອກຄົນຂັບ")}
-                            <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                            <span className="truncate">
+                              {field.value === 'ຂໍຂັບເອງ' && currentUserName ? currentUserName : (field.value || "ເລືອກຄົນຂັບ")}
+                            </span>
+                            <ChevronsUpDown className="ml-1.5 h-4 w-4 shrink-0 opacity-50" />
                           </Button>
                         </FormControl>
                       </PopoverTrigger>
@@ -632,7 +634,7 @@ export function BookingForm({
                 )}
               />
             </div>
-            <DialogDescription>
+            <DialogDescription className="text-center sm:text-left">
               {isEditMode
                 ? "ອັບເດດລາຍລະອຽດສຳລັບການຈອງນີ້."
                 : "ກະລຸນາຕື່ມແບບຟອມຂ້າງລຸ່ມນີ້ເພື່ອຂໍຈອງລົດຄັນນີ້."}
