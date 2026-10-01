@@ -733,7 +733,7 @@ export function BookingForm({
                     name="fromDestination"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>ຕົ້ນທາງ</FormLabel>
+                        <FormLabel>ບ່ອນຮັບ</FormLabel>
                         <FormControl>
                           <Input placeholder="ຕົວຢ່າງ:​ ສຳນັກງານໃຫ່ຍ CSE" {...field} disabled={isOngoingExtension}/>
                         </FormControl>
@@ -746,7 +746,7 @@ export function BookingForm({
                     name="toDestination"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>ປາຍທາງ</FormLabel>
+                        <FormLabel>ບ່ອນສົ່ງ</FormLabel>
                         <FormControl>
                           <Input placeholder="ຕົວຢ່າງ: ທະນາຄານ XYZ" {...field} disabled={isOngoingExtension} />
                         </FormControl>
