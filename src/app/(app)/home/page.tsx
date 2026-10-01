@@ -62,7 +62,7 @@ function DriverCard({ driver, booking }: { driver: Driver; booking?: Booking }) 
         <Card className="w-full overflow-hidden rounded-xl transition-all duration-300 group">
             <div className="p-4 flex flex-row items-center gap-4">
                 <div className="relative h-24 w-24 sm:h-28 sm:w-28 flex-shrink-0">
-                    <Badge variant={statusInfo.variant} className={cn("absolute bottom-0 left-1/2 -translate-x-1/2 z-10 text-[10px] shadow-md px-1.5 py-0.5 whitespace-nowrap", statusInfo.className)}>
+                    <Badge variant={statusInfo.variant} className={cn("absolute bottom-0 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap px-1.5 py-0.5 text-[10px] text-white shadow-md", statusInfo.className)}>
                         <StatusIcon className="h-2.5 w-2.5 mr-1" />
                         {statusInfo.text}
                     </Badge>
