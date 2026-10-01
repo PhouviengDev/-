@@ -555,19 +555,30 @@ function VehicleDisplay() {
 function HomePageContent() {
     return (
       <div>
-          <div className="app-hero relative mb-3 flex min-h-16 items-center justify-center rounded-xl border p-1 text-foreground md:mb-6">
-              <Link href="https://community.cselao.la" target="_blank" rel="noopener noreferrer" className="md:hidden absolute left-3 top-1/2 flex h-14 w-14 -translate-y-1/2 items-center justify-center">
+          <div className="app-hero relative mb-3 flex min-h-24 items-center justify-center overflow-hidden rounded-xl border p-2 text-foreground md:mb-6 md:min-h-28">
+              <Image
+                  src="/images/cse-energy-banner.png"
+                  alt=""
+                  fill
+                  priority
+                  sizes="(max-width: 768px) 100vw, 1200px"
+                  className="absolute inset-0 object-cover object-center opacity-65"
+              />
+              <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(90deg,rgba(5,19,34,0.68)_0%,rgba(7,24,39,0.38)_30%,rgba(7,24,39,0.46)_68%,rgba(5,18,33,0.7)_100%)]" />
+              <div aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(180deg,rgba(90,178,255,0.06),rgba(4,15,27,0.32))]" />
+
+              <Link href="https://community.cselao.la" target="_blank" rel="noopener noreferrer" className="absolute left-3 top-1/2 z-20 flex h-14 w-14 -translate-y-1/2 items-center justify-center md:hidden">
                   <Image src="/icons/logo-transparent.png" alt="CSE logo" width={64} height={64} priority className="h-14 w-14 object-contain drop-shadow-[0_0_10px_hsl(var(--primary)/0.28)]" />
               </Link>
               
-              <div className="text-center">
-                  <h1 className="font-headline text-xl md:text-2xl font-bold">ລະບົບຈອງລົດ</h1>
-                  <p className="mt-1 text-sm text-muted-foreground">
+              <div className="relative z-10 px-20 text-center md:px-24">
+                  <h1 className="font-headline text-xl font-bold text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] md:text-2xl">ລະບົບຈອງລົດ</h1>
+                  <p className="mt-1 text-sm text-blue-50/85 drop-shadow-[0_1px_5px_rgba(0,0,0,0.9)]">
                       ທ່ານສາມາດຈອງລົດໄດ້ເລີຍ
                   </p>
               </div>
   
-              <div className="md:hidden absolute right-4 top-1/2 -translate-y-1/2">
+              <div className="absolute right-4 top-1/2 z-20 -translate-y-1/2 md:hidden">
                   <UserProfile />
               </div>
           </div>
