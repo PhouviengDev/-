@@ -21,6 +21,9 @@ type VehicleCardProps = {
 
 type ApprovedState = "none" | "in_use_soon" | "departing_soon" | "in_use";
 
+const OVERDUE_BADGE_CLASS = "border-red-200/80 bg-red-600 px-2 py-1 text-[11px] font-semibold leading-none text-white shadow-[0_4px_12px_rgba(220,38,38,0.32)] ring-1 ring-black/10";
+const CONFLICT_BADGE_CLASS = "border-amber-100/80 bg-amber-600 px-2 py-1 text-[11px] font-semibold leading-none text-white shadow-[0_4px_12px_rgba(217,119,6,0.3)] ring-1 ring-black/10";
+
 export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
   const { user, drivers, attendees, allBookings } = useAppContext();
   
@@ -171,8 +174,8 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                     {(isOngoing || isApproved) && (driver || selfDriveAttendee) ? (
                         <div className="flex flex-col items-start gap-1">
                             {isPastEndTime ? (
-                                <Badge variant="destructive" className="text-xs font-normal animate-pulse">
-                                    <AlertTriangle className="h-3 w-3 mr-1.5" />
+                                <Badge variant="destructive" className={OVERDUE_BADGE_CLASS}>
+                                    <AlertTriangle className="mr-1.5 h-3.5 w-3.5" />
                                     ເວລາສິ້ນສຸດໄດ້ຜ່ານໄປແລ້ວ
                                 </Badge>
                             ) : null }
@@ -216,8 +219,8 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                            {bookedByUserName && <p className="text-muted-foreground"><span className="font-semibold">ຈອງໂດຍ:</span> {bookedByUserName}</p>}
                            
                            {requestingBookingsCount > 1 && vehicle.bookingStatus === 'Requesting' && (
-                                <Badge variant="destructive" className="text-xs font-normal">
-                                    <AlertTriangle className="h-3 w-3 mr-1.5" />
+                                <Badge variant="destructive" className={CONFLICT_BADGE_CLASS}>
+                                    <AlertTriangle className="mr-1.5 h-3.5 w-3.5" />
                                     ມີ {requestingBookingsCount - 1} ຄຳຂໍອື່ນໆ
                                 </Badge>
                            )}
@@ -225,13 +228,13 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                            {(isRequesting || isApproved) && vehicle.startDate && vehicle.goingTime && vehicle.endDate && vehicle.comebackTime ? (
                                 <div className="space-y-1">
                                     {isPastEndTime ? (
-                                      <Badge variant="destructive" className="text-xs font-normal animate-pulse">
-                                          <AlertTriangle className="h-3 w-3 mr-1.5" />
+                                      <Badge variant="destructive" className={OVERDUE_BADGE_CLASS}>
+                                          <AlertTriangle className="mr-1.5 h-3.5 w-3.5" />
                                           ເວລາສິ້ນສຸດໄດ້ຜ່ານໄປແລ້ວ
                                       </Badge>
                                     ) : isPastStartTime && (
-                                        <Badge variant="destructive" className="text-xs font-normal animate-pulse">
-                                            <AlertTriangle className="h-3 w-3 mr-1.5" />
+                                        <Badge variant="destructive" className={OVERDUE_BADGE_CLASS}>
+                                            <AlertTriangle className="mr-1.5 h-3.5 w-3.5" />
                                             ເວລາເລີ່ມຕົ້ນຜ່ານໄປແລ້ວ
                                         </Badge>
                                     )}
