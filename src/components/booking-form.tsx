@@ -467,7 +467,7 @@ export function BookingForm({
   const renderDateField = (field: any, label: string, minDate?: Date, disabled: boolean = false) => {
     if (isIOSDevice) {
       return (
-        <FormItem>
+        <FormItem className="space-y-1 sm:space-y-2">
           <FormLabel>{label}</FormLabel>
           <FormControl>
             <Input
@@ -493,7 +493,7 @@ export function BookingForm({
     }
 
     return (
-      <FormItem className="flex flex-col">
+      <FormItem className="flex flex-col space-y-1 sm:space-y-2">
         <FormLabel>{label}</FormLabel>
         <Popover modal={false}>
           <PopoverTrigger asChild>
@@ -531,14 +531,14 @@ export function BookingForm({
       <Dialog open={isOpen} onOpenChange={onOpenChange}>
         <DialogContent
           onOpenAutoFocus={(e) => e.preventDefault()}
-          className="sm:max-w-lg max-h-[90vh] flex flex-col"
+          className="flex max-h-[calc(100dvh-1rem)] flex-col gap-2.5 p-4 sm:max-h-[90vh] sm:max-w-lg sm:gap-4 sm:p-6"
         >
-          <DialogHeader className="text-left">
+          <DialogHeader className="space-y-1 text-left sm:space-y-1.5">
             <div className="grid grid-cols-2 items-start gap-2">
               <DialogTitle className="col-span-2 pr-8">{isOngoingExtension ? "Extend Trip" : isEditMode ? "ແກ້ໄຂການຈອງ" : "ຈອງລົດ"}</DialogTitle>
               <Popover open={!isOngoingExtension && vehicleComboboxOpen} onOpenChange={setVehicleComboboxOpen}>
                 <PopoverTrigger asChild>
-                  <Button variant="outline" role="combobox" className="w-full min-w-0 justify-between px-3" disabled={isOngoingExtension}>
+                  <Button variant="outline" role="combobox" className="h-9 w-full min-w-0 justify-between px-3 text-xs sm:h-10 sm:text-sm" disabled={isOngoingExtension}>
                     <span className="truncate">
                       {currentVehicle.name} ({currentVehicle.licensePlate})
                     </span>
@@ -587,7 +587,7 @@ export function BookingForm({
                             role="combobox"
                             disabled={isOngoingExtension}
                             className={cn(
-                              "w-full min-w-0 justify-between px-3",
+                              "h-9 w-full min-w-0 justify-between px-3 text-xs sm:h-10 sm:text-sm",
                               !field.value && "text-muted-foreground"
                             )}
                           >
@@ -634,7 +634,7 @@ export function BookingForm({
                 )}
               />
             </div>
-            <DialogDescription className="text-center sm:text-left">
+            <DialogDescription className="text-center text-xs leading-4 sm:text-left sm:text-sm">
               {isEditMode
                 ? "ອັບເດດລາຍລະອຽດສຳລັບການຈອງນີ້."
                 : "ກະລຸນາຕື່ມແບບຟອມຂ້າງລຸ່ມນີ້ເພື່ອຂໍຈອງລົດຄັນນີ້."}
@@ -646,9 +646,9 @@ export function BookingForm({
               </div>
             )}
           </DialogHeader>
-          <div className="flex-1 overflow-y-auto pr-6 -mr-6">
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
+          <div className="-mr-2 flex-1 overflow-y-auto pr-2 sm:-mr-6 sm:pr-6">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-2.5 [&_label]:text-xs sm:space-y-4 sm:[&_label]:text-sm">
+                <div className="grid grid-cols-2 gap-2 sm:gap-4">
                   <FormField
                     control={form.control}
                     name="date"
@@ -666,12 +666,12 @@ export function BookingForm({
                     }
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-2 sm:gap-4">
                   <FormField
                     control={form.control}
                     name="goingTime"
                     render={({ field }) => (
-                      <FormItem>
+                      <FormItem className="space-y-1 sm:space-y-2">
                         <FormLabel>ເວລາໄປ</FormLabel>
                         <FormControl>
                           <Input type="time" {...field} disabled={isOngoingExtension} />
@@ -684,7 +684,7 @@ export function BookingForm({
                     control={form.control}
                     name="comebackTime"
                     render={({ field }) => (
-                      <FormItem>
+                      <FormItem className="space-y-1 sm:space-y-2">
                         <FormLabel>ເວລາກັບ</FormLabel>
                         <FormControl>
                           <Input type="time" {...field} />
@@ -698,11 +698,12 @@ export function BookingForm({
                   control={form.control}
                   name="purpose"
                   render={({ field }) => (
-                    <FormItem>
+                    <FormItem className="space-y-1 sm:space-y-2">
                       <FormLabel>ຈຸດປະສົງ</FormLabel>
                       <FormControl>
                         <Textarea
                           placeholder="ເຊັ່ນ: ໄປປະຊຸມ, ສົ່ງເອກະສານ, etc."
+                          className="min-h-[60px] sm:min-h-[80px]"
                           {...field}
                           disabled={isOngoingExtension}
                         />
@@ -716,11 +717,12 @@ export function BookingForm({
                         control={form.control}
                         name="extendReason"
                         render={({ field }) => (
-                            <FormItem>
+                            <FormItem className="space-y-1 sm:space-y-2">
                                 <FormLabel>ເຫດຜົນໃນການຕໍ່ເວລາ</FormLabel>
                                 <FormControl>
                                     <Textarea
                                         placeholder="ຕົວຢ່າງ: ກອງປະຊຸມເລີກຊ້າ, ລົດຕິດ..."
+                                        className="min-h-[60px] sm:min-h-[80px]"
                                         {...field}
                                     />
                                 </FormControl>
@@ -729,12 +731,12 @@ export function BookingForm({
                         )}
                     />
                 )}
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-2 gap-2 sm:gap-4">
                   <FormField
                     control={form.control}
                     name="fromDestination"
                     render={({ field }) => (
-                      <FormItem>
+                      <FormItem className="space-y-1 sm:space-y-2">
                         <FormLabel>ບ່ອນຮັບ</FormLabel>
                         <FormControl>
                           <Input placeholder="ຕົວຢ່າງ:​ ສຳນັກງານໃຫ່ຍ CSE" {...field} disabled={isOngoingExtension}/>
@@ -747,7 +749,7 @@ export function BookingForm({
                     control={form.control}
                     name="toDestination"
                     render={({ field }) => (
-                      <FormItem>
+                      <FormItem className="space-y-1 sm:space-y-2">
                         <FormLabel>ບ່ອນສົ່ງ</FormLabel>
                         <FormControl>
                           <Input placeholder="ຕົວຢ່າງ: ທະນາຄານ XYZ" {...field} disabled={isOngoingExtension} />
@@ -761,7 +763,7 @@ export function BookingForm({
                   control={form.control}
                   name="attendees"
                   render={({ field }) => (
-                    <FormItem className="flex flex-col">
+                    <FormItem className="flex flex-col space-y-1 sm:space-y-2">
                       <FormLabel>ຜູ້ຮ່ວມເດີນທາງ</FormLabel>
                       <Popover open={!isOngoingExtension && attendeeComboboxOpen} onOpenChange={setAttendeeComboboxOpen}>
                         <PopoverTrigger asChild>
@@ -838,7 +840,7 @@ export function BookingForm({
                 />
             </form>
           </div>
-          <DialogFooter className="pt-4 flex-shrink-0">
+          <DialogFooter className="flex-shrink-0 pt-1 sm:pt-4">
             <DialogClose asChild>
               <Button type="button" variant="ghost">
                 ຍົກເລີກ
