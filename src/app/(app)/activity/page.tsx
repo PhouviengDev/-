@@ -213,6 +213,51 @@ export default function ActivityPage() {
         { key: "history", label: "ປະຫວັດ", count: filteredBookings.completed.length },
     ];
 
+    const currentBookingStatus = useMemo(() => {
+        const ongoingCount = filteredBookings.ongoing.length;
+        if (ongoingCount > 0) {
+            return {
+                label: "ກຳລັງເດີນທາງ",
+                detail: `ມີ ${ongoingCount} ລາຍການທີ່ກຳລັງເດີນທາງ`,
+                count: ongoingCount,
+                icon: Gauge,
+                tone: "border-chart-2/40 bg-chart-2/15 text-chart-2",
+            };
+        }
+
+        const approvedCount = filteredBookings.approved.length;
+        if (approvedCount > 0) {
+            return {
+                label: "ອະນຸມັດແລ້ວ",
+                detail: `ມີ ${approvedCount} ລາຍການທີ່ພ້ອມເດີນທາງ`,
+                count: approvedCount,
+                icon: ShieldCheck,
+                tone: "border-chart-3/40 bg-chart-3/15 text-chart-3",
+            };
+        }
+
+        const requestingCount = filteredBookings.requesting.length;
+        if (requestingCount > 0) {
+            return {
+                label: "ລໍຖ້າອະນຸມັດ",
+                detail: `ມີ ${requestingCount} ລາຍການທີ່ກຳລັງລໍຖ້າອະນຸມັດ`,
+                count: requestingCount,
+                icon: Hourglass,
+                tone: "border-chart-4/40 bg-chart-4/15 text-chart-4",
+            };
+        }
+
+        return {
+            label: "ບໍ່ມີການຈອງປັດຈຸບັນ",
+            detail: "ທ່ານຍັງບໍ່ມີລາຍການຈອງທີ່ກຳລັງດຳເນີນຢູ່",
+            count: 0,
+            icon: CheckCircle,
+            tone: "border-primary/35 bg-primary/10 text-primary",
+        };
+    }, [filteredBookings.approved.length, filteredBookings.ongoing.length, filteredBookings.requesting.length]);
+
+    const CurrentStatusIcon = currentBookingStatus.icon;
+
     const handleEditBooking = (booking: Booking) => {
       const vehicle = vehicles.find(v => v.id === booking.vehicleId);
       if(vehicle) {
@@ -230,12 +275,21 @@ export default function ActivityPage() {
     
     return (
         <div>
-            <div className="app-hero relative mb-4 flex min-h-16 items-center justify-center rounded-2xl border p-2 text-foreground md:mb-6">
-                <div className="text-center">
-                    <h1 className="font-headline text-xl md:text-2xl font-bold">ກິດຈະກຳການຈອງລົດ</h1>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                        ຕິດຕາມສະຖານະການຈອງລົດຂອງທ່ານໄດ້ທີ່ນີ້
-                    </p>
+            <div className="app-hero relative mb-4 flex min-h-20 items-center rounded-2xl border px-4 py-3 text-foreground md:mb-6">
+                <div className="flex w-full items-center gap-3">
+                    <div className={cn("flex size-11 shrink-0 items-center justify-center rounded-2xl border", currentBookingStatus.tone)}>
+                        <CurrentStatusIcon className="size-5" aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                        <p className="text-xs font-medium text-muted-foreground">ສະຖານະການຈອງປັດຈຸບັນ</p>
+                        <h1 className="truncate font-headline text-lg font-bold md:text-xl">{currentBookingStatus.label}</h1>
+                        <p className="truncate text-xs text-muted-foreground sm:text-sm">{currentBookingStatus.detail}</p>
+                    </div>
+                    {currentBookingStatus.count > 0 && (
+                        <Badge className={cn("shrink-0 rounded-full border px-2.5 py-1 text-sm", currentBookingStatus.tone)}>
+                            {currentBookingStatus.count}
+                        </Badge>
+                    )}
                 </div>
             </div>
             <div className="space-y-4">
