@@ -377,38 +377,38 @@ function VehicleDisplay() {
                 <button
                     onClick={() => setActiveTab('vehicles')}
                     className={cn(
-                        "flex-1 px-2 sm:px-4 py-2 text-sm font-medium transition-colors text-center rounded-full flex items-center justify-center gap-2",
+                        "flex-1 px-2 sm:px-4 py-2 text-sm font-medium transition-colors text-center rounded-full flex items-center justify-center gap-1 sm:gap-2",
                         activeTab === 'vehicles'
                             ? 'bg-primary/15 text-primary shadow-[inset_0_0_0_1px_hsl(var(--primary)/0.3),0_0_18px_hsl(var(--primary)/0.14)]'
                             : 'text-muted-foreground hover:bg-white/5 hover:text-foreground'
                     )}
                 >
                     ລົດໃຫ່ຍ
-                    <Badge variant={activeTab === 'vehicles' ? "secondary" : "default"} className="rounded-full">{filteredVehicles.length}</Badge>
+                    <Badge variant={activeTab === 'vehicles' ? "secondary" : "default"} className="h-5 min-w-5 justify-center rounded-full px-1.5 py-0 text-[10px] leading-none tabular-nums">{filteredVehicles.length}</Badge>
                 </button>
                 <button
                     onClick={() => setActiveTab('motorcycles')}
                     className={cn(
-                        "flex-1 px-2 sm:px-4 py-2 text-sm font-medium transition-colors text-center rounded-full flex items-center justify-center gap-2",
+                        "flex-1 px-2 sm:px-4 py-2 text-sm font-medium transition-colors text-center rounded-full flex items-center justify-center gap-1 sm:gap-2",
                         activeTab === 'motorcycles'
                         ? 'bg-primary/15 text-primary shadow-[inset_0_0_0_1px_hsl(var(--primary)/0.3),0_0_18px_hsl(var(--primary)/0.14)]'
                         : 'text-muted-foreground hover:bg-white/5 hover:text-foreground'
                     )}
                 >
                     ລົດຈັກ
-                    <Badge variant={activeTab === 'motorcycles' ? "secondary" : "default"} className="rounded-full">{filteredMotorcycles.length}</Badge>
+                    <Badge variant={activeTab === 'motorcycles' ? "secondary" : "default"} className="h-5 min-w-5 justify-center rounded-full px-1.5 py-0 text-[10px] leading-none tabular-nums">{filteredMotorcycles.length}</Badge>
                 </button>
                  <button
                     onClick={() => setActiveTab('drivers')}
                     className={cn(
-                        "flex-1 px-2 sm:px-4 py-2 text-sm font-medium transition-colors text-center rounded-full flex items-center justify-center gap-2",
+                        "flex-1 px-2 sm:px-4 py-2 text-sm font-medium transition-colors text-center rounded-full flex items-center justify-center gap-1 sm:gap-2",
                         activeTab === 'drivers'
                         ? 'bg-primary/15 text-primary shadow-[inset_0_0_0_1px_hsl(var(--primary)/0.3),0_0_18px_hsl(var(--primary)/0.14)]'
                         : 'text-muted-foreground hover:bg-white/5 hover:text-foreground'
                     )}
                 >
                     ໂຊເຟີ
-                    <Badge variant={activeTab === 'drivers' ? "secondary" : "default"} className="rounded-full">{branchFilteredDrivers.length}</Badge>
+                    <Badge variant={activeTab === 'drivers' ? "secondary" : "default"} className="h-5 min-w-5 justify-center rounded-full px-1.5 py-0 text-[10px] leading-none tabular-nums">{branchFilteredDrivers.length}</Badge>
                 </button>
                 <button
                     onClick={() => setActiveTab('timeline')}
