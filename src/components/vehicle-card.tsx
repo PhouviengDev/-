@@ -33,7 +33,6 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
   const isRequesting = vehicle.bookingStatus === 'Requesting';
   const isApproved = vehicle.bookingStatus === 'Approved';
   const isMaintenance = vehicle.status === 'Maintenance';
-  const isFortunerPortrait = /fortuner/i.test(vehicle.name);
 
   const isMultiDayOngoing = useMemo(() => {
     return (isOngoing || isApproved) && vehicle.startDate && vehicle.endDate && vehicle.startDate !== vehicle.endDate;
@@ -146,9 +145,8 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                         alt={vehicle.name}
                         fill
                         className={cn(
-                            "object-contain transition-transform duration-300",
-                            isFortunerPortrait ? "scale-[1.08]" : "scale-[1.16]",
-                            !(isOngoing || isMaintenance || isApproved) && (isFortunerPortrait ? "group-hover:scale-[1.12]" : "group-hover:scale-[1.22]")
+                            "scale-100 object-contain p-1 transition-transform duration-300",
+                            !(isOngoing || isMaintenance || isApproved) && "group-hover:scale-105"
                         )}
                         data-ai-hint={vehicle.dataAiHint}
                         sizes="(max-width: 640px) 96px, 128px"
