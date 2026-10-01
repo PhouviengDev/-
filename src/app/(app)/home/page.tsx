@@ -591,9 +591,9 @@ function VehicleDisplay() {
 function HomePageContent() {
     return (
       <div>
-          <div className="relative bg-gradient-to-r from-primary to-accent text-primary-foreground p-1 rounded-lg shadow-md flex justify-center items-center mb-6">
-              <Link href="https://community.cselao.la" target="_blank" rel="noopener noreferrer" className="md:hidden absolute left-4 top-1/2 -translate-y-1/2">
-                  <Image src="https://res.cloudinary.com/dde9imf5w/image/upload/v1754448818/CSE_Logo_none_Letter_h4iy8i.jpg" alt="Logo" width={32} height={32} className="rounded-md" />
+          <div className="relative min-h-16 bg-gradient-to-r from-primary to-accent text-primary-foreground p-1 rounded-lg shadow-md flex justify-center items-center mb-6">
+              <Link href="https://community.cselao.la" target="_blank" rel="noopener noreferrer" className="md:hidden absolute left-3 top-1/2 flex h-14 w-14 -translate-y-1/2 items-center justify-center">
+                  <Image src="/icons/logo-transparent.png" alt="CSE logo" width={64} height={64} priority className="h-14 w-14 object-contain" />
               </Link>
               
               <div className="text-center">
@@ -619,10 +619,6 @@ export default function HomePage() {
     </Suspense>
   );
 }
-
-    
-
-    
 
     
 
