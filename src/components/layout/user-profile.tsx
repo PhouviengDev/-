@@ -84,7 +84,7 @@ export function UserProfile({ isCollapsed = false }: { isCollapsed?: boolean }) 
         <div className="md:hidden">
             <Popover>
                 <PopoverTrigger asChild>
-                    <Avatar className="h-10 w-10 cursor-pointer">
+                    <Avatar className="h-10 w-10 cursor-pointer border border-primary/45 shadow-[0_0_16px_hsl(var(--primary)/0.18)]">
                         {profileImageUrl ? (
                             <AvatarImage src={profileImageUrl} alt={displayName || "User"} />
                         ) : (

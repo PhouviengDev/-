@@ -23,9 +23,6 @@
     --border: 210 20% 88%;
     --input: 210 20% 88%;
     --ring: 255 75% 60%;
-    --premium-gold: 42 38% 55%;
-    --premium-gold-highlight: 44 62% 78%;
-    --premium-gold-shadow: 36 34% 28%;
     --chart-1: 255 75% 60%;
     --chart-2: 15 85% 55%;
     --chart-3: 190 70% 50%;
@@ -53,9 +50,6 @@
     --border: 210 10% 30%;
     --input: 210 10% 30%;
     --ring: 255 75% 65%;
-    --premium-gold: 42 46% 63%;
-    --premium-gold-highlight: 44 60% 76%;
-    --premium-gold-shadow: 36 42% 12%;
     --chart-1: 255 75% 65%;
     --chart-2: 15 85% 60%;
     --chart-3: 190 70% 55%;
@@ -74,21 +68,80 @@
 }
 
 @layer utilities {
-  .premium-gold-container {
-    border-color: hsl(var(--premium-gold) / 0.78);
-    box-shadow:
-      inset 0 0 0 1px hsl(var(--premium-gold-highlight) / 0.16),
-      0 1px 2px hsl(var(--premium-gold-shadow) / 0.08),
-      0 5px 16px hsl(var(--premium-gold-shadow) / 0.06);
-    transition: border-color 200ms ease, box-shadow 200ms ease;
+  .app-shell-premium {
+    --background: 216 52% 9%;
+    --foreground: 194 44% 94%;
+    --card: 215 34% 16%;
+    --card-foreground: 194 44% 94%;
+    --popover: 215 38% 13%;
+    --popover-foreground: 194 44% 94%;
+    --primary: 183 82% 58%;
+    --primary-foreground: 216 58% 9%;
+    --secondary: 214 29% 22%;
+    --secondary-foreground: 194 36% 92%;
+    --muted: 214 28% 19%;
+    --muted-foreground: 207 23% 71%;
+    --accent: 188 78% 52%;
+    --accent-foreground: 216 58% 9%;
+    --border: 199 31% 42%;
+    --input: 199 31% 42%;
+    --ring: 183 82% 58%;
+    --chart-1: 183 82% 58%;
+    --chart-2: 198 83% 60%;
+    --chart-3: 164 70% 49%;
+    --chart-4: 224 72% 68%;
+    --chart-5: 278 70% 68%;
+    color-scheme: dark;
+    background:
+      radial-gradient(circle at 14% 4%, hsl(185 84% 45% / 0.16), transparent 28rem),
+      radial-gradient(circle at 92% 28%, hsl(209 80% 55% / 0.12), transparent 25rem),
+      linear-gradient(160deg, hsl(216 56% 8%) 0%, hsl(211 49% 12%) 52%, hsl(201 47% 12%) 100%);
+    color: hsl(var(--foreground));
   }
 
-  .premium-gold-container:hover {
-    border-color: hsl(var(--premium-gold) / 0.96);
+  .glass-panel {
+    background:
+      linear-gradient(145deg, hsl(198 60% 92% / 0.12), hsl(214 43% 20% / 0.24) 48%, hsl(188 60% 45% / 0.08));
+    border-color: hsl(195 54% 78% / 0.28);
     box-shadow:
-      inset 0 0 0 1px hsl(var(--premium-gold-highlight) / 0.24),
-      0 2px 4px hsl(var(--premium-gold-shadow) / 0.1),
-      0 7px 20px hsl(var(--premium-gold-shadow) / 0.08);
+      inset 0 1px 0 hsl(190 70% 96% / 0.12),
+      inset 0 0 24px hsl(188 75% 55% / 0.035),
+      0 12px 28px hsl(220 70% 3% / 0.24);
+    backdrop-filter: blur(18px) saturate(130%);
+    -webkit-backdrop-filter: blur(18px) saturate(130%);
+    transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+  }
+
+  .glass-panel:hover {
+    border-color: hsl(var(--primary) / 0.48);
+    box-shadow:
+      inset 0 1px 0 hsl(190 70% 96% / 0.16),
+      inset 0 0 28px hsl(var(--primary) / 0.05),
+      0 14px 32px hsl(220 70% 3% / 0.3);
+  }
+
+  .app-hero {
+    background:
+      radial-gradient(circle at 12% 20%, hsl(var(--primary) / 0.2), transparent 34%),
+      linear-gradient(120deg, hsl(213 43% 20% / 0.92), hsl(202 48% 18% / 0.88));
+    border-color: hsl(190 58% 82% / 0.32);
+    box-shadow:
+      inset 0 1px 0 hsl(190 70% 96% / 0.16),
+      0 10px 30px hsl(220 70% 3% / 0.3),
+      0 0 30px hsl(var(--primary) / 0.07);
+    backdrop-filter: blur(20px) saturate(135%);
+    -webkit-backdrop-filter: blur(20px) saturate(135%);
+  }
+
+  .glass-nav {
+    background: linear-gradient(180deg, hsl(210 35% 28% / 0.84), hsl(215 45% 14% / 0.94));
+    border-color: hsl(193 53% 82% / 0.3);
+    box-shadow:
+      inset 0 1px 0 hsl(190 80% 96% / 0.18),
+      0 10px 34px hsl(220 80% 2% / 0.46),
+      0 0 22px hsl(var(--primary) / 0.08);
+    backdrop-filter: blur(22px) saturate(140%);
+    -webkit-backdrop-filter: blur(22px) saturate(140%);
   }
 }
 

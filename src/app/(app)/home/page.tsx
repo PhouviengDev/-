@@ -59,7 +59,7 @@ function DriverCard({ driver, booking }: { driver: Driver; booking?: Booking }) 
     const whatsappNumber = driver.mobile.replace(/[^0-9]/g, "");
 
     return (
-        <Card className="premium-gold-container w-full transition-all duration-300 group hover:shadow-xl overflow-hidden">
+        <Card className="glass-panel w-full overflow-hidden rounded-xl transition-all duration-300 group">
             <div className="p-4 flex flex-row items-center gap-4">
                 <div className="relative h-24 w-24 sm:h-28 sm:w-28 flex-shrink-0">
                     <Badge variant={statusInfo.variant} className={cn("absolute bottom-0 left-1/2 -translate-x-1/2 z-10 text-[10px] shadow-md px-1.5 py-0.5 whitespace-nowrap", statusInfo.className)}>
@@ -394,7 +394,7 @@ function VehicleDisplay() {
     return (
         <div>
             {userBranch === "HQ" && (
-                <div className="premium-gold-container flex justify-end items-center gap-2 mb-3 md:mb-4 bg-card/60 backdrop-blur-lg p-2 rounded-lg border shadow-sm">
+                <div className="glass-panel mb-3 flex items-center justify-end gap-2 rounded-xl border p-2 md:mb-4">
                     <span className="text-xs sm:text-sm font-medium text-muted-foreground">ສາຂາ (Branch):</span>
                     <Select value={homeBranchFilter} onValueChange={setHomeBranchFilter}>
                         <SelectTrigger className="w-[150px] h-8 text-xs sm:text-sm">
@@ -409,14 +409,14 @@ function VehicleDisplay() {
                 </div>
             )}
             
-            <div className="premium-gold-container flex items-center rounded-full border bg-muted p-1">
+            <div className="glass-panel flex items-center rounded-full border p-1">
                 <button
                     onClick={() => setActiveTab('vehicles')}
                     className={cn(
                         "flex-1 px-2 sm:px-4 py-2 text-sm font-medium transition-colors text-center rounded-full flex items-center justify-center gap-2",
                         activeTab === 'vehicles'
-                            ? 'bg-primary text-primary-foreground shadow'
-                            : 'text-muted-foreground hover:bg-background/50'
+                            ? 'bg-primary/15 text-primary shadow-[inset_0_0_0_1px_hsl(var(--primary)/0.3),0_0_18px_hsl(var(--primary)/0.14)]'
+                            : 'text-muted-foreground hover:bg-white/5 hover:text-foreground'
                     )}
                 >
                     ລົດໃຫ່ຍ
@@ -427,8 +427,8 @@ function VehicleDisplay() {
                     className={cn(
                         "flex-1 px-2 sm:px-4 py-2 text-sm font-medium transition-colors text-center rounded-full flex items-center justify-center gap-2",
                         activeTab === 'motorcycles'
-                        ? 'bg-primary text-primary-foreground shadow'
-                        : 'text-muted-foreground hover:bg-background/50'
+                        ? 'bg-primary/15 text-primary shadow-[inset_0_0_0_1px_hsl(var(--primary)/0.3),0_0_18px_hsl(var(--primary)/0.14)]'
+                        : 'text-muted-foreground hover:bg-white/5 hover:text-foreground'
                     )}
                 >
                     ລົດຈັກ
@@ -439,8 +439,8 @@ function VehicleDisplay() {
                     className={cn(
                         "flex-1 px-2 sm:px-4 py-2 text-sm font-medium transition-colors text-center rounded-full flex items-center justify-center gap-2",
                         activeTab === 'drivers'
-                        ? 'bg-primary text-primary-foreground shadow'
-                        : 'text-muted-foreground hover:bg-background/50'
+                        ? 'bg-primary/15 text-primary shadow-[inset_0_0_0_1px_hsl(var(--primary)/0.3),0_0_18px_hsl(var(--primary)/0.14)]'
+                        : 'text-muted-foreground hover:bg-white/5 hover:text-foreground'
                     )}
                 >
                     ໂຊເຟີ
@@ -451,8 +451,8 @@ function VehicleDisplay() {
                     className={cn(
                         "flex-1 px-2 sm:px-4 py-2 text-sm font-medium transition-colors text-center rounded-full",
                         activeTab === 'timeline'
-                        ? 'bg-primary text-primary-foreground shadow'
-                        : 'text-muted-foreground hover:bg-background/50'
+                        ? 'bg-primary/15 text-primary shadow-[inset_0_0_0_1px_hsl(var(--primary)/0.3),0_0_18px_hsl(var(--primary)/0.14)]'
+                        : 'text-muted-foreground hover:bg-white/5 hover:text-foreground'
                     )}
                 >
                     ຊ່ວງເວລາ
@@ -462,7 +462,7 @@ function VehicleDisplay() {
             <div className="pt-3 md:pt-4">
                 {(activeTab === 'vehicles' || activeTab === 'motorcycles') && (
                     <div className="space-y-3 md:space-y-4">
-                        <div className="premium-gold-container p-1 bg-card/60 backdrop-blur-lg border rounded-full flex items-center gap-0 shadow-lg">
+                        <div className="glass-panel flex items-center gap-0 rounded-full border p-1">
                             <div className="relative flex-grow">
                                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                 <Input
@@ -577,7 +577,7 @@ function VehicleDisplay() {
              {canSubmitRequest && (
                 <Button
                     onClick={handleQuickBook}
-                    className="fixed bottom-20 right-6 h-12 w-12 rounded-full shadow-lg md:bottom-8"
+                    className="fixed bottom-24 right-5 h-12 w-12 rounded-full border border-primary/35 shadow-[0_0_24px_hsl(var(--primary)/0.32)] md:bottom-8 md:right-6"
                     size="icon"
                 >
                     <Plus className="h-6 w-6" />
@@ -591,14 +591,14 @@ function VehicleDisplay() {
 function HomePageContent() {
     return (
       <div>
-          <div className="relative min-h-16 bg-gradient-to-r from-primary to-accent text-primary-foreground p-1 rounded-lg shadow-md flex justify-center items-center mb-3 md:mb-6">
+          <div className="app-hero relative mb-3 flex min-h-16 items-center justify-center rounded-xl border p-1 text-foreground md:mb-6">
               <Link href="https://community.cselao.la" target="_blank" rel="noopener noreferrer" className="md:hidden absolute left-3 top-1/2 flex h-14 w-14 -translate-y-1/2 items-center justify-center">
-                  <Image src="/icons/logo-transparent.png" alt="CSE logo" width={64} height={64} priority className="h-14 w-14 object-contain" />
+                  <Image src="/icons/logo-transparent.png" alt="CSE logo" width={64} height={64} priority className="h-14 w-14 object-contain drop-shadow-[0_0_10px_hsl(var(--primary)/0.28)]" />
               </Link>
               
               <div className="text-center">
                   <h1 className="font-headline text-xl md:text-2xl font-bold">ລະບົບຈອງລົດ</h1>
-                  <p className="mt-1 text-sm text-primary-foreground/80">
+                  <p className="mt-1 text-sm text-muted-foreground">
                       ທ່ານສາມາດຈອງລົດໄດ້ເລີຍ
                   </p>
               </div>

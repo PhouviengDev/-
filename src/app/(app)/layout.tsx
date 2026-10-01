@@ -110,7 +110,7 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <AppProvider>
       <AuthGuard>
-        <div className="min-h-screen w-full bg-background flex flex-col">
+        <div className={cn("min-h-screen w-full bg-background flex flex-col", !isWelcomePage && "app-shell-premium")}>
           {!isWelcomePage && (
             <div className="hidden md:block">
               <SidebarNav 
@@ -124,10 +124,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
             className={cn(
               "flex-1 transition-[padding-left] duration-300 ease-in-out",
               !isWelcomePage && (isSidebarCollapsed ? "md:pl-20" : "md:pl-64"),
-              !isWelcomePage ? "pb-16 md:pb-0" : "pb-0"
+              !isWelcomePage ? "pb-24 md:pb-0" : "pb-0"
             )}
           >
-            <div className={cn("container mx-auto", !isWelcomePage ? "p-4 sm:p-6 lg:p-8" : "p-0")}>
+            <div className={cn("container mx-auto", !isWelcomePage ? "px-3 py-3 sm:p-6 lg:p-8" : "p-0")}>
               {!isWelcomePage && <PushNotificationSetup />}
               <NotificationHandler>{children}</NotificationHandler>
             </div>

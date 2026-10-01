@@ -3,12 +3,9 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { Home, ClipboardList, LayoutDashboard, Shield, History, User, Hand } from "lucide-react"
+import { Home, ClipboardList, LayoutDashboard, Shield, History, Hand } from "lucide-react"
 
 import { cn } from "@/lib/utils"
-import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover"
-import { UserProfile } from "./user-profile"
-import { Button } from "../ui/button"
 import { useAppContext } from "@/context/app-context"
 
 const allNavItems = [
@@ -44,13 +41,15 @@ export function MobileNav() {
   
   if (!user) {
     return (
-        <div className="fixed bottom-0 left-0 z-50 w-full border-t bg-card">
+        <div className="glass-nav fixed left-3 right-3 z-50 rounded-[1.75rem] border" style={{ bottom: "calc(0.5rem + env(safe-area-inset-bottom))" }}>
             <div className="grid h-16 grid-cols-1 items-center">
                  <Link
                     href="/welcome"
-                    className="flex flex-col items-center justify-center gap-1 text-xs text-muted-foreground transition-colors hover:text-primary"
+                    className="flex h-full flex-col items-center justify-center gap-0.5 text-[10px] text-muted-foreground transition-colors hover:text-primary"
                 >
-                    <Hand className="h-5 w-5" />
+                    <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/15 text-primary shadow-[0_0_18px_hsl(var(--primary)/0.2)]">
+                      <Hand className="h-5 w-5" />
+                    </span>
                     <span>Welcome</span>
                 </Link>
             </div>
@@ -59,7 +58,7 @@ export function MobileNav() {
   }
   
   return (
-    <div className="fixed bottom-0 left-0 z-50 w-full border-t bg-card">
+    <div className="glass-nav fixed left-3 right-3 z-50 rounded-[1.75rem] border" style={{ bottom: "calc(0.5rem + env(safe-area-inset-bottom))" }}>
       <div className={cn(
         "grid h-16 items-center",
         {
@@ -77,11 +76,16 @@ export function MobileNav() {
               key={item.href}
               href={item.href}
               className={cn(
-                "flex flex-col items-center justify-center gap-1 text-xs text-muted-foreground transition-colors hover:text-primary",
+                "flex h-full flex-col items-center justify-center gap-0.5 text-[10px] text-muted-foreground transition-colors hover:text-primary",
                 isActive && "text-primary"
               )}
             >
-              <item.icon className="h-5 w-5" />
+              <span className={cn(
+                "flex h-8 w-8 items-center justify-center rounded-xl transition-all",
+                isActive && "bg-primary/15 shadow-[inset_0_0_0_1px_hsl(var(--primary)/0.25),0_0_18px_hsl(var(--primary)/0.22)]"
+              )}>
+                <item.icon className="h-5 w-5" />
+              </span>
               <span>{item.label}</span>
             </Link>
           )
