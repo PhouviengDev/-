@@ -113,10 +113,10 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
     if (booking) {
         let bookingClass = "cursor-pointer";
         switch (booking.status) {
-            case "Approved": bookingClass += " bg-chart-3/80 hover:bg-chart-3"; break;
-            case "Ongoing": bookingClass += " bg-chart-2/80 hover:bg-chart-2"; break;
-            case "Requesting": bookingClass += " bg-chart-4/80 hover:bg-chart-4"; break;
-            default: bookingClass += " bg-accent hover:bg-accent/80"; break;
+            case "Approved": bookingClass += " border-chart-3/25 bg-chart-3/15 text-chart-3 hover:bg-chart-3/20"; break;
+            case "Ongoing": bookingClass += " border-chart-2/25 bg-chart-2/15 text-chart-2 hover:bg-chart-2/20"; break;
+            case "Requesting": bookingClass += " border-chart-4/25 bg-chart-4/15 text-chart-4 hover:bg-chart-4/20"; break;
+            default: bookingClass += " border-primary/25 bg-primary/10 text-primary hover:bg-primary/15"; break;
         }
         return cn(baseClass, bookingClass);
     }
@@ -136,10 +136,10 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
 
   return (
     <>
-      <ScrollArea className="w-full whitespace-nowrap rounded-lg border">
+      <ScrollArea className="glass-card w-full whitespace-nowrap rounded-xl border">
         <div className="relative p-2 sm:p-4 min-w-[800px]">
           <div className="grid" style={{ gridTemplateColumns }}>
-            <div className="font-semibold text-muted-foreground sticky left-0 z-10 bg-background text-xs sm:text-sm pr-2">
+            <div className="sticky left-0 z-10 bg-[#101c33]/95 pr-2 text-xs font-semibold text-muted-foreground backdrop-blur-lg sm:text-sm">
               ລົດ
             </div>
             {timeSlots.map((slot) => (
@@ -159,7 +159,7 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
                 className="grid items-center"
                 style={{ gridTemplateColumns }}
               >
-                <div className="overflow-hidden text-ellipsis sticky left-0 z-10 bg-background h-full flex items-center border-r pr-2">
+                <div className="sticky left-0 z-10 flex h-full items-center overflow-hidden text-ellipsis border-r bg-[#101c33]/95 pr-2 backdrop-blur-lg">
                   <div className="py-1">
                     <div className="font-medium text-xs sm:text-sm whitespace-normal">
                       {vehicle.name}

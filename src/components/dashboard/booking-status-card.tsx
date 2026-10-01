@@ -18,36 +18,36 @@ type BookingStatusCardProps = {
 const variantStyles = {
     approved: {
         bg: "bg-chart-3/10 dark:bg-chart-3/20",
-        iconBg: "bg-chart-3",
-        iconColor: "text-white",
+        iconBg: "bg-chart-3/10",
+        iconColor: "text-chart-3",
         countColor: "text-chart-3",
         subtitleColor: "text-chart-3/90 dark:text-chart-3/70",
     },
     ongoing: {
         bg: "bg-chart-2/10 dark:bg-chart-2/20",
-        iconBg: "bg-chart-2",
-        iconColor: "text-white",
+        iconBg: "bg-chart-2/10",
+        iconColor: "text-chart-2",
         countColor: "text-chart-2",
         subtitleColor: "text-chart-2/90 dark:text-chart-2/70",
     },
     available: {
         bg: "bg-chart-1/10 dark:bg-chart-1/20",
-        iconBg: "bg-chart-1",
-        iconColor: "text-primary-foreground",
+        iconBg: "bg-chart-1/10",
+        iconColor: "text-chart-1",
         countColor: "text-chart-1",
         subtitleColor: "text-chart-1/90 dark:text-chart-1/70",
     },
     maintenance: {
         bg: "bg-destructive/10 dark:bg-destructive/20",
-        iconBg: "bg-destructive",
-        iconColor: "text-destructive-foreground",
+        iconBg: "bg-destructive/10",
+        iconColor: "text-destructive",
         countColor: "text-destructive",
         subtitleColor: "text-destructive/90 dark:text-destructive/70",
     },
     requesting: {
         bg: "bg-chart-4/10 dark:bg-chart-4/20",
-        iconBg: "bg-chart-4",
-        iconColor: "text-white",
+        iconBg: "bg-chart-4/10",
+        iconColor: "text-chart-4",
         countColor: "text-chart-4",
         subtitleColor: "text-chart-4/90 dark:text-chart-4/70",
     },
@@ -65,7 +65,7 @@ export function BookingStatusCard({
   const styles = variantStyles[variant]
 
   return (
-    <Card className={cn("p-2 rounded-lg shadow-sm flex flex-col", styles.bg, onClick && "cursor-pointer transition-all hover:ring-2 hover:ring-primary/80")} onClick={onClick}>
+    <Card data-status={variant} className={cn("status-card flex flex-col rounded-lg p-2", onClick && "cursor-pointer transition-all hover:ring-1 hover:ring-primary/30")} onClick={onClick}>
       <CardContent className="p-0 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div

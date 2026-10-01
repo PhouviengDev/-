@@ -139,7 +139,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
 
   return (
     <Card className={cn(
-        "glass-panel w-full overflow-hidden rounded-xl transition-all duration-300 group"
+        "w-full overflow-hidden rounded-xl transition-all duration-300 group"
     )}>
         <div className="p-4 flex flex-row items-center gap-4">
             <div className="relative h-24 w-24 sm:h-32 sm:w-32 flex-shrink-0">
@@ -273,7 +273,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                     )}
                 </div>
                  <div className="mt-4 w-full">
-                    <Button onClick={() => onBookNow(vehicle)} size="sm" className="w-full rounded-lg shadow-[0_0_18px_hsl(var(--primary)/0.18)] sm:w-auto" disabled={isUnavailable && !isRequesting}>
+                    <Button onClick={() => onBookNow(vehicle)} size="sm" className="w-full shadow-[0_0_18px_hsl(var(--primary)/0.18)] sm:w-auto" disabled={isUnavailable && !isRequesting}>
                         {(isUnavailable && !isRequesting) ? "ບໍ່ສາມາດຈອງໄດ້" : "ຈອງລົດ"}
                     </Button>
                 </div>

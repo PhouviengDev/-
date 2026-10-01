@@ -50,7 +50,7 @@ export function DrivingBoard({ drivers, bookings }: DrivingBoardProps) {
         text: "Ongoing",
         variant: "default" as const,
         icon: PlaneTakeoff,
-        className: "bg-orange-500 text-white",
+        className: "border-[#F4C66B]/20 bg-[#F4C66B]/10 text-[#F4C66B]",
       }
     }
     if (driver.booking?.status === "Approved") {
@@ -58,13 +58,13 @@ export function DrivingBoard({ drivers, bookings }: DrivingBoardProps) {
         text: "Approved",
         variant: "secondary" as const,
         icon: PlaneTakeoff,
-        className: "bg-blue-500 text-white",
+        className: "border-primary/20 bg-primary/10 text-primary",
       }
     }
     if (driver.status === "Take leave") {
       return { text: "On Leave", variant: "destructive" as const, icon: Moon }
     }
-    return { text: "Available", variant: "outline" as const, icon: CheckCircle, className: "text-green-600" }
+    return { text: "Available", variant: "outline" as const, icon: CheckCircle, className: "border-[#55D8BA]/20 bg-[#55D8BA]/10 text-[#55D8BA]" }
   }
 
   return (

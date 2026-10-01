@@ -23,7 +23,7 @@ const CustomTooltip = ({ active, payload }: TooltipProps<number, string>) => {
     if (payload[0].name === 'Ongoing') {
       const ongoingVehicles = payload[0].payload.vehicles;
       return (
-        <div className="rounded-lg border bg-background p-2 shadow-sm">
+        <div className="rounded-xl border border-white/[0.14] bg-[rgba(28,40,67,0.96)] p-2 text-foreground shadow-[0_14px_32px_rgba(0,0,0,0.38)] backdrop-blur-xl">
           <p className="font-bold text-foreground">Ongoing Vehicles:</p>
           <ul className="list-disc list-inside text-muted-foreground">
             {ongoingVehicles.map((v: Vehicle) => <li key={v.id}>{v.name}</li>)}

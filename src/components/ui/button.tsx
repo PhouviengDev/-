@@ -6,27 +6,27 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center whitespace-nowrap rounded-full border text-sm font-medium ring-offset-background transition-[background-color,border-color,box-shadow,transform,opacity] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-0 disabled:pointer-events-none disabled:opacity-45",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
+        default: "border-primary/25 bg-gradient-to-b from-primary/25 to-primary/15 text-primary shadow-[inset_0_1px_rgba(255,255,255,0.1),0_3px_8px_rgba(0,0,0,0.22)] hover:-translate-y-px hover:border-primary/40 hover:from-primary/30 hover:to-primary/20",
         destructive:
-          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
+          "border-destructive/25 bg-destructive/10 text-destructive shadow-[inset_0_1px_rgba(255,255,255,0.08),0_3px_8px_rgba(0,0,0,0.18)] hover:bg-destructive/15",
         outline:
-          "border border-input bg-background hover:bg-accent hover:text-accent-foreground",
+          "border-white/15 bg-gradient-to-b from-white/10 to-white/[0.04] text-foreground shadow-[inset_0_1px_rgba(255,255,255,0.1),0_3px_8px_rgba(0,0,0,0.18)] hover:-translate-y-px hover:border-white/25 hover:bg-white/10",
         secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
+          "border-white/10 bg-gradient-to-b from-secondary/80 to-secondary/55 text-secondary-foreground shadow-[inset_0_1px_rgba(255,255,255,0.08),0_3px_8px_rgba(0,0,0,0.18)] hover:border-white/20 hover:from-secondary hover:to-secondary/70",
+        ghost: "border-transparent text-muted-foreground shadow-none hover:bg-white/[0.06] hover:text-primary",
+        link: "border-transparent text-primary shadow-none underline-offset-4 hover:underline",
       },
       size: {
         default: "h-10 px-4 py-2",
-        sm: "h-9 rounded-md px-3",
-        xs: "h-8 rounded-md px-2 text-xs",
-        lg: "h-11 rounded-md px-8",
-        icon: "h-8 w-8",
-        "icon-sm": "h-7 w-7",
+        sm: "h-9 px-3",
+        xs: "h-8 px-2 text-xs",
+        lg: "h-11 px-8",
+        icon: "h-9 w-9",
+        "icon-sm": "h-8 w-8",
       },
     },
     defaultVariants: {

@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 function LogoIcon() {
     return (
-      <Image src="https://res.cloudinary.com/dde9imf5w/image/upload/v1754448818/CSE_Logo_none_Letter_h4iy8i.jpg" alt="Logo" width={24} height={24} className="rounded-md" />
+      <Image src="/icons/logo-transparent.png" alt="Logo" width={24} height={24} className="object-contain" />
     )
 }
 

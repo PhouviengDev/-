@@ -230,16 +230,16 @@ export default function ActivityPage() {
     
     return (
         <div>
-            <div className="relative bg-gradient-to-r from-primary to-accent text-primary-foreground p-1 rounded-lg shadow-md flex justify-center items-center mb-6">
+            <div className="app-hero relative mb-4 flex min-h-16 items-center justify-center rounded-2xl border p-2 text-foreground md:mb-6">
                 <div className="text-center">
                     <h1 className="font-headline text-xl md:text-2xl font-bold">ກິດຈະກຳການຈອງລົດ</h1>
-                    <p className="mt-1 text-sm text-primary-foreground/80">
+                    <p className="mt-1 text-sm text-muted-foreground">
                         ຕິດຕາມສະຖານະການຈອງລົດຂອງທ່ານໄດ້ທີ່ນີ້
                     </p>
                 </div>
             </div>
             <div className="space-y-4">
-                <div className="flex items-center p-1 bg-muted rounded-full">
+                <div className="glass-panel flex items-center rounded-2xl border p-1">
                     {tabItems.map((item) => (
                         <button
                             key={item.key}
@@ -247,8 +247,8 @@ export default function ActivityPage() {
                             className={cn(
                                 "flex-1 px-2 sm:px-4 py-2 text-sm font-medium transition-colors text-center rounded-full flex items-center justify-center gap-2",
                                 activeTab === item.key
-                                ? 'bg-primary text-primary-foreground shadow'
-                                : 'text-muted-foreground hover:bg-background/50'
+                                ? 'border border-primary/25 bg-primary/10 text-primary shadow-[0_0_14px_rgba(75,225,229,0.1)]'
+                                : 'border border-transparent text-muted-foreground hover:bg-white/[0.05] hover:text-foreground'
                             )}
                         >
                             {item.label}

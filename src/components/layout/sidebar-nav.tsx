@@ -1,9 +1,8 @@
 "use client"
 
 import Link from "next/link"
-import Image from "next/image"
 import { usePathname } from "next/navigation"
-import { Car, Home, ClipboardList, LayoutDashboard, Shield, History, PanelLeftClose, PanelRightClose, Hand } from "lucide-react"
+import { Home, ClipboardList, LayoutDashboard, Shield, History, PanelLeftClose, PanelRightClose, Hand } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { UserProfile } from "./user-profile"
 import { useAppContext } from "@/context/app-context"
@@ -50,16 +49,17 @@ export function SidebarNav({ isCollapsed, onToggle }: SidebarNavProps) {
 
   return (
     <div className={cn(
-        "fixed left-0 top-0 h-full border-r bg-card shadow-sm transition-all duration-300 ease-in-out",
-        isCollapsed ? "w-20" : "w-64"
+        "glass-nav fixed bottom-3 left-3 top-3 z-40 h-auto rounded-[22px] border transition-all duration-300 ease-in-out",
+        isCollapsed ? "w-16" : "w-60"
     )}>
       <div className="flex h-full flex-col">
-        <div className={cn("flex h-16 items-center border-b transition-all duration-300", isCollapsed ? "px-4 justify-center" : "px-6")}>
+        <div className={cn("flex h-16 items-center border-b border-white/[0.08] transition-all duration-300", isCollapsed ? "justify-center px-3" : "px-4")}>
           <Link href="/home" className="flex items-center gap-2 font-semibold overflow-hidden">
-          <Avatar className={cn("transition-all duration-300", isCollapsed ? "h-8 w-8" : "h-10 w-10")}>
+          <Avatar className={cn("border border-primary/25 bg-transparent shadow-[0_0_16px_rgba(75,225,229,0.12)] transition-all duration-300", isCollapsed ? "h-8 w-8" : "h-10 w-10")}>
             <AvatarImage
-              src="https://res.cloudinary.com/dde9imf5w/image/upload/v1754448818/CSE_Logo_none_Letter_h4iy8i.jpg"
+              src="/icons/logo-transparent.png"
               alt="Logo"
+              className="object-contain"
             />
             <AvatarFallback>C</AvatarFallback>
           </Avatar>
@@ -74,8 +74,8 @@ export function SidebarNav({ isCollapsed, onToggle }: SidebarNavProps) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary",
-                  isActive && "bg-primary/10 text-primary",
+                  "flex items-center gap-3 rounded-xl border border-transparent px-3 py-2.5 text-sm text-muted-foreground transition-all hover:bg-white/[0.04] hover:text-primary",
+                  isActive && "border-primary/[0.12] bg-gradient-to-r from-primary/[0.12] to-primary/[0.03] text-primary shadow-[inset_0_1px_rgba(255,255,255,0.04)]",
                   isCollapsed && "justify-center"
                 )}
               >
@@ -85,11 +85,11 @@ export function SidebarNav({ isCollapsed, onToggle }: SidebarNavProps) {
             )
           })}
         </nav>
-        <div className="mt-auto border-t p-4">
+        <div className="mt-auto border-t border-white/[0.08] p-3">
             <UserProfile isCollapsed={isCollapsed} />
         </div>
-        <div className="absolute -right-4 top-16">
-          <Button size="icon-sm" variant="outline" onClick={onToggle} className="rounded-full bg-card">
+        <div className="absolute -right-3 top-16">
+          <Button size="icon-sm" variant="outline" onClick={onToggle} className="rounded-full bg-[#15233d]/95">
             {isCollapsed ? <PanelRightClose className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
           </Button>
         </div>

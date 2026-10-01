@@ -76,13 +76,13 @@ export function DriverWorkloadChart({ bookings, drivers }: DriverWorkloadChartPr
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
               <XAxis 
                   dataKey="name"
-                  stroke="#888888" 
+                  stroke="#7D8AA7"
                   fontSize={12} 
                   tickLine={false}
                   axisLine={false}
               />
               <YAxis
-                stroke="#888888"
+                stroke="#7D8AA7"
                 fontSize={12}
                 tickLine={false}
                 axisLine={false}

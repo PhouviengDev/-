@@ -179,10 +179,10 @@ export function DashboardClientPage() {
 
   return (
     <div className="space-y-6">
-       <div className="relative bg-gradient-to-r from-primary to-accent text-primary-foreground p-1 rounded-lg shadow-md flex justify-center items-center mb-6">
+       <div className="app-hero relative mb-4 flex min-h-16 items-center justify-center rounded-2xl border p-2 text-foreground md:mb-6">
             <div className="text-center">
                 <h1 className="font-headline text-xl md:text-2xl font-bold">Dashboard</h1>
-                <p className="mt-1 text-sm text-primary-foreground/80">
+                <p className="mt-1 text-sm text-muted-foreground">
                     ໜ້າສະແດງຈັດການລາຍງານຕ່າງໆ
                 </p>
             </div>

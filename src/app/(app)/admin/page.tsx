@@ -402,17 +402,17 @@ export default function AdminPage() {
 
     return (
         <div className="space-y-6">
-            <div className="relative bg-gradient-to-r from-primary to-accent text-primary-foreground p-1 rounded-lg shadow-md flex justify-center items-center mb-6">
+            <div className="app-hero relative mb-4 flex min-h-16 items-center justify-center rounded-2xl border p-2 text-foreground md:mb-6">
                 <div className="text-center">
                     <h1 className="font-headline text-xl md:text-2xl font-bold">ໜ້າ Admin</h1>
-                    <p className="mt-1 text-sm text-primary-foreground/80">
+                    <p className="mt-1 text-sm text-muted-foreground">
                         ອະນຸມັດການຈອງລົດ, ຈັດການລົດ ແລະ ໂຊເຟີ
                     </p>
                 </div>
             </div>
 
             {userBranch === "HQ" && (
-                <div className="flex justify-end items-center gap-2 mb-4 bg-card p-3 rounded-lg border shadow-sm">
+                <div className="glass-panel mb-4 flex items-center justify-end gap-2 rounded-xl border p-3">
                     <span className="text-sm font-medium text-muted-foreground">ກັ່ນຕອງຕາມສາຂາ (Filter by Branch):</span>
                     <Select value={selectedBranchFilter} onValueChange={setSelectedBranchFilter}>
                         <SelectTrigger className="w-[200px]">
@@ -428,14 +428,14 @@ export default function AdminPage() {
                 </div>
             )}
             
-            <div className="flex items-center p-1 bg-muted rounded-full">
+            <div className="glass-panel flex items-center rounded-2xl border p-1">
                 <button
                 onClick={() => setActiveTab('approve')}
                 className={cn(
                     "flex-1 px-2 sm:px-4 py-2 text-sm font-medium transition-colors text-center rounded-full flex items-center justify-center gap-2",
                     activeTab === 'approve'
-                    ? 'bg-primary text-primary-foreground shadow'
-                    : 'text-muted-foreground hover:bg-background/50'
+                    ? 'border border-primary/25 bg-primary/10 text-primary shadow-[0_0_14px_rgba(75,225,229,0.1)]'
+                    : 'border border-transparent text-muted-foreground hover:bg-white/[0.05] hover:text-foreground'
                 )}
                 >
                     ລາຍການອະນຸມັດ
@@ -446,8 +446,8 @@ export default function AdminPage() {
                 className={cn(
                     "flex-1 px-2 sm:px-4 py-2 text-sm font-medium transition-colors text-center rounded-full flex items-center justify-center gap-2",
                     activeTab === 'manage'
-                    ? 'bg-primary text-primary-foreground shadow'
-                    : 'text-muted-foreground hover:bg-background/50'
+                    ? 'border border-primary/25 bg-primary/10 text-primary shadow-[0_0_14px_rgba(75,225,229,0.1)]'
+                    : 'border border-transparent text-muted-foreground hover:bg-white/[0.05] hover:text-foreground'
                 )}
                 >
                     ຈັດການລົດ&ໂຊເຟີ
@@ -457,8 +457,8 @@ export default function AdminPage() {
                 className={cn(
                     "flex-1 px-2 sm:px-4 py-2 text-sm font-medium transition-colors text-center rounded-full flex items-center justify-center gap-2",
                     activeTab === 'administrator'
-                    ? 'bg-primary text-primary-foreground shadow'
-                    : 'text-muted-foreground hover:bg-background/50'
+                    ? 'border border-primary/25 bg-primary/10 text-primary shadow-[0_0_14px_rgba(75,225,229,0.1)]'
+                    : 'border border-transparent text-muted-foreground hover:bg-white/[0.05] hover:text-foreground'
                 )}
                 >
                     Administrator

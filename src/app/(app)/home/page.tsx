@@ -59,7 +59,7 @@ function DriverCard({ driver, booking }: { driver: Driver; booking?: Booking }) 
     const whatsappNumber = driver.mobile.replace(/[^0-9]/g, "");
 
     return (
-        <Card className="glass-panel w-full overflow-hidden rounded-xl transition-all duration-300 group">
+        <Card className="w-full overflow-hidden rounded-xl transition-all duration-300 group">
             <div className="p-4 flex flex-row items-center gap-4">
                 <div className="relative h-24 w-24 sm:h-28 sm:w-28 flex-shrink-0">
                     <Badge variant={statusInfo.variant} className={cn("absolute bottom-0 left-1/2 -translate-x-1/2 z-10 text-[10px] shadow-md px-1.5 py-0.5 whitespace-nowrap", statusInfo.className)}>

@@ -53,10 +53,10 @@ export function TimeSlotView({ vehicles, bookings, onBookNow }: TimeSlotViewProp
     };
 
     return (
-        <ScrollArea className="w-full whitespace-nowrap rounded-lg border">
+        <ScrollArea className="glass-card w-full whitespace-nowrap rounded-xl border">
             <div className="relative p-4 min-w-[700px]">
                 <div className="grid" style={{ gridTemplateColumns: 'minmax(120px, 1.5fr) repeat(24, minmax(40px, 1fr))' }}>
-                    <div className="font-semibold text-muted-foreground sticky left-0 z-10 bg-background">Vehicle</div>
+                    <div className="sticky left-0 z-10 bg-[#101c33]/95 font-semibold text-muted-foreground backdrop-blur-lg">Vehicle</div>
                     {timeSlots.map(slot => (
                         <div key={slot} className="text-center text-xs text-muted-foreground border-l">
                             {format(parse(slot, 'HH:mm', new Date()), 'ha')}
@@ -66,7 +66,7 @@ export function TimeSlotView({ vehicles, bookings, onBookNow }: TimeSlotViewProp
                 <div className="mt-2 space-y-2">
                     {vehicles.map(vehicle => (
                         <div key={vehicle.id} className="grid items-center" style={{ gridTemplateColumns: 'minmax(120px, 1.5fr) repeat(24, minmax(40px, 1fr))' }}>
-                            <div className="overflow-hidden text-ellipsis whitespace-nowrap sticky left-0 z-10 bg-background h-full flex items-center border-r pr-2">
+                            <div className="sticky left-0 z-10 flex h-full items-center overflow-hidden text-ellipsis whitespace-nowrap border-r bg-[#101c33]/95 pr-2 backdrop-blur-lg">
                                 <div className="py-0">
                                     <div className="font-medium text-sm">{vehicle.name}</div>
                                     <div className="text-xs text-muted-foreground">{vehicle.licensePlate}</div>
@@ -88,7 +88,7 @@ export function TimeSlotView({ vehicles, bookings, onBookNow }: TimeSlotViewProp
                                                     className={cn("h-8 border-l w-full transition-colors",
                                                         booking && "bg-accent/80 hover:bg-accent",
                                                         isPastSlot && !booking && "bg-muted/30",
-                                                        !isDisabled && "bg-green-100/60 hover:bg-green-200/80 cursor-pointer",
+                                                        !isDisabled && "cursor-pointer border-[#55D8BA]/15 bg-[#55D8BA]/[0.07] text-[#8ce9d3] hover:bg-[#55D8BA]/[0.12]",
                                                         vehicle.status === 'Maintenance' && 'bg-destructive/10 cursor-not-allowed'
                                                     )}
                                                 ></button>

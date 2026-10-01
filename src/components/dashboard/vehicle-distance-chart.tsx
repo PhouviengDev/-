@@ -84,7 +84,7 @@ export function VehicleDistanceChart({ bookings, vehicles }: VehicleDistanceChar
               <YAxis 
                   dataKey="name"
                   type="category"
-                  stroke="#888888" 
+                  stroke="#7D8AA7"
                   fontSize={12} 
                   tickLine={false}
                   axisLine={false}
@@ -93,7 +93,7 @@ export function VehicleDistanceChart({ bookings, vehicles }: VehicleDistanceChar
               />
               <XAxis
                 type="number"
-                stroke="#888888"
+                stroke="#7D8AA7"
                 fontSize={12}
                 tickLine={false}
                 axisLine={false}
@@ -110,5 +110,3 @@ export function VehicleDistanceChart({ bookings, vehicles }: VehicleDistanceChar
     </Card>
   )
 }
-
-    

@@ -11,8 +11,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        body: ['"Noto Sans Lao"', '"Noto Sans"', '"PT Sans"', 'sans-serif'],
-        headline: ['"Noto Sans Lao"', '"Playfair Display"', 'serif'],
+        body: ['Inter', '"Noto Sans Lao"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
+        headline: ['Inter', '"Noto Sans Lao"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'sans-serif'],
         code: ['monospace'],
       },
       colors: {

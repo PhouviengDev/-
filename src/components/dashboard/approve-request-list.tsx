@@ -55,7 +55,7 @@ function ApproveRequestItem({ booking, onEdit, onApprove, onCancel, onVehicleCha
     );
 
     return (
-        <div key={booking.id} className="flex flex-col md:flex-row items-start md:items-center justify-between p-3 rounded-lg border bg-card shadow-sm gap-4">
+        <div key={booking.id} className="glass-card flex flex-col items-start justify-between gap-4 rounded-xl border p-3 md:flex-row md:items-center">
             <div className="flex items-start gap-4 flex-1">
                 <Image 
                     src={booking.imageUrl} 

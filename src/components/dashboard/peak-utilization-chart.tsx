@@ -36,7 +36,7 @@ type PeakUtilizationChartProps = {
 const CustomTooltipContent = ({ active, payload, label }: TooltipProps<number, string>) => {
     if (active && payload && payload.length) {
       return (
-        <div className="rounded-lg border bg-background p-2 shadow-sm">
+        <div className="rounded-xl border border-white/[0.14] bg-[rgba(28,40,67,0.96)] p-2 text-foreground shadow-[0_14px_32px_rgba(0,0,0,0.38)] backdrop-blur-xl">
           <p className="font-bold text-foreground mb-1">{label}</p>
           {payload.map((pld, index) => (
             <div key={index} className="flex items-center gap-2 text-sm">

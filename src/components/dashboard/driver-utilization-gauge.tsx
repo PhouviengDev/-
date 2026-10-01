@@ -23,7 +23,7 @@ const CustomTooltip = ({ active, payload }: TooltipProps<number, string>) => {
       if (payload[0].name === 'In Use') {
         const inUseDrivers = payload[0].payload.drivers;
         return (
-          <div className="rounded-lg border bg-background p-2 shadow-sm">
+          <div className="rounded-xl border border-white/[0.14] bg-[rgba(28,40,67,0.96)] p-2 text-foreground shadow-[0_14px_32px_rgba(0,0,0,0.38)] backdrop-blur-xl">
             <p className="font-bold text-foreground">Active Drivers:</p>
             <ul className="list-disc list-inside text-muted-foreground">
               {inUseDrivers.map((d: Driver) => <li key={d.id}>{d.name}</li>)}

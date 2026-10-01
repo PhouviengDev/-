@@ -43,23 +43,23 @@ const getStatusInfo = (driver: Driver, allDriverBookings: Booking[]) => {
         const ongoingBooking = allDriverBookings.find(b => b.status === "Ongoing");
         const isMultiDay = ongoingBooking ? ongoingBooking.startDate !== ongoingBooking.endDate : false;
         const text = isMultiDay ? "ເດີນທາງຕ່າງແຂວງ" : "ກຳລັງເດີນທາງ";
-        return { text, icon: Car, color: 'text-white', bg: 'bg-orange-500' };
+        return { text, icon: Car, color: 'text-[#F4C66B]', bg: 'border border-[#F4C66B]/20 bg-[#F4C66B]/10' };
     }
-    if (driver.status === 'Take leave') return { text: "ລາພັກ", icon: Moon, color: 'text-gray-500', bg: 'bg-gray-100' };
-    if (driver.status === 'On trip province') return { text: "ເດີນທາງຕ່າງແຂວງ", icon: Car, color: 'text-white', bg: 'bg-purple-500' };
-    if (hasApproved) return { text: "ມີຄິວ", icon: Car, color: 'text-white', bg: 'bg-blue-500' };
+    if (driver.status === 'Take leave') return { text: "ລາພັກ", icon: Moon, color: 'text-muted-foreground', bg: 'border border-white/10 bg-white/[0.05]' };
+    if (driver.status === 'On trip province') return { text: "ເດີນທາງຕ່າງແຂວງ", icon: Car, color: 'text-[#9FB8FF]', bg: 'border border-[#9FB8FF]/20 bg-[#9FB8FF]/10' };
+    if (hasApproved) return { text: "ມີຄິວ", icon: Car, color: 'text-primary', bg: 'border border-primary/20 bg-primary/10' };
     
-    return { text: "ຫວ່າງ", icon: CheckCircle, color: 'text-green-600', bg: 'bg-green-100' };
+    return { text: "ຫວ່າງ", icon: CheckCircle, color: 'text-[#55D8BA]', bg: 'border border-[#55D8BA]/20 bg-[#55D8BA]/10' };
 }
 
 const getBookingColor = (status: Booking["status"]) => {
   switch (status) {
     case "Ongoing":
-      return "bg-orange-500 border-orange-600 text-white";
+      return "border-[#F4C66B]/25 bg-[#8f6829]/70 text-[#fff0cb]";
     case "Approved":
-      return "bg-blue-500 border-blue-600 text-white";
+      return "border-primary/25 bg-[#286f7b]/70 text-[#d5ffff]";
     default:
-      return "bg-gray-500 border-gray-600 text-white";
+      return "border-white/15 bg-[#45516b]/70 text-foreground";
   }
 };
 
@@ -160,7 +160,7 @@ export function DriverScheduleBoard({ drivers, bookings, vehicles }: DriverSched
   }
 
   return (
-    <div className="bg-card rounded-xl border shadow-sm">
+    <div className="glass-panel rounded-2xl border">
       <div className="p-4 md:p-6 border-b">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div>
@@ -171,7 +171,7 @@ export function DriverScheduleBoard({ drivers, bookings, vehicles }: DriverSched
       <CardContent className="p-0">
         <ScrollArea className="w-full whitespace-nowrap">
           <div className="relative min-w-[1700px] p-4 md:p-6">
-            <div className="grid grid-cols-[minmax(250px,auto)_repeat(18,1fr)] sticky top-0 bg-card z-10 pb-2">
+            <div className="sticky top-0 z-10 grid grid-cols-[minmax(250px,auto)_repeat(18,1fr)] bg-[#13203a]/95 pb-2 backdrop-blur-xl">
               <div className="text-sm font-semibold text-muted-foreground pl-2">ໂຊເຟີ ({filteredDrivers.length})</div>
               {timeSlots.map((hour) => (
                 <div key={hour} className="text-center text-xs text-muted-foreground border-l">
@@ -185,7 +185,7 @@ export function DriverScheduleBoard({ drivers, bookings, vehicles }: DriverSched
                     <div></div>
                      <div className="grid grid-cols-18 h-full">
                         {timeSlots.map((_, index) => (
-                        <div key={index} className="border-r h-full border-solid border-gray-200 dark:border-gray-700"></div>
+                        <div key={index} className="h-full border-r border-solid border-white/[0.07]"></div>
                         ))}
                     </div>
                 </div>
@@ -195,7 +195,7 @@ export function DriverScheduleBoard({ drivers, bookings, vehicles }: DriverSched
                     const status = getStatusInfo(driver, driver.bookings);
                     const StatusIcon = status.icon;
                     return (
-                        <div key={driver.id} className="grid grid-cols-[minmax(250px,auto)_1fr] items-center min-h-[50px] border-b border-gray-200 dark:border-gray-700 last:border-b-0 py-2 my-1">
+                        <div key={driver.id} className="my-1 grid min-h-[50px] grid-cols-[minmax(250px,auto)_1fr] items-center border-b border-white/[0.07] py-2 last:border-b-0">
                             <div className="flex items-center gap-3 pl-2 pr-2">
                                 <div className="relative flex-shrink-0">
                                     <Avatar className="h-10 w-10">
@@ -226,7 +226,7 @@ export function DriverScheduleBoard({ drivers, bookings, vehicles }: DriverSched
                                                 <TooltipTrigger asChild>
                                                     <div
                                                         className={cn(
-                                                            "absolute rounded-lg text-white text-xs flex flex-col justify-center px-2 overflow-hidden shadow-md h-[calc(100%-4px)]",
+                                                            "absolute flex h-[calc(100%-4px)] flex-col justify-center overflow-hidden rounded-lg border px-2 text-xs shadow-[0_4px_12px_rgba(0,0,0,0.22),inset_0_1px_rgba(255,255,255,0.08)]",
                                                             getBookingColor(booking.status)
                                                         )}
                                                         style={{ left, width, top: '50%', transform: 'translateY(-50%)' }}

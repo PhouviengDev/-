@@ -3,6 +3,7 @@
 
 import { useAppContext } from "@/context/app-context";
 import Image from "next/image";
+import { Button } from "@/components/ui/button";
 
 function GoogleIcon() {
     return (
@@ -18,13 +19,13 @@ function GoogleIcon() {
 
 function Logo() {
     return (
-        <div className="w-20 h-20 flex items-center justify-center">
+        <div className="flex h-24 w-24 items-center justify-center rounded-[24px] border border-primary/20 bg-primary/[0.05] shadow-[inset_0_1px_rgba(255,255,255,0.08),0_0_28px_rgba(75,225,229,0.12)]">
             <Image 
-                src="https://res.cloudinary.com/dde9imf5w/image/upload/v1754448818/CSE_Logo_none_Letter_h4iy8i.jpg" 
+                src="/icons/logo-transparent.png"
                 alt="Logo"
                 width={80}
                 height={80}
-                className="rounded-2xl shadow-lg"
+                className="h-20 w-20 object-contain drop-shadow-[0_0_14px_rgba(75,225,229,0.2)]"
             />
         </div>
     )
@@ -37,41 +38,40 @@ export default function WelcomePage() {
     // to prevent conflicting loops and flickering.
 
     return (
-        <div className="relative flex items-center justify-center min-h-screen bg-gradient-to-br from-sky-100 via-white to-purple-100 overflow-hidden">
-            {/* Floating orbs */}
-            <div className="absolute top-10 -left-20 w-72 h-72 bg-purple-200 rounded-full opacity-50 animate-blob"></div>
-            <div className="absolute bottom-10 -right-20 w-72 h-72 bg-sky-200 rounded-full opacity-50 animate-blob animation-delay-2000"></div>
-            <div className="absolute top-1/2 left-1/4 w-48 h-48 bg-purple-200 rounded-full opacity-40 animate-blob animation-delay-4000"></div>
-            <div className="absolute bottom-1/4 right-1/4 w-48 h-48 bg-sky-200 rounded-full opacity-40 animate-blob animation-delay-6000"></div>
+        <div className="app-shell-premium relative flex min-h-screen items-center justify-center overflow-hidden">
+            <div className="absolute -left-28 top-8 h-80 w-80 rounded-full bg-[#3d4796]/10 blur-3xl"></div>
+            <div className="absolute -right-28 bottom-8 h-80 w-80 rounded-full bg-primary/[0.07] blur-3xl"></div>
 
 
-            <main className="relative z-10 flex flex-col items-center justify-center text-center p-4">
-                <div className="bg-white/50 backdrop-blur-xl rounded-2xl shadow-lg p-8 max-w-md w-full transition-all duration-300 hover:shadow-2xl">
+            <main className="relative z-10 flex flex-col items-center justify-center p-4 text-center">
+                <div className="glass-panel w-full max-w-md rounded-[22px] border p-7 sm:p-8">
                     <div className="flex justify-center mb-6">
                         <Logo />
                     </div>
-                    <h1 className="text-3xl font-bold text-gray-800 font-headline mb-2">
+                    <h1 className="mb-2 font-headline text-3xl font-semibold text-foreground">
                         ລະບົບຈອງລົດ
                     </h1>
-                    <p className="text-gray-500 mb-8 font-body">
+                    <p className="mb-8 font-body text-muted-foreground">
                         ທ່ານສາມາດຈອງໄດ້ເລີຍ
                     </p>
 
-                    <button
+                    <Button
                         onClick={signIn}
-                        className="w-full bg-white flex items-center justify-center gap-3 text-gray-700 font-semibold py-3 px-4 rounded-lg border border-gray-200 shadow-sm hover:shadow-md hover:scale-105 transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary"
+                        variant="outline"
+                        size="lg"
+                        className="w-full gap-3 rounded-xl"
                     >
                         <GoogleIcon />
                         ເຂົ້າສູ່ລະບົບ
-                    </button>
+                    </Button>
 
                     <div className="my-6">
                         <div className="relative">
                             <div className="absolute inset-0 flex items-center">
-                                <div className="w-full border-t border-gray-200"></div>
+                                <div className="w-full border-t border-white/[0.1]"></div>
                             </div>
                             <div className="relative flex justify-center text-sm">
-                                <span className="px-2 bg-white/0 text-gray-400 font-medium tracking-wider">
+                                <span className="bg-transparent px-2 text-xs font-medium tracking-wider text-muted-foreground">
                                     ບໍລິການວ່ອງໄວທັນໃຈ
                                 </span>
                             </div>
@@ -79,7 +79,7 @@ export default function WelcomePage() {
                     </div>
                 </div>
 
-                <footer className="mt-8 text-gray-400 text-sm">
+                <footer className="mt-8 text-sm text-muted-foreground">
                     CSE Vehicle App
                 </footer>
             </main>
