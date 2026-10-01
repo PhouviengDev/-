@@ -12,6 +12,8 @@ admin.initializeApp({projectId: process.env.GCLOUD_PROJECT});
 const db = getFirestore();
 const fcm = getMessaging();
 
+type DevicePlatform = "android" | "ios" | "desktop" | "standard";
+
 /**
  * A token plus all Firestore documents that reference it. Keeping the
  * references lets us remove expired subscriptions after an FCM response.
@@ -19,17 +21,30 @@ const fcm = getMessaging();
 type TokenRegistration = {
   token: string;
   refs: DocumentReference[];
-  platform: "android" | "standard";
+  platform: DevicePlatform;
 };
 
 /**
- * Determines whether a stored web token belongs to an Android browser.
+ * Determines the payload group for a stored web token.
+ * @param {unknown} platform Platform value stored with the device token.
  * @param {unknown} userAgent Browser user-agent value stored with the token.
- * @return {"android" | "standard"} Notification payload group.
+ * @return {DevicePlatform} Notification payload group.
  */
-function getDevicePlatform(userAgent: unknown): "android" | "standard" {
-  return typeof userAgent === "string" && /Android/i.test(userAgent) ?
-    "android" : "standard";
+function getDevicePlatform(
+  platform: unknown,
+  userAgent: unknown
+): DevicePlatform {
+  if (
+    platform === "android" ||
+    platform === "ios" ||
+    platform === "desktop"
+  ) {
+    return platform;
+  }
+  if (typeof userAgent !== "string") return "standard";
+  if (/Android/i.test(userAgent)) return "android";
+  if (/iPad|iPhone|iPod|Macintosh.*Mobile/i.test(userAgent)) return "ios";
+  return "desktop";
 }
 
 /**
@@ -37,13 +52,13 @@ function getDevicePlatform(userAgent: unknown): "android" | "standard" {
  * @param {Map<string, TokenRegistration>} registrations Existing registrations.
  * @param {unknown} token Candidate token value from Firestore.
  * @param {DocumentReference} ref Document that owns the token.
- * @param {"android" | "standard"} platform Device notification platform.
+ * @param {DevicePlatform} platform Device notification platform.
  */
 function mergeRegistration(
   registrations: Map<string, TokenRegistration>,
   token: unknown,
   ref: DocumentReference,
-  platform: "android" | "standard" = "standard"
+  platform: DevicePlatform = "standard"
 ) {
   if (typeof token !== "string" || !token.trim()) return;
 
@@ -51,7 +66,9 @@ function mergeRegistration(
   const existing = registrations.get(cleanToken);
   if (existing) {
     existing.refs.push(ref);
-    if (platform === "android") existing.platform = platform;
+    if (existing.platform === "standard" && platform !== "standard") {
+      existing.platform = platform;
+    }
   } else {
     registrations.set(cleanToken, {
       token: cleanToken,
@@ -91,7 +108,7 @@ async function getUserTokens(
       registrations,
       device.token,
       deviceDoc.ref,
-      getDevicePlatform(device.userAgent)
+      getDevicePlatform(device.platform, device.userAgent)
     );
   });
 
@@ -223,7 +240,38 @@ function createAndroidHeadsUpMessage(
 }
 
 /**
- * Sends an enhanced payload to Android and the safe payload everywhere else.
+ * Keeps supported desktop notifications visible until the user handles them.
+ * @param {Omit<MulticastMessage, "tokens">} message Base notification payload.
+ * @param {string} tag Stable notification identifier.
+ * @return {Omit<MulticastMessage, "tokens">} Desktop attention payload.
+ */
+function createDesktopAttentionMessage(
+  message: Omit<MulticastMessage, "tokens">,
+  tag: string
+): Omit<MulticastMessage, "tokens"> {
+  return {
+    ...message,
+    webpush: {
+      ...message.webpush,
+      headers: {
+        ...message.webpush?.headers,
+        Urgency: "high",
+        TTL: "86400",
+      },
+      notification: {
+        ...message.webpush?.notification,
+        tag,
+        renotify: true,
+        requireInteraction: true,
+        silent: false,
+        timestamp: Date.now(),
+      },
+    },
+  };
+}
+
+/**
+ * Sends tailored payloads to Android, desktop, and Apple/legacy devices.
  * @param {Omit<MulticastMessage, "tokens">} message Base notification payload.
  * @param {TokenRegistration[]} registrations Target device registrations.
  * @param {string} tag Stable notification identifier.
@@ -237,20 +285,33 @@ async function sendByPlatform(
   const android = registrations.filter(
     (registration) => registration.platform === "android"
   );
-  const standard = registrations.filter(
-    (registration) => registration.platform !== "android"
+  const desktop = registrations.filter(
+    (registration) => registration.platform === "desktop"
   );
-  const [standardResponse, androidResponse] = await Promise.all([
-    sendToDevices(message, standard),
-    sendToDevices(createAndroidHeadsUpMessage(message, tag), android),
-  ]);
+  const standard = registrations.filter(
+    (registration) =>
+      registration.platform !== "android" &&
+      registration.platform !== "desktop"
+  );
+  const [standardResponse, androidResponse, desktopResponse] =
+    await Promise.all([
+      sendToDevices(message, standard),
+      sendToDevices(createAndroidHeadsUpMessage(message, tag), android),
+      sendToDevices(createDesktopAttentionMessage(message, tag), desktop),
+    ]);
 
   return {
     successCount:
-      standardResponse.successCount + androidResponse.successCount,
+      standardResponse.successCount +
+      androidResponse.successCount +
+      desktopResponse.successCount,
     failureCount:
-      standardResponse.failureCount + androidResponse.failureCount,
+      standardResponse.failureCount +
+      androidResponse.failureCount +
+      desktopResponse.failureCount,
     androidCount: android.length,
+    desktopCount: desktop.length,
+    appleOrLegacyCount: standard.length,
   };
 }
 
@@ -330,6 +391,9 @@ export const onbookingcreated = functions.firestore.onDocumentCreated(
       console.log("Notifications sent:", {
         success: response.successCount,
         failure: response.failureCount,
+        android: response.androidCount,
+        desktop: response.desktopCount,
+        appleOrLegacy: response.appleOrLegacyCount,
       });
     } catch (error) {
       console.error("Error sending driver notifications:", error);
@@ -413,7 +477,9 @@ export const onbookingupdated = functions.firestore.onDocumentUpdated(
           `Approval notification sent to UID ${userAuthUid}. ` +
           `Success: ${response.successCount}, ` +
           `Failure: ${response.failureCount}, ` +
-          `Android heads-up: ${response.androidCount}`
+          `Android heads-up: ${response.androidCount}, ` +
+          `Desktop attention: ${response.desktopCount}, ` +
+          `Apple/legacy: ${response.appleOrLegacyCount}`
         );
       } catch (error) {
         console.error(

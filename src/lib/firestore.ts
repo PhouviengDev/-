@@ -392,7 +392,11 @@ export const deleteReporter = async (reporterId: string) => {
 
 
 // Save or update FCM token for any user in the unified fcmTokens collection
-export const saveFcmToken = async (userId: string, token: string) => {
+export const saveFcmToken = async (
+    userId: string,
+    token: string,
+    platform: 'android' | 'ios' | 'desktop',
+) => {
     if (!userId || !token) {
         console.error("Missing userId or token for saveFcmToken");
         return;
@@ -417,6 +421,7 @@ export const saveFcmToken = async (userId: string, token: string) => {
             }, { merge: true }),
             setDoc(deviceTokenRef, {
                 token,
+                platform,
                 userAgent: navigator.userAgent,
                 updatedAt: serverTimestamp(),
             }, { merge: true }),

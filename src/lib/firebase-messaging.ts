@@ -17,6 +17,7 @@ export type PushSetupResult =
   | "error";
 
 type NavigatorWithStandalone = Navigator & { standalone?: boolean };
+type PushDevicePlatform = "android" | "ios" | "desktop";
 
 export const PUSH_SETUP_STATUS_EVENT = "vehicle-booking:push-setup-status";
 const IPHONE_PUSH_REPAIR_KEY = "vehicle-booking:iphone-push-repair";
@@ -37,6 +38,12 @@ export function isIosDevice() {
 export function isIphoneDevice() {
   if (typeof navigator === "undefined") return false;
   return /iPhone|iPod/.test(navigator.userAgent);
+}
+
+function getPushDevicePlatform(): PushDevicePlatform {
+  if (/Android/i.test(navigator.userAgent)) return "android";
+  if (isIosDevice()) return "ios";
+  return "desktop";
 }
 
 export function needsIphonePushRepair() {
@@ -141,7 +148,11 @@ async function performRegistrationAndSaveToken(
       return "error";
     }
 
-    await saveFcmTokenToFirestore(userId, token.trim().replace(/^"|"$/g, ""));
+    await saveFcmTokenToFirestore(
+      userId,
+      token.trim().replace(/^"|"$/g, ""),
+      getPushDevicePlatform(),
+    );
     markIphonePushRepairComplete();
     publishPushSetupStatus("enabled");
     return "enabled";
