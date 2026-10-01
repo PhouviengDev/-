@@ -56,6 +56,7 @@ export default function AdminPage() {
         approvers, loadingApprovers,
         reporters, loadingReporters,
         announcement, loadingAnnouncement, updateAnnouncement: updateAnnouncementContext,
+        homeHeader, loadingHomeHeader, updateHomeHeader,
         addVehicle: addVehicleToContext, 
         updateVehicle: updateVehicleInContext,
         deleteVehicle,
@@ -166,6 +167,21 @@ export default function AdminPage() {
         }
     });
 
+    const homeHeaderSchema = z.object({
+        title: z.string().trim().min(1, "Header title is required.").max(60, "Use 60 characters or fewer."),
+        subtitle: z.string().trim().min(1, "Header subtitle is required.").max(100, "Use 100 characters or fewer."),
+    });
+
+    type HomeHeaderFormValues = z.infer<typeof homeHeaderSchema>;
+
+    const homeHeaderForm = useForm<HomeHeaderFormValues>({
+        resolver: zodResolver(homeHeaderSchema),
+        defaultValues: {
+            title: "",
+            subtitle: "",
+        },
+    });
+
     useEffect(() => {
         if (announcement) {
             announcementForm.reset({
@@ -174,6 +190,10 @@ export default function AdminPage() {
             });
         }
     }, [announcement, announcementForm]);
+
+    useEffect(() => {
+        homeHeaderForm.reset(homeHeader);
+    }, [homeHeader, homeHeaderForm]);
 
     const handleAnnouncementSubmit = async (data: AnnouncementFormValues) => {
         const urls = data.imageUrls.split('\n').filter(url => {
@@ -191,6 +211,13 @@ export default function AdminPage() {
         }
         const { imageUrls, ...rest } = data;
         await updateAnnouncementContext({ ...rest, imageUrls: urls });
+    };
+
+    const handleHomeHeaderSubmit = async (data: HomeHeaderFormValues) => {
+        await updateHomeHeader({
+            title: data.title.trim(),
+            subtitle: data.subtitle.trim(),
+        });
     };
 
 
@@ -750,6 +777,56 @@ export default function AdminPage() {
                                     )}
                                 />
                                 <Button type="submit">Save Announcement</Button>
+                            </form>
+                        </Form>
+                    )}
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Home Header Text</CardTitle>
+                    <CardDescription>
+                        Edit the title and subtitle displayed over the hydropower banner on the home page.
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    {loadingHomeHeader ? (
+                        <Skeleton className="h-40 w-full" />
+                    ) : (
+                        <Form {...homeHeaderForm}>
+                            <form onSubmit={homeHeaderForm.handleSubmit(handleHomeHeaderSubmit)} className="space-y-4">
+                                <FormField
+                                    control={homeHeaderForm.control}
+                                    name="title"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Header Title</FormLabel>
+                                            <FormControl>
+                                                <Input placeholder="ລະບົບຈອງລົດ" {...field} />
+                                            </FormControl>
+                                            <FormDescription>Maximum 60 characters.</FormDescription>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <FormField
+                                    control={homeHeaderForm.control}
+                                    name="subtitle"
+                                    render={({ field }) => (
+                                        <FormItem>
+                                            <FormLabel>Header Subtitle</FormLabel>
+                                            <FormControl>
+                                                <Input placeholder="ທ່ານສາມາດຈອງລົດໄດ້ເລີຍ" {...field} />
+                                            </FormControl>
+                                            <FormDescription>Maximum 100 characters.</FormDescription>
+                                            <FormMessage />
+                                        </FormItem>
+                                    )}
+                                />
+                                <Button type="submit" disabled={homeHeaderForm.formState.isSubmitting}>
+                                    {homeHeaderForm.formState.isSubmitting ? "Saving..." : "Save Home Header"}
+                                </Button>
                             </form>
                         </Form>
                     )}

@@ -527,3 +527,50 @@ export const ondrivercreated = functions.firestore.onDocumentCreated(
     }
   }
 );
+
+export const updateHomeHeader = functions.https.onCall(
+  async (request) => {
+    const email = request.auth?.token.email;
+    if (typeof email !== "string" || !email) {
+      throw new functions.https.HttpsError(
+        "unauthenticated",
+        "You must be signed in to update the home header."
+      );
+    }
+
+    const approverSnapshot = await db
+      .collection("approvers")
+      .where("email", "==", email)
+      .where("status", "==", "Active")
+      .limit(1)
+      .get();
+
+    if (approverSnapshot.empty) {
+      throw new functions.https.HttpsError(
+        "permission-denied",
+        "Only active administrators can update the home header."
+      );
+    }
+
+    const title = typeof request.data?.title === "string" ?
+      request.data.title.trim() : "";
+    const subtitle = typeof request.data?.subtitle === "string" ?
+      request.data.subtitle.trim() : "";
+
+    if (!title || title.length > 60 || !subtitle || subtitle.length > 100) {
+      throw new functions.https.HttpsError(
+        "invalid-argument",
+        "Use a title of 1-60 characters and subtitle of 1-100 characters."
+      );
+    }
+
+    await db.collection("settings").doc("homeHeader").set({
+      title,
+      subtitle,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+      updatedBy: email,
+    }, {merge: true});
+
+    return {success: true};
+  }
+);

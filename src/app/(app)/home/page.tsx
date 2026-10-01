@@ -553,6 +553,8 @@ function VehicleDisplay() {
 }
 
 function HomePageContent() {
+    const { homeHeader } = useAppContext();
+
     return (
       <div>
           <div className="app-hero relative mb-3 flex min-h-24 items-center justify-center overflow-hidden rounded-xl border p-2 text-foreground md:mb-6 md:min-h-28">
@@ -572,9 +574,9 @@ function HomePageContent() {
               </Link>
               
               <div className="relative z-10 px-20 text-center md:px-24">
-                  <h1 className="font-headline text-xl font-bold text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] md:text-2xl">ລະບົບຈອງລົດ</h1>
+                  <h1 className="font-headline text-xl font-bold text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] md:text-2xl">{homeHeader.title}</h1>
                   <p className="mt-1 text-sm text-blue-50/85 drop-shadow-[0_1px_5px_rgba(0,0,0,0.9)]">
-                      ທ່ານສາມາດຈອງລົດໄດ້ເລີຍ
+                      {homeHeader.subtitle}
                   </p>
               </div>
   

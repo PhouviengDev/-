@@ -2,10 +2,11 @@
 "use client"
 
 import React, { createContext, useContext, useState, ReactNode, useEffect, useMemo } from 'react';
-import type { Vehicle, Booking, Driver, Coordinates, ArrivalPoint, Attendee, Approver, User, Reporter, Announcement } from '@/lib/types';
+import type { Vehicle, Booking, Driver, Coordinates, ArrivalPoint, Attendee, Approver, User, Reporter, Announcement, HomeHeaderSettings } from '@/lib/types';
 import { updateVehicle as updateVehicleFs, deleteVehicle as deleteVehicleFs, addBooking as addBookingFs, updateBooking as fbUpdateBooking, addVehicle as addVehicleFs, addDriver as addDriverFs, updateDriver as updateDriverFs, deleteDriver as deleteDriverFs, addAttendee as addAttendeeFs, updateAttendee as updateAttendeeFs, deleteAttendee as deleteAttendeeFs, addApprover as addApproverFs, updateApprover as updateApproverFs, deleteApprover as deleteApproverFs, addReporter as addReporterFs, updateReporter as updateReporterFs, deleteReporter as deleteReporterFs } from '@/lib/firestore';
 import { collection, onSnapshot, query, deleteField, doc, setDoc } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { cloudFunctions, db } from '@/lib/firebase';
+import { httpsCallable } from 'firebase/functions';
 import { toast } from '@/hooks/use-toast';
 import { isBefore, parse } from 'date-fns';
 import { checkOverlap } from '@/lib/utils';
@@ -36,6 +37,8 @@ interface AppContextType {
     loadingReporters: boolean;
     announcement: Announcement | null;
     loadingAnnouncement: boolean;
+    homeHeader: HomeHeaderSettings;
+    loadingHomeHeader: boolean;
     allBookings: Booking[];
     bookings: {
         requesting: Booking[];
@@ -59,6 +62,7 @@ interface AppContextType {
     updateReporter: (reporter: Reporter) => void;
     deleteReporter: (reporterId: string) => void;
     updateAnnouncement: (data: Partial<Announcement>) => Promise<void>;
+    updateHomeHeader: (data: HomeHeaderSettings) => Promise<void>;
     addBooking: (booking: Omit<Booking, 'id' | 'status'>) => void;
     updateBooking: (bookingId: string, bookingData: Partial<Booking>) => void;
     approveBooking: (booking: Booking, user?: User | null, isAcceptance?: boolean) => void;
@@ -70,6 +74,11 @@ interface AppContextType {
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
+
+const DEFAULT_HOME_HEADER: HomeHeaderSettings = {
+    title: 'ລະບົບຈອງລົດ',
+    subtitle: 'ທ່ານສາມາດຈອງລົດໄດ້ເລີຍ',
+};
 
 const sortBookings = (a: Booking, b: Booking) => {
     if (a.status === 'Requesting' && b.status === 'Requesting') {
@@ -103,6 +112,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const [rawApprovers, setRawApprovers] = useState<Approver[]>([]);
     const [rawReporters, setRawReporters] = useState<Reporter[]>([]);
     const [announcement, setAnnouncement] = useState<Announcement | null>(null);
+    const [homeHeader, setHomeHeader] = useState<HomeHeaderSettings>(DEFAULT_HOME_HEADER);
 
     const [vehicles, setVehicles] = useState<Vehicle[]>([]);
     const [drivers, setDrivers] = useState<Driver[]>([]);
@@ -119,6 +129,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const [loadingApprovers, setLoadingApprovers] = useState(true);
     const [loadingReporters, setLoadingReporters] = useState(true);
     const [loadingAnnouncement, setLoadingAnnouncement] = useState(true);
+    const [loadingHomeHeader, setLoadingHomeHeader] = useState(true);
 
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
@@ -198,6 +209,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                     });
                 }
                 setLoadingAnnouncement(false);
+            }),
+            onSnapshot(doc(db, 'settings', 'homeHeader'), (snapshot) => {
+                if (snapshot.exists()) {
+                    setHomeHeader({ ...DEFAULT_HOME_HEADER, ...snapshot.data() } as HomeHeaderSettings);
+                } else {
+                    setHomeHeader(DEFAULT_HOME_HEADER);
+                }
+                setLoadingHomeHeader(false);
             }),
         ];
 
@@ -457,6 +476,18 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         } catch (error) {
             console.error("Failed to update announcement", error);
             toast({ variant: "destructive", title: "Error", description: "Failed to update announcement." });
+            throw error;
+        }
+    };
+
+    const updateHomeHeader = async (data: HomeHeaderSettings) => {
+        try {
+            const saveHomeHeader = httpsCallable<HomeHeaderSettings, { success: boolean }>(cloudFunctions, 'updateHomeHeader');
+            await saveHomeHeader(data);
+            toast({ title: "Home Header Updated" });
+        } catch (error) {
+            console.error("Failed to update home header", error);
+            toast({ variant: "destructive", title: "Error", description: "Failed to update the home header." });
             throw error;
         }
     };
@@ -782,6 +813,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         loadingReporters,
         announcement,
         loadingAnnouncement,
+        homeHeader,
+        loadingHomeHeader,
         allBookings: filteredAllBookings,
         bookings: {
             requesting: requestingBookings,
@@ -805,6 +838,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         updateReporter,
         deleteReporter,
         updateAnnouncement,
+        updateHomeHeader,
         addBooking,
         updateBooking,
         approveBooking,

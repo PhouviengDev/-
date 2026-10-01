@@ -133,3 +133,8 @@ export type Announcement = {
   imageUrls: string[];
   enabled: boolean;
 };
+
+export type HomeHeaderSettings = {
+  title: string;
+  subtitle: string;
+};
