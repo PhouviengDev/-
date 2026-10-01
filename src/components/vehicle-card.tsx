@@ -7,7 +7,7 @@ import type { Vehicle } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import { useEffect, useId, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { parse, isWithinInterval, format, differenceInMinutes, isBefore, isAfter, parseISO, differenceInDays, isSameDay } from "date-fns";
 import { useAppContext } from "@/context/app-context";
 import { toast } from "@/hooks/use-toast";
@@ -23,7 +23,6 @@ type ApprovedState = "none" | "in_use_soon" | "departing_soon" | "in_use";
 
 export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
   const { user, drivers, attendees, allBookings } = useAppContext();
-  const vehicleFilterId = `vehicle-cutout-${useId().replace(/:/g, "")}`;
   
   const requestingBookingsCount = useMemo(() => {
     if (!allBookings || !vehicle) return 0;
@@ -136,57 +135,23 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
     )}>
         <div className="p-4 flex flex-row items-center gap-4">
             <div className="relative h-24 w-24 flex-shrink-0 sm:h-32 sm:w-32">
-                <div
-                    aria-hidden="true"
-                    className="absolute inset-x-0 bottom-1 top-2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.24)_0%,rgba(92,224,232,0.14)_45%,transparent_74%)] blur-[3px]"
-                />
-                <svg aria-hidden="true" className="pointer-events-none absolute h-0 w-0">
-                    <filter
-                        id={vehicleFilterId}
-                        x="-25%"
-                        y="-25%"
-                        width="150%"
-                        height="165%"
-                        colorInterpolationFilters="sRGB"
-                    >
-                        <feColorMatrix
-                            in="SourceGraphic"
-                            type="matrix"
-                            values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -3.4 -3.4 -3.4 0 10.1"
-                            result="whiteKey"
-                        />
-                        <feComposite in="SourceGraphic" in2="whiteKey" operator="in" result="vehicleCutout" />
-                        <feDropShadow
-                            in="vehicleCutout"
-                            dx="0"
-                            dy="5"
-                            stdDeviation="4"
-                            floodColor="#07101f"
-                            floodOpacity="0.42"
-                            result="vehicleShadow"
-                        />
-                        <feMerge>
-                            <feMergeNode in="vehicleShadow" />
-                            <feMergeNode in="vehicleCutout" />
-                        </feMerge>
-                    </filter>
-                </svg>
                 <Badge variant={statusInfo.variant} className={cn("absolute -top-2 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap px-1.5 py-0.5 text-[10px] text-white shadow-md", 'className' in statusInfo && statusInfo.className)}>
                     <StatusIcon className="h-2.5 w-2.5 mr-1" />
                     {statusInfo.text}
                 </Badge>
-                <Image
-                    src={vehicle.imageUrl}
-                    alt={vehicle.name}
-                    fill
-                    style={{ filter: `url(#${vehicleFilterId})` }}
-                    className={cn(
-                        "z-[1] object-contain transition-transform duration-300",
-                        !(isOngoing || isMaintenance || isApproved) && "group-hover:scale-105"
-                    )}
-                    data-ai-hint={vehicle.dataAiHint}
-                    sizes="(max-width: 640px) 96px, 128px"
-                />
+                <div className="absolute inset-0 overflow-hidden rounded-full border-[3px] border-primary/55 bg-[radial-gradient(circle_at_38%_28%,rgba(255,255,255,0.98)_0%,rgba(224,248,250,0.96)_58%,rgba(116,220,226,0.78)_100%)] shadow-[0_0_0_1px_rgba(125,238,241,0.14),0_9px_22px_rgba(3,12,28,0.42),0_0_18px_rgba(75,225,229,0.18)] transition-[border-color,box-shadow,transform] duration-300 group-hover:border-primary/85 group-hover:shadow-[0_0_0_1px_rgba(125,238,241,0.2),0_10px_24px_rgba(3,12,28,0.46),0_0_22px_rgba(75,225,229,0.28)]">
+                    <Image
+                        src={vehicle.imageUrl}
+                        alt={vehicle.name}
+                        fill
+                        className={cn(
+                            "object-contain p-1.5 transition-transform duration-300",
+                            !(isOngoing || isMaintenance || isApproved) && "group-hover:scale-105"
+                        )}
+                        data-ai-hint={vehicle.dataAiHint}
+                        sizes="(max-width: 640px) 96px, 128px"
+                    />
+                </div>
             </div>
             
             <div className="flex-1 min-w-0">
