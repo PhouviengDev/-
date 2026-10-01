@@ -185,7 +185,7 @@ function VehicleDisplay() {
 
     const getSortStatus = (v: Vehicle) => {
         const baseStatus = v.bookingStatus || v.status;
-        if ((baseStatus === 'Ongoing' || baseStatus === 'Approved') && v.startDate && v.endDate && v.startDate !== v.endDate) {
+        if (baseStatus === 'Ongoing' && v.startDate && v.endDate && v.startDate !== v.endDate) {
             return 'On trip province';
         }
         return baseStatus;
