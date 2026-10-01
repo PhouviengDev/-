@@ -11,12 +11,13 @@ import { toast } from '@/hooks/use-toast';
 import { isBefore, parse } from 'date-fns';
 import { checkOverlap } from '@/lib/utils';
 import { auth } from '@/lib/firebase';
-import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut as firebaseSignOut } from 'firebase/auth';
+import { browserLocalPersistence, browserSessionPersistence, onAuthStateChanged, setPersistence, signInWithPopup, GoogleAuthProvider, signOut as firebaseSignOut } from 'firebase/auth';
 import { syncExistingPushToken } from '@/lib/firebase-messaging';
 
 interface AppContextType {
     user: User | null;
     loadingAuth: boolean;
+    signingIn: boolean;
     userBranch: string;
     isApprover: boolean;
     isAttendee: boolean;
@@ -99,6 +100,7 @@ const sortBookings = (a: Booking, b: Booking) => {
 export const AppProvider = ({ children }: { children: ReactNode }) => {
     const [user, setUser] = useState<User | null>(null);
     const [loadingAuth, setLoadingAuth] = useState(true);
+    const [signingIn, setSigningIn] = useState(false);
     const [userBranch, setUserBranch] = useState<string>("HQ");
     const [isApprover, setIsApprover] = useState(false);
     const [isAttendee, setIsAttendee] = useState(false);
@@ -132,29 +134,39 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const [loadingHomeHeader, setLoadingHomeHeader] = useState(true);
 
     useEffect(() => {
-        const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-            if (currentUser) {
-                // Set session cookie for middleware. 
-                // Using SameSite=Lax and Path=/ for consistent access across Next.js routes.
-                document.cookie = "__session=1; path=/; max-age=31536000; SameSite=Lax";
-                setUser({
-                    uid: currentUser.uid,
-                    displayName: currentUser.displayName,
-                    email: currentUser.email,
-                    photoURL: currentUser.photoURL,
+        const unsubscribe = onAuthStateChanged(
+            auth,
+            (currentUser) => {
+                if (currentUser) {
+                    // Set session cookie for middleware.
+                    document.cookie = `__session=1; path=/; max-age=31536000; SameSite=Lax${window.location.protocol === 'https:' ? '; Secure' : ''}`;
+                    setUser({
+                        uid: currentUser.uid,
+                        displayName: currentUser.displayName,
+                        email: currentUser.email,
+                        photoURL: currentUser.photoURL,
+                    });
+                } else {
+                    document.cookie = "__session=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+                    setUser(null);
+                    setUserBranch("HQ");
+                    setIsApprover(false);
+                    setIsAttendee(false);
+                    setIsDriver(false);
+                    setIsReporter(false);
+                }
+                setLoadingAuth(false);
+            },
+            (error) => {
+                console.error("Unable to initialize authentication:", error);
+                setLoadingAuth(false);
+                toast({
+                    variant: "destructive",
+                    title: "Authentication Error",
+                    description: "Unable to check your sign-in status. Please refresh and try again.",
                 });
-            } else {
-                // Clear session cookie
-                document.cookie = "__session=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT";
-                setUser(null);
-                setUserBranch("HQ");
-                setIsApprover(false);
-                setIsAttendee(false);
-                setIsDriver(false);
-                setIsReporter(false);
             }
-            setLoadingAuth(false);
-        });
+        );
 
         return () => unsubscribe();
     }, []);
@@ -501,17 +513,57 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     };
 
     const signIn = async () => {
+        if (signingIn) return;
+
+        setSigningIn(true);
         const provider = new GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
         try {
-            await signInWithPopup(auth, provider);
+            const result = await signInWithPopup(auth, provider);
+
+            // Promote the authenticated session to durable browser storage when available.
+            // Restricted browsers can still retain it for the current tab via session storage.
+            try {
+                await setPersistence(auth, browserLocalPersistence);
+            } catch (localPersistenceError) {
+                console.warn("Local auth persistence is unavailable; using session persistence.", localPersistenceError);
+                try {
+                    await setPersistence(auth, browserSessionPersistence);
+                } catch (sessionPersistenceError) {
+                    console.warn("Session auth persistence is unavailable; continuing with Firebase's active session.", sessionPersistenceError);
+                }
+            }
+
+            const signedInUser = result.user;
+            document.cookie = `__session=1; path=/; max-age=31536000; SameSite=Lax${window.location.protocol === 'https:' ? '; Secure' : ''}`;
+            setUser({
+                uid: signedInUser.uid,
+                displayName: signedInUser.displayName,
+                email: signedInUser.email,
+                photoURL: signedInUser.photoURL,
+            });
+
+            // Do not rely solely on the asynchronous auth observer for navigation.
+            // A full navigation also lets middleware read the newly-created session cookie.
+            window.location.replace('/home');
         } catch (error: any) {
             console.error("Error during sign-in: ", error);
+            const errorDescriptions: Record<string, string> = {
+                'auth/popup-blocked': 'Your browser blocked the Google sign-in window. Please allow pop-ups for this app and try again.',
+                'auth/popup-closed-by-user': 'The Google sign-in window was closed before sign-in finished. Please try again.',
+                'auth/cancelled-popup-request': 'Another sign-in request was already open. Please try again once.',
+                'auth/network-request-failed': 'The network connection was interrupted. Please check your internet connection and try again.',
+                'auth/web-storage-unsupported': 'This browser is blocking sign-in storage. Please turn off private browsing or allow website storage and try again.',
+                'auth/unauthorized-domain': 'This app address is not authorized for Google sign-in. Please contact the administrator.',
+                'auth/operation-not-supported-in-this-environment': 'Google sign-in is not supported inside this browser. Please open the app in Chrome, Safari, or Edge.',
+            };
             toast({
                 variant: "destructive",
                 title: "Sign-in Failed",
-                description: `Authentication error: ${error.message}`,
+                description: errorDescriptions[error?.code] || 'Google sign-in could not be completed. Please try again.',
             });
+        } finally {
+            setSigningIn(false);
         }
     };
 
@@ -801,6 +853,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const value = {
         user,
         loadingAuth,
+        signingIn,
         userBranch,
         isApprover,
         isAttendee,

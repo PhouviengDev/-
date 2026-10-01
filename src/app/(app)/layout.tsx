@@ -3,7 +3,7 @@
 
 import { MobileNav } from "@/components/layout/mobile-nav";
 import { SidebarNav } from "@/components/layout/sidebar-nav";
-import { AppProvider, useAppContext } from "@/context/app-context";
+import { useAppContext } from "@/context/app-context";
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 import { onForegroundMessage } from "@/lib/firebase-messaging";
@@ -108,7 +108,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <AppProvider>
       <AuthGuard>
         <div className={cn("min-h-screen w-full bg-background flex flex-col", !isWelcomePage && "app-shell-premium")}>
           {!isWelcomePage && (
@@ -140,6 +139,5 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           )}
         </div>
       </AuthGuard>
-    </AppProvider>
   );
 }

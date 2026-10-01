@@ -4,6 +4,7 @@
 import { useAppContext } from "@/context/app-context";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
+import { LoaderCircle } from "lucide-react";
 
 function GoogleIcon() {
     return (
@@ -32,7 +33,7 @@ function Logo() {
 }
 
 export default function WelcomePage() {
-    const { signIn } = useAppContext();
+    const { signIn, signingIn } = useAppContext();
 
     // Redirection logic is now handled globally by the AuthGuard in layout.tsx
     // to prevent conflicting loops and flickering.
@@ -57,12 +58,17 @@ export default function WelcomePage() {
 
                     <Button
                         onClick={signIn}
+                        disabled={signingIn}
                         variant="outline"
                         size="lg"
                         className="w-full gap-3 rounded-xl"
                     >
-                        <GoogleIcon />
-                        ເຂົ້າສູ່ລະບົບ
+                        {signingIn ? (
+                            <LoaderCircle className="size-5 animate-spin" aria-hidden="true" />
+                        ) : (
+                            <GoogleIcon />
+                        )}
+                        {signingIn ? "ກຳລັງເຂົ້າສູ່ລະບົບ..." : "ເຂົ້າສູ່ລະບົບ"}
                     </Button>
 
                     <div className="my-6">
