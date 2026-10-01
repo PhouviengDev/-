@@ -135,6 +135,10 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
     )}>
         <div className="p-4 flex flex-row items-center gap-4">
             <div className="relative h-24 w-24 flex-shrink-0 sm:h-32 sm:w-32">
+                <div
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-1 top-2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(112,242,245,0.3)_0%,rgba(61,180,210,0.15)_42%,transparent_72%)] blur-[2px]"
+                />
                 <Badge variant={statusInfo.variant} className={cn("absolute -top-2 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap px-1.5 py-0.5 text-[10px] text-white shadow-md", 'className' in statusInfo && statusInfo.className)}>
                     <StatusIcon className="h-2.5 w-2.5 mr-1" />
                     {statusInfo.text}
@@ -144,7 +148,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                     alt={vehicle.name}
                     fill
                     className={cn(
-                        "object-contain mix-blend-multiply transition-transform duration-300",
+                        "z-[1] object-contain mix-blend-multiply brightness-[1.65] contrast-[0.92] saturate-125 drop-shadow-[0_7px_8px_rgba(75,225,229,0.3)] transition-[transform,filter] duration-300",
                         (isOngoing || isMaintenance || isApproved) ? "grayscale-[50%]" : "group-hover:scale-105"
                     )}
                     data-ai-hint={vehicle.dataAiHint}
