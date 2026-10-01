@@ -57,6 +57,15 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
 
   const statusInfo = getStatusInfo();
   const StatusIcon = statusInfo.icon;
+  const statusClassName = isMaintenance
+    ? "border-rose-200/70 bg-rose-600 text-white shadow-[0_4px_12px_rgba(225,29,72,0.32)]"
+    : isOngoing
+      ? "border-blue-200/70 bg-blue-600 text-white shadow-[0_4px_12px_rgba(37,99,235,0.3)]"
+      : isRequesting
+        ? "border-amber-100/75 bg-amber-600 text-white shadow-[0_4px_12px_rgba(217,119,6,0.3)]"
+        : isApproved
+          ? "border-emerald-100/70 bg-emerald-600 text-white shadow-[0_4px_12px_rgba(5,150,105,0.3)]"
+          : "border-cyan-100/75 bg-cyan-600 text-white shadow-[0_4px_12px_rgba(8,145,178,0.3)]";
   const driver = (isOngoing || isApproved) && vehicle.driver ? drivers.find(d => d.name === vehicle.driver) : null;
 
   const selfDriveAttendee = useMemo(() => {
@@ -135,8 +144,8 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
     )}>
         <div className="p-4 flex flex-row items-center gap-4">
             <div className="relative h-24 w-24 flex-shrink-0 sm:h-32 sm:w-32">
-                <Badge variant={statusInfo.variant} className={cn("absolute -top-2 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap px-1.5 py-0.5 text-[10px] text-white shadow-md", 'className' in statusInfo && statusInfo.className)}>
-                    <StatusIcon className="h-2.5 w-2.5 mr-1" />
+                <Badge variant={statusInfo.variant} className={cn("absolute -top-2 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap px-2 py-1 text-[11px] font-semibold leading-none text-white ring-1 ring-black/10", statusClassName)}>
+                    <StatusIcon className="mr-1 h-3 w-3" />
                     {statusInfo.text}
                 </Badge>
                 <div className="absolute inset-0 overflow-hidden rounded-full border-[3px] border-primary/60 bg-[radial-gradient(circle_at_42%_32%,#ffffff_0%,#ffffff_68%,#eafcfd_100%)] shadow-[inset_0_-7px_12px_rgba(75,225,229,0.12),0_0_0_1px_rgba(125,238,241,0.16),0_9px_22px_rgba(3,12,28,0.42),0_0_18px_rgba(75,225,229,0.2)] transition-[border-color,box-shadow,transform] duration-300 group-hover:border-primary/90 group-hover:shadow-[inset_0_-7px_12px_rgba(75,225,229,0.14),0_0_0_1px_rgba(125,238,241,0.22),0_10px_24px_rgba(3,12,28,0.46),0_0_22px_rgba(75,225,229,0.3)]">
