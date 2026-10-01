@@ -8,7 +8,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import type { Vehicle, Driver, Attendee, Approver, Booking, Reporter, Announcement } from "@/lib/types";
-import { BRANCHES } from "@/lib/types";
 import { AddVehicleForm } from "@/components/add-vehicle-form";
 import { AddDriverForm } from "@/components/add-driver-form";
 import { AddAttendeeForm } from "@/components/add-attendee-form";
@@ -19,7 +18,6 @@ import { PlusCircle, Pencil, FileDown, Shield, Users, FileBarChart, Search, Tras
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAppContext } from "@/context/app-context";
 import { ApproveRequestList } from "@/components/dashboard/approve-request-list";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
@@ -74,11 +72,9 @@ export default function AdminPage() {
         deleteReporter,
         updateBooking: contextUpdateBooking,
         bookings,
-        userBranch,
     } = useAppContext();
 
     const [activeTab, setActiveTab] = useState<'approve' | 'manage' | 'administrator'>('approve');
-    const [selectedBranchFilter, setSelectedBranchFilter] = useState<string>("all");
 
     const [isAddVehicleOpen, setIsAddVehicleOpen] = useState(false);
     const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
@@ -237,29 +233,12 @@ export default function AdminPage() {
         });
     }, [drivers, driverNameFilter, driverEmailFilter]);
 
-    const filteredVehiclesForAdmin = useMemo(() => {
-        return vehicles.filter(v => selectedBranchFilter === "all" || (v.branch || "HQ") === selectedBranchFilter);
-    }, [vehicles, selectedBranchFilter]);
-
-    const filteredDriversForAdmin = useMemo(() => {
-        return filteredDrivers.filter(d => selectedBranchFilter === "all" || (d.branch || "HQ") === selectedBranchFilter);
-    }, [filteredDrivers, selectedBranchFilter]);
-
-    const filteredAttendeesForAdmin = useMemo(() => {
-        return filteredAttendees.filter(a => selectedBranchFilter === "all" || (a.branch || "HQ") === selectedBranchFilter);
-    }, [filteredAttendees, selectedBranchFilter]);
-
-    const filteredApproversForAdmin = useMemo(() => {
-        return approvers.filter(a => selectedBranchFilter === "all" || (a.branch || "HQ") === selectedBranchFilter);
-    }, [approvers, selectedBranchFilter]);
-
-    const filteredReportersForAdmin = useMemo(() => {
-        return reporters.filter(r => selectedBranchFilter === "all" || (r.branch || "HQ") === selectedBranchFilter);
-    }, [reporters, selectedBranchFilter]);
-
-    const filteredRequestingForAdmin = useMemo(() => {
-        return bookings.requesting.filter(b => selectedBranchFilter === "all" || (b.branch || "HQ") === selectedBranchFilter);
-    }, [bookings.requesting, selectedBranchFilter]);
+    const filteredVehiclesForAdmin = vehicles;
+    const filteredDriversForAdmin = filteredDrivers;
+    const filteredAttendeesForAdmin = filteredAttendees;
+    const filteredApproversForAdmin = approvers;
+    const filteredReportersForAdmin = reporters;
+    const filteredRequestingForAdmin = bookings.requesting;
 
 
     const handleEditBooking = (booking: Booking) => {
@@ -438,23 +417,6 @@ export default function AdminPage() {
                 </div>
             </div>
 
-            {userBranch === "HQ" && (
-                <div className="glass-panel mb-4 flex items-center justify-end gap-2 rounded-xl border p-3">
-                    <span className="text-sm font-medium text-muted-foreground">ກັ່ນຕອງຕາມສາຂາ (Filter by Branch):</span>
-                    <Select value={selectedBranchFilter} onValueChange={setSelectedBranchFilter}>
-                        <SelectTrigger className="w-[200px]">
-                            <SelectValue placeholder="ເລືອກສາຂາ" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            <SelectItem value="all">ທັງໝົດ (All Branches)</SelectItem>
-                            {BRANCHES.map(b => (
-                                <SelectItem key={b} value={b}>{b}</SelectItem>
-                            ))}
-                        </SelectContent>
-                    </Select>
-                </div>
-            )}
-            
             <div className="glass-panel flex items-center rounded-2xl border p-1">
                 <button
                 onClick={() => setActiveTab('approve')}
@@ -493,7 +455,7 @@ export default function AdminPage() {
             </div>
 
             {activeTab === 'approve' && (
-                <ApproveRequestList onEdit={handleEditBooking} selectedBranchFilter={selectedBranchFilter} />
+                <ApproveRequestList onEdit={handleEditBooking} />
             )}
 
             {activeTab === 'administrator' && (
