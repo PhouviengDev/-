@@ -210,14 +210,22 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                 }
                 setLoadingAnnouncement(false);
             }),
-            onSnapshot(doc(db, 'settings', 'homeHeader'), (snapshot) => {
-                if (snapshot.exists()) {
-                    setHomeHeader({ ...DEFAULT_HOME_HEADER, ...snapshot.data() } as HomeHeaderSettings);
-                } else {
+            onSnapshot(
+                doc(db, 'settings', 'homeHeader'),
+                (snapshot) => {
+                    if (snapshot.exists()) {
+                        setHomeHeader({ ...DEFAULT_HOME_HEADER, ...snapshot.data() } as HomeHeaderSettings);
+                    } else {
+                        setHomeHeader(DEFAULT_HOME_HEADER);
+                    }
+                    setLoadingHomeHeader(false);
+                },
+                (error) => {
+                    console.error("Unable to load home header settings", error);
                     setHomeHeader(DEFAULT_HOME_HEADER);
+                    setLoadingHomeHeader(false);
                 }
-                setLoadingHomeHeader(false);
-            }),
+            ),
         ];
 
         return () => unsubscribers.forEach(unsub => unsub());
