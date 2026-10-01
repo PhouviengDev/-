@@ -819,7 +819,9 @@ export default function AdminPage() {
                                             <FormControl>
                                                 <Input placeholder="ທ່ານສາມາດຈອງລົດໄດ້ເລີຍ" {...field} />
                                             </FormControl>
-                                            <FormDescription>Maximum 100 characters.</FormDescription>
+                                            <FormDescription>
+                                                Fallback text used only when the signed-in account has no display name or email. Maximum 100 characters.
+                                            </FormDescription>
                                             <FormMessage />
                                         </FormItem>
                                     )}

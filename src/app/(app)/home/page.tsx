@@ -553,7 +553,8 @@ function VehicleDisplay() {
 }
 
 function HomePageContent() {
-    const { homeHeader } = useAppContext();
+    const { homeHeader, user } = useAppContext();
+    const signedInName = user?.displayName?.trim() || user?.email?.split('@')[0] || homeHeader.subtitle;
 
     return (
       <div>
@@ -576,7 +577,7 @@ function HomePageContent() {
               <div className="relative z-10 px-20 text-center md:px-24">
                   <h1 className="font-headline text-xl font-bold text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] md:text-2xl">{homeHeader.title}</h1>
                   <p className="mt-1 text-sm text-blue-50/85 drop-shadow-[0_1px_5px_rgba(0,0,0,0.9)]">
-                      {homeHeader.subtitle}
+                      {signedInName}
                   </p>
               </div>
   
