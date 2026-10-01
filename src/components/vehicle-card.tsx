@@ -85,9 +85,8 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
         try {
             const since = parseISO(vehicle.maintenanceSince);
             const days = differenceInDays(new Date(), since);
-            if (days < 1) return "ມື້ນີ້";
-            if (days === 1) return `1 ມື້`;
-            return `${days} ມື້`;
+            if (days < 1) return "ສ້ອມແປງມື້ນີ້";
+            return `ສ້ອມແປງໄດ້ ${days} ມື້ແລ້ວ`;
         } catch (e) {
             console.error("Could not parse maintenanceSince date", e);
             return null;
@@ -259,7 +258,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                     ) : isMaintenance && maintenanceDuration ? (
                         <div className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 text-sm leading-5 text-muted-foreground">
                             <Wrench className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
-                            <span>ສ້ອມແປງມາໄດ້ {maintenanceDuration}</span>
+                            <span>{maintenanceDuration}</span>
                         </div>
                     ) : (
                         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm leading-5 text-muted-foreground">
