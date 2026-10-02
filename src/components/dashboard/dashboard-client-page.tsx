@@ -12,16 +12,13 @@ import { isToday, isThisWeek, isThisMonth, isThisYear, parseISO, getWeek, getYea
 import type { Booking, Driver, ArrivalPoint, Vehicle } from "@/lib/types";
 import { DriverFeedbackList } from "@/components/dashboard/driver-feedback-list";
 import { CarWorkloadChart } from "@/components/dashboard/car-workload-chart";
-import { CarUtilizationGauge } from "@/components/dashboard/car-utilization-gauge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getWeeksInYear, haversineDistance, downloadToExcel } from "@/lib/utils";
 import { cn } from "@/lib/utils";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ApprovedTrips } from "@/components/dashboard/approved-trips";
 import { OngoingTrips } from "@/components/dashboard/ongoing-trips";
-import { DriverUtilizationGauge } from "@/components/dashboard/driver-utilization-gauge";
 import { BookingStatusCard } from "@/components/dashboard/booking-status-card";
-import { PeakUtilizationChart } from "@/components/dashboard/peak-utilization-chart";
 import { DriverWorkloadChart } from "@/components/dashboard/driver-workload-chart";
 import { DriverDistanceChart } from "@/components/dashboard/driver-distance-chart";
 import { Separator } from "../ui/separator";
@@ -113,10 +110,6 @@ export function DashboardClientPage() {
   const feedbackData = useMemo(() => {
     return bookings.completed.filter(b => b.status === 'Completed' && b.rating);
   }, [bookings.completed]);
-
-  const activeBookingsForChart = useMemo(() => {
-    return allBookings.filter(b => b.status === 'Approved' || b.status === 'Ongoing');
-  }, [allBookings]);
 
   const handleExportDetailedLog = () => {
     if (!exportDateRange?.from || !exportDateRange?.to) {
@@ -388,15 +381,6 @@ export function DashboardClientPage() {
             )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="lg:col-span-2">
-                    <DriverUtilizationGauge drivers={drivers} />
-                </div>
-                <div className="lg:col-span-2">
-                    <CarUtilizationGauge vehicles={vehicles} />
-                </div>
-                <div className="md:col-span-2 lg:col-span-4">
-                    <PeakUtilizationChart bookings={activeBookingsForChart} vehicles={vehicles} drivers={drivers} />
-                </div>
                 <div className="lg:col-span-2">
                     <CarWorkloadChart bookings={filteredCompletedBookings} />
                 </div>
