@@ -18,6 +18,7 @@ import { DateRange } from "react-day-picker";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Calendar as CalendarComponent } from "../ui/calendar";
 import { useToast } from "@/hooks/use-toast";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export function DashboardClientPage() {
   const { vehicles, drivers, bookings, attendees } = useAppContext();
@@ -128,81 +129,97 @@ export function DashboardClientPage() {
                 </p>
             </div>
        </div>
-       
-       <Card>
-            <CardHeader>
-                <CardTitle>Report the Trip</CardTitle>
-            </CardHeader>
-            <CardContent>
-                <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
-                    <Popover>
-                        <PopoverTrigger asChild>
-                            <Button
-                                id="export-date"
-                                variant={"outline"}
-                                size="sm"
-                                className={cn(
-                                    "w-full sm:w-[280px] justify-start text-left font-normal",
-                                    !exportDateRange && "text-muted-foreground"
-                                )}
-                            >
-                                <Calendar className="mr-2 h-4 w-4" />
-                                {exportDateRange?.from ? (
-                                    exportDateRange.to ? (
-                                    <>
-                                        {format(exportDateRange.from, "LLL dd, y")} -{" "}
-                                        {format(exportDateRange.to, "LLL dd, y")}
-                                    </>
-                                    ) : (
-                                    format(exportDateRange.from, "LLL dd, y")
-                                    )
-                                ) : (
-                                    <span>Pick a date range for export</span>
-                                )}
+       <Tabs defaultValue="trip-transaction" className="space-y-4">
+            <TabsList className="grid w-full grid-cols-3 gap-1 p-1">
+                <TabsTrigger
+                    value="trip-transaction"
+                    className="min-w-0 whitespace-normal px-1.5 py-2 text-center text-[11px] leading-tight sm:px-3 sm:text-sm"
+                >
+                    Trip Transaction
+                </TabsTrigger>
+                <TabsTrigger
+                    value="user-comment"
+                    className="min-w-0 whitespace-normal px-1.5 py-2 text-center text-[11px] leading-tight sm:px-3 sm:text-sm"
+                >
+                    User Comment
+                </TabsTrigger>
+                <TabsTrigger
+                    value="driver-performance"
+                    className="min-w-0 whitespace-normal px-1.5 py-2 text-center text-[11px] leading-tight sm:px-3 sm:text-sm"
+                >
+                    Driver Performance
+                </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="trip-transaction" className="mt-0 space-y-4">
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Report the Trip</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <Button
+                                        id="export-date"
+                                        variant="outline"
+                                        size="sm"
+                                        className={cn(
+                                            "w-full justify-start text-left font-normal sm:w-[280px]",
+                                            !exportDateRange && "text-muted-foreground"
+                                        )}
+                                    >
+                                        <Calendar className="mr-2 h-4 w-4" />
+                                        {exportDateRange?.from ? (
+                                            exportDateRange.to ? (
+                                            <>
+                                                {format(exportDateRange.from, "LLL dd, y")} -{" "}
+                                                {format(exportDateRange.to, "LLL dd, y")}
+                                            </>
+                                            ) : (
+                                            format(exportDateRange.from, "LLL dd, y")
+                                            )
+                                        ) : (
+                                            <span>Pick a date range for export</span>
+                                        )}
+                                    </Button>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-auto p-0" align="start">
+                                    <CalendarComponent
+                                        initialFocus
+                                        mode="range"
+                                        defaultMonth={exportDateRange?.from}
+                                        selected={exportDateRange}
+                                        onSelect={setExportDateRange}
+                                        numberOfMonths={2}
+                                    />
+                                </PopoverContent>
+                            </Popover>
+                            <Button size="sm" onClick={handleExportDetailedLog}>
+                                <FileDown className="mr-2 h-4 w-4" />
+                                Export to Excel
                             </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0" align="start">
-                            <CalendarComponent
-                                initialFocus
-                                mode="range"
-                                defaultMonth={exportDateRange?.from}
-                                selected={exportDateRange}
-                                onSelect={setExportDateRange}
-                                numberOfMonths={2}
-                            />
-                        </PopoverContent>
-                    </Popover>
-                    <Button size="sm" onClick={handleExportDetailedLog}>
-                        <FileDown className="mr-2 h-4 w-4" />
-                        Export to Excel
-                    </Button>
-                </div>
-            </CardContent>
-       </Card>
-       
-       <div className="flex flex-col sm:flex-row items-center justify-between gap-2 border-t pt-6">
-            <h3 className="text-lg font-semibold">Dashboard View</h3>
-        </div>
-       
-        <div className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                <div className="lg:col-span-2">
+                        </div>
+                    </CardContent>
+                </Card>
+
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                     <CarWorkloadChart bookings={filteredCompletedBookings} />
-                </div>
-                 <div className="lg:col-span-2">
-                    <DriverWorkloadChart bookings={filteredBookings} drivers={drivers} />
-                </div>
-                <div className="lg:col-span-2">
-                    <DriverDistanceChart bookings={filteredCompletedBookings} drivers={drivers} />
-                </div>
-                <div className="lg:col-span-2">
                     <VehicleDistanceChart bookings={filteredCompletedBookings} vehicles={vehicles} />
                 </div>
-                <div className="md:col-span-2 lg:col-span-4">
-                    <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
+            </TabsContent>
+
+            <TabsContent value="user-comment" className="mt-0">
+                <DriverFeedbackList drivers={drivers} feedback={feedbackData} />
+            </TabsContent>
+
+            <TabsContent value="driver-performance" className="mt-0">
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                    <DriverWorkloadChart bookings={filteredBookings} drivers={drivers} />
+                    <DriverDistanceChart bookings={filteredCompletedBookings} drivers={drivers} />
                 </div>
-            </div>
-        </div>
+            </TabsContent>
+       </Tabs>
     </div>
   );
 }
