@@ -962,22 +962,6 @@ export default function AdminPage() {
                                             </div>
                                         </div>
 
-                                        <div className="mt-2 grid grid-cols-2 gap-1.5">
-                                            {vehicleColumns.seats && (
-                                                <div className="rounded-lg border border-white/[0.1] bg-[#142640]/65 px-2.5 py-1.5">
-                                                    <p className="text-[9px] font-medium uppercase tracking-wide text-[#8fa7c9]">Seats</p>
-                                                    <p className="flex items-center gap-1.5 text-[13px] font-semibold text-foreground">
-                                                        <Users className="h-3 w-3 text-primary" />
-                                                        {vehicle.seats}
-                                                    </p>
-                                                </div>
-                                            )}
-                                            <div className="rounded-lg border border-white/[0.1] bg-[#142640]/65 px-2.5 py-1.5">
-                                                <p className="text-[9px] font-medium uppercase tracking-wide text-[#8fa7c9]">Branch</p>
-                                                <p className="truncate text-[13px] font-semibold text-foreground">{vehicle.branch || "HQ"}</p>
-                                            </div>
-                                        </div>
-
                                         {vehicleColumns.actions && (
                                             <div className="mt-2 grid grid-cols-2 gap-1.5 border-t border-white/[0.1] pt-2">
                                                 <Button variant="outline" size="sm" className="h-8 w-full text-xs" onClick={() => openVehicleForm(vehicle)}>
