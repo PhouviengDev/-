@@ -11,7 +11,7 @@ import { toast } from '@/hooks/use-toast';
 import { isBefore, parse } from 'date-fns';
 import { checkOverlap } from '@/lib/utils';
 import { auth } from '@/lib/firebase';
-import { browserLocalPersistence, browserSessionPersistence, onAuthStateChanged, setPersistence, signInWithPopup, GoogleAuthProvider, signOut as firebaseSignOut } from 'firebase/auth';
+import { browserLocalPersistence, browserSessionPersistence, getRedirectResult, onAuthStateChanged, setPersistence, signInWithPopup, signInWithRedirect, GoogleAuthProvider, signOut as firebaseSignOut, type User as FirebaseAuthUser } from 'firebase/auth';
 import { syncExistingPushToken } from '@/lib/firebase-messaging';
 
 interface AppContextType {
@@ -81,6 +81,38 @@ const DEFAULT_HOME_HEADER: HomeHeaderSettings = {
     subtitle: 'ທ່ານສາມາດຈອງລົດໄດ້ເລີຍ',
 };
 
+const REDIRECT_SIGN_IN_KEY = 'cse-google-redirect-pending';
+
+const AUTH_ERROR_DESCRIPTIONS: Record<string, string> = {
+    'auth/popup-blocked': 'Your browser blocked the Google sign-in window. Please allow pop-ups for this app and try again.',
+    'auth/popup-closed-by-user': 'The Google sign-in window was closed before sign-in finished. Please try again.',
+    'auth/cancelled-popup-request': 'Another sign-in request was already open. Please try again once.',
+    'auth/network-request-failed': 'The network connection was interrupted. Please check your internet connection and try again.',
+    'auth/web-storage-unsupported': 'This browser is blocking sign-in storage. Please turn off private browsing or allow website storage and try again.',
+    'auth/unauthorized-domain': 'This app address is not authorized for Google sign-in. Please contact the administrator.',
+    'auth/operation-not-supported-in-this-environment': 'Google sign-in is not supported inside this browser. Please open the app in Chrome, Safari, or Edge.',
+    'auth/redirect-timeout': 'Google sign-in took too long to return. Please check your connection and try again.',
+};
+
+const getAuthErrorDescription = (error: unknown) => {
+    const code = typeof error === 'object' && error !== null && 'code' in error
+        ? String(error.code)
+        : '';
+    return AUTH_ERROR_DESCRIPTIONS[code] || 'Google sign-in could not be completed. Please try again.';
+};
+
+const shouldUseRedirectSignIn = () => {
+    if (typeof window === 'undefined') return false;
+
+    const navigatorWithStandalone = window.navigator as Navigator & { standalone?: boolean };
+    const isIOS = /iPad|iPhone|iPod/i.test(window.navigator.userAgent)
+        || (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
+    const isStandalone = navigatorWithStandalone.standalone === true
+        || window.matchMedia('(display-mode: standalone)').matches;
+
+    return isIOS || isStandalone;
+};
+
 const sortBookings = (a: Booking, b: Booking) => {
     if (a.status === 'Requesting' && b.status === 'Requesting') {
         const dateA = new Date(`${a.startDate}T${a.goingTime}`);
@@ -133,19 +165,31 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const [loadingAnnouncement, setLoadingAnnouncement] = useState(true);
     const [loadingHomeHeader, setLoadingHomeHeader] = useState(true);
 
+    const commitSignedInUser = (signedInUser: FirebaseAuthUser) => {
+        document.cookie = `__session=1; path=/; max-age=31536000; SameSite=Lax${window.location.protocol === 'https:' ? '; Secure' : ''}`;
+        setUser({
+            uid: signedInUser.uid,
+            displayName: signedInUser.displayName,
+            email: signedInUser.email,
+            photoURL: signedInUser.photoURL,
+        });
+    };
+
+    const configureAuthPersistence = async () => {
+        try {
+            await setPersistence(auth, browserLocalPersistence);
+        } catch (localPersistenceError) {
+            console.warn("Local auth persistence is unavailable; using session persistence.", localPersistenceError);
+            await setPersistence(auth, browserSessionPersistence);
+        }
+    };
+
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(
             auth,
             (currentUser) => {
                 if (currentUser) {
-                    // Set session cookie for middleware.
-                    document.cookie = `__session=1; path=/; max-age=31536000; SameSite=Lax${window.location.protocol === 'https:' ? '; Secure' : ''}`;
-                    setUser({
-                        uid: currentUser.uid,
-                        displayName: currentUser.displayName,
-                        email: currentUser.email,
-                        photoURL: currentUser.photoURL,
-                    });
+                    commitSignedInUser(currentUser);
                 } else {
                     document.cookie = "__session=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT";
                     setUser(null);
@@ -169,6 +213,71 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         );
 
         return () => unsubscribe();
+    }, []);
+
+    useEffect(() => {
+        let cancelled = false;
+        let redirectPending = false;
+
+        try {
+            redirectPending = window.sessionStorage.getItem(REDIRECT_SIGN_IN_KEY) === '1';
+        } catch (storageError) {
+            console.warn('Unable to read the redirect sign-in marker.', storageError);
+        }
+
+        if (redirectPending) setSigningIn(true);
+
+        const finishRedirectSignIn = async () => {
+            let timeoutId: number | undefined;
+            try {
+                const redirectTimeout = new Promise<never>((_, reject) => {
+                    timeoutId = window.setTimeout(() => {
+                        reject(Object.assign(new Error('Redirect sign-in timed out.'), { code: 'auth/redirect-timeout' }));
+                    }, 20000);
+                });
+                const result = await Promise.race([getRedirectResult(auth), redirectTimeout]);
+                if (cancelled) return;
+
+                const signedInUser = result?.user || (redirectPending ? auth.currentUser : null);
+                if (signedInUser) {
+                    commitSignedInUser(signedInUser);
+                    window.location.replace('/home');
+                    return;
+                }
+
+                if (redirectPending) {
+                    toast({
+                        variant: 'destructive',
+                        title: 'Sign-in Failed',
+                        description: 'Google sign-in did not finish. Please press Sign In and try again.',
+                    });
+                }
+            } catch (error) {
+                if (cancelled) return;
+                console.error('Error completing redirect sign-in:', error);
+                if (redirectPending) {
+                    toast({
+                        variant: 'destructive',
+                        title: 'Sign-in Failed',
+                        description: getAuthErrorDescription(error),
+                    });
+                }
+            } finally {
+                if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+                try {
+                    window.sessionStorage.removeItem(REDIRECT_SIGN_IN_KEY);
+                } catch {
+                    // The browser may restrict session storage in private mode.
+                }
+                if (!cancelled) setSigningIn(false);
+            }
+        };
+
+        void finishRedirectSignIn();
+
+        return () => {
+            cancelled = true;
+        };
     }, []);
 
     useEffect(() => {
@@ -519,48 +628,38 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         const provider = new GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
         try {
-            const result = await signInWithPopup(auth, provider);
+            // Persistence must be selected before starting an OAuth operation.
+            await configureAuthPersistence();
 
-            // Promote the authenticated session to durable browser storage when available.
-            // Restricted browsers can still retain it for the current tab via session storage.
-            try {
-                await setPersistence(auth, browserLocalPersistence);
-            } catch (localPersistenceError) {
-                console.warn("Local auth persistence is unavailable; using session persistence.", localPersistenceError);
+            // Firebase recommends redirect sign-in on mobile. In particular, this avoids
+            // popup lifecycle issues in iOS Safari and installed iPhone web apps.
+            if (shouldUseRedirectSignIn()) {
                 try {
-                    await setPersistence(auth, browserSessionPersistence);
-                } catch (sessionPersistenceError) {
-                    console.warn("Session auth persistence is unavailable; continuing with Firebase's active session.", sessionPersistenceError);
+                    window.sessionStorage.setItem(REDIRECT_SIGN_IN_KEY, '1');
+                } catch (storageError) {
+                    console.warn('Unable to save the redirect sign-in marker.', storageError);
                 }
+                await signInWithRedirect(auth, provider);
+                return;
             }
 
-            const signedInUser = result.user;
-            document.cookie = `__session=1; path=/; max-age=31536000; SameSite=Lax${window.location.protocol === 'https:' ? '; Secure' : ''}`;
-            setUser({
-                uid: signedInUser.uid,
-                displayName: signedInUser.displayName,
-                email: signedInUser.email,
-                photoURL: signedInUser.photoURL,
-            });
+            const result = await signInWithPopup(auth, provider);
+            commitSignedInUser(result.user);
 
             // Do not rely solely on the asynchronous auth observer for navigation.
             // A full navigation also lets middleware read the newly-created session cookie.
             window.location.replace('/home');
-        } catch (error: any) {
+        } catch (error) {
             console.error("Error during sign-in: ", error);
-            const errorDescriptions: Record<string, string> = {
-                'auth/popup-blocked': 'Your browser blocked the Google sign-in window. Please allow pop-ups for this app and try again.',
-                'auth/popup-closed-by-user': 'The Google sign-in window was closed before sign-in finished. Please try again.',
-                'auth/cancelled-popup-request': 'Another sign-in request was already open. Please try again once.',
-                'auth/network-request-failed': 'The network connection was interrupted. Please check your internet connection and try again.',
-                'auth/web-storage-unsupported': 'This browser is blocking sign-in storage. Please turn off private browsing or allow website storage and try again.',
-                'auth/unauthorized-domain': 'This app address is not authorized for Google sign-in. Please contact the administrator.',
-                'auth/operation-not-supported-in-this-environment': 'Google sign-in is not supported inside this browser. Please open the app in Chrome, Safari, or Edge.',
-            };
+            try {
+                window.sessionStorage.removeItem(REDIRECT_SIGN_IN_KEY);
+            } catch {
+                // The browser may restrict session storage in private mode.
+            }
             toast({
                 variant: "destructive",
                 title: "Sign-in Failed",
-                description: errorDescriptions[error?.code] || 'Google sign-in could not be completed. Please try again.',
+                description: getAuthErrorDescription(error),
             });
         } finally {
             setSigningIn(false);
