@@ -97,21 +97,23 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
 
 
   const displayDateInfo = () => {
-    if ((isRequesting || isApproved) && vehicle.startDate && vehicle.goingTime && vehicle.endDate && vehicle.comebackTime) {
+    if ((isRequesting || isApproved || isOngoing) && vehicle.startDate && vehicle.goingTime && vehicle.endDate && vehicle.comebackTime) {
         try {
             const start = parseISO(vehicle.startDate);
             const end = parseISO(vehicle.endDate);
 
             if (isSameDay(start, end)) {
-                return `${format(start, 'dd/MM')} @ ${vehicle.goingTime} - ${vehicle.comebackTime}`;
+                return `${vehicle.goingTime} - ${vehicle.comebackTime}`;
             }
-            return `${format(start, 'dd/MM')} @ ${vehicle.goingTime} - ${format(end, 'dd/MM')} @ ${vehicle.comebackTime}`;
+            return `${format(start, 'dd/MM')} ${vehicle.goingTime} - ${format(end, 'dd/MM')} ${vehicle.comebackTime}`;
         } catch {
              return `${vehicle.startDate} ${vehicle.goingTime} - ${vehicle.endDate} ${vehicle.comebackTime}`;
         }
     }
     return '';
   };
+
+  const displayScheduleInfo = displayDateInfo();
 
   const bookedByUserName = vehicle.bookedBy;
 
@@ -198,16 +200,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                             </div>
                             <div className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 text-sm leading-5 text-muted-foreground">
                                 <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                                {isMultiDayOngoing && vehicle.startDate && vehicle.endDate ? (
-                                    <span className="min-w-0">
-                                        
-                                        <span>({format(parseISO(vehicle.startDate), 'dd/MM')} - {format(parseISO(vehicle.endDate!), 'dd/MM')})</span>
-                                    </span>
-                                ) : vehicle.goingTime && vehicle.comebackTime ? (
-                                    <span className="min-w-0">
-                                        <span>{vehicle.goingTime} - {vehicle.comebackTime}</span>
-                                    </span>
-                                ) : null}
+                                {displayScheduleInfo ? <span className="min-w-0">{displayScheduleInfo}</span> : null}
                             </div>
                         </div>
                     ) : (isRequesting || isApproved) && (bookedByUserName || vehicle.goingTime) ? (
@@ -236,7 +229,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                                     )}
                                     <p className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 text-sm leading-5 text-muted-foreground">
                                         <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                                        <span className="min-w-0">{displayDateInfo()}</span>
+                                        <span className="min-w-0">{displayScheduleInfo}</span>
                                     </p>
                                      <div className="mt-1.5 space-y-1.5">
                                         <div className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 text-sm leading-5 text-foreground">
