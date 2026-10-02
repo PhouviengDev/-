@@ -137,6 +137,15 @@ export function DashboardClientPage() {
                 return false;
             }
         })
+        .sort((a, b) => {
+            const dateOrder = a.startDate.localeCompare(b.startDate);
+            if (dateOrder !== 0) return dateOrder;
+
+            const timeOrder = a.goingTime.localeCompare(b.goingTime);
+            if (timeOrder !== 0) return timeOrder;
+
+            return a.id.localeCompare(b.id);
+        })
         .map((b, index) => {
             const vehicle = vehicles.find(v => v.id === b.vehicleId);
             const distance = (b.endKilometers || 0) - (b.startKilometers || 0);
