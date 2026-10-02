@@ -14,7 +14,7 @@ import { AddAttendeeForm } from "@/components/add-attendee-form";
 import { AddApproverForm } from "@/components/add-approver-form";
 import { AddReporterForm } from "@/components/add-reporter-form";
 import { BookingForm } from "@/components/booking-form";
-import { PlusCircle, Pencil, FileDown, Shield, Users, FileBarChart, Search, Trash2, SlidersHorizontal, CarFront, MapPin, Phone, Mail, Building2, UserRound, UsersRound } from "lucide-react";
+import { PlusCircle, Pencil, FileDown, Shield, Users, FileBarChart, Search, Trash2, SlidersHorizontal, CarFront, MapPin, Mail, Building2, UserRound, UsersRound } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAppContext } from "@/context/app-context";
 import { ApproveRequestList } from "@/components/dashboard/approve-request-list";
@@ -488,27 +488,6 @@ export default function AdminPage() {
                                             <Badge variant={getApproverStatusVariant(approver.status)} className="shrink-0 rounded-full text-[10px]">
                                                 {approver.status}
                                             </Badge>
-                                        )}
-                                    </div>
-
-                                    <div className="mt-2 grid grid-cols-2 gap-1.5">
-                                        {approverColumns.mobile && (
-                                            <div className="min-w-0 rounded-lg border border-white/[0.1] bg-[#142640]/65 px-2.5 py-1.5">
-                                                <p className="text-[9px] font-medium uppercase tracking-wide text-[#8fa7c9]">Mobile</p>
-                                                <p className="mt-0.5 flex items-center gap-1 text-xs text-foreground">
-                                                    <Phone className="h-3 w-3 shrink-0 text-primary" />
-                                                    <span className="truncate">{approver.mobile || "N/A"}</span>
-                                                </p>
-                                            </div>
-                                        )}
-                                        {approverColumns.email && (
-                                            <div className="min-w-0 rounded-lg border border-white/[0.1] bg-[#142640]/65 px-2.5 py-1.5">
-                                                <p className="text-[9px] font-medium uppercase tracking-wide text-[#8fa7c9]">Email</p>
-                                                <p className="mt-0.5 flex items-center gap-1 text-xs text-foreground">
-                                                    <Mail className="h-3 w-3 shrink-0 text-primary" />
-                                                    <span className="truncate" title={approver.email}>{approver.email}</span>
-                                                </p>
-                                            </div>
                                         )}
                                     </div>
 
