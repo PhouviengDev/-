@@ -802,13 +802,13 @@ export default function AdminPage() {
             )}
             
             {activeTab === 'manage' && (
-                <div id="management-sections" className="scroll-mt-2 space-y-4">
+                <div id="management-sections" className="scroll-mt-2 space-y-3">
                 <div className="glass-panel sticky top-2 z-30 grid grid-cols-3 gap-1 rounded-2xl border p-1.5 shadow-[0_10px_28px_rgba(0,8,24,0.28)] backdrop-blur-xl">
                     <button
                         type="button"
                         onClick={() => setManagementTab('vehicles')}
                         className={cn(
-                            "flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2 text-center text-[11px] font-medium leading-4 transition-all sm:min-h-11 sm:flex-row sm:px-3 sm:text-sm",
+                            "flex min-h-12 min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl border px-1 py-1.5 text-center text-[11px] font-medium leading-4 transition-all sm:min-h-10 sm:flex-row sm:gap-1 sm:px-3 sm:text-sm",
                             managementTab === 'vehicles'
                                 ? "border-primary/35 bg-primary/15 text-primary shadow-[inset_0_1px_rgba(255,255,255,0.1),0_0_16px_rgba(75,225,229,0.1)]"
                                 : "border-transparent text-muted-foreground hover:bg-white/[0.05] hover:text-foreground"
@@ -821,7 +821,7 @@ export default function AdminPage() {
                         type="button"
                         onClick={() => setManagementTab('drivers')}
                         className={cn(
-                            "flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2 text-center text-[11px] font-medium leading-4 transition-all sm:min-h-11 sm:flex-row sm:px-3 sm:text-sm",
+                            "flex min-h-12 min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl border px-1 py-1.5 text-center text-[11px] font-medium leading-4 transition-all sm:min-h-10 sm:flex-row sm:gap-1 sm:px-3 sm:text-sm",
                             managementTab === 'drivers'
                                 ? "border-primary/35 bg-primary/15 text-primary shadow-[inset_0_1px_rgba(255,255,255,0.1),0_0_16px_rgba(75,225,229,0.1)]"
                                 : "border-transparent text-muted-foreground hover:bg-white/[0.05] hover:text-foreground"
@@ -834,7 +834,7 @@ export default function AdminPage() {
                         type="button"
                         onClick={() => setManagementTab('attendees')}
                         className={cn(
-                            "flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2 text-center text-[11px] font-medium leading-4 transition-all sm:min-h-11 sm:flex-row sm:px-3 sm:text-sm",
+                            "flex min-h-12 min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl border px-1 py-1.5 text-center text-[11px] font-medium leading-4 transition-all sm:min-h-10 sm:flex-row sm:gap-1 sm:px-3 sm:text-sm",
                             managementTab === 'attendees'
                                 ? "border-primary/35 bg-primary/15 text-primary shadow-[inset_0_1px_rgba(255,255,255,0.1),0_0_16px_rgba(75,225,229,0.1)]"
                                 : "border-transparent text-muted-foreground hover:bg-white/[0.05] hover:text-foreground"
@@ -847,15 +847,15 @@ export default function AdminPage() {
                 {/* Manage Vehicles Section */}
                 {managementTab === 'vehicles' && (
                 <Card>
-                    <CardHeader className="gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                    <CardHeader className="gap-2 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                         <div className="min-w-0">
-                            <CardTitle className="font-headline text-2xl">ຈັດການລົດ</CardTitle>
-                            <CardDescription>ເພີ່ມ, ແກ້ໄຂ, ຫຼື ລຶບລົດອອກຈາກລະບົບ.</CardDescription>
+                            <CardTitle className="font-headline text-xl sm:text-2xl">ຈັດການລົດ</CardTitle>
+                            <CardDescription className="text-xs sm:text-sm">ເພີ່ມ, ແກ້ໄຂ, ຫຼື ລຶບລົດອອກຈາກລະບົບ.</CardDescription>
                         </div>
                         <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
                              <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                    <Button variant="outline" className="w-full sm:ml-auto sm:w-auto">
+                                    <Button variant="outline" className="h-9 w-full text-xs sm:ml-auto sm:h-10 sm:w-auto sm:text-sm">
                                         Columns <SlidersHorizontal className="ml-2 h-4 w-4" />
                                     </Button>
                                 </DropdownMenuTrigger>
@@ -872,14 +872,14 @@ export default function AdminPage() {
                                     ))}
                                 </DropdownMenuContent>
                             </DropdownMenu>
-                            <Button onClick={() => openVehicleForm()} className="w-full sm:w-auto">
+                            <Button onClick={() => openVehicleForm()} className="h-9 w-full text-xs sm:h-10 sm:w-auto sm:text-sm">
                                 <PlusCircle className="mr-2 h-4 w-4" />
                                 Add Vehicle
                             </Button>
                         </div>
                     </CardHeader>
-                    <CardContent className="p-3 pt-0 sm:p-4 sm:pt-0 md:p-0">
-                        <div className="grid gap-3 md:hidden">
+                    <CardContent className="p-2.5 pt-0 sm:p-4 sm:pt-0 md:p-0">
+                        <div className="grid gap-2 md:hidden">
                             {loadingVehicles ? (
                                 Array.from({ length: 3 }).map((_, i) => (
                                     <div key={i} className="rounded-2xl border border-white/[0.12] bg-white/[0.035] p-3">
@@ -902,16 +902,16 @@ export default function AdminPage() {
                                 filteredVehiclesForAdmin.map((vehicle) => (
                                     <article
                                         key={vehicle.id}
-                                        className="overflow-hidden rounded-2xl border border-cyan-100/[0.16] bg-[linear-gradient(145deg,rgba(91,116,158,0.28),rgba(31,48,78,0.5))] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_10px_24px_rgba(0,8,24,0.2)]"
+                                        className="overflow-hidden rounded-2xl border border-cyan-100/[0.16] bg-[linear-gradient(145deg,rgba(91,116,158,0.28),rgba(31,48,78,0.5))] p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_8px_20px_rgba(0,8,24,0.18)]"
                                     >
-                                        <div className="flex min-w-0 items-start gap-3">
+                                        <div className="flex min-w-0 items-start gap-2.5">
                                             {vehicleColumns.image && (
-                                                <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-cyan-200/30 bg-white p-1.5 shadow-[0_6px_18px_rgba(0,8,24,0.25)]">
+                                                <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-cyan-200/30 bg-white p-1 shadow-[0_5px_14px_rgba(0,8,24,0.22)]">
                                                     <Image
                                                         src={vehicle.imageUrl}
                                                         alt={vehicle.name}
-                                                        width={80}
-                                                        height={80}
+                                                        width={64}
+                                                        height={64}
                                                         className="h-full w-full object-contain"
                                                     />
                                                 </div>
@@ -933,41 +933,37 @@ export default function AdminPage() {
                                                         </Badge>
                                                     )}
                                                 </div>
-                                                <div className="mt-2 flex flex-wrap gap-1.5">
+                                                <div className="mt-1.5 flex flex-wrap gap-1.5">
                                                     {vehicleColumns.type && <Badge variant="outline" className="rounded-full text-[10px]">{vehicle.type}</Badge>}
-                                                    <Badge variant="outline" className="rounded-full text-[10px]">
-                                                        <MapPin className="mr-1 h-3 w-3" />
-                                                        {vehicle.branch || "HQ"}
-                                                    </Badge>
                                                 </div>
                                             </div>
                                         </div>
 
-                                        <div className="mt-3 grid grid-cols-2 gap-2">
+                                        <div className="mt-2 grid grid-cols-2 gap-1.5">
                                             {vehicleColumns.seats && (
-                                                <div className="rounded-xl border border-white/[0.1] bg-[#142640]/65 px-3 py-2">
-                                                    <p className="text-[10px] font-medium uppercase tracking-wide text-[#8fa7c9]">Seats</p>
-                                                    <p className="mt-0.5 flex items-center gap-1.5 text-sm font-semibold text-foreground">
-                                                        <Users className="h-3.5 w-3.5 text-primary" />
+                                                <div className="rounded-lg border border-white/[0.1] bg-[#142640]/65 px-2.5 py-1.5">
+                                                    <p className="text-[9px] font-medium uppercase tracking-wide text-[#8fa7c9]">Seats</p>
+                                                    <p className="flex items-center gap-1.5 text-[13px] font-semibold text-foreground">
+                                                        <Users className="h-3 w-3 text-primary" />
                                                         {vehicle.seats}
                                                     </p>
                                                 </div>
                                             )}
-                                            <div className="rounded-xl border border-white/[0.1] bg-[#142640]/65 px-3 py-2">
-                                                <p className="text-[10px] font-medium uppercase tracking-wide text-[#8fa7c9]">Branch</p>
-                                                <p className="mt-0.5 truncate text-sm font-semibold text-foreground">{vehicle.branch || "HQ"}</p>
+                                            <div className="rounded-lg border border-white/[0.1] bg-[#142640]/65 px-2.5 py-1.5">
+                                                <p className="text-[9px] font-medium uppercase tracking-wide text-[#8fa7c9]">Branch</p>
+                                                <p className="truncate text-[13px] font-semibold text-foreground">{vehicle.branch || "HQ"}</p>
                                             </div>
                                         </div>
 
                                         {vehicleColumns.actions && (
-                                            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-white/[0.1] pt-3">
-                                                <Button variant="outline" size="sm" className="w-full" onClick={() => openVehicleForm(vehicle)}>
+                                            <div className="mt-2 grid grid-cols-2 gap-1.5 border-t border-white/[0.1] pt-2">
+                                                <Button variant="outline" size="sm" className="h-8 w-full text-xs" onClick={() => openVehicleForm(vehicle)}>
                                                     <Pencil className="mr-1.5 h-3.5 w-3.5" />
                                                     Edit
                                                 </Button>
                                                 <AlertDialog>
                                                     <AlertDialogTrigger asChild>
-                                                        <Button variant="outline" size="sm" className="w-full border-destructive/35 text-destructive hover:bg-destructive/10 hover:text-destructive">
+                                                        <Button variant="outline" size="sm" className="h-8 w-full border-destructive/35 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive">
                                                             <Trash2 className="mr-1.5 h-3.5 w-3.5" />
                                                             Delete
                                                         </Button>
@@ -1082,15 +1078,15 @@ export default function AdminPage() {
                 {/* Manage Drivers Section */}
                 {managementTab === 'drivers' && (
                 <Card>
-                    <CardHeader className="gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                    <CardHeader className="gap-2 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                          <div className="min-w-0">
-                            <CardTitle className="font-headline text-2xl">ຈັດການໂຊເຟີ</CardTitle>
-                            <CardDescription>ເພີ່ມໂຊເຟີໃໝ່ ແລະ ຈັດການໂປຣໄຟລ໌ທີ່ມີຢູ່.</CardDescription>
+                            <CardTitle className="font-headline text-xl sm:text-2xl">ຈັດການໂຊເຟີ</CardTitle>
+                            <CardDescription className="text-xs sm:text-sm">ເພີ່ມໂຊເຟີໃໝ່ ແລະ ຈັດການໂປຣໄຟລ໌ທີ່ມີຢູ່.</CardDescription>
                         </div>
                         <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
                              <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                    <Button variant="outline" className="w-full sm:ml-auto sm:w-auto">
+                                    <Button variant="outline" className="h-9 w-full text-xs sm:ml-auto sm:h-10 sm:w-auto sm:text-sm">
                                         Columns <SlidersHorizontal className="ml-2 h-4 w-4" />
                                     </Button>
                                 </DropdownMenuTrigger>
@@ -1107,19 +1103,19 @@ export default function AdminPage() {
                                     ))}
                                 </DropdownMenuContent>
                             </DropdownMenu>
-                            <Button onClick={() => openDriverForm()} className="w-full sm:w-auto">
+                            <Button onClick={() => openDriverForm()} className="h-9 w-full text-xs sm:h-10 sm:w-auto sm:text-sm">
                                 <PlusCircle className="mr-2 h-4 w-4" />
                                 Add Driver
                             </Button>
                         </div>
                     </CardHeader>
-                    <CardContent className="space-y-3 p-3 pt-0 sm:space-y-4 sm:p-4 sm:pt-0">
+                    <CardContent className="space-y-2.5 p-2.5 pt-0 sm:space-y-4 sm:p-4 sm:pt-0">
                         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-4">
                             <div className="relative flex-grow">
                                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                 <Input
                                     placeholder="ຄົ້ນຫາຕາມຊື່..."
-                                    className="pl-10"
+                                    className="h-9 pl-10 sm:h-10"
                                     value={driverNameFilter}
                                     onChange={e => setDriverNameFilter(e.target.value)}
                                 />
@@ -1128,13 +1124,13 @@ export default function AdminPage() {
                                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                 <Input
                                     placeholder="ຄົ້ນຫາຕາມອີເມວ..."
-                                    className="pl-10"
+                                    className="h-9 pl-10 sm:h-10"
                                     value={driverEmailFilter}
                                     onChange={e => setDriverEmailFilter(e.target.value)}
                                 />
                             </div>
                         </div>
-                        <div className="grid gap-3 md:hidden">
+                        <div className="grid gap-2 md:hidden">
                             {loadingDrivers ? (
                                 Array.from({ length: 3 }).map((_, i) => (
                                     <div key={i} className="rounded-2xl border border-white/[0.12] bg-white/[0.035] p-3">
@@ -1156,16 +1152,16 @@ export default function AdminPage() {
                                 filteredDriversForAdmin.map((driver) => (
                                     <article
                                         key={driver.id}
-                                        className="overflow-hidden rounded-2xl border border-cyan-100/[0.16] bg-[linear-gradient(145deg,rgba(91,116,158,0.28),rgba(31,48,78,0.5))] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_10px_24px_rgba(0,8,24,0.2)]"
+                                        className="overflow-hidden rounded-2xl border border-cyan-100/[0.16] bg-[linear-gradient(145deg,rgba(91,116,158,0.28),rgba(31,48,78,0.5))] p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_8px_20px_rgba(0,8,24,0.18)]"
                                     >
-                                        <div className="flex min-w-0 items-start gap-3">
+                                        <div className="flex min-w-0 items-start gap-2.5">
                                             {driverColumns.image && (
                                                 <Image
                                                     src={driver.imageUrl}
                                                     alt={driver.name}
-                                                    width={64}
-                                                    height={64}
-                                                    className="h-16 w-16 shrink-0 rounded-full border-2 border-cyan-200/40 bg-white object-cover shadow-[0_6px_18px_rgba(0,8,24,0.28)]"
+                                                    width={56}
+                                                    height={56}
+                                                    className="h-14 w-14 shrink-0 rounded-full border-2 border-cyan-200/40 bg-white object-cover shadow-[0_5px_14px_rgba(0,8,24,0.24)]"
                                                 />
                                             )}
                                             <div className="min-w-0 flex-1">
@@ -1177,28 +1173,28 @@ export default function AdminPage() {
                                                         </Badge>
                                                     )}
                                                 </div>
-                                                <Badge variant="outline" className="mt-2 rounded-full text-[10px]">
+                                                <Badge variant="outline" className="mt-1.5 rounded-full text-[10px]">
                                                     <MapPin className="mr-1 h-3 w-3" />
                                                     {driver.branch || "HQ"}
                                                 </Badge>
                                             </div>
                                         </div>
 
-                                        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                        <div className="mt-2 grid grid-cols-2 gap-1.5">
                                             {driverColumns.mobile && (
-                                                <div className="min-w-0 rounded-xl border border-white/[0.1] bg-[#142640]/65 px-3 py-2">
-                                                    <p className="text-[10px] font-medium uppercase tracking-wide text-[#8fa7c9]">Mobile phone</p>
-                                                    <p className="mt-1 flex items-center gap-1.5 text-sm text-foreground">
-                                                        <Phone className="h-3.5 w-3.5 shrink-0 text-primary" />
+                                                <div className="min-w-0 rounded-lg border border-white/[0.1] bg-[#142640]/65 px-2.5 py-1.5">
+                                                    <p className="text-[9px] font-medium uppercase tracking-wide text-[#8fa7c9]">Mobile</p>
+                                                    <p className="mt-0.5 flex items-center gap-1 text-xs text-foreground">
+                                                        <Phone className="h-3 w-3 shrink-0 text-primary" />
                                                         <span className="truncate">{driver.mobile || "N/A"}</span>
                                                     </p>
                                                 </div>
                                             )}
                                             {driverColumns.email && (
-                                                <div className="min-w-0 rounded-xl border border-white/[0.1] bg-[#142640]/65 px-3 py-2">
-                                                    <p className="text-[10px] font-medium uppercase tracking-wide text-[#8fa7c9]">Email</p>
-                                                    <p className="mt-1 flex items-center gap-1.5 text-sm text-foreground">
-                                                        <Mail className="h-3.5 w-3.5 shrink-0 text-primary" />
+                                                <div className="min-w-0 rounded-lg border border-white/[0.1] bg-[#142640]/65 px-2.5 py-1.5">
+                                                    <p className="text-[9px] font-medium uppercase tracking-wide text-[#8fa7c9]">Email</p>
+                                                    <p className="mt-0.5 flex items-center gap-1 text-xs text-foreground">
+                                                        <Mail className="h-3 w-3 shrink-0 text-primary" />
                                                         <span className="truncate" title={driver.email}>{driver.email || "N/A"}</span>
                                                     </p>
                                                 </div>
@@ -1206,14 +1202,14 @@ export default function AdminPage() {
                                         </div>
 
                                         {driverColumns.actions && (
-                                            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-white/[0.1] pt-3">
-                                                <Button variant="outline" size="sm" className="w-full" onClick={() => openDriverForm(driver)}>
+                                            <div className="mt-2 grid grid-cols-2 gap-1.5 border-t border-white/[0.1] pt-2">
+                                                <Button variant="outline" size="sm" className="h-8 w-full text-xs" onClick={() => openDriverForm(driver)}>
                                                     <Pencil className="mr-1.5 h-3.5 w-3.5" />
                                                     Edit
                                                 </Button>
                                                 <AlertDialog>
                                                     <AlertDialogTrigger asChild>
-                                                        <Button variant="outline" size="sm" className="w-full border-destructive/35 text-destructive hover:bg-destructive/10 hover:text-destructive">
+                                                        <Button variant="outline" size="sm" className="h-8 w-full border-destructive/35 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive">
                                                             <Trash2 className="mr-1.5 h-3.5 w-3.5" />
                                                             Delete
                                                         </Button>
@@ -1323,15 +1319,15 @@ export default function AdminPage() {
                 {/* Manage Attendees Section */}
                 {managementTab === 'attendees' && (
                 <Card>
-                    <CardHeader className="gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                    <CardHeader className="gap-2 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                         <div className="min-w-0">
-                            <CardTitle className="font-headline text-2xl">ຈັດການຜູ້ເດີນທາງ</CardTitle>
-                            <CardDescription>ເພີ່ມ ຫຼື ແກ້ໄຂລາຍລະອຽດຜູ້ເດີນທາງ.</CardDescription>
+                            <CardTitle className="font-headline text-xl sm:text-2xl">ຈັດການຜູ້ເດີນທາງ</CardTitle>
+                            <CardDescription className="text-xs sm:text-sm">ເພີ່ມ ຫຼື ແກ້ໄຂລາຍລະອຽດຜູ້ເດີນທາງ.</CardDescription>
                         </div>
                         <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
                              <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                    <Button variant="outline" className="w-full sm:ml-auto sm:w-auto">
+                                    <Button variant="outline" className="h-9 w-full text-xs sm:ml-auto sm:h-10 sm:w-auto sm:text-sm">
                                         Columns <SlidersHorizontal className="ml-2 h-4 w-4" />
                                     </Button>
                                 </DropdownMenuTrigger>
@@ -1348,19 +1344,19 @@ export default function AdminPage() {
                                     ))}
                                 </DropdownMenuContent>
                             </DropdownMenu>
-                            <Button onClick={() => openAttendeeForm()} className="w-full px-2 text-xs sm:w-auto sm:px-4 sm:text-sm">
+                            <Button onClick={() => openAttendeeForm()} className="h-9 w-full px-2 text-[11px] sm:h-10 sm:w-auto sm:px-4 sm:text-sm">
                                 <PlusCircle className="mr-2 h-4 w-4" />
                                 ເພີ່ມຜູ້ເດີນທາງ
                             </Button>
                         </div>
                     </CardHeader>
-                    <CardContent className="space-y-3 p-3 pt-0 sm:space-y-4 sm:p-4 sm:pt-0">
+                    <CardContent className="space-y-2.5 p-2.5 pt-0 sm:space-y-4 sm:p-4 sm:pt-0">
                         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-4">
                             <div className="relative flex-grow">
                                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                 <Input
                                     placeholder="ຄົ້ນຫາຕາມຊື່..."
-                                    className="pl-10"
+                                    className="h-9 pl-10 sm:h-10"
                                     value={attendeeNameFilter}
                                     onChange={e => setAttendeeNameFilter(e.target.value)}
                                 />
@@ -1369,13 +1365,13 @@ export default function AdminPage() {
                                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                 <Input
                                     placeholder="ຄົ້ນຫາຕາມອີເມວ..."
-                                    className="pl-10"
+                                    className="h-9 pl-10 sm:h-10"
                                     value={attendeeEmailFilter}
                                     onChange={e => setAttendeeEmailFilter(e.target.value)}
                                 />
                             </div>
                         </div>
-                        <div className="grid gap-3 md:hidden">
+                        <div className="grid gap-2 md:hidden">
                             {loadingAttendees ? (
                                 Array.from({ length: 3 }).map((_, i) => (
                                     <div key={i} className="rounded-2xl border border-white/[0.12] bg-white/[0.035] p-3">
@@ -1397,16 +1393,16 @@ export default function AdminPage() {
                                 filteredAttendeesForAdmin.map((attendee) => (
                                     <article
                                         key={attendee.id}
-                                        className="overflow-hidden rounded-2xl border border-cyan-100/[0.16] bg-[linear-gradient(145deg,rgba(91,116,158,0.28),rgba(31,48,78,0.5))] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_10px_24px_rgba(0,8,24,0.2)]"
+                                        className="overflow-hidden rounded-2xl border border-cyan-100/[0.16] bg-[linear-gradient(145deg,rgba(91,116,158,0.28),rgba(31,48,78,0.5))] p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_8px_20px_rgba(0,8,24,0.18)]"
                                     >
-                                        <div className="flex min-w-0 items-start gap-3">
+                                        <div className="flex min-w-0 items-start gap-2.5">
                                             {attendeeColumns.image && (
                                                 <Image
                                                     src={attendee.imageUrl || "https://placehold.co/100x100.png"}
                                                     alt={attendee.name}
-                                                    width={64}
-                                                    height={64}
-                                                    className="h-16 w-16 shrink-0 rounded-full border-2 border-cyan-200/40 bg-white object-cover shadow-[0_6px_18px_rgba(0,8,24,0.28)]"
+                                                    width={56}
+                                                    height={56}
+                                                    className="h-14 w-14 shrink-0 rounded-full border-2 border-cyan-200/40 bg-white object-cover shadow-[0_5px_14px_rgba(0,8,24,0.24)]"
                                                 />
                                             )}
                                             <div className="min-w-0 flex-1">
@@ -1418,7 +1414,7 @@ export default function AdminPage() {
                                                         </Badge>
                                                     )}
                                                 </div>
-                                                <div className="mt-2 flex flex-wrap gap-1.5">
+                                                <div className="mt-1.5 flex flex-wrap gap-1.5">
                                                     <Badge variant="outline" className="rounded-full text-[10px]">
                                                         <MapPin className="mr-1 h-3 w-3" />
                                                         {attendee.branch || "HQ"}
@@ -1433,21 +1429,21 @@ export default function AdminPage() {
                                             </div>
                                         </div>
 
-                                        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                        <div className="mt-2 grid grid-cols-2 gap-1.5">
                                             {attendeeColumns.mobile && (
-                                                <div className="min-w-0 rounded-xl border border-white/[0.1] bg-[#142640]/65 px-3 py-2">
-                                                    <p className="text-[10px] font-medium uppercase tracking-wide text-[#8fa7c9]">Mobile phone</p>
-                                                    <p className="mt-1 flex items-center gap-1.5 text-sm text-foreground">
-                                                        <Phone className="h-3.5 w-3.5 shrink-0 text-primary" />
+                                                <div className="min-w-0 rounded-lg border border-white/[0.1] bg-[#142640]/65 px-2.5 py-1.5">
+                                                    <p className="text-[9px] font-medium uppercase tracking-wide text-[#8fa7c9]">Mobile</p>
+                                                    <p className="mt-0.5 flex items-center gap-1 text-xs text-foreground">
+                                                        <Phone className="h-3 w-3 shrink-0 text-primary" />
                                                         <span className="truncate">{attendee.mobile || "N/A"}</span>
                                                     </p>
                                                 </div>
                                             )}
                                             {attendeeColumns.email && (
-                                                <div className="min-w-0 rounded-xl border border-white/[0.1] bg-[#142640]/65 px-3 py-2">
-                                                    <p className="text-[10px] font-medium uppercase tracking-wide text-[#8fa7c9]">Email</p>
-                                                    <p className="mt-1 flex items-center gap-1.5 text-sm text-foreground">
-                                                        <Mail className="h-3.5 w-3.5 shrink-0 text-primary" />
+                                                <div className="min-w-0 rounded-lg border border-white/[0.1] bg-[#142640]/65 px-2.5 py-1.5">
+                                                    <p className="text-[9px] font-medium uppercase tracking-wide text-[#8fa7c9]">Email</p>
+                                                    <p className="mt-0.5 flex items-center gap-1 text-xs text-foreground">
+                                                        <Mail className="h-3 w-3 shrink-0 text-primary" />
                                                         <span className="truncate" title={attendee.email}>{attendee.email || "N/A"}</span>
                                                     </p>
                                                 </div>
@@ -1455,14 +1451,14 @@ export default function AdminPage() {
                                         </div>
 
                                         {attendeeColumns.actions && (
-                                            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-white/[0.1] pt-3">
-                                                <Button variant="outline" size="sm" className="w-full" onClick={() => openAttendeeForm(attendee)}>
+                                            <div className="mt-2 grid grid-cols-2 gap-1.5 border-t border-white/[0.1] pt-2">
+                                                <Button variant="outline" size="sm" className="h-8 w-full text-xs" onClick={() => openAttendeeForm(attendee)}>
                                                     <Pencil className="mr-1.5 h-3.5 w-3.5" />
                                                     Edit
                                                 </Button>
                                                 <AlertDialog>
                                                     <AlertDialogTrigger asChild>
-                                                        <Button variant="outline" size="sm" className="w-full border-destructive/35 text-destructive hover:bg-destructive/10 hover:text-destructive">
+                                                        <Button variant="outline" size="sm" className="h-8 w-full border-destructive/35 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive">
                                                             <Trash2 className="mr-1.5 h-3.5 w-3.5" />
                                                             Delete
                                                         </Button>
