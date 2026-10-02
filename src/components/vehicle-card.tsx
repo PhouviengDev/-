@@ -103,11 +103,11 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
             const end = parseISO(vehicle.endDate);
 
             if (isSameDay(start, end)) {
-                return `${vehicle.goingTime} - ${vehicle.comebackTime}`;
+                return `${vehicle.goingTime} - ${vehicle.comebackTime} ໂມງ`;
             }
-            return `${format(start, 'dd/MM')} ${vehicle.goingTime} - ${format(end, 'dd/MM')} ${vehicle.comebackTime}`;
+            return `${format(start, 'dd/MM')} ${vehicle.goingTime} - ${format(end, 'dd/MM')} ${vehicle.comebackTime} ໂມງ`;
         } catch {
-             return `${vehicle.startDate} ${vehicle.goingTime} - ${vehicle.endDate} ${vehicle.comebackTime}`;
+             return `${vehicle.startDate} ${vehicle.goingTime} - ${vehicle.endDate} ${vehicle.comebackTime} ໂມງ`;
         }
     }
     return '';
