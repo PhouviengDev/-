@@ -20,6 +20,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
+import { getBookingDisplayStatus, VEHICLE_STATUS_META } from "@/lib/vehicle-status";
 
 type VehicleTimelineProps = {
   vehicles: Vehicle[];
@@ -85,26 +86,32 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
   ) => {
     const baseClass = "h-full min-h-9 w-full border-r border-white/[0.16] transition-[background-color,box-shadow,filter] duration-150";
 
+    if (vehicleStatus === "Maintenance" && !isPastSlot) {
+        return cn(
+          baseClass,
+          "cursor-not-allowed shadow-[inset_0_2px_0_rgba(255,255,255,0.16),inset_0_-2px_0_rgba(0,0,0,0.16)]",
+          VEHICLE_STATUS_META.Maintenance.timelineClass
+        );
+    }
+
     if (booking) {
         let bookingClass = "cursor-pointer shadow-[inset_0_2px_0_rgba(255,255,255,0.22),inset_0_-2px_0_rgba(0,0,0,0.16)] hover:brightness-110";
-        switch (booking.status) {
-            case "Approved": bookingClass += " bg-[#25ae83] hover:bg-[#32c596]"; break;
-            case "Ongoing": bookingClass += " bg-[#5378d7] hover:bg-[#6489ed]"; break;
-            case "Requesting": bookingClass += " bg-[#d19a2c] hover:bg-[#e5ad3d]"; break;
-            default: bookingClass += " bg-[#1b9dbd] hover:bg-[#29b5d5]"; break;
-        }
-        return cn(baseClass, bookingClass);
+        const bookingStatus = getBookingDisplayStatus(booking);
+        return cn(baseClass, bookingClass, VEHICLE_STATUS_META[bookingStatus].timelineClass);
     }
     
     if (isPastSlot || vehicleStatus === "Maintenance" || !canBookSlot) {
         let disabledClass = "cursor-not-allowed";
         if (isPastSlot) disabledClass += " bg-[#091426]/65";
-        else if (vehicleStatus === "Maintenance") disabledClass += " bg-[#c7475c] shadow-[inset_0_2px_0_rgba(255,255,255,0.16),inset_0_-2px_0_rgba(0,0,0,0.16)]";
         else disabledClass += " bg-[#40506c]";
         return cn(baseClass, disabledClass);
     }
 
-    return cn(baseClass, "cursor-pointer bg-[#197f9f] shadow-[inset_0_1px_0_rgba(130,235,249,0.16)] hover:bg-[#229ab9] hover:brightness-110 hover:shadow-[inset_0_0_0_1px_rgba(148,240,249,0.5)]");
+    return cn(
+      baseClass,
+      "cursor-pointer shadow-[inset_0_1px_0_rgba(130,235,249,0.16)] hover:brightness-110 hover:shadow-[inset_0_0_0_1px_rgba(148,240,249,0.5)]",
+      VEHICLE_STATUS_META.Available.timelineClass
+    );
   };
   
   const gridTemplateColumns = `minmax(120px, 1.5fr) repeat(${timeSlots.length}, minmax(40px, 1fr))`;
@@ -164,6 +171,7 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
                     isAfter(now, set(now, { hours: slotHour + 1, minutes: 0 }));
                   const isOwner = user && booking && user.displayName === booking.user;
                   const canEdit = booking && isOwner;
+                  const bookingDisplayStatus = booking ? getBookingDisplayStatus(booking) : null;
 
                   const isDisabled =
                     (!!booking && !canEdit) ||
@@ -183,9 +191,9 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
                                     onBookNow(vehicle, slot);
                                 }
                            }}
-                           disabled={isDisabled}
+                            disabled={isDisabled}
                             aria-label={booking
-                              ? `${vehicle.name}: ${booking.status}, ${booking.goingTime} - ${booking.comebackTime}`
+                              ? `${vehicle.name}: ${VEHICLE_STATUS_META[bookingDisplayStatus!].label}, ${booking.goingTime} - ${booking.comebackTime}`
                               : `${vehicle.name}: ${format(parse(slot, "HH:mm", new Date()), "h:mm a")}`}
                             className={getSlotClass(
                                 booking,
@@ -199,7 +207,7 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
                           {booking ? (
                             <div className="space-y-1 text-sm">
                               <p className="font-semibold">
-                                {booking.status}: {booking.purpose}
+                                {VEHICLE_STATUS_META[bookingDisplayStatus!].label}: {booking.purpose}
                               </p>
                               <p>User: {booking.user}</p>
                               <p>Destination: {booking.toDestination}</p>

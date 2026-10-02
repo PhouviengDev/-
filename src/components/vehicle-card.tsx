@@ -13,6 +13,7 @@ import { useAppContext } from "@/context/app-context";
 import { toast } from "@/hooks/use-toast";
 import { Badge } from "./ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "./ui/avatar";
+import { getVehicleDisplayStatus, VEHICLE_STATUS_META } from "@/lib/vehicle-status";
 
 type VehicleCardProps = {
   vehicle: Vehicle;
@@ -47,48 +48,18 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
   const isRequesting = vehicle.bookingStatus === 'Requesting';
   const isApproved = vehicle.bookingStatus === 'Approved';
   const isMaintenance = vehicle.status === 'Maintenance';
-
-  const isMultiDayOngoing = useMemo(() => {
-    return (isOngoing || isApproved) && vehicle.startDate && vehicle.endDate && vehicle.startDate !== vehicle.endDate;
-  }, [isOngoing, isApproved, vehicle.startDate, vehicle.endDate]);
-  
   const isUnavailable = isOngoing || isMaintenance;
-
-  const getStatusInfo = () => {
-    if (isMaintenance) return { text: 'ກຳລັງສ້ອມແປງ', icon: Wrench, variant: 'destructive' as const };
-    
-    if (isOngoing) {
-        const text = isMultiDayOngoing ? 'ເດີນທາງຕ່າງແຂວງ' : 'ກຳລັງເດີນທາງ';
-        return { text, icon: Car, variant: 'default' as const, className: 'bg-chart-2' };
-    }
-
-    if (isRequesting) return { text: 'ລໍຖ້າອະນຸມັດ', icon: Hourglass, variant: 'default' as const, className: 'bg-chart-4' };
-    if (isApproved) {
-        return { text: 'ອະນຸມັດແລ້ວ', icon: ShieldCheck, variant: 'default' as const, className: 'bg-chart-3' };
-    }
-    return { text: 'ຫວ່າງ', icon: CheckCircle, variant: 'default' as const, className: 'bg-primary/80' };
-  };
-
-  const statusInfo = getStatusInfo();
-  const StatusIcon = statusInfo.icon;
-  const statusClassName = isMaintenance
-    ? "border-rose-200/70 bg-rose-600 text-white shadow-[0_4px_12px_rgba(225,29,72,0.32)]"
-    : isOngoing
-      ? "border-blue-200/70 bg-blue-600 text-white shadow-[0_4px_12px_rgba(37,99,235,0.3)]"
-      : isRequesting
-        ? "border-amber-100/75 bg-amber-600 text-white shadow-[0_4px_12px_rgba(217,119,6,0.3)]"
-        : isApproved
-          ? "border-emerald-100/70 bg-emerald-600 text-white shadow-[0_4px_12px_rgba(5,150,105,0.3)]"
-          : "border-cyan-100/75 bg-cyan-600 text-white shadow-[0_4px_12px_rgba(8,145,178,0.3)]";
-  const vehicleImageRingClassName = isMaintenance
-    ? "border-rose-500/80 shadow-[inset_0_-7px_12px_rgba(244,63,94,0.1),0_0_0_1px_rgba(251,113,133,0.2),0_9px_22px_rgba(3,12,28,0.42),0_0_18px_rgba(244,63,94,0.3)] group-hover:border-rose-400 group-hover:shadow-[inset_0_-7px_12px_rgba(244,63,94,0.12),0_0_0_1px_rgba(251,113,133,0.28),0_10px_24px_rgba(3,12,28,0.46),0_0_22px_rgba(244,63,94,0.4)]"
-    : isOngoing
-      ? "border-blue-500/80 shadow-[inset_0_-7px_12px_rgba(59,130,246,0.1),0_0_0_1px_rgba(96,165,250,0.2),0_9px_22px_rgba(3,12,28,0.42),0_0_18px_rgba(59,130,246,0.3)] group-hover:border-blue-400 group-hover:shadow-[inset_0_-7px_12px_rgba(59,130,246,0.12),0_0_0_1px_rgba(96,165,250,0.28),0_10px_24px_rgba(3,12,28,0.46),0_0_22px_rgba(59,130,246,0.4)]"
-      : isRequesting
-        ? "border-amber-500/80 shadow-[inset_0_-7px_12px_rgba(245,158,11,0.1),0_0_0_1px_rgba(251,191,36,0.2),0_9px_22px_rgba(3,12,28,0.42),0_0_18px_rgba(245,158,11,0.3)] group-hover:border-amber-400 group-hover:shadow-[inset_0_-7px_12px_rgba(245,158,11,0.12),0_0_0_1px_rgba(251,191,36,0.28),0_10px_24px_rgba(3,12,28,0.46),0_0_22px_rgba(245,158,11,0.4)]"
-        : isApproved
-          ? "border-emerald-500/80 shadow-[inset_0_-7px_12px_rgba(16,185,129,0.1),0_0_0_1px_rgba(52,211,153,0.2),0_9px_22px_rgba(3,12,28,0.42),0_0_18px_rgba(16,185,129,0.3)] group-hover:border-emerald-400 group-hover:shadow-[inset_0_-7px_12px_rgba(16,185,129,0.12),0_0_0_1px_rgba(52,211,153,0.28),0_10px_24px_rgba(3,12,28,0.46),0_0_22px_rgba(16,185,129,0.4)]"
-          : "border-cyan-500/80 shadow-[inset_0_-7px_12px_rgba(6,182,212,0.1),0_0_0_1px_rgba(34,211,238,0.2),0_9px_22px_rgba(3,12,28,0.42),0_0_18px_rgba(6,182,212,0.3)] group-hover:border-cyan-400 group-hover:shadow-[inset_0_-7px_12px_rgba(6,182,212,0.12),0_0_0_1px_rgba(34,211,238,0.28),0_10px_24px_rgba(3,12,28,0.46),0_0_22px_rgba(6,182,212,0.4)]";
+  const displayStatus = getVehicleDisplayStatus(vehicle);
+  const statusMeta = VEHICLE_STATUS_META[displayStatus];
+  const StatusIcon = displayStatus === 'Maintenance'
+    ? Wrench
+    : displayStatus === 'Requesting'
+      ? Hourglass
+      : displayStatus === 'Approved'
+        ? ShieldCheck
+        : displayStatus === 'Available'
+          ? CheckCircle
+          : Car;
   const driver = (isOngoing || isApproved) && vehicle.driver ? drivers.find(d => d.name === vehicle.driver) : null;
 
   const bookedByAttendee = useMemo(() => {
@@ -197,13 +168,13 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
     )}>
         <div className="flex h-full flex-row items-center gap-4 p-4">
             <div className="relative h-24 w-24 flex-shrink-0 sm:h-32 sm:w-32">
-                <Badge variant={statusInfo.variant} className={cn("absolute -top-2 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap px-2 py-1 text-[11px] font-semibold leading-none text-white ring-1 ring-black/10", statusClassName)}>
+                <Badge className={cn("absolute -top-2 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap px-2 py-1 text-[11px] font-semibold leading-none ring-1 ring-black/10", statusMeta.badgeClass)}>
                     <StatusIcon className="mr-1 h-3 w-3" />
-                    {statusInfo.text}
+                    {statusMeta.label}
                 </Badge>
                 <div className={cn(
                     "absolute inset-0 overflow-hidden rounded-full border-[3px] bg-[radial-gradient(circle_at_42%_32%,#ffffff_0%,#ffffff_68%,#eafcfd_100%)] transition-[border-color,box-shadow,transform] duration-300",
-                    vehicleImageRingClassName
+                    statusMeta.ringClass
                 )}>
                     <Image
                         src={vehicle.imageUrl}

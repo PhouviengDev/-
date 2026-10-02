@@ -10,7 +10,6 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { VehicleTimeline } from "@/components/vehicle-timeline";
 import { cn } from "@/lib/utils";
 import { Search, Plus, Phone, Car, HelpCircle, ShieldCheck, Wrench, CheckCircle } from "lucide-react";
-import { TimeSlotView } from "@/components/time-slot-view";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
@@ -25,6 +24,13 @@ import { useSearchParams } from "next/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { isAfter, parseISO, format } from "date-fns";
 import { Clock } from "lucide-react";
+import {
+    getVehicleDisplayStatus,
+    isVehicleDisplayStatus,
+    VEHICLE_DISPLAY_STATUSES,
+    VEHICLE_STATUS_META,
+    type VehicleDisplayStatus,
+} from "@/lib/vehicle-status";
 
 function WhatsAppIcon() {
     return (
@@ -156,10 +162,10 @@ function VehicleDisplay() {
     const [isBookingFormOpen, setIsBookingFormOpen] = useState(false);
     const [selectedTime, setSelectedTime] = useState<string | null>(null);
     const [activeTab, setActiveTab] = useState<'vehicles' | 'motorcycles' | 'drivers' | 'timeline'>('vehicles');
-    const [timelineStatusFilter, setTimelineStatusFilter] = useState<string | null>(null);
+    const [timelineStatusFilter, setTimelineStatusFilter] = useState<VehicleDisplayStatus | null>(null);
 
     const [searchTerm, setSearchTerm] = useState("");
-    const [statusFilter, setStatusFilter] = useState<string>("all");
+    const [statusFilter, setStatusFilter] = useState<VehicleDisplayStatus | "all">("all");
     const [isAdPopupOpen, setIsAdPopupOpen] = useState(false);
 
     const branchFilteredVehicles = vehicles;
@@ -175,7 +181,7 @@ function VehicleDisplay() {
     
     useEffect(() => {
         const status = searchParams.get('status');
-        if (status) {
+        if (status && isVehicleDisplayStatus(status)) {
             setStatusFilter(status);
             setTimelineStatusFilter(status);
         }
@@ -183,24 +189,7 @@ function VehicleDisplay() {
 
     const canSubmitRequest = isAttendee || isApprover;
 
-    const getSortStatus = (v: Vehicle) => {
-        const baseStatus = v.bookingStatus || v.status;
-        if (baseStatus === 'Ongoing' && v.startDate && v.endDate && v.startDate !== v.endDate) {
-            return 'On trip province';
-        }
-        return baseStatus;
-    };
-
     const filteredVehicles = useMemo(() => {
-        const statusOrder: { [key: string]: number } = {
-            'Available': 1,
-            'Requesting': 2,
-            'Approved': 3,
-            'Ongoing': 4,
-            'On trip province': 5,
-            'Maintenance': 6,
-        };
-
         return branchFilteredVehicles
             .filter(vehicle => {
                 if (vehicle.type === 'ລົດຈັກ') {
@@ -210,30 +199,18 @@ function VehicleDisplay() {
                     vehicle.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                     vehicle.licensePlate.toLowerCase().includes(searchTerm.toLowerCase());
 
-                const currentStatus = getSortStatus(vehicle);
+                const currentStatus = getVehicleDisplayStatus(vehicle);
                 const matchesStatus = statusFilter === "all" || currentStatus === statusFilter;
 
                 return matchesSearch && matchesStatus;
             })
             .sort((a, b) => {
-                const statusA = getSortStatus(a);
-                const statusB = getSortStatus(b);
-                const orderA = statusOrder[statusA as keyof typeof statusOrder] || 99;
-                const orderB = statusOrder[statusB as keyof typeof statusOrder] || 99;
-                return orderA - orderB;
+                return VEHICLE_STATUS_META[getVehicleDisplayStatus(a)].order
+                    - VEHICLE_STATUS_META[getVehicleDisplayStatus(b)].order;
             });
     }, [branchFilteredVehicles, searchTerm, statusFilter]);
 
     const filteredMotorcycles = useMemo(() => {
-        const statusOrder: { [key: string]: number } = {
-            'Available': 1,
-            'Requesting': 2,
-            'Approved': 3,
-            'Ongoing': 4,
-            'On trip province': 5,
-            'Maintenance': 6,
-        };
-        
         return branchFilteredVehicles
             .filter(vehicle => {
                 if (vehicle.type !== 'ລົດຈັກ') {
@@ -243,17 +220,14 @@ function VehicleDisplay() {
                     vehicle.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                     vehicle.licensePlate.toLowerCase().includes(searchTerm.toLowerCase());
 
-                const currentStatus = getSortStatus(vehicle);
+                const currentStatus = getVehicleDisplayStatus(vehicle);
                 const matchesStatus = statusFilter === "all" || currentStatus === statusFilter;
 
                 return matchesSearch && matchesStatus;
             })
             .sort((a, b) => {
-                const statusA = getSortStatus(a);
-                const statusB = getSortStatus(b);
-                const orderA = statusOrder[statusA as keyof typeof statusOrder] || 99;
-                const orderB = statusOrder[statusB as keyof typeof statusOrder] || 99;
-                return orderA - orderB;
+                return VEHICLE_STATUS_META[getVehicleDisplayStatus(a)].order
+                    - VEHICLE_STATUS_META[getVehicleDisplayStatus(b)].order;
             });
     }, [branchFilteredVehicles, searchTerm, statusFilter]);
 
@@ -261,7 +235,7 @@ function VehicleDisplay() {
         if (!timelineStatusFilter) {
             return branchFilteredVehicles.filter(v => v.type !== 'ລົດຈັກ');
         }
-        return branchFilteredVehicles.filter(v => v.type !== 'ລົດຈັກ' && getSortStatus(v) === timelineStatusFilter);
+        return branchFilteredVehicles.filter(v => v.type !== 'ລົດຈັກ' && getVehicleDisplayStatus(v) === timelineStatusFilter);
     }, [branchFilteredVehicles, timelineStatusFilter]);
 
     const handleBookVehicle = (vehicle: Vehicle, time?: string) => {
@@ -353,16 +327,13 @@ function VehicleDisplay() {
         ...bookings.ongoing
     ];
 
-    const timelineLegendItems = [
-        { label: "ຫວ່າງ", status: "Available", colorClass: "bg-[#28c2df] shadow-[0_0_10px_rgba(40,194,223,0.75)]" },
-        { label: "ລໍຖ້າອະນຸມັດ", status: "Requesting", colorClass: "bg-[#e5ad3d] shadow-[0_0_10px_rgba(229,173,61,0.75)]" },
-        { label: "ອະນຸມັດແລ້ວ", status: "Approved", colorClass: "bg-[#32c596] shadow-[0_0_10px_rgba(50,197,150,0.75)]" },
-        { label: "ກຳລັງເດີນທາງ", status: "Ongoing", colorClass: "bg-[#6e94ff] shadow-[0_0_10px_rgba(110,148,255,0.75)]" },
-        { label: "ເດີນທາງຕ່າງແຂວງ", status: "On trip province", colorClass: "bg-[#e17daa] shadow-[0_0_10px_rgba(225,125,170,0.75)]" },
-        { label: "ສ້ອມແປງ", status: "Maintenance", colorClass: "bg-[#ef6073] shadow-[0_0_10px_rgba(239,96,115,0.75)]" },
-    ];
+    const timelineLegendItems = VEHICLE_DISPLAY_STATUSES.map(status => ({
+        status,
+        label: VEHICLE_STATUS_META[status].label,
+        colorClass: VEHICLE_STATUS_META[status].legendClass,
+    }));
     
-    const handleTimelineFilterClick = (status: string | null) => {
+    const handleTimelineFilterClick = (status: VehicleDisplayStatus | null) => {
         if (timelineStatusFilter === status) {
             setTimelineStatusFilter(null);
         } else {
@@ -438,18 +409,20 @@ function VehicleDisplay() {
                             </div>
                             <div className="h-5 w-px bg-border mx-1 self-center"></div>
                             <div className="pr-2">
-                                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                                <Select
+                                    value={statusFilter}
+                                    onValueChange={value => {
+                                        if (value === 'all' || isVehicleDisplayStatus(value)) setStatusFilter(value);
+                                    }}
+                                >
                                     <SelectTrigger className="h-9 w-full sm:w-auto bg-transparent border-0 focus:ring-0 focus:ring-offset-0">
                                         <SelectValue placeholder="ທຸກສະຖານະ" />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem value="all">ທຸກສະຖານະ</SelectItem>
-                                        <SelectItem value="Available">ຫວ່າງ</SelectItem>
-                                        <SelectItem value="Requesting">ລໍຖ້າອະນຸມັດ</SelectItem>
-                                        <SelectItem value="Approved">ອະນຸມັດແລ້ວ</SelectItem>
-                                        <SelectItem value="Ongoing">ກຳລັງເດີນທາງ</SelectItem>
-                                        <SelectItem value="On trip province">ເດີນທາງຕ່າງແຂວງ</SelectItem>
-                                        <SelectItem value="Maintenance">ສ້ອມແປງ</SelectItem>
+                                        {VEHICLE_DISPLAY_STATUSES.map(status => (
+                                            <SelectItem key={status} value={status}>{VEHICLE_STATUS_META[status].label}</SelectItem>
+                                        ))}
                                     </SelectContent>
                                 </Select>
                             </div>
