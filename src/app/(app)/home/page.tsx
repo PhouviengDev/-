@@ -25,6 +25,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { isAfter, parseISO, format } from "date-fns";
 import { Clock } from "lucide-react";
 import {
+    getBookingDisplayStatus,
     getVehicleDisplayStatus,
     isVehicleDisplayStatus,
     VEHICLE_DISPLAY_STATUSES,
@@ -188,6 +189,12 @@ function VehicleDisplay() {
     }, [searchParams]);
 
     const canSubmitRequest = isAttendee || isApprover;
+    const todayString = useMemo(() => format(new Date(), 'yyyy-MM-dd'), []);
+    const activeBookings = useMemo(() => [
+        ...bookings.requesting,
+        ...bookings.approved,
+        ...bookings.ongoing,
+    ], [bookings.requesting, bookings.approved, bookings.ongoing]);
 
     const filteredVehicles = useMemo(() => {
         return branchFilteredVehicles
@@ -235,8 +242,28 @@ function VehicleDisplay() {
         if (!timelineStatusFilter) {
             return branchFilteredVehicles.filter(v => v.type !== 'ລົດຈັກ');
         }
-        return branchFilteredVehicles.filter(v => v.type !== 'ລົດຈັກ' && getVehicleDisplayStatus(v) === timelineStatusFilter);
-    }, [branchFilteredVehicles, timelineStatusFilter]);
+
+        return branchFilteredVehicles.filter(vehicle => {
+            if (vehicle.type === 'ລົດຈັກ') return false;
+
+            if (timelineStatusFilter === 'Maintenance') {
+                return vehicle.status === 'Maintenance';
+            }
+            if (vehicle.status === 'Maintenance') return false;
+
+            const visibleBookings = activeBookings.filter(booking => (
+                booking.vehicleId === vehicle.id
+                && booking.startDate <= todayString
+                && booking.endDate >= todayString
+            ));
+
+            if (timelineStatusFilter === 'Available') {
+                return visibleBookings.length === 0;
+            }
+
+            return visibleBookings.some(booking => getBookingDisplayStatus(booking) === timelineStatusFilter);
+        });
+    }, [activeBookings, branchFilteredVehicles, timelineStatusFilter, todayString]);
 
     const handleBookVehicle = (vehicle: Vehicle, time?: string) => {
         if (!user) {
@@ -320,12 +347,6 @@ function VehicleDisplay() {
             email: user?.email || "",
         });
     };
-
-    const activeBookings = [
-        ...bookings.requesting,
-        ...bookings.approved,
-        ...bookings.ongoing
-    ];
 
     const timelineLegendItems = VEHICLE_DISPLAY_STATUSES.map(status => ({
         status,
