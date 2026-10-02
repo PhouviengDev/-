@@ -3,7 +3,7 @@
 
 import React, { createContext, useContext, useState, ReactNode, useEffect, useMemo } from 'react';
 import type { Vehicle, Booking, Driver, Coordinates, ArrivalPoint, Attendee, Approver, User, Reporter, Announcement, HomeHeaderSettings } from '@/lib/types';
-import { updateVehicle as updateVehicleFs, deleteVehicle as deleteVehicleFs, addBooking as addBookingFs, updateBooking as fbUpdateBooking, addVehicle as addVehicleFs, addDriver as addDriverFs, updateDriver as updateDriverFs, deleteDriver as deleteDriverFs, addAttendee as addAttendeeFs, updateAttendee as updateAttendeeFs, deleteAttendee as deleteAttendeeFs, addApprover as addApproverFs, updateApprover as updateApproverFs, deleteApprover as deleteApproverFs, addReporter as addReporterFs, updateReporter as updateReporterFs, deleteReporter as deleteReporterFs } from '@/lib/firestore';
+import { updateVehicle as updateVehicleFs, deleteVehicle as deleteVehicleFs, addBooking as addBookingFs, updateBooking as fbUpdateBooking, transferBookingDriver as transferBookingDriverFs, addVehicle as addVehicleFs, addDriver as addDriverFs, updateDriver as updateDriverFs, deleteDriver as deleteDriverFs, addAttendee as addAttendeeFs, updateAttendee as updateAttendeeFs, deleteAttendee as deleteAttendeeFs, addApprover as addApproverFs, updateApprover as updateApproverFs, deleteApprover as deleteApproverFs, addReporter as addReporterFs, updateReporter as updateReporterFs, deleteReporter as deleteReporterFs } from '@/lib/firestore';
 import { collection, onSnapshot, query, deleteField, doc, setDoc } from 'firebase/firestore';
 import { cloudFunctions, db } from '@/lib/firebase';
 import { httpsCallable } from 'firebase/functions';
@@ -610,7 +610,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             'driver', 'purpose', 'updatedAt', 'finishedAt', 'fromDestination', 
             'toDestination', 'rating', 'feedback', 'attendees', 'startKilometers',
             'endKilometers', 'arrivalPoints', 'startCoordinates', 'finishCoordinates', 'startedAt',
-            'extendReason'
+            'extendReason', 'transferHistory'
         ];
 
         for (const key of allowedKeys) {
@@ -670,6 +670,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     
     const assignDriver = async (booking: Booking, newDriver: string) => {
         if (booking.status !== 'Requesting' && booking.status !== 'Approved') return;
+        if (booking.driver === newDriver) return;
 
         const activeDriverBookings = rawBookings.filter(b => (b.status === 'Approved' || b.status === 'Ongoing') && b.driver === newDriver && b.id !== booking.id);
         const hasConflict = activeDriverBookings.some(b => checkOverlap(b, booking));
@@ -683,7 +684,14 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             return;
         }
 
-        await fbUpdateBooking(booking.id, { driver: newDriver });
+        const transferredAt = new Date().toISOString();
+        await transferBookingDriverFs(booking.id, newDriver, {
+            fromDriver: booking.driver,
+            toDriver: newDriver,
+            transferredAt,
+            ...(user?.displayName ? { transferredBy: user.displayName } : {}),
+            ...(user?.email ? { transferredByEmail: user.email } : {}),
+        });
         
         toast({
             title: "Driver Reassigned",

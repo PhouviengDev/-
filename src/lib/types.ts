@@ -38,6 +38,14 @@ export type ArrivalPoint = {
     coordinates: Coordinates;
 }
 
+export type DriverTransfer = {
+  fromDriver: string;
+  toDriver: string;
+  transferredAt: string;
+  transferredBy?: string;
+  transferredByEmail?: string;
+};
+
 export type Booking = {
   id: string;
   vehicleId: string;
@@ -72,6 +80,7 @@ export type Booking = {
   autoCancelledAt?: string;
   cancellationReason?: string;
   branch?: string;
+  transferHistory?: DriverTransfer[];
 };
 
 export type Notification = {

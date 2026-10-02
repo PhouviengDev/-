@@ -1,6 +1,6 @@
 import { db } from './firebase';
 import { collection, addDoc, getDocs, doc, setDoc, updateDoc, deleteDoc, deleteField, where, query, arrayUnion, getDoc, serverTimestamp } from 'firebase/firestore';
-import type { Vehicle, Driver, Booking, Attendee, Approver, Reporter } from './types';
+import type { Vehicle, Driver, Booking, Attendee, Approver, Reporter, DriverTransfer } from './types';
 
 const VEHICLES_COLLECTION = 'vehicles';
 const DRIVERS_COLLECTION = 'drivers';
@@ -212,6 +212,19 @@ export const updateBooking = async (bookingId: string, bookingData: Partial<Book
         throw e;
     }
 }
+
+export const transferBookingDriver = async (
+    bookingId: string,
+    newDriver: string,
+    transfer: DriverTransfer,
+) => {
+    const bookingRef = doc(db, BOOKINGS_COLLECTION, bookingId);
+    await updateDoc(bookingRef, {
+        driver: newDriver,
+        updatedAt: transfer.transferredAt,
+        transferHistory: arrayUnion(transfer),
+    });
+};
 
 // Get all attendees from Firestore
 export const getAttendees = async (): Promise<Attendee[]> => {

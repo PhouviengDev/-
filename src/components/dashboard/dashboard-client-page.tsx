@@ -1,12 +1,13 @@
 
 "use client"
 
-import { Calendar, FileDown } from "lucide-react";
+import { ArrowRight, Calendar, FileDown, Repeat2 } from "lucide-react";
 import { useAppContext } from "@/context/app-context";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useState, useMemo } from "react";
-import { isThisYear, parseISO, format, isWithinInterval } from "date-fns";
+import { endOfDay, isThisYear, parseISO, format, isWithinInterval } from "date-fns";
+import type { Booking } from "@/lib/types";
 import { DriverFeedbackList } from "@/components/dashboard/driver-feedback-list";
 import { CarWorkloadChart } from "@/components/dashboard/car-workload-chart";
 import { downloadToExcel } from "@/lib/utils";
@@ -19,6 +20,25 @@ import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Calendar as CalendarComponent } from "../ui/calendar";
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
+
+const BOOKING_STATUS_META: Record<Booking['status'], { label: string; className: string }> = {
+  Requesting: { label: 'Requesting', className: 'border-amber-300/30 bg-amber-400/15 text-amber-200' },
+  Approved: { label: 'Approved', className: 'border-emerald-300/30 bg-emerald-400/15 text-emerald-200' },
+  Ongoing: { label: 'Ongoing', className: 'border-blue-300/30 bg-blue-400/15 text-blue-200' },
+  Completed: { label: 'Completed', className: 'border-cyan-300/30 bg-cyan-400/15 text-cyan-200' },
+  Cancelled: { label: 'Cancelled', className: 'border-rose-300/30 bg-rose-400/15 text-rose-200' },
+  "Don't Approve": { label: 'Not Approved', className: 'border-slate-300/25 bg-slate-400/15 text-slate-200' },
+};
+
+const formatTransactionDate = (value: string, pattern: string) => {
+  try {
+    return format(parseISO(value), pattern);
+  } catch {
+    return value;
+  }
+};
 
 export function DashboardClientPage() {
   const { vehicles, drivers, bookings, attendees } = useAppContext();
@@ -50,6 +70,53 @@ export function DashboardClientPage() {
   const feedbackData = useMemo(() => {
     return bookings.completed.filter(b => b.status === 'Completed' && b.rating);
   }, [bookings.completed]);
+
+  const tripTransactions = useMemo(() => {
+    const rangeStart = exportDateRange?.from;
+    const rangeEnd = exportDateRange?.to;
+
+    return allBookings
+      .filter(booking => {
+        try {
+          const bookingDate = parseISO(booking.startDate);
+          return rangeStart && rangeEnd
+            ? isWithinInterval(bookingDate, { start: rangeStart, end: endOfDay(rangeEnd) })
+            : isThisYear(bookingDate);
+        } catch {
+          return false;
+        }
+      })
+      .sort((a, b) => (
+        b.startDate.localeCompare(a.startDate)
+        || b.goingTime.localeCompare(a.goingTime)
+        || b.id.localeCompare(a.id)
+      ))
+      .slice(0, 50);
+  }, [allBookings, exportDateRange]);
+
+  const transferTrips = useMemo(() => {
+    const rangeStart = exportDateRange?.from;
+    const rangeEnd = exportDateRange?.to;
+
+    return allBookings
+      .flatMap(booking => (booking.transferHistory || []).map((transfer, index) => ({
+        id: `${booking.id}-${transfer.transferredAt}-${index}`,
+        booking,
+        transfer,
+      })))
+      .filter(({ transfer }) => {
+        try {
+          const transferDate = parseISO(transfer.transferredAt);
+          return rangeStart && rangeEnd
+            ? isWithinInterval(transferDate, { start: rangeStart, end: endOfDay(rangeEnd) })
+            : isThisYear(transferDate);
+        } catch {
+          return false;
+        }
+      })
+      .sort((a, b) => b.transfer.transferredAt.localeCompare(a.transfer.transferredAt))
+      .slice(0, 50);
+  }, [allBookings, exportDateRange]);
 
   const handleExportDetailedLog = () => {
     if (!exportDateRange?.from || !exportDateRange?.to) {
@@ -202,6 +269,136 @@ export function DashboardClientPage() {
                         </div>
                     </CardContent>
                 </Card>
+
+                <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+                    <Card className="min-w-0">
+                        <CardHeader>
+                            <CardTitle>Trip Transaction List</CardTitle>
+                            <CardDescription>
+                                {exportDateRange?.from && exportDateRange?.to
+                                    ? "Bookings within the selected report period."
+                                    : "The latest 50 booking transactions from this year."}
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            {tripTransactions.length === 0 ? (
+                                <div className="flex min-h-40 flex-col items-center justify-center rounded-xl border border-dashed border-border/70 px-4 text-center">
+                                    <Calendar className="mb-2 h-6 w-6 text-primary" />
+                                    <p className="font-medium">No trip transactions found</p>
+                                    <p className="text-xs text-muted-foreground">
+                                        Choose another report period to view booking activity.
+                                    </p>
+                                </div>
+                            ) : (
+                                <ScrollArea className="h-[min(52vh,32rem)] pr-3">
+                                    <div className="space-y-2.5">
+                                        {tripTransactions.map(booking => {
+                                            const vehicle = vehicles.find(item => item.id === booking.vehicleId);
+                                            const status = BOOKING_STATUS_META[booking.status];
+
+                                            return (
+                                                <article
+                                                    key={booking.id}
+                                                    className="rounded-xl border border-border/70 bg-background/25 p-3 shadow-sm"
+                                                >
+                                                    <div className="flex items-start justify-between gap-2">
+                                                        <div className="min-w-0">
+                                                            <p className="truncate font-semibold">{booking.vehicle}</p>
+                                                            <p className="text-xs text-muted-foreground">
+                                                                {vehicle?.licensePlate || "No plate"}
+                                                            </p>
+                                                        </div>
+                                                        <Badge
+                                                            variant="outline"
+                                                            className={cn("shrink-0", status.className)}
+                                                        >
+                                                            {status.label}
+                                                        </Badge>
+                                                    </div>
+                                                    <div className="mt-2 grid gap-1 text-xs sm:grid-cols-2">
+                                                        <p>
+                                                            {formatTransactionDate(booking.startDate, "dd MMM yyyy")} · {booking.goingTime}–{booking.comebackTime}
+                                                        </p>
+                                                        <p className="truncate sm:text-right">User: {booking.user}</p>
+                                                    </div>
+                                                    <div className="mt-2 flex min-w-0 items-center gap-1.5 text-xs">
+                                                        <span className="truncate">{booking.fromDestination || "N/A"}</span>
+                                                        <ArrowRight className="h-3.5 w-3.5 shrink-0 text-primary" />
+                                                        <span className="truncate">{booking.toDestination || "N/A"}</span>
+                                                    </div>
+                                                    <p className="mt-1.5 line-clamp-2 text-xs text-muted-foreground">
+                                                        {booking.purpose || "No purpose provided"}
+                                                    </p>
+                                                </article>
+                                            );
+                                        })}
+                                    </div>
+                                </ScrollArea>
+                            )}
+                        </CardContent>
+                    </Card>
+
+                    <Card className="min-w-0">
+                        <CardHeader>
+                            <CardTitle>Transfer Trip Information</CardTitle>
+                            <CardDescription>
+                                Recorded driver reassignments for the selected report period.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            {transferTrips.length === 0 ? (
+                                <div className="flex min-h-40 flex-col items-center justify-center rounded-xl border border-dashed border-border/70 px-4 text-center">
+                                    <Repeat2 className="mb-2 h-6 w-6 text-primary" />
+                                    <p className="font-medium">No transfer records found</p>
+                                    <p className="max-w-sm text-xs text-muted-foreground">
+                                        New driver transfers will appear here automatically. Earlier transfers were not recorded by the previous system.
+                                    </p>
+                                </div>
+                            ) : (
+                                <ScrollArea className="h-[min(52vh,32rem)] pr-3">
+                                    <div className="space-y-2.5">
+                                        {transferTrips.map(({ id, booking, transfer }) => {
+                                            const vehicle = vehicles.find(item => item.id === booking.vehicleId);
+
+                                            return (
+                                                <article
+                                                    key={id}
+                                                    className="rounded-xl border border-border/70 bg-background/25 p-3 shadow-sm"
+                                                >
+                                                    <div className="flex items-start justify-between gap-3">
+                                                        <div className="min-w-0">
+                                                            <p className="truncate font-semibold">{booking.vehicle}</p>
+                                                            <p className="text-xs text-muted-foreground">
+                                                                {vehicle?.licensePlate || "No plate"}
+                                                            </p>
+                                                        </div>
+                                                        <span className="shrink-0 text-right text-[11px] text-muted-foreground">
+                                                            {formatTransactionDate(transfer.transferredAt, "dd MMM yyyy, HH:mm")}
+                                                        </span>
+                                                    </div>
+                                                    <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 rounded-lg border border-border/60 bg-background/30 p-2">
+                                                        <div className="min-w-0">
+                                                            <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Previous driver</p>
+                                                            <p className="break-words text-sm font-semibold">{transfer.fromDriver}</p>
+                                                        </div>
+                                                        <ArrowRight className="h-4 w-4 shrink-0 text-primary" />
+                                                        <div className="min-w-0 text-right">
+                                                            <p className="text-[10px] uppercase tracking-wide text-muted-foreground">New driver</p>
+                                                            <p className="break-words text-sm font-semibold">{transfer.toDriver}</p>
+                                                        </div>
+                                                    </div>
+                                                    <p className="mt-2 text-xs text-muted-foreground">
+                                                        Transferred by: {transfer.transferredBy || transfer.transferredByEmail || "Unknown user"}
+                                                    </p>
+                                                </article>
+                                            );
+                                        })}
+                                    </div>
+                                </ScrollArea>
+                            )}
+                        </CardContent>
+                    </Card>
+                </div>
             </TabsContent>
 
             <TabsContent value="user-comment" className="mt-0">
