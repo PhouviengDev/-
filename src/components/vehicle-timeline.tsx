@@ -20,25 +20,6 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
-import { Button } from "./ui/button";
-import {
-  collection,
-  query,
-  where,
-  onSnapshot,
-  addDoc,
-  Timestamp,
-} from "firebase/firestore";
-import { db } from "@/lib/firebase";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 
 type VehicleTimelineProps = {
   vehicles: Vehicle[];
@@ -65,7 +46,8 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
     const result: Record<string, Booking[]> = {};
     vehicles.forEach(v => result[v.id] = []);
     bookings.forEach(b => {
-        if (b.startDate === todayString && (b.status === 'Approved' || b.status === 'Ongoing' || b.status === 'Requesting')) {
+        const isActiveToday = b.startDate <= todayString && b.endDate >= todayString;
+        if (isActiveToday && (b.status === 'Approved' || b.status === 'Ongoing' || b.status === 'Requesting')) {
             if (result[b.vehicleId]) {
                 result[b.vehicleId].push(b);
             }
@@ -77,25 +59,18 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
   const getBookingForSlot = (vehicleId: string, slot: string) => {
     const slotDate = parse(slot, "HH:mm", new Date());
 
-    return bookings.find((b) => {
-      if (b.vehicleId !== vehicleId) return false;
+    return bookingsByVehicle[vehicleId]?.find((b) => {
+      if (b.startDate < todayString && b.endDate > todayString) return true;
 
       try {
         const start = parse(b.goingTime, "HH:mm", new Date());
         const end = parse(b.comebackTime, "HH:mm", new Date());
+        const adjustedEnd = set(end, { minutes: end.getMinutes() - 1 });
 
-        const isBooked =
-          b.status === "Approved" ||
-          b.status === "Ongoing" ||
-          b.status === "Requesting";
+        if (b.startDate < todayString) return !isAfter(slotDate, adjustedEnd);
+        if (b.endDate > todayString) return !isAfter(start, slotDate);
 
-        return (
-          isBooked &&
-          isWithinInterval(slotDate, {
-            start,
-            end: set(end, { minutes: end.getMinutes() - 1 }),
-          })
-        );
+        return isWithinInterval(slotDate, { start, end: adjustedEnd });
       } catch {
         return false;
       }
@@ -108,63 +83,73 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
     vehicleStatus: Vehicle["status"],
     canBookSlot: boolean
   ) => {
-    const baseClass = "h-full border-l border-r border-dashed min-h-8 w-full transition-colors";
+    const baseClass = "h-full min-h-9 w-full border-r border-white/[0.1] transition-[background-color,box-shadow] duration-150";
 
     if (booking) {
-        let bookingClass = "cursor-pointer";
+        let bookingClass = "cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.16),inset_0_-1px_0_rgba(0,0,0,0.12)]";
         switch (booking.status) {
-            case "Approved": bookingClass += " border-chart-3/25 bg-chart-3/15 text-chart-3 hover:bg-chart-3/20"; break;
-            case "Ongoing": bookingClass += " border-chart-2/25 bg-chart-2/15 text-chart-2 hover:bg-chart-2/20"; break;
-            case "Requesting": bookingClass += " border-chart-4/25 bg-chart-4/15 text-chart-4 hover:bg-chart-4/20"; break;
-            default: bookingClass += " border-primary/25 bg-primary/10 text-primary hover:bg-primary/15"; break;
+            case "Approved": bookingClass += " bg-[#3ab792]/55 hover:bg-[#47c9a2]/70"; break;
+            case "Ongoing": bookingClass += " bg-[#587bd5]/60 hover:bg-[#6c8ce4]/75"; break;
+            case "Requesting": bookingClass += " bg-[#c99b3f]/60 hover:bg-[#ddb255]/75"; break;
+            default: bookingClass += " bg-[#39b8d4]/50 hover:bg-[#4dc8e2]/65"; break;
         }
         return cn(baseClass, bookingClass);
     }
     
     if (isPastSlot || vehicleStatus === "Maintenance" || !canBookSlot) {
         let disabledClass = "cursor-not-allowed";
-        if (isPastSlot) disabledClass += " bg-muted/30";
-        else if (vehicleStatus === "Maintenance") disabledClass += " bg-destructive/10";
-        else disabledClass += " bg-muted/50";
+        if (isPastSlot) disabledClass += " bg-[#091426]/65";
+        else if (vehicleStatus === "Maintenance") disabledClass += " bg-[#b84f62]/50";
+        else disabledClass += " bg-[#43516c]/45";
         return cn(baseClass, disabledClass);
     }
 
-    return cn(baseClass, "cursor-pointer bg-primary/10 hover:bg-primary/20");
+    return cn(baseClass, "cursor-pointer bg-[#2497b8]/25 hover:bg-[#35b9d6]/45 hover:shadow-[inset_0_0_0_1px_rgba(104,232,246,0.35)]");
   };
   
   const gridTemplateColumns = `minmax(120px, 1.5fr) repeat(${timeSlots.length}, minmax(40px, 1fr))`;
 
   return (
     <>
-      <ScrollArea className="glass-card w-full whitespace-nowrap rounded-xl border">
-        <div className="relative p-2 sm:p-4 min-w-[800px]">
-          <div className="grid" style={{ gridTemplateColumns }}>
-            <div className="sticky left-0 z-10 bg-[#101c33]/95 pr-2 text-xs font-semibold text-muted-foreground backdrop-blur-lg sm:text-sm">
+      <ScrollArea className="w-full whitespace-nowrap rounded-xl border border-cyan-100/20 bg-[#0b192c]/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_14px_34px_rgba(0,8,22,0.28)]">
+        <div className="relative min-w-[800px] p-2 sm:p-4">
+          <div className="grid overflow-hidden rounded-md border border-white/[0.1] bg-[#162844]" style={{ gridTemplateColumns }}>
+            <div className="sticky left-0 z-20 border-r border-white/[0.16] bg-[#142742] px-2 py-1.5 text-xs font-semibold text-[#e4efff] shadow-[6px_0_14px_rgba(2,10,25,0.28)] backdrop-blur-lg sm:text-sm">
               ລົດ
             </div>
-            {timeSlots.map((slot) => (
+            {timeSlots.map((slot) => {
+              const slotHour = getHours(parse(slot, "HH:mm", new Date()));
+              const isCurrentHour = isClient && slotHour === new Date().getHours();
+              return (
               <div
                 key={slot}
-                className="text-center text-xs text-muted-foreground border-l"
+                className={cn(
+                  "border-l border-white/[0.1] px-1 py-1.5 text-center text-xs font-medium text-[#aebfda] odd:bg-white/[0.025]",
+                  isCurrentHour && "bg-cyan-300/20 text-cyan-100 shadow-[inset_0_-2px_0_rgba(103,232,249,0.75)]"
+                )}
               >
                 {format(parse(slot, "HH:mm", new Date()), "ha")}
               </div>
-            ))}
+              );
+            })}
           </div>
 
-          <div className="mt-2 space-y-2">
-            {vehicles.map((vehicle) => (
+          <div className="mt-1.5 space-y-1.5">
+            {vehicles.map((vehicle, vehicleIndex) => (
               <div
                 key={vehicle.id}
-                className="grid items-center"
+                className={cn(
+                  "grid items-stretch overflow-hidden rounded-md border border-white/[0.09] shadow-[0_4px_12px_rgba(0,8,24,0.16)]",
+                  vehicleIndex % 2 === 0 ? "bg-[#1b304f]" : "bg-[#172a47]"
+                )}
                 style={{ gridTemplateColumns }}
               >
-                <div className="sticky left-0 z-10 flex h-full items-center overflow-hidden text-ellipsis border-r bg-[#101c33]/95 pr-2 backdrop-blur-lg">
-                  <div className="py-1">
-                    <div className="font-medium text-xs sm:text-sm whitespace-normal">
+                <div className="sticky left-0 z-10 flex h-full items-center overflow-hidden text-ellipsis border-r border-cyan-100/15 bg-[#13243d]/95 px-2 shadow-[6px_0_14px_rgba(2,10,25,0.25)] backdrop-blur-lg">
+                  <div className="py-1.5">
+                    <div className="whitespace-normal text-xs font-semibold text-[#f1f6ff] sm:text-sm">
                       {vehicle.name}
                     </div>
-                    <div className="text-xs text-muted-foreground">
+                    <div className="text-[11px] text-[#9fb4d3] sm:text-xs">
                       {vehicle.licensePlate}
                     </div>
                   </div>
@@ -199,6 +184,9 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
                                 }
                            }}
                            disabled={isDisabled}
+                            aria-label={booking
+                              ? `${vehicle.name}: ${booking.status}, ${booking.goingTime} - ${booking.comebackTime}`
+                              : `${vehicle.name}: ${format(parse(slot, "HH:mm", new Date()), "h:mm a")}`}
                             className={getSlotClass(
                                 booking,
                                 isPastSlot,

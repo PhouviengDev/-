@@ -354,12 +354,12 @@ function VehicleDisplay() {
     ];
 
     const timelineLegendItems = [
-        { label: "ຫວ່າງ", status: "Available", colorClass: "bg-primary/10 border" },
-        { label: "ລໍຖ້າອະນຸມັດ", status: "Requesting", colorClass: "bg-chart-4/50" },
-        { label: "ອະນຸມັດແລ້ວ", status: "Approved", colorClass: "bg-chart-3/50" },
-        { label: "ກຳລັງເດີນທາງ", status: "Ongoing", colorClass: "bg-chart-2/50" },
-        { label: "ເດີນທາງຕ່າງແຂວງ", status: "On trip province", colorClass: "bg-chart-5/50" },
-        { label: "ສ້ອມແປງ", status: "Maintenance", colorClass: "bg-destructive/10" },
+        { label: "ຫວ່າງ", status: "Available", colorClass: "bg-[#35b9d6]" },
+        { label: "ລໍຖ້າອະນຸມັດ", status: "Requesting", colorClass: "bg-[#d7a94c]" },
+        { label: "ອະນຸມັດແລ້ວ", status: "Approved", colorClass: "bg-[#47c9a2]" },
+        { label: "ກຳລັງເດີນທາງ", status: "Ongoing", colorClass: "bg-[#6688df]" },
+        { label: "ເດີນທາງຕ່າງແຂວງ", status: "On trip province", colorClass: "bg-[#c27b9b]" },
+        { label: "ສ້ອມແປງ", status: "Maintenance", colorClass: "bg-[#cf5b6c]" },
     ];
     
     const handleTimelineFilterClick = (status: string | null) => {
@@ -492,13 +492,13 @@ function VehicleDisplay() {
                 )}
                 {activeTab === 'timeline' && (
                     <div className="space-y-4">
-                        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-2 text-sm text-muted-foreground">
-                            <button onClick={() => handleTimelineFilterClick(null)} className={cn("flex items-center gap-2 rounded-full px-3 py-1 transition-all text-xs sm:text-sm", !timelineStatusFilter ? 'bg-muted ring-2 ring-primary' : 'hover:bg-muted/50')}>
+                        <div className="glass-panel flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1.5 rounded-2xl border p-2 text-sm text-[#c5d5ed]">
+                            <button onClick={() => handleTimelineFilterClick(null)} className={cn("flex items-center gap-2 rounded-full border border-transparent px-3 py-1.5 text-xs transition-all sm:text-sm", !timelineStatusFilter ? 'border-cyan-200/30 bg-cyan-300/15 text-cyan-100 shadow-[0_0_12px_rgba(103,232,249,0.12)]' : 'hover:bg-white/[0.06]')}>
                                 <span>ທັງໝົດ</span>
                             </button>
                             {timelineLegendItems.map(item => (
-                                <button key={item.status} onClick={() => handleTimelineFilterClick(item.status)} className={cn("flex items-center gap-2 rounded-full px-3 py-1 transition-all text-xs sm:text-sm", timelineStatusFilter === item.status ? 'bg-muted ring-2 ring-primary' : 'hover:bg-muted/50')}>
-                                    <div className={cn("h-3 w-3 rounded-sm", item.colorClass)}></div>
+                                <button key={item.status} onClick={() => handleTimelineFilterClick(item.status)} className={cn("flex items-center gap-2 rounded-full border border-transparent px-3 py-1.5 text-xs transition-all sm:text-sm", timelineStatusFilter === item.status ? 'border-cyan-200/30 bg-white/[0.1] text-white shadow-[0_0_12px_rgba(103,232,249,0.1)]' : 'hover:bg-white/[0.06]')}>
+                                    <div className={cn("h-3 w-3 rounded-full border border-white/30 shadow-[0_0_8px_currentColor]", item.colorClass)}></div>
                                     <span>{item.label}</span>
                                 </button>
                             ))}
