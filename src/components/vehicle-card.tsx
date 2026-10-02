@@ -51,6 +51,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
   const isApproved = vehicle.bookingStatus === 'Approved';
   const isMaintenance = vehicle.status === 'Maintenance';
   const isUnavailable = isOngoing || isMaintenance;
+  const showBookingButton = !(isUnavailable && !isRequesting);
   const displayStatus = getVehicleDisplayStatus(vehicle);
   const statusMeta = VEHICLE_STATUS_META[displayStatus];
   const StatusIcon = displayStatus === 'Maintenance'
@@ -324,11 +325,13 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                     )}
                     </div>
                 </div>
-                <div className="mt-4 w-full shrink-0">
-                    <Button onClick={() => onBookNow(vehicle)} size="sm" className="h-9 w-full px-3 shadow-[0_0_18px_hsl(var(--primary)/0.18)]" disabled={isUnavailable && !isRequesting}>
-                        {(isUnavailable && !isRequesting) ? "ບໍ່ສາມາດຈອງໄດ້" : "ຈອງລົດ"}
-                    </Button>
-                </div>
+                {showBookingButton && (
+                    <div className="mt-4 w-full shrink-0">
+                        <Button onClick={() => onBookNow(vehicle)} size="sm" className="h-9 w-full px-3 shadow-[0_0_18px_hsl(var(--primary)/0.18)]">
+                            ຈອງລົດ
+                        </Button>
+                    </div>
+                )}
             </div>
         </div>
     </Card>
