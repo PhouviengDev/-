@@ -93,6 +93,7 @@ export default function AdminPage() {
     const [attendeeEmailFilter, setAttendeeEmailFilter] = useState("");
     const [driverNameFilter, setDriverNameFilter] = useState("");
     const [driverEmailFilter, setDriverEmailFilter] = useState("");
+    const [vehiclePlateFilter, setVehiclePlateFilter] = useState("");
 
     const [approverColumns, setApproverColumns] = useState({
         name: true,
@@ -154,7 +155,18 @@ export default function AdminPage() {
         });
     }, [drivers, driverNameFilter, driverEmailFilter]);
 
-    const filteredVehiclesForAdmin = vehicles;
+    const filteredVehiclesForAdmin = useMemo(() => {
+        const query = vehiclePlateFilter.trim().toLocaleLowerCase().replace(/[\s-]+/g, "");
+
+        if (!query) return vehicles;
+
+        return vehicles.filter((vehicle) =>
+            (vehicle.licensePlate || "")
+                .toLocaleLowerCase()
+                .replace(/[\s-]+/g, "")
+                .includes(query)
+        );
+    }, [vehicles, vehiclePlateFilter]);
     const filteredDriversForAdmin = filteredDrivers;
     const filteredAttendeesForAdmin = filteredAttendees;
     const filteredApproversForAdmin = approvers;
@@ -845,35 +857,48 @@ export default function AdminPage() {
                 {/* Manage Vehicles Section */}
                 {managementTab === 'vehicles' && (
                 <Card>
-                    <CardHeader className="gap-2 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-6">
-                        <div className="min-w-0">
-                            <CardTitle className="font-headline text-xl sm:text-2xl">ຈັດການລົດ</CardTitle>
-                            <CardDescription className="text-xs sm:text-sm">ເພີ່ມ, ແກ້ໄຂ, ຫຼື ລຶບລົດອອກຈາກລະບົບ.</CardDescription>
+                    <CardHeader className="gap-2 p-3 sm:p-6">
+                        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                            <div className="min-w-0">
+                                <CardTitle className="font-headline text-xl sm:text-2xl">ຈັດການລົດ</CardTitle>
+                                <CardDescription className="text-xs sm:text-sm">ເພີ່ມ, ແກ້ໄຂ, ຫຼື ລຶບລົດອອກຈາກລະບົບ.</CardDescription>
+                            </div>
+                            <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
+                                <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                        <Button variant="outline" className="h-9 w-full text-xs sm:ml-auto sm:h-10 sm:w-auto sm:text-sm">
+                                            Columns <SlidersHorizontal className="ml-2 h-4 w-4" />
+                                        </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent align="end">
+                                        {Object.entries(vehicleColumns).map(([key, value]) => (
+                                            <DropdownMenuCheckboxItem
+                                                key={key}
+                                                className="capitalize"
+                                                checked={value as boolean}
+                                                onCheckedChange={(checked) => setVehicleColumns(prev => ({...prev, [key]: checked}))}
+                                            >
+                                                {key.replace(/([A-Z])/g, ' $1')}
+                                            </DropdownMenuCheckboxItem>
+                                        ))}
+                                    </DropdownMenuContent>
+                                </DropdownMenu>
+                                <Button onClick={() => openVehicleForm()} className="h-9 w-full text-xs sm:h-10 sm:w-auto sm:text-sm">
+                                    <PlusCircle className="mr-2 h-4 w-4" />
+                                    Add Vehicle
+                                </Button>
+                            </div>
                         </div>
-                        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
-                             <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                    <Button variant="outline" className="h-9 w-full text-xs sm:ml-auto sm:h-10 sm:w-auto sm:text-sm">
-                                        Columns <SlidersHorizontal className="ml-2 h-4 w-4" />
-                                    </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end">
-                                    {Object.entries(vehicleColumns).map(([key, value]) => (
-                                        <DropdownMenuCheckboxItem
-                                            key={key}
-                                            className="capitalize"
-                                            checked={value as boolean}
-                                            onCheckedChange={(checked) => setVehicleColumns(prev => ({...prev, [key]: checked}))}
-                                        >
-                                            {key.replace(/([A-Z])/g, ' $1')}
-                                        </DropdownMenuCheckboxItem>
-                                    ))}
-                                </DropdownMenuContent>
-                            </DropdownMenu>
-                            <Button onClick={() => openVehicleForm()} className="h-9 w-full text-xs sm:h-10 sm:w-auto sm:text-sm">
-                                <PlusCircle className="mr-2 h-4 w-4" />
-                                Add Vehicle
-                            </Button>
+                        <div className="relative">
+                            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                            <Input
+                                type="search"
+                                value={vehiclePlateFilter}
+                                onChange={(event) => setVehiclePlateFilter(event.target.value)}
+                                placeholder="ຄົ້ນຫາປ້າຍທະບຽນ..."
+                                aria-label="Search vehicles by license plate"
+                                className="h-10 rounded-xl border-white/[0.14] bg-[#142640]/55 pl-9 text-sm placeholder:text-muted-foreground/70 focus-visible:border-primary/60"
+                            />
                         </div>
                     </CardHeader>
                     <CardContent className="p-2.5 pt-0 sm:p-4 sm:pt-0 md:p-0">
@@ -988,7 +1013,9 @@ export default function AdminPage() {
                             ) : (
                                 <div className="rounded-2xl border border-dashed border-white/[0.14] p-8 text-center">
                                     <CarFront className="mx-auto h-8 w-8 text-muted-foreground" />
-                                    <p className="mt-2 text-sm font-medium">No vehicles found</p>
+                                    <p className="mt-2 text-sm font-medium">
+                                        {vehiclePlateFilter.trim() ? "No matching license plate" : "No vehicles found"}
+                                    </p>
                                 </div>
                             )}
                         </div>
@@ -1021,6 +1048,15 @@ export default function AdminPage() {
                                         {vehicleColumns.actions && <TableCell><Skeleton className="h-8 w-8 rounded-full" /></TableCell>}
                                     </TableRow>
                                     ))
+                                ) : filteredVehiclesForAdmin.length === 0 ? (
+                                    <TableRow>
+                                        <TableCell
+                                            colSpan={Object.values(vehicleColumns).filter(Boolean).length + 1}
+                                            className="h-28 text-center text-muted-foreground"
+                                        >
+                                            {vehiclePlateFilter.trim() ? "No matching license plate" : "No vehicles found"}
+                                        </TableCell>
+                                    </TableRow>
                                 ) : (
                                     filteredVehiclesForAdmin.map((vehicle) => (
                                         <TableRow key={vehicle.id}>
