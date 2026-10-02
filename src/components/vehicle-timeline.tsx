@@ -18,6 +18,16 @@ import {
 } from "date-fns";
 import { useEffect, useMemo, useState } from "react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
 import {
   getBookingDisplayStatus,
@@ -43,9 +53,23 @@ const timeSlots = Array.from({ length: 24 }, (_, i) =>
 export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, canBook, user, statusFilter }: VehicleTimelineProps) {
   const todayString = useMemo(() => format(new Date(), "yyyy-MM-dd"), []);
   const [isClient, setIsClient] = useState(false);
+  const [usesTouchDetails, setUsesTouchDetails] = useState(false);
+  const [selectedBookingDetails, setSelectedBookingDetails] = useState<{
+    booking: Booking;
+    vehicle: Vehicle;
+  } | null>(null);
 
   useEffect(() => {
     setIsClient(true);
+
+    const touchQuery = window.matchMedia(
+      "(hover: none), (pointer: coarse), (max-width: 1024px)"
+    );
+    const updateTouchDetails = () => setUsesTouchDetails(touchQuery.matches);
+
+    updateTouchDetails();
+    touchQuery.addEventListener?.("change", updateTouchDetails);
+    return () => touchQuery.removeEventListener?.("change", updateTouchDetails);
   }, []);
   
   const bookingsByVehicle: Record<string, Booking[]> = useMemo(() => {
@@ -174,7 +198,11 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
                   const isPastSlot =
                     isClient &&
                     isAfter(now, set(now, { hours: slotHour + 1, minutes: 0 }));
-                  const isOwner = user && booking && user.displayName === booking.user;
+                  const isOwner = Boolean(
+                    user
+                    && booking
+                    && (booking.userId === user.uid || user.displayName === booking.user)
+                  );
                   const canEdit = booking && isOwner;
                   const bookingDisplayStatus = booking ? getBookingDisplayStatus(booking) : null;
 
@@ -190,13 +218,17 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
                         <TooltipTrigger asChild>
                           <button
                            onClick={() => {
+                                if (booking && usesTouchDetails) {
+                                    setSelectedBookingDetails({ booking, vehicle });
+                                    return;
+                                }
                                 if (canEdit) {
                                     onEditBooking(booking, vehicle);
                                 } else if (!isDisabled) {
                                     onBookNow(vehicle, slot);
                                 }
                            }}
-                            disabled={isDisabled}
+                            disabled={isDisabled && !(usesTouchDetails && booking)}
                             aria-label={booking
                               ? `${vehicle.name}: ${VEHICLE_STATUS_META[bookingDisplayStatus!].label}, ${booking.goingTime} - ${booking.comebackTime}`
                               : `${vehicle.name}: ${format(parse(slot, "HH:mm", new Date()), "h:mm a")}`}
@@ -246,6 +278,88 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
         </div>
         <ScrollBar orientation="horizontal" />
       </ScrollArea>
+
+      <Dialog
+        open={Boolean(selectedBookingDetails)}
+        onOpenChange={(open) => {
+          if (!open) setSelectedBookingDetails(null);
+        }}
+      >
+        {selectedBookingDetails && (() => {
+          const { booking, vehicle } = selectedBookingDetails;
+          const bookingStatus = getBookingDisplayStatus(booking);
+          const isOwner = Boolean(
+            user && (booking.userId === user.uid || user.displayName === booking.user)
+          );
+
+          return (
+            <DialogContent className="max-h-[calc(100dvh-1.5rem)] overflow-y-auto sm:max-w-md">
+              <DialogHeader className="pr-7 text-left">
+                <DialogTitle className="leading-snug">
+                  {vehicle.name} <span className="text-sm font-medium text-muted-foreground">{vehicle.licensePlate}</span>
+                </DialogTitle>
+                <DialogDescription>
+                  Booking details for the selected timeslot.
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="space-y-3 rounded-xl border border-white/[0.12] bg-[#14243d]/70 p-4 text-sm">
+                <div className="flex items-start justify-between gap-3 border-b border-white/[0.1] pb-3">
+                  <span className="text-muted-foreground">Status</span>
+                  <span className="text-right font-semibold text-foreground">
+                    {VEHICLE_STATUS_META[bookingStatus].label}
+                  </span>
+                </div>
+                <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-x-3 gap-y-2.5">
+                  <span className="text-muted-foreground">User</span>
+                  <span className="min-w-0 break-words font-medium text-foreground">{booking.user}</span>
+
+                  <span className="text-muted-foreground">Destination</span>
+                  <span className="min-w-0 break-words font-medium text-foreground">{booking.toDestination}</span>
+
+                  <span className="text-muted-foreground">Purpose</span>
+                  <span className="min-w-0 break-words font-medium text-foreground">{booking.purpose}</span>
+
+                  <span className="text-muted-foreground">Time</span>
+                  <span className="font-medium text-foreground">{booking.goingTime} - {booking.comebackTime}</span>
+
+                  <span className="text-muted-foreground">Start date</span>
+                  <span className="font-medium text-foreground">{format(parseISO(booking.startDate), "dd/MM/yyyy")}</span>
+
+                  <span className="text-muted-foreground">Return date</span>
+                  <span className="font-medium text-foreground">{format(parseISO(booking.endDate), "dd/MM/yyyy")}</span>
+                </div>
+
+                {!isOwner && (
+                  <p className="border-t border-white/[0.1] pt-3 text-xs font-semibold text-destructive">
+                    You can view this booking, but only its owner can edit it.
+                  </p>
+                )}
+              </div>
+
+              <DialogFooter className="gap-2 sm:space-x-0">
+                <DialogClose asChild>
+                  <Button type="button" variant="outline" className="w-full sm:w-auto">
+                    Close
+                  </Button>
+                </DialogClose>
+                {isOwner && (
+                  <Button
+                    type="button"
+                    className="w-full sm:w-auto"
+                    onClick={() => {
+                      setSelectedBookingDetails(null);
+                      onEditBooking(booking, vehicle);
+                    }}
+                  >
+                    Edit Booking
+                  </Button>
+                )}
+              </DialogFooter>
+            </DialogContent>
+          );
+        })()}
+      </Dialog>
     </>
   );
 }
