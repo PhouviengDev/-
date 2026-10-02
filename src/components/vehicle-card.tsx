@@ -209,7 +209,15 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                         </div>
                     ) : (isRequesting || isApproved) && (bookedByUserName || vehicle.goingTime) ? (
                         <div className="min-w-0 text-sm space-y-1">
-                           {bookedByUserName && <p className="text-muted-foreground"><span className="font-semibold">ຈອງໂດຍ:</span> {bookedByUserName}</p>}
+                           {bookedByUserName && (
+                                <div className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 text-sm leading-5 text-muted-foreground">
+                                    <UserCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                                    <p className="min-w-0 break-words">
+                                        <span className="font-semibold text-foreground/90">ຈອງໂດຍ:</span>{' '}
+                                        {bookedByUserName}
+                                    </p>
+                                </div>
+                           )}
                            {bookingAttendeeNames.length > 0 && (
                                 <div className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 text-sm leading-5 text-muted-foreground">
                                     <Users className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
