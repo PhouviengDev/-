@@ -14,7 +14,7 @@ import { AddAttendeeForm } from "@/components/add-attendee-form";
 import { AddApproverForm } from "@/components/add-approver-form";
 import { AddReporterForm } from "@/components/add-reporter-form";
 import { BookingForm } from "@/components/booking-form";
-import { PlusCircle, Pencil, FileDown, Shield, Users, FileBarChart, Search, Trash2, SlidersHorizontal, CarFront, MapPin } from "lucide-react";
+import { PlusCircle, Pencil, FileDown, Shield, Users, FileBarChart, Search, Trash2, SlidersHorizontal, CarFront, MapPin, Phone, Mail, Building2 } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAppContext } from "@/context/app-context";
 import { ApproveRequestList } from "@/components/dashboard/approve-request-list";
@@ -1037,15 +1037,15 @@ export default function AdminPage() {
     
                 {/* Manage Drivers Section */}
                 <Card>
-                    <CardHeader className="flex-row items-center justify-between">
-                         <div>
+                    <CardHeader className="gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                         <div className="min-w-0">
                             <CardTitle className="font-headline text-2xl">ຈັດການໂຊເຟີ</CardTitle>
                             <CardDescription>ເພີ່ມໂຊເຟີໃໝ່ ແລະ ຈັດການໂປຣໄຟລ໌ທີ່ມີຢູ່.</CardDescription>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
                              <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                    <Button variant="outline" className="ml-auto">
+                                    <Button variant="outline" className="w-full sm:ml-auto sm:w-auto">
                                         Columns <SlidersHorizontal className="ml-2 h-4 w-4" />
                                     </Button>
                                 </DropdownMenuTrigger>
@@ -1062,14 +1062,14 @@ export default function AdminPage() {
                                     ))}
                                 </DropdownMenuContent>
                             </DropdownMenu>
-                            <Button onClick={() => openDriverForm()}>
+                            <Button onClick={() => openDriverForm()} className="w-full sm:w-auto">
                                 <PlusCircle className="mr-2 h-4 w-4" />
                                 Add Driver
                             </Button>
                         </div>
                     </CardHeader>
-                    <CardContent className="p-4 space-y-4">
-                        <div className="flex gap-4">
+                    <CardContent className="space-y-3 p-3 pt-0 sm:space-y-4 sm:p-4 sm:pt-0">
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-4">
                             <div className="relative flex-grow">
                                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                 <Input
@@ -1089,6 +1089,117 @@ export default function AdminPage() {
                                 />
                             </div>
                         </div>
+                        <div className="grid gap-3 md:hidden">
+                            {loadingDrivers ? (
+                                Array.from({ length: 3 }).map((_, i) => (
+                                    <div key={i} className="rounded-2xl border border-white/[0.12] bg-white/[0.035] p-3">
+                                        <div className="flex gap-3">
+                                            <Skeleton className="h-16 w-16 shrink-0 rounded-full" />
+                                            <div className="flex-1 space-y-2 py-1">
+                                                <Skeleton className="h-5 w-2/3" />
+                                                <Skeleton className="h-4 w-1/2" />
+                                                <Skeleton className="h-5 w-20 rounded-full" />
+                                            </div>
+                                        </div>
+                                        <div className="mt-3 grid grid-cols-2 gap-2">
+                                            <Skeleton className="h-14 rounded-xl" />
+                                            <Skeleton className="h-14 rounded-xl" />
+                                        </div>
+                                    </div>
+                                ))
+                            ) : filteredDriversForAdmin.length > 0 ? (
+                                filteredDriversForAdmin.map((driver) => (
+                                    <article
+                                        key={driver.id}
+                                        className="overflow-hidden rounded-2xl border border-cyan-100/[0.16] bg-[linear-gradient(145deg,rgba(91,116,158,0.28),rgba(31,48,78,0.5))] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_10px_24px_rgba(0,8,24,0.2)]"
+                                    >
+                                        <div className="flex min-w-0 items-start gap-3">
+                                            {driverColumns.image && (
+                                                <Image
+                                                    src={driver.imageUrl}
+                                                    alt={driver.name}
+                                                    width={64}
+                                                    height={64}
+                                                    className="h-16 w-16 shrink-0 rounded-full border-2 border-cyan-200/40 bg-white object-cover shadow-[0_6px_18px_rgba(0,8,24,0.28)]"
+                                                />
+                                            )}
+                                            <div className="min-w-0 flex-1">
+                                                <div className="flex items-start justify-between gap-2">
+                                                    {driverColumns.name && <h3 className="min-w-0 text-base font-semibold leading-snug text-foreground">{driver.name}</h3>}
+                                                    {driverColumns.status && (
+                                                        <Badge variant={getDriverStatusVariant(driver.status)} className="shrink-0 rounded-full text-[10px]">
+                                                            {translateDriverStatus(driver.status)}
+                                                        </Badge>
+                                                    )}
+                                                </div>
+                                                <Badge variant="outline" className="mt-2 rounded-full text-[10px]">
+                                                    <MapPin className="mr-1 h-3 w-3" />
+                                                    {driver.branch || "HQ"}
+                                                </Badge>
+                                            </div>
+                                        </div>
+
+                                        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                            {driverColumns.mobile && (
+                                                <div className="min-w-0 rounded-xl border border-white/[0.1] bg-[#142640]/65 px-3 py-2">
+                                                    <p className="text-[10px] font-medium uppercase tracking-wide text-[#8fa7c9]">Mobile phone</p>
+                                                    <p className="mt-1 flex items-center gap-1.5 text-sm text-foreground">
+                                                        <Phone className="h-3.5 w-3.5 shrink-0 text-primary" />
+                                                        <span className="truncate">{driver.mobile || "N/A"}</span>
+                                                    </p>
+                                                </div>
+                                            )}
+                                            {driverColumns.email && (
+                                                <div className="min-w-0 rounded-xl border border-white/[0.1] bg-[#142640]/65 px-3 py-2">
+                                                    <p className="text-[10px] font-medium uppercase tracking-wide text-[#8fa7c9]">Email</p>
+                                                    <p className="mt-1 flex items-center gap-1.5 text-sm text-foreground">
+                                                        <Mail className="h-3.5 w-3.5 shrink-0 text-primary" />
+                                                        <span className="truncate" title={driver.email}>{driver.email || "N/A"}</span>
+                                                    </p>
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        {driverColumns.actions && (
+                                            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-white/[0.1] pt-3">
+                                                <Button variant="outline" size="sm" className="w-full" onClick={() => openDriverForm(driver)}>
+                                                    <Pencil className="mr-1.5 h-3.5 w-3.5" />
+                                                    Edit
+                                                </Button>
+                                                <AlertDialog>
+                                                    <AlertDialogTrigger asChild>
+                                                        <Button variant="outline" size="sm" className="w-full border-destructive/35 text-destructive hover:bg-destructive/10 hover:text-destructive">
+                                                            <Trash2 className="mr-1.5 h-3.5 w-3.5" />
+                                                            Delete
+                                                        </Button>
+                                                    </AlertDialogTrigger>
+                                                    <AlertDialogContent>
+                                                        <AlertDialogHeader>
+                                                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                            <AlertDialogDescription>
+                                                                This will permanently delete the driver "{driver.name}".
+                                                            </AlertDialogDescription>
+                                                        </AlertDialogHeader>
+                                                        <AlertDialogFooter>
+                                                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                            <AlertDialogAction onClick={() => handleDeleteDriver(driver.id, driver.name)}>
+                                                                Delete
+                                                            </AlertDialogAction>
+                                                        </AlertDialogFooter>
+                                                    </AlertDialogContent>
+                                                </AlertDialog>
+                                            </div>
+                                        )}
+                                    </article>
+                                ))
+                            ) : (
+                                <div className="rounded-2xl border border-dashed border-white/[0.14] p-8 text-center">
+                                    <Users className="mx-auto h-8 w-8 text-muted-foreground" />
+                                    <p className="mt-2 text-sm font-medium">No drivers found</p>
+                                </div>
+                            )}
+                        </div>
+                        <div className="hidden md:block">
                         <Table>
                             <TableHeader>
                                 <TableRow>
@@ -1160,19 +1271,20 @@ export default function AdminPage() {
                                 )}
                             </TableBody>
                         </Table>
+                        </div>
                     </CardContent>
                 </Card>
                 {/* Manage Attendees Section */}
                 <Card>
-                    <CardHeader className="flex-row items-center justify-between">
-                        <div>
+                    <CardHeader className="gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                        <div className="min-w-0">
                             <CardTitle className="font-headline text-2xl">ຈັດການຜູ້ເດີນທາງ</CardTitle>
                             <CardDescription>ເພີ່ມ ຫຼື ແກ້ໄຂລາຍລະອຽດຜູ້ເດີນທາງ.</CardDescription>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
                              <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                    <Button variant="outline" className="ml-auto">
+                                    <Button variant="outline" className="w-full sm:ml-auto sm:w-auto">
                                         Columns <SlidersHorizontal className="ml-2 h-4 w-4" />
                                     </Button>
                                 </DropdownMenuTrigger>
@@ -1189,14 +1301,14 @@ export default function AdminPage() {
                                     ))}
                                 </DropdownMenuContent>
                             </DropdownMenu>
-                            <Button onClick={() => openAttendeeForm()}>
+                            <Button onClick={() => openAttendeeForm()} className="w-full px-2 text-xs sm:w-auto sm:px-4 sm:text-sm">
                                 <PlusCircle className="mr-2 h-4 w-4" />
                                 ເພີ່ມຜູ້ເດີນທາງ
                             </Button>
                         </div>
                     </CardHeader>
-                    <CardContent className="p-4 space-y-4">
-                        <div className="flex gap-4">
+                    <CardContent className="space-y-3 p-3 pt-0 sm:space-y-4 sm:p-4 sm:pt-0">
+                        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 sm:gap-4">
                             <div className="relative flex-grow">
                                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                                 <Input
@@ -1216,6 +1328,125 @@ export default function AdminPage() {
                                 />
                             </div>
                         </div>
+                        <div className="grid gap-3 md:hidden">
+                            {loadingAttendees ? (
+                                Array.from({ length: 3 }).map((_, i) => (
+                                    <div key={i} className="rounded-2xl border border-white/[0.12] bg-white/[0.035] p-3">
+                                        <div className="flex gap-3">
+                                            <Skeleton className="h-16 w-16 shrink-0 rounded-full" />
+                                            <div className="flex-1 space-y-2 py-1">
+                                                <Skeleton className="h-5 w-2/3" />
+                                                <Skeleton className="h-4 w-1/2" />
+                                                <Skeleton className="h-5 w-20 rounded-full" />
+                                            </div>
+                                        </div>
+                                        <div className="mt-3 grid grid-cols-2 gap-2">
+                                            <Skeleton className="h-14 rounded-xl" />
+                                            <Skeleton className="h-14 rounded-xl" />
+                                        </div>
+                                    </div>
+                                ))
+                            ) : filteredAttendeesForAdmin.length > 0 ? (
+                                filteredAttendeesForAdmin.map((attendee) => (
+                                    <article
+                                        key={attendee.id}
+                                        className="overflow-hidden rounded-2xl border border-cyan-100/[0.16] bg-[linear-gradient(145deg,rgba(91,116,158,0.28),rgba(31,48,78,0.5))] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_10px_24px_rgba(0,8,24,0.2)]"
+                                    >
+                                        <div className="flex min-w-0 items-start gap-3">
+                                            {attendeeColumns.image && (
+                                                <Image
+                                                    src={attendee.imageUrl || "https://placehold.co/100x100.png"}
+                                                    alt={attendee.name}
+                                                    width={64}
+                                                    height={64}
+                                                    className="h-16 w-16 shrink-0 rounded-full border-2 border-cyan-200/40 bg-white object-cover shadow-[0_6px_18px_rgba(0,8,24,0.28)]"
+                                                />
+                                            )}
+                                            <div className="min-w-0 flex-1">
+                                                <div className="flex items-start justify-between gap-2">
+                                                    {attendeeColumns.name && <h3 className="min-w-0 text-base font-semibold leading-snug text-foreground">{attendee.name}</h3>}
+                                                    {attendeeColumns.status && (
+                                                        <Badge variant={getApproverStatusVariant(attendee.status || 'Active')} className="shrink-0 rounded-full text-[10px]">
+                                                            {attendee.status || 'Active'}
+                                                        </Badge>
+                                                    )}
+                                                </div>
+                                                <div className="mt-2 flex flex-wrap gap-1.5">
+                                                    <Badge variant="outline" className="rounded-full text-[10px]">
+                                                        <MapPin className="mr-1 h-3 w-3" />
+                                                        {attendee.branch || "HQ"}
+                                                    </Badge>
+                                                    {attendeeColumns.department && attendee.department && (
+                                                        <Badge variant="outline" className="rounded-full text-[10px]">
+                                                            <Building2 className="mr-1 h-3 w-3" />
+                                                            {attendee.department}
+                                                        </Badge>
+                                                    )}
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                                            {attendeeColumns.mobile && (
+                                                <div className="min-w-0 rounded-xl border border-white/[0.1] bg-[#142640]/65 px-3 py-2">
+                                                    <p className="text-[10px] font-medium uppercase tracking-wide text-[#8fa7c9]">Mobile phone</p>
+                                                    <p className="mt-1 flex items-center gap-1.5 text-sm text-foreground">
+                                                        <Phone className="h-3.5 w-3.5 shrink-0 text-primary" />
+                                                        <span className="truncate">{attendee.mobile || "N/A"}</span>
+                                                    </p>
+                                                </div>
+                                            )}
+                                            {attendeeColumns.email && (
+                                                <div className="min-w-0 rounded-xl border border-white/[0.1] bg-[#142640]/65 px-3 py-2">
+                                                    <p className="text-[10px] font-medium uppercase tracking-wide text-[#8fa7c9]">Email</p>
+                                                    <p className="mt-1 flex items-center gap-1.5 text-sm text-foreground">
+                                                        <Mail className="h-3.5 w-3.5 shrink-0 text-primary" />
+                                                        <span className="truncate" title={attendee.email}>{attendee.email || "N/A"}</span>
+                                                    </p>
+                                                </div>
+                                            )}
+                                        </div>
+
+                                        {attendeeColumns.actions && (
+                                            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-white/[0.1] pt-3">
+                                                <Button variant="outline" size="sm" className="w-full" onClick={() => openAttendeeForm(attendee)}>
+                                                    <Pencil className="mr-1.5 h-3.5 w-3.5" />
+                                                    Edit
+                                                </Button>
+                                                <AlertDialog>
+                                                    <AlertDialogTrigger asChild>
+                                                        <Button variant="outline" size="sm" className="w-full border-destructive/35 text-destructive hover:bg-destructive/10 hover:text-destructive">
+                                                            <Trash2 className="mr-1.5 h-3.5 w-3.5" />
+                                                            Delete
+                                                        </Button>
+                                                    </AlertDialogTrigger>
+                                                    <AlertDialogContent>
+                                                        <AlertDialogHeader>
+                                                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                            <AlertDialogDescription>
+                                                                This will permanently delete the attendee "{attendee.name}".
+                                                            </AlertDialogDescription>
+                                                        </AlertDialogHeader>
+                                                        <AlertDialogFooter>
+                                                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                            <AlertDialogAction onClick={() => handleDeleteAttendee(attendee.id, attendee.name)}>
+                                                                Delete
+                                                            </AlertDialogAction>
+                                                        </AlertDialogFooter>
+                                                    </AlertDialogContent>
+                                                </AlertDialog>
+                                            </div>
+                                        )}
+                                    </article>
+                                ))
+                            ) : (
+                                <div className="rounded-2xl border border-dashed border-white/[0.14] p-8 text-center">
+                                    <Users className="mx-auto h-8 w-8 text-muted-foreground" />
+                                    <p className="mt-2 text-sm font-medium">No attendees found</p>
+                                </div>
+                            )}
+                        </div>
+                        <div className="hidden md:block">
                         <Table>
                             <TableHeader>
                                 <TableRow>
@@ -1292,6 +1523,7 @@ export default function AdminPage() {
                                 )}
                             </TableBody>
                         </Table>
+                        </div>
                     </CardContent>
                 </Card>
                 </div>
