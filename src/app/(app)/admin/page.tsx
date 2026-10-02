@@ -18,6 +18,7 @@ import { PlusCircle, Pencil, FileDown, Shield, Users, FileBarChart, Search, Tras
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAppContext } from "@/context/app-context";
 import { ApproveRequestList } from "@/components/dashboard/approve-request-list";
+import { TripReportExport } from "@/components/dashboard/trip-report-export";
 import { toast } from "@/hooks/use-toast";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
@@ -68,7 +69,7 @@ export default function AdminPage() {
 
     const [activeTab, setActiveTab] = useState<'approve' | 'manage' | 'administrator'>('approve');
     const [managementTab, setManagementTab] = useState<'vehicles' | 'drivers' | 'attendees'>('vehicles');
-    const [administratorTab, setAdministratorTab] = useState<'approvers' | 'reporters'>('approvers');
+    const [administratorTab, setAdministratorTab] = useState<'approvers' | 'reporters' | 'trip-report'>('approvers');
 
     const [isAddVehicleOpen, setIsAddVehicleOpen] = useState(false);
     const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
@@ -393,7 +394,7 @@ export default function AdminPage() {
 
             {activeTab === 'administrator' && (
             <div id="administrator-sections" className="scroll-mt-2 space-y-3">
-             <div className="glass-panel sticky top-2 z-30 grid grid-cols-2 gap-1 rounded-2xl border p-1.5 shadow-[0_10px_28px_rgba(0,8,24,0.28)] backdrop-blur-xl">
+             <div className="glass-panel sticky top-2 z-30 grid grid-cols-3 gap-1 rounded-2xl border p-1.5 shadow-[0_10px_28px_rgba(0,8,24,0.28)] backdrop-blur-xl">
                 <button
                     type="button"
                     onClick={() => setAdministratorTab('approvers')}
@@ -419,6 +420,19 @@ export default function AdminPage() {
                 >
                     <FileBarChart className="h-4 w-4 shrink-0" />
                     <span>Manage Reporters</span>
+                </button>
+                <button
+                    type="button"
+                    onClick={() => setAdministratorTab('trip-report')}
+                    className={cn(
+                        "flex min-h-12 min-w-0 items-center justify-center gap-1.5 rounded-xl border px-1 py-1.5 text-center text-[11px] font-medium leading-tight transition-all sm:min-h-10 sm:px-3 sm:text-sm",
+                        administratorTab === 'trip-report'
+                            ? "border-primary/35 bg-primary/15 text-primary shadow-[inset_0_1px_rgba(255,255,255,0.1),0_0_16px_rgba(75,225,229,0.1)]"
+                            : "border-transparent text-muted-foreground hover:bg-white/[0.05] hover:text-foreground"
+                    )}
+                >
+                    <FileDown className="h-4 w-4 shrink-0" />
+                    <span>Report the Trip</span>
                 </button>
              </div>
              {/* Manage Approvers Section */}
@@ -785,6 +799,10 @@ export default function AdminPage() {
                     </div>
                 </CardContent>
             </Card>
+            )}
+
+            {administratorTab === 'trip-report' && (
+                <TripReportExport />
             )}
 
             </div>
