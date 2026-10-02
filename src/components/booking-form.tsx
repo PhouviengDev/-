@@ -13,7 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogC
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { toast } from "@/hooks/use-toast"
-import type { Vehicle, Booking } from "@/lib/types"
+import type { Vehicle, Booking, Driver } from "@/lib/types"
 import { Input } from "./ui/input"
 import { Textarea } from "./ui/textarea"
 import { useAppContext } from "@/context/app-context"
@@ -168,6 +168,13 @@ type BookingFormProps = {
   activeTab?: "vehicles" | "motorcycles" | "timeline"
 }
 
+type DriverOption = {
+  id: string
+  name: string
+  status?: Driver["status"]
+  branch?: string
+}
+
 export function BookingForm({
   vehicle,
   booking,
@@ -178,7 +185,7 @@ export function BookingForm({
   bookings = [],
   activeTab = "vehicles",
 }: BookingFormProps) {
-  const { user, attendees, updateBooking, addAttendee, vehicles: allVehicles, isAttendee, availableDrivers } =
+  const { user, attendees, updateBooking, addAttendee, vehicles: allVehicles, isAttendee, isApprover, drivers, availableDrivers } =
     useAppContext()
   const [attendeeComboboxOpen, setAttendeeComboboxOpen] = useState(false)
   const [driverComboboxOpen, setDriverComboboxOpen] = useState(false)
@@ -193,9 +200,22 @@ export function BookingForm({
   const currentUserAttendee = user ? attendees.find(a => a.email?.toLowerCase() === user.email?.toLowerCase()) : null;
   const currentUserName = currentUserAttendee?.name || user?.displayName;
 
-  const driverOptions = useMemo(() => {
+  const driverOptions = useMemo<DriverOption[]>(() => {
     if (isMotorcycle) {
-      return [{ id: "self", name: "ຂໍຂັບເອງ" }];
+      const selfDriveOption = { id: "self", name: "ຂໍຂັບເອງ" };
+
+      if (!isApprover) return [selfDriveOption];
+
+      const allDriverOptions = drivers
+        .filter((driver) => driver.name !== currentUserName)
+        .map((driver) => ({
+          id: driver.id,
+          name: driver.name,
+          status: driver.status,
+          branch: driver.branch || "HQ",
+        }));
+
+      return [selfDriveOption, ...allDriverOptions];
     }
     const baseOptions = [
       { id: "auto", name: "ກຳນົດໃຫ້ໂອໂຕ" },
@@ -210,7 +230,7 @@ export function BookingForm({
       return [...baseOptions, ...driverList];
     }
     return baseOptions;
-  }, [availableDrivers, isMotorcycle, currentVehicle]);
+  }, [availableDrivers, isMotorcycle, currentVehicle, isApprover, drivers, currentUserName]);
 
   useEffect(() => {
     setIsIOSDevice(isIOS())
@@ -621,7 +641,16 @@ export function BookingForm({
                                         : "opacity-0"
                                     )}
                                   />
-                                  {option.name === 'ຂໍຂັບເອງ' && currentUserName ? currentUserName : option.name}
+                                  <div className="min-w-0 flex-1">
+                                    <p className="truncate">
+                                      {option.name === 'ຂໍຂັບເອງ' && currentUserName ? currentUserName : option.name}
+                                    </p>
+                                    {'status' in option && option.status ? (
+                                      <p className="truncate text-[10px] text-muted-foreground">
+                                        {option.branch} · {option.status}
+                                      </p>
+                                    ) : null}
+                                  </div>
                                 </CommandItem>
                               ))}
                             </CommandGroup>
