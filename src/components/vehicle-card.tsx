@@ -2,7 +2,7 @@
 "use client"
 
 import Image from "next/image";
-import { Users, Car, UserCheck, ShieldCheck, Clock, MapPin, Wrench, ArrowRight, AlertTriangle, HelpCircle, Hourglass, CheckCircle, Flag } from "lucide-react";
+import { Users, Car, ShieldCheck, Clock, MapPin, Wrench, ArrowRight, AlertTriangle, HelpCircle, Hourglass, CheckCircle, Flag } from "lucide-react";
 import type { Vehicle } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -20,6 +20,20 @@ type VehicleCardProps = {
 };
 
 type ApprovedState = "none" | "in_use_soon" | "departing_soon" | "in_use";
+
+function PersonProfileRow({ name, imageUrl, roleLabel }: { name: string; imageUrl?: string | null; roleLabel: string }) {
+  return (
+    <div className="flex w-full min-w-0 items-start gap-2" aria-label={`${roleLabel}: ${name}`}>
+      <Avatar className="h-8 w-8 flex-shrink-0 border-white/80">
+        <AvatarImage src={imageUrl || undefined} alt={name} />
+        <AvatarFallback className="text-[10px]">{name.charAt(0)}</AvatarFallback>
+      </Avatar>
+      <p className="line-clamp-2 min-w-0 flex-1 break-words text-left text-sm font-semibold leading-4 text-foreground" title={name}>
+        {name}
+      </p>
+    </div>
+  );
+}
 
 export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
   const { user, drivers, attendees, allBookings } = useAppContext();
@@ -68,17 +82,25 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
           : "border-cyan-100/75 bg-cyan-600 text-white shadow-[0_4px_12px_rgba(8,145,178,0.3)]";
   const driver = (isOngoing || isApproved) && vehicle.driver ? drivers.find(d => d.name === vehicle.driver) : null;
 
-  const selfDriveAttendee = useMemo(() => {
-    if ((isOngoing || isApproved) && vehicle.driver === 'ຂໍຂັບເອງ') {
-      if (vehicle.bookedByEmail) {
-          return attendees.find(a => a.email === vehicle.bookedByEmail);
-      }
-      if (vehicle.bookedBy) {
-        return attendees.find(a => a.name === vehicle.bookedBy);
-      }
+  const bookedByAttendee = useMemo(() => {
+    if (vehicle.bookedByEmail) {
+      const bookedByEmail = vehicle.bookedByEmail.toLowerCase();
+      const emailMatch = attendees.find(a => a.email?.toLowerCase() === bookedByEmail);
+      if (emailMatch) return emailMatch;
+    }
+    if (vehicle.bookedBy) {
+      const bookedByName = vehicle.bookedBy.toLowerCase();
+      return attendees.find(a => a.name.toLowerCase() === bookedByName) || null;
     }
     return null;
-  }, [isOngoing, isApproved, vehicle.driver, vehicle.bookedBy, vehicle.bookedByEmail, attendees]);
+  }, [vehicle.bookedBy, vehicle.bookedByEmail, attendees]);
+
+  const selfDriveAttendee = useMemo(() => {
+    if ((isOngoing || isApproved) && vehicle.driver === 'ຂໍຂັບເອງ') {
+      return bookedByAttendee;
+    }
+    return null;
+  }, [isOngoing, isApproved, vehicle.driver, bookedByAttendee]);
 
   const maintenanceDuration = useMemo(() => {
     if (isMaintenance && vehicle.maintenanceSince) {
@@ -120,6 +142,23 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
     () => Array.from(new Set((vehicle.attendees || []).map(name => name.trim()).filter(Boolean))),
     [vehicle.attendees]
   );
+  const bookedByDisplayName = bookedByAttendee?.name || bookedByUserName;
+  const bookedByImageUrl = bookedByAttendee?.imageUrl
+    || (vehicle.bookedByEmail?.toLowerCase() === user?.email?.toLowerCase() ? user?.photoURL : undefined);
+  const bookingAttendeeProfiles = useMemo(() => {
+    const bookedByNames = new Set(
+      [bookedByUserName, bookedByAttendee?.name]
+        .filter((name): name is string => Boolean(name))
+        .map(name => name.trim().toLowerCase())
+    );
+
+    return bookingAttendeeNames
+      .filter(name => !bookedByNames.has(name.toLowerCase()))
+      .map(name => {
+        const profile = attendees.find(attendee => attendee.name.toLowerCase() === name.toLowerCase());
+        return { name, imageUrl: profile?.imageUrl };
+      });
+  }, [attendees, bookedByAttendee?.name, bookedByUserName, bookingAttendeeNames]);
 
   const isPastStartTime = useMemo(() => {
     if (!vehicle.startDate || !vehicle.goingTime) return false;
@@ -184,18 +223,11 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                                     ເວລາສິ້ນສຸດໄດ້ຜ່ານໄປແລ້ວ
                                 </Badge>
                             ) : null }
-                            <div className="flex w-full min-w-0 items-start gap-2">
-                                <Avatar className="h-8 w-8 border-white/80 flex-shrink-0">
-                                    <AvatarImage src={driver?.imageUrl || selfDriveAttendee?.imageUrl} />
-                                    <AvatarFallback className="text-[10px]">{(driver?.name || selfDriveAttendee?.name)?.charAt(0)}</AvatarFallback>
-                                </Avatar>
-                                <p
-                                    className="line-clamp-2 min-w-0 flex-1 break-words text-left text-sm font-semibold leading-4 text-foreground"
-                                    title={driver?.name || selfDriveAttendee?.name}
-                                >
-                                    {driver?.name || selfDriveAttendee?.name}
-                                </p>
-                            </div>
+                            <PersonProfileRow
+                                name={(driver?.name || selfDriveAttendee?.name) as string}
+                                imageUrl={driver?.imageUrl || selfDriveAttendee?.imageUrl}
+                                roleLabel="ໂຊເຟີ"
+                            />
                             <div className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 text-sm leading-5 text-muted-foreground">
                                 <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                                 {displayScheduleInfo ? <span className="min-w-0">{displayScheduleInfo}</span> : null}
@@ -215,24 +247,21 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                                 </div>
                             </div>
                         </div>
-                    ) : (isRequesting || isApproved) && (bookedByUserName || vehicle.goingTime) ? (
+                    ) : (isRequesting || isApproved) && (bookedByDisplayName || vehicle.goingTime) ? (
                         <div className="min-w-0 text-sm space-y-1">
-                           {bookedByUserName && (
-                                <div className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 text-sm leading-5 text-muted-foreground">
-                                    <UserCheck className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                                    <p className="min-w-0 break-words">
-                                        <span className="font-semibold text-foreground/90">ຈອງໂດຍ:</span>{' '}
-                                        {bookedByUserName}
-                                    </p>
-                                </div>
+                           {bookedByDisplayName && (
+                                <PersonProfileRow name={bookedByDisplayName} imageUrl={bookedByImageUrl} roleLabel="ຈອງໂດຍ" />
                            )}
-                           {bookingAttendeeNames.length > 0 && (
-                                <div className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 text-sm leading-5 text-muted-foreground">
-                                    <Users className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                                    <p className="min-w-0 break-words">
-                                        <span className="font-semibold text-foreground/90">ຜູ້ຮ່ວມເດີນທາງ:</span>{' '}
-                                        {bookingAttendeeNames.join(', ')}
-                                    </p>
+                           {bookingAttendeeProfiles.length > 0 && (
+                                <div className="space-y-1" aria-label="ຜູ້ຮ່ວມເດີນທາງ">
+                                    {bookingAttendeeProfiles.map(profile => (
+                                        <PersonProfileRow
+                                            key={profile.name}
+                                            name={profile.name}
+                                            imageUrl={profile.imageUrl}
+                                            roleLabel="ຜູ້ຮ່ວມເດີນທາງ"
+                                        />
+                                    ))}
                                 </div>
                            )}
                            
