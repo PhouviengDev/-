@@ -101,16 +101,23 @@ const getAuthErrorDescription = (error: unknown) => {
     return AUTH_ERROR_DESCRIPTIONS[code] || 'Google sign-in could not be completed. Please try again.';
 };
 
-const shouldUseRedirectSignIn = () => {
+const isStandaloneApp = () => {
     if (typeof window === 'undefined') return false;
 
     const navigatorWithStandalone = window.navigator as Navigator & { standalone?: boolean };
+    return navigatorWithStandalone.standalone === true
+        || window.matchMedia('(display-mode: standalone)').matches;
+};
+
+const shouldUseRedirectSignIn = () => {
+    if (typeof window === 'undefined') return false;
+
     const isIOS = /iPad|iPhone|iPod/i.test(window.navigator.userAgent)
         || (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
-    const isStandalone = navigatorWithStandalone.standalone === true
-        || window.matchMedia('(display-mode: standalone)').matches;
 
-    return isIOS || isStandalone;
+    // An iOS Home Screen app has isolated storage from Safari. Redirecting out
+    // to Safari loses the OAuth result, so standalone mode must use a popup.
+    return isIOS && !isStandaloneApp();
 };
 
 const sortBookings = (a: Booking, b: Booking) => {
@@ -223,6 +230,17 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             redirectPending = window.sessionStorage.getItem(REDIRECT_SIGN_IN_KEY) === '1';
         } catch (storageError) {
             console.warn('Unable to read the redirect sign-in marker.', storageError);
+        }
+
+        // Clear markers left by the old redirect flow. Installed iOS apps now
+        // use Firebase's repaired popup flow so auth stays in the same context.
+        if (redirectPending && isStandaloneApp()) {
+            try {
+                window.sessionStorage.removeItem(REDIRECT_SIGN_IN_KEY);
+            } catch {
+                // The browser may restrict session storage in private mode.
+            }
+            redirectPending = false;
         }
 
         if (redirectPending) setSigningIn(true);
@@ -631,8 +649,8 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             // Persistence must be selected before starting an OAuth operation.
             await configureAuthPersistence();
 
-            // Firebase recommends redirect sign-in on mobile. In particular, this avoids
-            // popup lifecycle issues in iOS Safari and installed iPhone web apps.
+            // iOS browser tabs use redirect. Installed Home Screen apps keep popup auth
+            // in their own storage context; Firebase 12.19 repairs the iOS pagehide issue.
             if (shouldUseRedirectSignIn()) {
                 try {
                     window.sessionStorage.setItem(REDIRECT_SIGN_IN_KEY, '1');
