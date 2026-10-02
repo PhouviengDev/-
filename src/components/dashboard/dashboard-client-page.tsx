@@ -158,18 +158,18 @@ export function DashboardClientPage() {
                                                 >
                                                     <div className="flex items-start justify-between gap-2">
                                                         <div className="flex min-w-0 items-center gap-2">
-                                                            <div className="min-w-0">
-                                                                <p className="truncate font-semibold">{booking.vehicle}</p>
-                                                                <p className="text-xs text-muted-foreground">
-                                                                    {vehicle?.licensePlate || "ບໍ່ມີທະບຽນ"}
-                                                                </p>
-                                                            </div>
                                                             <Avatar className="h-9 w-9 shrink-0 border border-primary/35 shadow-sm" title={driverName}>
                                                                 {driverImageUrl && <AvatarImage src={driverImageUrl} alt={driverName} />}
                                                                 <AvatarFallback className="bg-primary/10 text-primary">
                                                                     <UserRound className="h-4 w-4" />
                                                                 </AvatarFallback>
                                                             </Avatar>
+                                                            <div className="min-w-0">
+                                                                <p className="truncate font-semibold">{booking.vehicle}</p>
+                                                                <p className="text-xs text-muted-foreground">
+                                                                    {vehicle?.licensePlate || "ບໍ່ມີທະບຽນ"}
+                                                                </p>
+                                                            </div>
                                                         </div>
                                                         <Badge
                                                             variant="outline"

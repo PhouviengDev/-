@@ -12,7 +12,7 @@ const allNavItems = [
     { href: "/home", label: "ໜ້າຫຼັກ", icon: Home, roles: ['attendee', 'driver', 'reporter', 'approver'] },
     { href: "/activity", label: "ກິດຈະກໍາ", icon: History, roles: ['attendee', 'approver'] },
     { href: "/trip-management", label: "ການຮັບສົ່ງ", icon: ClipboardList, roles: ['driver', 'approver'] },
-    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ['reporter', 'approver'] },
+    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard, roles: ['driver', 'reporter', 'approver'] },
     { href: "/admin", label: "Admin", icon: Shield, roles: ['approver'] },
 ]
 
