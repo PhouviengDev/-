@@ -168,13 +168,14 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                 </div>
             </div>
             
-            <div className="flex-1 min-w-0">
-                <div className="flex min-w-0 items-baseline gap-2">
-                    <h3 className="min-w-0 truncate font-headline text-lg font-semibold">{vehicle.name}</h3>
-                    <p className="shrink-0 whitespace-nowrap text-sm text-muted-foreground">{vehicle.licensePlate}</p>
-                </div>
-                
-                <div className="mt-2 space-y-1">
+            <div className="flex h-full min-w-0 flex-1 flex-col">
+                <div className="my-auto min-w-0">
+                    <div className="flex min-w-0 items-baseline gap-2">
+                        <h3 className="min-w-0 truncate font-headline text-lg font-semibold">{vehicle.name}</h3>
+                        <p className="shrink-0 whitespace-nowrap text-sm text-muted-foreground">{vehicle.licensePlate}</p>
+                    </div>
+
+                    <div className="mt-2 space-y-1">
                     {(isOngoing || isApproved) && (driver || selfDriveAttendee) ? (
                         <div className="flex flex-col items-start gap-1">
                             {isPastEndTime ? (
@@ -293,8 +294,9 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                             </div>
                         </div>
                     )}
+                    </div>
                 </div>
-                 <div className="mt-4 w-full">
+                <div className="mt-4 w-full shrink-0">
                     <Button onClick={() => onBookNow(vehicle)} size="sm" className="w-full shadow-[0_0_18px_hsl(var(--primary)/0.18)] sm:w-auto" disabled={isUnavailable && !isRequesting}>
                         {(isUnavailable && !isRequesting) ? "ບໍ່ສາມາດຈອງໄດ້" : "ຈອງລົດ"}
                     </Button>
