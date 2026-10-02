@@ -89,8 +89,19 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
     }
 
     if (booking) {
-        let bookingClass = "cursor-pointer shadow-[inset_0_2px_0_rgba(255,255,255,0.22),inset_0_-2px_0_rgba(0,0,0,0.16)] hover:brightness-110";
         const bookingStatus = getBookingDisplayStatus(booking);
+        const hasBookingStatusFilter = statusFilter
+          && statusFilter !== "Available"
+          && statusFilter !== "Maintenance";
+
+        if (hasBookingStatusFilter && bookingStatus !== statusFilter) {
+          return cn(
+            baseClass,
+            "cursor-not-allowed bg-[#17253b]/80 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)]"
+          );
+        }
+
+        const bookingClass = "cursor-pointer shadow-[inset_0_2px_0_rgba(255,255,255,0.22),inset_0_-2px_0_rgba(0,0,0,0.16)] hover:brightness-110";
         return cn(baseClass, bookingClass, VEHICLE_STATUS_META[bookingStatus].timelineClass);
     }
     
