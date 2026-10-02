@@ -68,6 +68,7 @@ export default function AdminPage() {
 
     const [activeTab, setActiveTab] = useState<'approve' | 'manage' | 'administrator'>('approve');
     const [managementTab, setManagementTab] = useState<'vehicles' | 'drivers' | 'attendees'>('vehicles');
+    const [administratorTab, setAdministratorTab] = useState<'approvers' | 'reporters'>('approvers');
 
     const [isAddVehicleOpen, setIsAddVehicleOpen] = useState(false);
     const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
@@ -379,18 +380,47 @@ export default function AdminPage() {
             )}
 
             {activeTab === 'administrator' && (
-            <div className="space-y-8">
+            <div id="administrator-sections" className="scroll-mt-2 space-y-3">
+             <div className="glass-panel sticky top-2 z-30 grid grid-cols-2 gap-1 rounded-2xl border p-1.5 shadow-[0_10px_28px_rgba(0,8,24,0.28)] backdrop-blur-xl">
+                <button
+                    type="button"
+                    onClick={() => setAdministratorTab('approvers')}
+                    className={cn(
+                        "flex min-h-12 min-w-0 items-center justify-center gap-1.5 rounded-xl border px-2 py-1.5 text-center text-xs font-medium transition-all sm:min-h-10 sm:px-3 sm:text-sm",
+                        administratorTab === 'approvers'
+                            ? "border-primary/35 bg-primary/15 text-primary shadow-[inset_0_1px_rgba(255,255,255,0.1),0_0_16px_rgba(75,225,229,0.1)]"
+                            : "border-transparent text-muted-foreground hover:bg-white/[0.05] hover:text-foreground"
+                    )}
+                >
+                    <Shield className="h-4 w-4 shrink-0" />
+                    <span>ຈັດການຜູ້ອະນຸມັດ</span>
+                </button>
+                <button
+                    type="button"
+                    onClick={() => setAdministratorTab('reporters')}
+                    className={cn(
+                        "flex min-h-12 min-w-0 items-center justify-center gap-1.5 rounded-xl border px-2 py-1.5 text-center text-xs font-medium transition-all sm:min-h-10 sm:px-3 sm:text-sm",
+                        administratorTab === 'reporters'
+                            ? "border-primary/35 bg-primary/15 text-primary shadow-[inset_0_1px_rgba(255,255,255,0.1),0_0_16px_rgba(75,225,229,0.1)]"
+                            : "border-transparent text-muted-foreground hover:bg-white/[0.05] hover:text-foreground"
+                    )}
+                >
+                    <FileBarChart className="h-4 w-4 shrink-0" />
+                    <span>Manage Reporters</span>
+                </button>
+             </div>
              {/* Manage Approvers Section */}
+             {administratorTab === 'approvers' && (
              <Card>
-                <CardHeader className="flex-row items-center justify-between">
-                     <div>
-                        <CardTitle className="font-headline text-2xl">ຈັດການຜູ້ອະນຸມັດ</CardTitle>
-                        <CardDescription>ເພີ່ມ ຫຼື ແກ້ໄຂລາຍລະອຽດຜູ້ອະນຸມັດ.</CardDescription>
+                <CardHeader className="gap-2 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                     <div className="min-w-0">
+                        <CardTitle className="font-headline text-xl sm:text-2xl">ຈັດການຜູ້ອະນຸມັດ</CardTitle>
+                        <CardDescription className="text-xs sm:text-sm">ເພີ່ມ ຫຼື ແກ້ໄຂລາຍລະອຽດຜູ້ອະນຸມັດ.</CardDescription>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                                <Button variant="outline" className="ml-auto">
+                                <Button variant="outline" className="h-9 w-full text-xs sm:ml-auto sm:h-10 sm:w-auto sm:text-sm">
                                     Columns <SlidersHorizontal className="ml-2 h-4 w-4" />
                                 </Button>
                             </DropdownMenuTrigger>
@@ -407,13 +437,109 @@ export default function AdminPage() {
                                 ))}
                             </DropdownMenuContent>
                         </DropdownMenu>
-                        <Button onClick={() => openApproverForm()}>
+                        <Button onClick={() => openApproverForm()} className="h-9 w-full px-2 text-xs sm:h-10 sm:w-auto sm:px-4 sm:text-sm">
                             <PlusCircle className="mr-2 h-4 w-4" />
                             Add Approver
                         </Button>
                     </div>
                 </CardHeader>
-                <CardContent className="p-0">
+                <CardContent className="p-2.5 pt-0 sm:p-4 sm:pt-0 md:p-0">
+                    <div className="grid gap-2 md:hidden">
+                        {loadingApprovers ? (
+                            Array.from({ length: 3 }).map((_, i) => (
+                                <div key={i} className="rounded-2xl border border-white/[0.12] bg-white/[0.035] p-2.5">
+                                    <div className="flex items-center justify-between gap-3">
+                                        <Skeleton className="h-5 w-1/2" />
+                                        <Skeleton className="h-5 w-16 rounded-full" />
+                                    </div>
+                                    <div className="mt-2 grid grid-cols-2 gap-1.5">
+                                        <Skeleton className="h-11 rounded-lg" />
+                                        <Skeleton className="h-11 rounded-lg" />
+                                    </div>
+                                </div>
+                            ))
+                        ) : filteredApproversForAdmin.length > 0 ? (
+                            filteredApproversForAdmin.map((approver) => (
+                                <article
+                                    key={approver.id}
+                                    className="overflow-hidden rounded-2xl border border-cyan-100/[0.16] bg-[linear-gradient(145deg,rgba(91,116,158,0.28),rgba(31,48,78,0.5))] p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_8px_20px_rgba(0,8,24,0.18)]"
+                                >
+                                    <div className="flex min-w-0 items-start justify-between gap-2">
+                                        <div className="min-w-0">
+                                            {approverColumns.name && <h3 className="text-base font-semibold leading-snug text-foreground">{approver.name}</h3>}
+                                            <Badge variant="outline" className="mt-1.5 rounded-full text-[10px]">
+                                                <MapPin className="mr-1 h-3 w-3" />
+                                                {approver.branch || "HQ"}
+                                            </Badge>
+                                        </div>
+                                        {approverColumns.status && (
+                                            <Badge variant={getApproverStatusVariant(approver.status)} className="shrink-0 rounded-full text-[10px]">
+                                                {approver.status}
+                                            </Badge>
+                                        )}
+                                    </div>
+
+                                    <div className="mt-2 grid grid-cols-2 gap-1.5">
+                                        {approverColumns.mobile && (
+                                            <div className="min-w-0 rounded-lg border border-white/[0.1] bg-[#142640]/65 px-2.5 py-1.5">
+                                                <p className="text-[9px] font-medium uppercase tracking-wide text-[#8fa7c9]">Mobile</p>
+                                                <p className="mt-0.5 flex items-center gap-1 text-xs text-foreground">
+                                                    <Phone className="h-3 w-3 shrink-0 text-primary" />
+                                                    <span className="truncate">{approver.mobile || "N/A"}</span>
+                                                </p>
+                                            </div>
+                                        )}
+                                        {approverColumns.email && (
+                                            <div className="min-w-0 rounded-lg border border-white/[0.1] bg-[#142640]/65 px-2.5 py-1.5">
+                                                <p className="text-[9px] font-medium uppercase tracking-wide text-[#8fa7c9]">Email</p>
+                                                <p className="mt-0.5 flex items-center gap-1 text-xs text-foreground">
+                                                    <Mail className="h-3 w-3 shrink-0 text-primary" />
+                                                    <span className="truncate" title={approver.email}>{approver.email}</span>
+                                                </p>
+                                            </div>
+                                        )}
+                                    </div>
+
+                                    {approverColumns.actions && (
+                                        <div className="mt-2 grid grid-cols-2 gap-1.5 border-t border-white/[0.1] pt-2">
+                                            <Button variant="outline" size="sm" className="h-8 w-full text-xs" onClick={() => openApproverForm(approver)}>
+                                                <Pencil className="mr-1.5 h-3.5 w-3.5" />
+                                                Edit
+                                            </Button>
+                                            <AlertDialog>
+                                                <AlertDialogTrigger asChild>
+                                                    <Button variant="outline" size="sm" className="h-8 w-full border-destructive/35 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive">
+                                                        <Trash2 className="mr-1.5 h-3.5 w-3.5" />
+                                                        Delete
+                                                    </Button>
+                                                </AlertDialogTrigger>
+                                                <AlertDialogContent>
+                                                    <AlertDialogHeader>
+                                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                        <AlertDialogDescription>
+                                                            This will permanently delete the approver "{approver.name}".
+                                                        </AlertDialogDescription>
+                                                    </AlertDialogHeader>
+                                                    <AlertDialogFooter>
+                                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                        <AlertDialogAction onClick={() => handleDeleteApprover(approver.id, approver.name)}>
+                                                            Delete
+                                                        </AlertDialogAction>
+                                                    </AlertDialogFooter>
+                                                </AlertDialogContent>
+                                            </AlertDialog>
+                                        </div>
+                                    )}
+                                </article>
+                            ))
+                        ) : (
+                            <div className="rounded-2xl border border-dashed border-white/[0.14] p-8 text-center">
+                                <Shield className="mx-auto h-8 w-8 text-muted-foreground" />
+                                <p className="mt-2 text-sm font-medium">No approvers found</p>
+                            </div>
+                        )}
+                    </div>
+                    <div className="hidden md:block">
                     <Table>
                         <TableHeader>
                             <TableRow>
@@ -480,20 +606,23 @@ export default function AdminPage() {
                             )}
                         </TableBody>
                     </Table>
+                    </div>
                 </CardContent>
             </Card>
+            )}
 
             {/* Manage Reporters Section */}
+            {administratorTab === 'reporters' && (
             <Card>
-                <CardHeader className="flex-row items-center justify-between">
-                     <div>
-                        <CardTitle className="font-headline text-2xl">Manage Reporters</CardTitle>
-                        <CardDescription>Add or edit reporter details.</CardDescription>
+                <CardHeader className="gap-2 p-3 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                     <div className="min-w-0">
+                        <CardTitle className="font-headline text-xl sm:text-2xl">Manage Reporters</CardTitle>
+                        <CardDescription className="text-xs sm:text-sm">Add or edit reporter details.</CardDescription>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
                         <DropdownMenu>
                             <DropdownMenuTrigger asChild>
-                                <Button variant="outline" className="ml-auto">
+                                <Button variant="outline" className="h-9 w-full text-xs sm:ml-auto sm:h-10 sm:w-auto sm:text-sm">
                                     Columns <SlidersHorizontal className="ml-2 h-4 w-4" />
                                 </Button>
                             </DropdownMenuTrigger>
@@ -510,13 +639,95 @@ export default function AdminPage() {
                                 ))}
                             </DropdownMenuContent>
                         </DropdownMenu>
-                        <Button onClick={() => openReporterForm()}>
+                        <Button onClick={() => openReporterForm()} className="h-9 w-full px-2 text-xs sm:h-10 sm:w-auto sm:px-4 sm:text-sm">
                             <PlusCircle className="mr-2 h-4 w-4" />
                             Add Reporter
                         </Button>
                     </div>
                 </CardHeader>
-                <CardContent className="p-0">
+                <CardContent className="p-2.5 pt-0 sm:p-4 sm:pt-0 md:p-0">
+                    <div className="grid gap-2 md:hidden">
+                        {loadingReporters ? (
+                            Array.from({ length: 3 }).map((_, i) => (
+                                <div key={i} className="rounded-2xl border border-white/[0.12] bg-white/[0.035] p-2.5">
+                                    <div className="flex items-center justify-between gap-3">
+                                        <Skeleton className="h-5 w-1/2" />
+                                        <Skeleton className="h-5 w-16 rounded-full" />
+                                    </div>
+                                    <Skeleton className="mt-2 h-11 rounded-lg" />
+                                </div>
+                            ))
+                        ) : filteredReportersForAdmin.length > 0 ? (
+                            filteredReportersForAdmin.map((reporter) => (
+                                <article
+                                    key={reporter.id}
+                                    className="overflow-hidden rounded-2xl border border-cyan-100/[0.16] bg-[linear-gradient(145deg,rgba(91,116,158,0.28),rgba(31,48,78,0.5))] p-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_8px_20px_rgba(0,8,24,0.18)]"
+                                >
+                                    <div className="flex min-w-0 items-start justify-between gap-2">
+                                        <div className="min-w-0">
+                                            {reporterColumns.name && <h3 className="text-base font-semibold leading-snug text-foreground">{reporter.name}</h3>}
+                                            <Badge variant="outline" className="mt-1.5 rounded-full text-[10px]">
+                                                <MapPin className="mr-1 h-3 w-3" />
+                                                {reporter.branch || "HQ"}
+                                            </Badge>
+                                        </div>
+                                        {reporterColumns.status && (
+                                            <Badge variant={getApproverStatusVariant(reporter.status)} className="shrink-0 rounded-full text-[10px]">
+                                                {reporter.status}
+                                            </Badge>
+                                        )}
+                                    </div>
+
+                                    {reporterColumns.email && (
+                                        <div className="mt-2 min-w-0 rounded-lg border border-white/[0.1] bg-[#142640]/65 px-2.5 py-1.5">
+                                            <p className="text-[9px] font-medium uppercase tracking-wide text-[#8fa7c9]">Email</p>
+                                            <p className="mt-0.5 flex items-center gap-1 text-xs text-foreground">
+                                                <Mail className="h-3 w-3 shrink-0 text-primary" />
+                                                <span className="truncate" title={reporter.email}>{reporter.email}</span>
+                                            </p>
+                                        </div>
+                                    )}
+
+                                    {reporterColumns.actions && (
+                                        <div className="mt-2 grid grid-cols-2 gap-1.5 border-t border-white/[0.1] pt-2">
+                                            <Button variant="outline" size="sm" className="h-8 w-full text-xs" onClick={() => openReporterForm(reporter)}>
+                                                <Pencil className="mr-1.5 h-3.5 w-3.5" />
+                                                Edit
+                                            </Button>
+                                            <AlertDialog>
+                                                <AlertDialogTrigger asChild>
+                                                    <Button variant="outline" size="sm" className="h-8 w-full border-destructive/35 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive">
+                                                        <Trash2 className="mr-1.5 h-3.5 w-3.5" />
+                                                        Delete
+                                                    </Button>
+                                                </AlertDialogTrigger>
+                                                <AlertDialogContent>
+                                                    <AlertDialogHeader>
+                                                        <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                        <AlertDialogDescription>
+                                                            This will permanently delete the reporter "{reporter.name}".
+                                                        </AlertDialogDescription>
+                                                    </AlertDialogHeader>
+                                                    <AlertDialogFooter>
+                                                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                        <AlertDialogAction onClick={() => handleDeleteReporter(reporter.id, reporter.name)}>
+                                                            Delete
+                                                        </AlertDialogAction>
+                                                    </AlertDialogFooter>
+                                                </AlertDialogContent>
+                                            </AlertDialog>
+                                        </div>
+                                    )}
+                                </article>
+                            ))
+                        ) : (
+                            <div className="rounded-2xl border border-dashed border-white/[0.14] p-8 text-center">
+                                <FileBarChart className="mx-auto h-8 w-8 text-muted-foreground" />
+                                <p className="mt-2 text-sm font-medium">No reporters found</p>
+                            </div>
+                        )}
+                    </div>
+                    <div className="hidden md:block">
                     <Table>
                         <TableHeader>
                             <TableRow>
@@ -580,8 +791,10 @@ export default function AdminPage() {
                             )}
                         </TableBody>
                     </Table>
+                    </div>
                 </CardContent>
             </Card>
+            )}
 
             </div>
             )}
