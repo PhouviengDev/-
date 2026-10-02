@@ -14,7 +14,7 @@ import { AddAttendeeForm } from "@/components/add-attendee-form";
 import { AddApproverForm } from "@/components/add-approver-form";
 import { AddReporterForm } from "@/components/add-reporter-form";
 import { BookingForm } from "@/components/booking-form";
-import { PlusCircle, Pencil, FileDown, Shield, Users, FileBarChart, Search, Trash2, SlidersHorizontal, CarFront, MapPin, Phone, Mail, Building2 } from "lucide-react";
+import { PlusCircle, Pencil, FileDown, Shield, Users, FileBarChart, Search, Trash2, SlidersHorizontal, CarFront, MapPin, Phone, Mail, Building2, UserRound, UsersRound } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAppContext } from "@/context/app-context";
 import { ApproveRequestList } from "@/components/dashboard/approve-request-list";
@@ -75,6 +75,7 @@ export default function AdminPage() {
     } = useAppContext();
 
     const [activeTab, setActiveTab] = useState<'approve' | 'manage' | 'administrator'>('approve');
+    const [managementTab, setManagementTab] = useState<'vehicles' | 'drivers' | 'attendees'>('vehicles');
 
     const [isAddVehicleOpen, setIsAddVehicleOpen] = useState(false);
     const [editingVehicle, setEditingVehicle] = useState<Vehicle | null>(null);
@@ -801,8 +802,50 @@ export default function AdminPage() {
             )}
             
             {activeTab === 'manage' && (
-                <div className="space-y-8">
+                <div id="management-sections" className="scroll-mt-2 space-y-4">
+                <div className="glass-panel sticky top-2 z-30 grid grid-cols-3 gap-1 rounded-2xl border p-1.5 shadow-[0_10px_28px_rgba(0,8,24,0.28)] backdrop-blur-xl">
+                    <button
+                        type="button"
+                        onClick={() => setManagementTab('vehicles')}
+                        className={cn(
+                            "flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2 text-center text-[11px] font-medium leading-4 transition-all sm:min-h-11 sm:flex-row sm:px-3 sm:text-sm",
+                            managementTab === 'vehicles'
+                                ? "border-primary/35 bg-primary/15 text-primary shadow-[inset_0_1px_rgba(255,255,255,0.1),0_0_16px_rgba(75,225,229,0.1)]"
+                                : "border-transparent text-muted-foreground hover:bg-white/[0.05] hover:text-foreground"
+                        )}
+                    >
+                        <CarFront className="h-4 w-4 shrink-0" />
+                        <span className="text-balance">ຈັດການລົດ</span>
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setManagementTab('drivers')}
+                        className={cn(
+                            "flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2 text-center text-[11px] font-medium leading-4 transition-all sm:min-h-11 sm:flex-row sm:px-3 sm:text-sm",
+                            managementTab === 'drivers'
+                                ? "border-primary/35 bg-primary/15 text-primary shadow-[inset_0_1px_rgba(255,255,255,0.1),0_0_16px_rgba(75,225,229,0.1)]"
+                                : "border-transparent text-muted-foreground hover:bg-white/[0.05] hover:text-foreground"
+                        )}
+                    >
+                        <UserRound className="h-4 w-4 shrink-0" />
+                        <span className="text-balance">ຈັດການໂຊເຟີ</span>
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => setManagementTab('attendees')}
+                        className={cn(
+                            "flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2 text-center text-[11px] font-medium leading-4 transition-all sm:min-h-11 sm:flex-row sm:px-3 sm:text-sm",
+                            managementTab === 'attendees'
+                                ? "border-primary/35 bg-primary/15 text-primary shadow-[inset_0_1px_rgba(255,255,255,0.1),0_0_16px_rgba(75,225,229,0.1)]"
+                                : "border-transparent text-muted-foreground hover:bg-white/[0.05] hover:text-foreground"
+                        )}
+                    >
+                        <UsersRound className="h-4 w-4 shrink-0" />
+                        <span className="text-balance">ຈັດການຜູ້ເດີນທາງ</span>
+                    </button>
+                </div>
                 {/* Manage Vehicles Section */}
+                {managementTab === 'vehicles' && (
                 <Card>
                     <CardHeader className="gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                         <div className="min-w-0">
@@ -1034,8 +1077,10 @@ export default function AdminPage() {
                         </div>
                     </CardContent>
                 </Card>
+                )}
     
                 {/* Manage Drivers Section */}
+                {managementTab === 'drivers' && (
                 <Card>
                     <CardHeader className="gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                          <div className="min-w-0">
@@ -1274,7 +1319,9 @@ export default function AdminPage() {
                         </div>
                     </CardContent>
                 </Card>
+                )}
                 {/* Manage Attendees Section */}
+                {managementTab === 'attendees' && (
                 <Card>
                     <CardHeader className="gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                         <div className="min-w-0">
@@ -1526,6 +1573,7 @@ export default function AdminPage() {
                         </div>
                     </CardContent>
                 </Card>
+                )}
                 </div>
             )}
 
