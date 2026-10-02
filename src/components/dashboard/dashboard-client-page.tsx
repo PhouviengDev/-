@@ -1,45 +1,28 @@
 
 "use client"
 
-import { Car, Users, CalendarCheck, CheckCircle, XCircle, Wrench, ShieldCheck, UserCheck, UserX, Clock, ThumbsUp, Truck, Activity, ChevronLeft, ChevronRight, Calendar, User, LineChart, Star, BarChart as BarChartIcon, ClipboardList, PlaneTakeoff, Hourglass, Shield, UserCog, FileText, FileDown } from "lucide-react";
-import { StatsCard } from "@/components/dashboard/stats-card";
+import { Calendar, FileDown } from "lucide-react";
 import { useAppContext } from "@/context/app-context";
-import { Skeleton } from "@/components/ui/skeleton";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { useState, useMemo, useEffect, useCallback } from "react";
-import { isToday, isThisWeek, isThisMonth, isThisYear, parseISO, getWeek, getYear, getMonth, startOfWeek, endOfWeek, setWeek, parse, addWeeks, subWeeks, eachDayOfInterval, format, isSameDay, setYear, setMonth, isWithinInterval, differenceInHours } from "date-fns";
-import type { Booking, Driver, ArrivalPoint, Vehicle } from "@/lib/types";
+import { useState, useMemo } from "react";
+import { isThisYear, parseISO, format, isWithinInterval } from "date-fns";
 import { DriverFeedbackList } from "@/components/dashboard/driver-feedback-list";
 import { CarWorkloadChart } from "@/components/dashboard/car-workload-chart";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { getWeeksInYear, haversineDistance, downloadToExcel } from "@/lib/utils";
+import { downloadToExcel } from "@/lib/utils";
 import { cn } from "@/lib/utils";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { ApprovedTrips } from "@/components/dashboard/approved-trips";
-import { OngoingTrips } from "@/components/dashboard/ongoing-trips";
-import { BookingStatusCard } from "@/components/dashboard/booking-status-card";
 import { DriverWorkloadChart } from "@/components/dashboard/driver-workload-chart";
 import { DriverDistanceChart } from "@/components/dashboard/driver-distance-chart";
-import { Separator } from "../ui/separator";
 import { VehicleDistanceChart } from "./vehicle-distance-chart";
 import { DateRange } from "react-day-picker";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Calendar as CalendarComponent } from "../ui/calendar";
 import { useToast } from "@/hooks/use-toast";
-import { useRouter } from "next/navigation";
-
-type View = 'Today' | 'Week' | 'Month' | 'Year';
 
 export function DashboardClientPage() {
-  const { vehicles, drivers, bookings, loadingVehicles, loadingDrivers, attendees, approvers, reporters, startBooking, finishBooking, cancelBooking } = useAppContext();
+  const { vehicles, drivers, bookings, attendees } = useAppContext();
   const [exportDateRange, setExportDateRange] = useState<DateRange | undefined>(undefined);
   const { toast } = useToast();
-  const router = useRouter();
-
-  const handleStatusClick = (status: string) => {
-    router.push(`/home?status=${status}`);
-  };
 
   const allBookings = useMemo(() => [
     ...bookings.requesting,
@@ -47,8 +30,6 @@ export function DashboardClientPage() {
     ...bookings.ongoing,
     ...bookings.completed,
   ], [bookings]);
-  
-  const completedBookings = useMemo(() => bookings.completed.filter(b => b.status === 'Completed'), [bookings.completed]);
   
   const filteredBookings = useMemo(() => {
     return allBookings.filter(booking => {
@@ -64,48 +45,6 @@ export function DashboardClientPage() {
   const filteredCompletedBookings = useMemo(() => {
     return filteredBookings.filter(b => b.status === 'Completed');
   }, [filteredBookings]);
-
-  const approvedBookingsList = useMemo(() => {
-    return bookings.approved.map(b => {
-        const vehicle = vehicles.find(v => v.id === b.vehicleId);
-        return `${b.vehicle} (${vehicle?.licensePlate || 'N/A'}) - ${b.driver}`;
-    });
-  }, [bookings.approved, vehicles]);
-  
-  const ongoingBookingsList = useMemo(() => {
-    return bookings.ongoing.map(b => {
-        const vehicle = vehicles.find(v => v.id === b.vehicleId);
-        return `${b.vehicle} (${vehicle?.licensePlate || 'N/A'}) - ${b.driver}`;
-    });
-  }, [bookings.ongoing, vehicles]);
-
-  const requestingBookingsList = useMemo(() => {
-    return bookings.requesting.map(b => {
-        const vehicle = vehicles.find(v => v.id === b.vehicleId);
-        return `${b.user} - ${b.vehicle}`;
-    });
-  }, [bookings.requesting, vehicles]);
-
-  const totalCars = vehicles.length;
-  const availableCarsList = vehicles.filter(v => (v.bookingStatus || v.status) === 'Available');
-  const availableCars = availableCarsList.length;
-  const maintenanceCarsList = vehicles.filter(v => (v.bookingStatus || v.status) === 'Maintenance');
-  const maintenanceCars = maintenanceCarsList.length;
-
-
-  const totalDrivers = drivers.length;
-  const availableDriversList = drivers.filter(d => d.status === 'Available');
-  const availableDrivers = availableDriversList.length;
-  const onLeaveDriversList = drivers.filter(d => d.status === 'Take leave');
-  const onLeaveDrivers = onLeaveDriversList.length;
-  
-  const driversWithApproved = new Set(bookings.approved.map(b => b.driver)).size;
-  const driversWithOngoing = new Set(bookings.ongoing.map(b => b.driver)).size;
-  const driversWithCompleted = new Set(bookings.completed.filter(b => b.status === 'Completed').map(b => b.driver)).size;
-
-  const activeDriverCount = new Set([...bookings.approved, ...bookings.ongoing, ...bookings.completed.filter(b => b.status === 'Completed')].map(b => b.driver)).size;
-
-  const isLoading = loadingVehicles || loadingDrivers;
 
   const feedbackData = useMemo(() => {
     return bookings.completed.filter(b => b.status === 'Completed' && b.rating);
@@ -246,140 +185,6 @@ export function DashboardClientPage() {
         </div>
        
         <div className="space-y-4">
-            {isLoading ? (
-                <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                {Array.from({ length: 4 }).map((_, i) => (
-                   <Card key={i}>
-                        <CardContent className="p-4 flex items-center gap-4">
-                            <Skeleton className="h-12 w-12 rounded-lg" />
-                            <div className="flex-1 space-y-1">
-                                <Skeleton className="h-4 w-24" />
-                                <Skeleton className="h-8 w-12" />
-                            </div>
-                        </CardContent>
-                   </Card>
-                ))}
-                </div>
-            ) : (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="text-base font-semibold">ຈຳນວນກິດຈະກຳ ແຕ່ລະປະເພດ</CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-2.5">
-                            <BookingStatusCard
-                                title="ລໍຖ້າອະນຸມັດ"
-                                subtitle=""
-                                count={bookings.requesting.length}
-                                icon={Hourglass}
-                                variant="requesting"
-                                items={requestingBookingsList}
-                                onClick={() => handleStatusClick('Requesting')}
-                            />
-                            <BookingStatusCard
-                                title="ອະນຸມັດແລ້ວ"
-                                subtitle=""
-                                count={bookings.approved.length}
-                                icon={ShieldCheck}
-                                variant="approved"
-                                items={approvedBookingsList}
-                                onClick={() => handleStatusClick('Approved')}
-                            />
-                            <BookingStatusCard
-                                title="ກຳລັງເດີນທາງ"
-                                subtitle=""
-                                count={bookings.ongoing.length}
-                                icon={Clock}
-                                variant="ongoing"
-                                items={ongoingBookingsList}
-                                onClick={() => handleStatusClick('Ongoing')}
-                            />
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="text-base font-semibold">ສະຖານະລົດ ແລະ ໂຊເຟີ</CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-2.5">
-                             <BookingStatusCard
-                                title="ລົດທີ່ມີສະຖານະຫວ່າງ"
-                                subtitle=""
-                                count={availableCars}
-                                icon={CheckCircle}
-                                variant="available"
-                                items={availableCarsList.map(v => `${v.name} (${v.licensePlate})`)}
-                                onClick={() => handleStatusClick('Available')}
-                            />
-                            <BookingStatusCard
-                                title="ລົດກຳລັງສ້ອມແປງ"
-                                subtitle=""
-                                count={maintenanceCars}
-                                icon={Wrench}
-                                variant="maintenance"
-                                items={maintenanceCarsList.map(v => `${v.name} (${v.licensePlate})`)}
-                                onClick={() => handleStatusClick('Maintenance')}
-                            />
-                            <Separator className="my-2.5" />
-                            <BookingStatusCard
-                                title="ໂຊເຟີຫວ່າງ"
-                                subtitle=""
-                                count={availableDrivers}
-                                icon={UserCheck}
-                                variant="available"
-                                items={availableDriversList.map(d => d.name)}
-                            />
-                            <BookingStatusCard
-                                title="ໂຊເຟີລາພັກ"
-                                subtitle=""
-                                count={onLeaveDrivers}
-                                icon={UserX}
-                                variant="maintenance"
-                                items={onLeaveDriversList.map(d => d.name)}
-                            />
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="text-base font-semibold">User Roles</CardTitle>
-                        </CardHeader>
-                        <CardContent className="space-y-2.5">
-                            <BookingStatusCard
-                                title="Attendees"
-                                subtitle="Can request bookings"
-                                count={attendees.length}
-                                icon={Users}
-                                variant="available"
-                                items={attendees.map(a => a.name)}
-                            />
-                            <BookingStatusCard
-                                title="Drivers"
-                                subtitle="Can drive vehicles"
-                                count={drivers.length}
-                                icon={UserCog}
-                                variant="approved"
-                                items={drivers.map(d => d.name)}
-                            />
-                            <BookingStatusCard
-                                title="Approvers"
-                                subtitle="Can approve bookings"
-                                count={approvers.length}
-                                icon={Shield}
-                                variant="ongoing"
-                                items={approvers.map(a => a.name)}
-                            />
-                            <BookingStatusCard
-                                title="Reporters"
-                                subtitle="Can view reports"
-                                count={reporters.length}
-                                icon={FileText}
-                                variant="maintenance"
-                                items={reporters.map(r => r.name)}
-                            />
-                        </CardContent>
-                    </Card>
-                </div>
-            )}
-
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="lg:col-span-2">
                     <CarWorkloadChart bookings={filteredCompletedBookings} />
