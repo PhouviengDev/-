@@ -1,13 +1,13 @@
 
 "use client"
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import type { Vehicle, Driver, Attendee, Approver, Booking, Reporter, Announcement } from "@/lib/types";
+import type { Vehicle, Driver, Attendee, Approver, Booking, Reporter } from "@/lib/types";
 import { AddVehicleForm } from "@/components/add-vehicle-form";
 import { AddDriverForm } from "@/components/add-driver-form";
 import { AddAttendeeForm } from "@/components/add-attendee-form";
@@ -39,12 +39,6 @@ import {
     DropdownMenuContent,
     DropdownMenuTrigger,
   } from "@/components/ui/dropdown-menu";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage, FormDescription } from "@/components/ui/form";
-import { Textarea } from "@/components/ui/textarea";
-import { Switch } from "@/components/ui/switch";
 
 export default function AdminPage() {
     const { 
@@ -53,9 +47,7 @@ export default function AdminPage() {
         attendees, loadingAttendees,
         approvers, loadingApprovers,
         reporters, loadingReporters,
-        announcement, loadingAnnouncement, updateAnnouncement: updateAnnouncementContext,
-        homeHeader, loadingHomeHeader, updateHomeHeader,
-        addVehicle: addVehicleToContext, 
+        addVehicle: addVehicleToContext,
         updateVehicle: updateVehicleInContext,
         deleteVehicle,
         addDriver: addDriverToContext,
@@ -144,79 +136,6 @@ export default function AdminPage() {
         status: true,
         actions: true,
     });
-
-    const announcementSchema = z.object({
-        title: z.string().min(1, "Title is required."),
-        description: z.string().min(1, "Description is required."),
-        imageUrls: z.string().min(1, "At least one image URL is required."),
-        enabled: z.boolean(),
-    });
-
-    type AnnouncementFormValues = z.infer<typeof announcementSchema>;
-
-    const announcementForm = useForm<AnnouncementFormValues>({
-        resolver: zodResolver(announcementSchema),
-        defaultValues: {
-            title: "",
-            description: "",
-            imageUrls: "",
-            enabled: true,
-        }
-    });
-
-    const homeHeaderSchema = z.object({
-        title: z.string().trim().min(1, "Header title is required.").max(60, "Use 60 characters or fewer."),
-        subtitle: z.string().trim().min(1, "Header subtitle is required.").max(100, "Use 100 characters or fewer."),
-    });
-
-    type HomeHeaderFormValues = z.infer<typeof homeHeaderSchema>;
-
-    const homeHeaderForm = useForm<HomeHeaderFormValues>({
-        resolver: zodResolver(homeHeaderSchema),
-        defaultValues: {
-            title: "",
-            subtitle: "",
-        },
-    });
-
-    useEffect(() => {
-        if (announcement) {
-            announcementForm.reset({
-                ...announcement,
-                imageUrls: Array.isArray(announcement.imageUrls) ? announcement.imageUrls.join('\n') : (announcement as any).imageUrl || ''
-            });
-        }
-    }, [announcement, announcementForm]);
-
-    useEffect(() => {
-        homeHeaderForm.reset(homeHeader);
-    }, [homeHeader, homeHeaderForm]);
-
-    const handleAnnouncementSubmit = async (data: AnnouncementFormValues) => {
-        const urls = data.imageUrls.split('\n').filter(url => {
-            try {
-                new URL(url);
-                return true;
-            } catch (_) {
-                return false;
-            }
-        });
-    
-        if (urls.length === 0) {
-            announcementForm.setError("imageUrls", { type: "manual", message: "Please provide at least one valid URL." });
-            return;
-        }
-        const { imageUrls, ...rest } = data;
-        await updateAnnouncementContext({ ...rest, imageUrls: urls });
-    };
-
-    const handleHomeHeaderSubmit = async (data: HomeHeaderFormValues) => {
-        await updateHomeHeader({
-            title: data.title.trim(),
-            subtitle: data.subtitle.trim(),
-        });
-    };
-
 
     const filteredAttendees = useMemo(() => {
         return attendees.filter(attendee => {
@@ -661,140 +580,6 @@ export default function AdminPage() {
                             )}
                         </TableBody>
                     </Table>
-                </CardContent>
-            </Card>
-
-            <Card>
-                <CardHeader>
-                    <CardTitle>Manage Special Announcement</CardTitle>
-                    <CardDescription>Update the content of the promotional popup.</CardDescription>
-                </CardHeader>
-                <CardContent>
-                    {loadingAnnouncement ? (
-                        <Skeleton className="h-40 w-full" />
-                    ) : (
-                        <Form {...announcementForm}>
-                            <form onSubmit={announcementForm.handleSubmit(handleAnnouncementSubmit)} className="space-y-4">
-                                <FormField
-                                    control={announcementForm.control}
-                                    name="enabled"
-                                    render={({ field }) => (
-                                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                                        <div className="space-y-0.5">
-                                            <FormLabel className="text-base">
-                                                Enable Popup
-                                            </FormLabel>
-                                            <FormDescription>
-                                                Show or hide the special announcement popup on the home page.
-                                            </FormDescription>
-                                        </div>
-                                        <FormControl>
-                                            <Switch
-                                                checked={field.value}
-                                                onCheckedChange={field.onChange}
-                                            />
-                                        </FormControl>
-                                        </FormItem>
-                                    )}
-                                />
-                                <FormField
-                                    control={announcementForm.control}
-                                    name="title"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel>Title</FormLabel>
-                                            <FormControl>
-                                                <Input {...field} />
-                                            </FormControl>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                                <FormField
-                                    control={announcementForm.control}
-                                    name="description"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel>Description</FormLabel>
-                                            <FormControl>
-                                                <Input {...field} />
-                                            </FormControl>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                                <FormField
-                                    control={announcementForm.control}
-                                    name="imageUrls"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel>Image URLs</FormLabel>
-                                            <FormControl>
-                                                <Textarea placeholder="Enter one image URL per line" {...field} rows={4} />
-                                            </FormControl>
-                                            <FormDescription>
-                                                Each URL should be on a new line. These will be displayed in a carousel.
-                                            </FormDescription>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                                <Button type="submit">Save Announcement</Button>
-                            </form>
-                        </Form>
-                    )}
-                </CardContent>
-            </Card>
-
-            <Card>
-                <CardHeader>
-                    <CardTitle>Home Header Text</CardTitle>
-                    <CardDescription>
-                        Edit the title and subtitle displayed over the hydropower banner on the home page.
-                    </CardDescription>
-                </CardHeader>
-                <CardContent>
-                    {loadingHomeHeader ? (
-                        <Skeleton className="h-40 w-full" />
-                    ) : (
-                        <Form {...homeHeaderForm}>
-                            <form onSubmit={homeHeaderForm.handleSubmit(handleHomeHeaderSubmit)} className="space-y-4">
-                                <FormField
-                                    control={homeHeaderForm.control}
-                                    name="title"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel>Header Title</FormLabel>
-                                            <FormControl>
-                                                <Input placeholder="ລະບົບຈອງລົດ" {...field} />
-                                            </FormControl>
-                                            <FormDescription>Maximum 60 characters.</FormDescription>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                                <FormField
-                                    control={homeHeaderForm.control}
-                                    name="subtitle"
-                                    render={({ field }) => (
-                                        <FormItem>
-                                            <FormLabel>Header Subtitle</FormLabel>
-                                            <FormControl>
-                                                <Input placeholder="ທ່ານສາມາດຈອງລົດໄດ້ເລີຍ" {...field} />
-                                            </FormControl>
-                                            <FormDescription>
-                                                Fallback text used only when the signed-in account has no display name or email. Maximum 100 characters.
-                                            </FormDescription>
-                                            <FormMessage />
-                                        </FormItem>
-                                    )}
-                                />
-                                <Button type="submit" disabled={homeHeaderForm.formState.isSubmitting}>
-                                    {homeHeaderForm.formState.isSubmitting ? "Saving..." : "Save Home Header"}
-                                </Button>
-                            </form>
-                        </Form>
-                    )}
                 </CardContent>
             </Card>
 
