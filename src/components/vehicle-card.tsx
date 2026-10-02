@@ -145,9 +145,9 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
 
   return (
     <Card className={cn(
-        "w-full overflow-hidden rounded-xl transition-all duration-300 group"
+        "group h-full w-full overflow-hidden rounded-xl transition-all duration-300"
     )}>
-        <div className="p-4 flex flex-row items-center gap-4">
+        <div className="flex h-full flex-row items-center gap-4 p-4">
             <div className="relative h-24 w-24 flex-shrink-0 sm:h-32 sm:w-32">
                 <Badge variant={statusInfo.variant} className={cn("absolute -top-2 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap px-2 py-1 text-[11px] font-semibold leading-none text-white ring-1 ring-black/10", statusClassName)}>
                     <StatusIcon className="mr-1 h-3 w-3" />
