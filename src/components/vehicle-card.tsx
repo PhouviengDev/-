@@ -22,13 +22,15 @@ type VehicleCardProps = {
 
 type ApprovedState = "none" | "in_use_soon" | "departing_soon" | "in_use";
 
-function PersonProfileRow({ name, imageUrl, roleLabel }: { name: string; imageUrl?: string | null; roleLabel: string }) {
+function PersonProfileRow({ name, imageUrl, roleLabel, hideAvatar = false }: { name: string; imageUrl?: string | null; roleLabel: string; hideAvatar?: boolean }) {
   return (
     <div className="flex w-full min-w-0 items-start gap-2" aria-label={`${roleLabel}: ${name}`}>
-      <Avatar className="h-8 w-8 flex-shrink-0 border-white/80">
-        <AvatarImage src={imageUrl || undefined} alt={name} />
-        <AvatarFallback className="text-[10px]">{name.charAt(0)}</AvatarFallback>
-      </Avatar>
+      {!hideAvatar && (
+        <Avatar className="h-8 w-8 flex-shrink-0 border-white/80">
+          <AvatarImage src={imageUrl || undefined} alt={name} />
+          <AvatarFallback className="text-[10px]">{name.charAt(0)}</AvatarFallback>
+        </Avatar>
+      )}
       <p className="line-clamp-2 min-w-0 flex-1 break-words text-left text-sm font-semibold leading-4 text-foreground" title={name}>
         {name}
       </p>
@@ -81,6 +83,8 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
     }
     return null;
   }, [isOngoing, isApproved, vehicle.driver, bookedByAttendee]);
+  const activeDriverName = driver?.name || selfDriveAttendee?.name;
+  const activeDriverImageUrl = driver?.imageUrl || selfDriveAttendee?.imageUrl;
 
   const maintenanceDuration = useMemo(() => {
     if (isMaintenance && vehicle.maintenanceSince) {
@@ -187,6 +191,17 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                         data-ai-hint={vehicle.dataAiHint}
                         sizes="(max-width: 640px) 96px, 128px"
                     />
+                    {isOngoing && activeDriverName && (
+                        <Avatar
+                            className="absolute left-1/2 top-1/2 z-10 h-9 w-9 -translate-x-1/2 -translate-y-1/2 border-2 border-white bg-[#dfeaf3] shadow-[0_3px_12px_rgba(2,10,25,0.55),0_0_0_2px_rgba(110,148,255,0.55)] sm:h-10 sm:w-10"
+                            aria-label={`Driver: ${activeDriverName}`}
+                        >
+                            <AvatarImage src={activeDriverImageUrl || undefined} alt={activeDriverName} />
+                            <AvatarFallback className="text-xs font-semibold text-[#17304d]">
+                                {activeDriverName.charAt(0)}
+                            </AvatarFallback>
+                        </Avatar>
+                    )}
                 </div>
             </div>
             
@@ -209,6 +224,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                             <PersonProfileRow
                                 name={(driver?.name || selfDriveAttendee?.name) as string}
                                 imageUrl={driver?.imageUrl || selfDriveAttendee?.imageUrl}
+                                hideAvatar={isOngoing}
                                 roleLabel="ໂຊເຟີ"
                             />
                             <div className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 text-sm leading-5 text-muted-foreground">
