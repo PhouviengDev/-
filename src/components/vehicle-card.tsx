@@ -184,6 +184,10 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                                 </Avatar>
                                 <p className="font-semibold text-sm truncate text-foreground">{driver?.name || selfDriveAttendee?.name}</p>
                             </div>
+                            <div className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 text-sm leading-5 text-muted-foreground">
+                                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                                {displayScheduleInfo ? <span className="min-w-0">{displayScheduleInfo}</span> : null}
+                            </div>
                            <div className="mt-1.5 space-y-1.5">
                                 <div className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 text-sm leading-5 text-foreground">
                                     <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
@@ -197,10 +201,6 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                                         {vehicle.purpose}
                                     </span>
                                 </div>
-                            </div>
-                            <div className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 text-sm leading-5 text-muted-foreground">
-                                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                                {displayScheduleInfo ? <span className="min-w-0">{displayScheduleInfo}</span> : null}
                             </div>
                         </div>
                     ) : (isRequesting || isApproved) && (bookedByUserName || vehicle.goingTime) ? (
