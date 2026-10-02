@@ -116,6 +116,10 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
   const displayScheduleInfo = displayDateInfo();
 
   const bookedByUserName = vehicle.bookedBy;
+  const bookingAttendeeNames = useMemo(
+    () => Array.from(new Set((vehicle.attendees || []).map(name => name.trim()).filter(Boolean))),
+    [vehicle.attendees]
+  );
 
   const isPastStartTime = useMemo(() => {
     if (!vehicle.startDate || !vehicle.goingTime) return false;
@@ -206,6 +210,15 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                     ) : (isRequesting || isApproved) && (bookedByUserName || vehicle.goingTime) ? (
                         <div className="min-w-0 text-sm space-y-1">
                            {bookedByUserName && <p className="text-muted-foreground"><span className="font-semibold">ຈອງໂດຍ:</span> {bookedByUserName}</p>}
+                           {bookingAttendeeNames.length > 0 && (
+                                <div className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 text-sm leading-5 text-muted-foreground">
+                                    <Users className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                                    <p className="min-w-0 break-words">
+                                        <span className="font-semibold text-foreground/90">ຜູ້ຮ່ວມເດີນທາງ:</span>{' '}
+                                        {bookingAttendeeNames.join(', ')}
+                                    </p>
+                                </div>
+                           )}
                            
                            {requestingBookingsCount > 1 && vehicle.bookingStatus === 'Requesting' && (
                                 <Badge variant="destructive" className="text-xs font-normal">
