@@ -259,7 +259,8 @@ function VehicleDisplay() {
             ));
 
             if (timelineStatusFilter === 'Available') {
-                return visibleBookings.length === 0;
+                return getVehicleDisplayStatus(vehicle) === 'Available'
+                    && visibleBookings.length === 0;
             }
 
             return Array.from({ length: 24 }, (_, hour) => hour).some(hour => {
