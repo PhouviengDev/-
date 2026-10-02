@@ -14,7 +14,7 @@ import { AddAttendeeForm } from "@/components/add-attendee-form";
 import { AddApproverForm } from "@/components/add-approver-form";
 import { AddReporterForm } from "@/components/add-reporter-form";
 import { BookingForm } from "@/components/booking-form";
-import { PlusCircle, Pencil, FileDown, Shield, Users, FileBarChart, Search, Trash2, SlidersHorizontal } from "lucide-react";
+import { PlusCircle, Pencil, FileDown, Shield, Users, FileBarChart, Search, Trash2, SlidersHorizontal, CarFront, MapPin } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAppContext } from "@/context/app-context";
 import { ApproveRequestList } from "@/components/dashboard/approve-request-list";
@@ -804,15 +804,15 @@ export default function AdminPage() {
                 <div className="space-y-8">
                 {/* Manage Vehicles Section */}
                 <Card>
-                    <CardHeader className="flex-row items-center justify-between">
-                        <div>
+                    <CardHeader className="gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                        <div className="min-w-0">
                             <CardTitle className="font-headline text-2xl">ຈັດການລົດ</CardTitle>
                             <CardDescription>ເພີ່ມ, ແກ້ໄຂ, ຫຼື ລຶບລົດອອກຈາກລະບົບ.</CardDescription>
                         </div>
-                        <div className="flex items-center gap-2">
+                        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center">
                              <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
-                                    <Button variant="outline" className="ml-auto">
+                                    <Button variant="outline" className="w-full sm:ml-auto sm:w-auto">
                                         Columns <SlidersHorizontal className="ml-2 h-4 w-4" />
                                     </Button>
                                 </DropdownMenuTrigger>
@@ -829,13 +829,134 @@ export default function AdminPage() {
                                     ))}
                                 </DropdownMenuContent>
                             </DropdownMenu>
-                            <Button onClick={() => openVehicleForm()}>
+                            <Button onClick={() => openVehicleForm()} className="w-full sm:w-auto">
                                 <PlusCircle className="mr-2 h-4 w-4" />
                                 Add Vehicle
                             </Button>
                         </div>
                     </CardHeader>
-                    <CardContent className="p-0">
+                    <CardContent className="p-3 pt-0 sm:p-4 sm:pt-0 md:p-0">
+                        <div className="grid gap-3 md:hidden">
+                            {loadingVehicles ? (
+                                Array.from({ length: 3 }).map((_, i) => (
+                                    <div key={i} className="rounded-2xl border border-white/[0.12] bg-white/[0.035] p-3">
+                                        <div className="flex gap-3">
+                                            <Skeleton className="h-20 w-20 shrink-0 rounded-xl" />
+                                            <div className="flex-1 space-y-2 py-1">
+                                                <Skeleton className="h-5 w-2/3" />
+                                                <Skeleton className="h-4 w-1/2" />
+                                                <Skeleton className="h-5 w-20 rounded-full" />
+                                            </div>
+                                        </div>
+                                        <div className="mt-3 grid grid-cols-3 gap-2">
+                                            {Array.from({ length: 3 }).map((_, fieldIndex) => (
+                                                <Skeleton key={fieldIndex} className="h-12 rounded-xl" />
+                                            ))}
+                                        </div>
+                                    </div>
+                                ))
+                            ) : filteredVehiclesForAdmin.length > 0 ? (
+                                filteredVehiclesForAdmin.map((vehicle) => (
+                                    <article
+                                        key={vehicle.id}
+                                        className="overflow-hidden rounded-2xl border border-cyan-100/[0.16] bg-[linear-gradient(145deg,rgba(91,116,158,0.28),rgba(31,48,78,0.5))] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_10px_24px_rgba(0,8,24,0.2)]"
+                                    >
+                                        <div className="flex min-w-0 items-start gap-3">
+                                            {vehicleColumns.image && (
+                                                <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-cyan-200/30 bg-white p-1.5 shadow-[0_6px_18px_rgba(0,8,24,0.25)]">
+                                                    <Image
+                                                        src={vehicle.imageUrl}
+                                                        alt={vehicle.name}
+                                                        width={80}
+                                                        height={80}
+                                                        className="h-full w-full object-contain"
+                                                    />
+                                                </div>
+                                            )}
+                                            <div className="min-w-0 flex-1">
+                                                <div className="flex items-start justify-between gap-2">
+                                                    <div className="min-w-0">
+                                                        {vehicleColumns.name && <h3 className="truncate text-base font-semibold text-foreground">{vehicle.name}</h3>}
+                                                        {vehicleColumns.licensePlate && (
+                                                            <p className="mt-1 flex items-center gap-1.5 text-xs text-[#aac0df]">
+                                                                <CarFront className="h-3.5 w-3.5 text-primary" />
+                                                                <span className="truncate">{vehicle.licensePlate}</span>
+                                                            </p>
+                                                        )}
+                                                    </div>
+                                                    {vehicleColumns.status && (
+                                                        <Badge variant={getStatusVariant(vehicle.status)} className="shrink-0 rounded-full text-[10px]">
+                                                            {vehicle.status}
+                                                        </Badge>
+                                                    )}
+                                                </div>
+                                                <div className="mt-2 flex flex-wrap gap-1.5">
+                                                    {vehicleColumns.type && <Badge variant="outline" className="rounded-full text-[10px]">{vehicle.type}</Badge>}
+                                                    <Badge variant="outline" className="rounded-full text-[10px]">
+                                                        <MapPin className="mr-1 h-3 w-3" />
+                                                        {vehicle.branch || "HQ"}
+                                                    </Badge>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div className="mt-3 grid grid-cols-2 gap-2">
+                                            {vehicleColumns.seats && (
+                                                <div className="rounded-xl border border-white/[0.1] bg-[#142640]/65 px-3 py-2">
+                                                    <p className="text-[10px] font-medium uppercase tracking-wide text-[#8fa7c9]">Seats</p>
+                                                    <p className="mt-0.5 flex items-center gap-1.5 text-sm font-semibold text-foreground">
+                                                        <Users className="h-3.5 w-3.5 text-primary" />
+                                                        {vehicle.seats}
+                                                    </p>
+                                                </div>
+                                            )}
+                                            <div className="rounded-xl border border-white/[0.1] bg-[#142640]/65 px-3 py-2">
+                                                <p className="text-[10px] font-medium uppercase tracking-wide text-[#8fa7c9]">Branch</p>
+                                                <p className="mt-0.5 truncate text-sm font-semibold text-foreground">{vehicle.branch || "HQ"}</p>
+                                            </div>
+                                        </div>
+
+                                        {vehicleColumns.actions && (
+                                            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-white/[0.1] pt-3">
+                                                <Button variant="outline" size="sm" className="w-full" onClick={() => openVehicleForm(vehicle)}>
+                                                    <Pencil className="mr-1.5 h-3.5 w-3.5" />
+                                                    Edit
+                                                </Button>
+                                                <AlertDialog>
+                                                    <AlertDialogTrigger asChild>
+                                                        <Button variant="outline" size="sm" className="w-full border-destructive/35 text-destructive hover:bg-destructive/10 hover:text-destructive">
+                                                            <Trash2 className="mr-1.5 h-3.5 w-3.5" />
+                                                            Delete
+                                                        </Button>
+                                                    </AlertDialogTrigger>
+                                                    <AlertDialogContent>
+                                                        <AlertDialogHeader>
+                                                            <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                                            <AlertDialogDescription>
+                                                                This will permanently delete the vehicle "{vehicle.name}".
+                                                            </AlertDialogDescription>
+                                                        </AlertDialogHeader>
+                                                        <AlertDialogFooter>
+                                                            <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                                            <AlertDialogAction onClick={() => handleDeleteVehicle(vehicle.id, vehicle.name)}>
+                                                                Delete
+                                                            </AlertDialogAction>
+                                                        </AlertDialogFooter>
+                                                    </AlertDialogContent>
+                                                </AlertDialog>
+                                            </div>
+                                        )}
+                                    </article>
+                                ))
+                            ) : (
+                                <div className="rounded-2xl border border-dashed border-white/[0.14] p-8 text-center">
+                                    <CarFront className="mx-auto h-8 w-8 text-muted-foreground" />
+                                    <p className="mt-2 text-sm font-medium">No vehicles found</p>
+                                </div>
+                            )}
+                        </div>
+
+                        <div className="hidden md:block">
                         <Table>
                             <TableHeader>
                                 <TableRow>
@@ -910,6 +1031,7 @@ export default function AdminPage() {
                                 )}
                             </TableBody>
                         </Table>
+                        </div>
                     </CardContent>
                 </Card>
     
