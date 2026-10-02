@@ -125,8 +125,8 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
     <>
       <ScrollArea className="w-full whitespace-nowrap rounded-xl border border-cyan-100/20 bg-[#0b192c]/90 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_14px_34px_rgba(0,8,22,0.28)]">
         <div className="relative min-w-[800px] p-2 sm:p-4">
-          <div className="grid overflow-hidden rounded-md border border-white/[0.1] bg-[#162844]" style={{ gridTemplateColumns }}>
-            <div className="sticky left-0 z-20 border-r border-white/[0.16] bg-[#142742] px-2 py-1.5 text-xs font-semibold text-[#e4efff] shadow-[6px_0_14px_rgba(2,10,25,0.28)] backdrop-blur-lg sm:text-sm">
+          <div className="grid rounded-md border border-white/[0.1] bg-[#162844]" style={{ gridTemplateColumns }}>
+            <div className="sticky left-0 z-30 rounded-l-md border-r border-white/[0.16] bg-[#142742] px-2 py-1.5 text-xs font-semibold text-[#e4efff] shadow-[6px_0_14px_rgba(2,10,25,0.38)] sm:text-sm">
               ລົດ
             </div>
             {timeSlots.map((slot) => {
@@ -151,12 +151,12 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
               <div
                 key={vehicle.id}
                 className={cn(
-                  "grid items-stretch overflow-hidden rounded-md border border-white/[0.09] shadow-[0_4px_12px_rgba(0,8,24,0.16)]",
+                  "grid items-stretch rounded-md border border-white/[0.09] shadow-[0_4px_12px_rgba(0,8,24,0.16)]",
                   vehicleIndex % 2 === 0 ? "bg-[#1b304f]" : "bg-[#172a47]"
                 )}
                 style={{ gridTemplateColumns }}
               >
-                <div className="sticky left-0 z-10 flex h-full items-center overflow-hidden text-ellipsis border-r border-cyan-100/15 bg-[#13243d]/95 px-2 shadow-[6px_0_14px_rgba(2,10,25,0.25)] backdrop-blur-lg">
+                <div className="sticky left-0 z-20 flex h-full items-center overflow-hidden text-ellipsis rounded-l-md border-r border-cyan-100/15 bg-[#13243d] px-2 shadow-[6px_0_14px_rgba(2,10,25,0.38)]">
                   <div className="py-1.5">
                     <div className="whitespace-normal text-xs font-semibold text-[#f1f6ff] sm:text-sm">
                       {vehicle.name}
