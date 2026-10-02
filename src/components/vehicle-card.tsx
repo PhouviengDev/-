@@ -22,15 +22,15 @@ type VehicleCardProps = {
 
 type ApprovedState = "none" | "in_use_soon" | "departing_soon" | "in_use";
 
-function PersonProfileRow({ name, imageUrl, roleLabel, hideAvatar = false }: { name: string; imageUrl?: string | null; roleLabel: string; hideAvatar?: boolean }) {
+function PersonProfileRow({ name, imageUrl, roleLabel, hidden = false }: { name: string; imageUrl?: string | null; roleLabel: string; hidden?: boolean }) {
+  if (hidden) return null;
+
   return (
     <div className="flex w-full min-w-0 items-start gap-2" aria-label={`${roleLabel}: ${name}`}>
-      {!hideAvatar && (
-        <Avatar className="h-8 w-8 flex-shrink-0 border-white/80">
-          <AvatarImage src={imageUrl || undefined} alt={name} />
-          <AvatarFallback className="text-[10px]">{name.charAt(0)}</AvatarFallback>
-        </Avatar>
-      )}
+      <Avatar className="h-8 w-8 flex-shrink-0 border-white/80">
+        <AvatarImage src={imageUrl || undefined} alt={name} />
+        <AvatarFallback className="text-[10px]">{name.charAt(0)}</AvatarFallback>
+      </Avatar>
       <p className="line-clamp-2 min-w-0 flex-1 break-words text-left text-sm font-semibold leading-4 text-foreground" title={name}>
         {name}
       </p>
@@ -224,7 +224,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                             <PersonProfileRow
                                 name={(driver?.name || selfDriveAttendee?.name) as string}
                                 imageUrl={driver?.imageUrl || selfDriveAttendee?.imageUrl}
-                                hideAvatar={isOngoing}
+                                hidden={isOngoing}
                                 roleLabel="ໂຊເຟີ"
                             />
                             <div className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 text-sm leading-5 text-muted-foreground">
