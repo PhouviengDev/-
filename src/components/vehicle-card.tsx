@@ -169,8 +169,10 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
             </div>
             
             <div className="flex-1 min-w-0">
-                <h3 className="font-headline font-semibold text-lg truncate">{vehicle.name}</h3>
-                <p className="text-sm text-muted-foreground truncate">{vehicle.licensePlate}</p>
+                <div className="flex min-w-0 items-baseline gap-2">
+                    <h3 className="min-w-0 truncate font-headline text-lg font-semibold">{vehicle.name}</h3>
+                    <p className="shrink-0 whitespace-nowrap text-sm text-muted-foreground">{vehicle.licensePlate}</p>
+                </div>
                 
                 <div className="mt-2 space-y-1">
                     {(isOngoing || isApproved) && (driver || selfDriveAttendee) ? (
