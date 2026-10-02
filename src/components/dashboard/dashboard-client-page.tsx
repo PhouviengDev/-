@@ -202,11 +202,6 @@ export function DashboardClientPage() {
                         </div>
                     </CardContent>
                 </Card>
-
-                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-                    <CarWorkloadChart bookings={filteredCompletedBookings} />
-                    <VehicleDistanceChart bookings={filteredCompletedBookings} vehicles={vehicles} />
-                </div>
             </TabsContent>
 
             <TabsContent value="user-comment" className="mt-0">
@@ -217,6 +212,8 @@ export function DashboardClientPage() {
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
                     <DriverWorkloadChart bookings={filteredBookings} drivers={drivers} />
                     <DriverDistanceChart bookings={filteredCompletedBookings} drivers={drivers} />
+                    <CarWorkloadChart bookings={filteredCompletedBookings} />
+                    <VehicleDistanceChart bookings={filteredCompletedBookings} vehicles={vehicles} />
                 </div>
             </TabsContent>
        </Tabs>
