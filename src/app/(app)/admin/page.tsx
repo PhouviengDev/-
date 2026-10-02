@@ -1198,27 +1198,6 @@ export default function AdminPage() {
                                             </div>
                                         </div>
 
-                                        <div className="mt-2 grid grid-cols-2 gap-1.5">
-                                            {driverColumns.mobile && (
-                                                <div className="min-w-0 rounded-lg border border-white/[0.1] bg-[#142640]/65 px-2.5 py-1.5">
-                                                    <p className="text-[9px] font-medium uppercase tracking-wide text-[#8fa7c9]">Mobile</p>
-                                                    <p className="mt-0.5 flex items-center gap-1 text-xs text-foreground">
-                                                        <Phone className="h-3 w-3 shrink-0 text-primary" />
-                                                        <span className="truncate">{driver.mobile || "N/A"}</span>
-                                                    </p>
-                                                </div>
-                                            )}
-                                            {driverColumns.email && (
-                                                <div className="min-w-0 rounded-lg border border-white/[0.1] bg-[#142640]/65 px-2.5 py-1.5">
-                                                    <p className="text-[9px] font-medium uppercase tracking-wide text-[#8fa7c9]">Email</p>
-                                                    <p className="mt-0.5 flex items-center gap-1 text-xs text-foreground">
-                                                        <Mail className="h-3 w-3 shrink-0 text-primary" />
-                                                        <span className="truncate" title={driver.email}>{driver.email || "N/A"}</span>
-                                                    </p>
-                                                </div>
-                                            )}
-                                        </div>
-
                                         {driverColumns.actions && (
                                             <div className="mt-2 grid grid-cols-2 gap-1.5 border-t border-white/[0.1] pt-2">
                                                 <Button variant="outline" size="sm" className="h-8 w-full text-xs" onClick={() => openDriverForm(driver)}>
