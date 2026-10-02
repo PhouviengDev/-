@@ -11,7 +11,7 @@ import { toast } from '@/hooks/use-toast';
 import { isBefore, parse } from 'date-fns';
 import { checkOverlap } from '@/lib/utils';
 import { auth } from '@/lib/firebase';
-import { browserLocalPersistence, browserSessionPersistence, getRedirectResult, onAuthStateChanged, setPersistence, signInWithPopup, signInWithRedirect, GoogleAuthProvider, signOut as firebaseSignOut, type User as FirebaseAuthUser } from 'firebase/auth';
+import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut as firebaseSignOut, type User as FirebaseAuthUser } from 'firebase/auth';
 import { syncExistingPushToken } from '@/lib/firebase-messaging';
 
 interface AppContextType {
@@ -81,8 +81,6 @@ const DEFAULT_HOME_HEADER: HomeHeaderSettings = {
     subtitle: 'ທ່ານສາມາດຈອງລົດໄດ້ເລີຍ',
 };
 
-const REDIRECT_SIGN_IN_KEY = 'cse-google-redirect-pending';
-
 const AUTH_ERROR_DESCRIPTIONS: Record<string, string> = {
     'auth/popup-blocked': 'Your browser blocked the Google sign-in window. Please allow pop-ups for this app and try again.',
     'auth/popup-closed-by-user': 'The Google sign-in window was closed before sign-in finished. Please try again.',
@@ -91,7 +89,6 @@ const AUTH_ERROR_DESCRIPTIONS: Record<string, string> = {
     'auth/web-storage-unsupported': 'This browser is blocking sign-in storage. Please turn off private browsing or allow website storage and try again.',
     'auth/unauthorized-domain': 'This app address is not authorized for Google sign-in. Please contact the administrator.',
     'auth/operation-not-supported-in-this-environment': 'Google sign-in is not supported inside this browser. Please open the app in Chrome, Safari, or Edge.',
-    'auth/redirect-timeout': 'Google sign-in took too long to return. Please check your connection and try again.',
 };
 
 const getAuthErrorDescription = (error: unknown) => {
@@ -99,25 +96,6 @@ const getAuthErrorDescription = (error: unknown) => {
         ? String(error.code)
         : '';
     return AUTH_ERROR_DESCRIPTIONS[code] || 'Google sign-in could not be completed. Please try again.';
-};
-
-const isStandaloneApp = () => {
-    if (typeof window === 'undefined') return false;
-
-    const navigatorWithStandalone = window.navigator as Navigator & { standalone?: boolean };
-    return navigatorWithStandalone.standalone === true
-        || window.matchMedia('(display-mode: standalone)').matches;
-};
-
-const shouldUseRedirectSignIn = () => {
-    if (typeof window === 'undefined') return false;
-
-    const isIOS = /iPad|iPhone|iPod/i.test(window.navigator.userAgent)
-        || (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
-
-    // An iOS Home Screen app has isolated storage from Safari. Redirecting out
-    // to Safari loses the OAuth result, so standalone mode must use a popup.
-    return isIOS && !isStandaloneApp();
 };
 
 const sortBookings = (a: Booking, b: Booking) => {
@@ -182,15 +160,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         });
     };
 
-    const configureAuthPersistence = async () => {
-        try {
-            await setPersistence(auth, browserLocalPersistence);
-        } catch (localPersistenceError) {
-            console.warn("Local auth persistence is unavailable; using session persistence.", localPersistenceError);
-            await setPersistence(auth, browserSessionPersistence);
-        }
-    };
-
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(
             auth,
@@ -220,82 +189,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         );
 
         return () => unsubscribe();
-    }, []);
-
-    useEffect(() => {
-        let cancelled = false;
-        let redirectPending = false;
-
-        try {
-            redirectPending = window.sessionStorage.getItem(REDIRECT_SIGN_IN_KEY) === '1';
-        } catch (storageError) {
-            console.warn('Unable to read the redirect sign-in marker.', storageError);
-        }
-
-        // Clear markers left by the old redirect flow. Installed iOS apps now
-        // use Firebase's repaired popup flow so auth stays in the same context.
-        if (redirectPending && isStandaloneApp()) {
-            try {
-                window.sessionStorage.removeItem(REDIRECT_SIGN_IN_KEY);
-            } catch {
-                // The browser may restrict session storage in private mode.
-            }
-            redirectPending = false;
-        }
-
-        if (redirectPending) setSigningIn(true);
-
-        const finishRedirectSignIn = async () => {
-            let timeoutId: number | undefined;
-            try {
-                const redirectTimeout = new Promise<never>((_, reject) => {
-                    timeoutId = window.setTimeout(() => {
-                        reject(Object.assign(new Error('Redirect sign-in timed out.'), { code: 'auth/redirect-timeout' }));
-                    }, 20000);
-                });
-                const result = await Promise.race([getRedirectResult(auth), redirectTimeout]);
-                if (cancelled) return;
-
-                const signedInUser = result?.user || (redirectPending ? auth.currentUser : null);
-                if (signedInUser) {
-                    commitSignedInUser(signedInUser);
-                    window.location.replace('/home');
-                    return;
-                }
-
-                if (redirectPending) {
-                    toast({
-                        variant: 'destructive',
-                        title: 'Sign-in Failed',
-                        description: 'Google sign-in did not finish. Please press Sign In and try again.',
-                    });
-                }
-            } catch (error) {
-                if (cancelled) return;
-                console.error('Error completing redirect sign-in:', error);
-                if (redirectPending) {
-                    toast({
-                        variant: 'destructive',
-                        title: 'Sign-in Failed',
-                        description: getAuthErrorDescription(error),
-                    });
-                }
-            } finally {
-                if (timeoutId !== undefined) window.clearTimeout(timeoutId);
-                try {
-                    window.sessionStorage.removeItem(REDIRECT_SIGN_IN_KEY);
-                } catch {
-                    // The browser may restrict session storage in private mode.
-                }
-                if (!cancelled) setSigningIn(false);
-            }
-        };
-
-        void finishRedirectSignIn();
-
-        return () => {
-            cancelled = true;
-        };
     }, []);
 
     useEffect(() => {
@@ -646,21 +539,10 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         const provider = new GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
         try {
-            // Persistence must be selected before starting an OAuth operation.
-            await configureAuthPersistence();
-
-            // iOS browser tabs use redirect. Installed Home Screen apps keep popup auth
-            // in their own storage context; Firebase 12.19 repairs the iOS pagehide issue.
-            if (shouldUseRedirectSignIn()) {
-                try {
-                    window.sessionStorage.setItem(REDIRECT_SIGN_IN_KEY, '1');
-                } catch (storageError) {
-                    console.warn('Unable to save the redirect sign-in marker.', storageError);
-                }
-                await signInWithRedirect(auth, provider);
-                return;
-            }
-
+            // Keep this as the first asynchronous operation after the user's tap.
+            // iOS only allows the OAuth window while the original user activation
+            // is still active. getAuth() already configures durable persistence with
+            // IndexedDB/local/session fallbacks, so no persistence await is needed here.
             const result = await signInWithPopup(auth, provider);
             commitSignedInUser(result.user);
 
@@ -669,11 +551,6 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             window.location.replace('/home');
         } catch (error) {
             console.error("Error during sign-in: ", error);
-            try {
-                window.sessionStorage.removeItem(REDIRECT_SIGN_IN_KEY);
-            } catch {
-                // The browser may restrict session storage in private mode.
-            }
             toast({
                 variant: "destructive",
                 title: "Sign-in Failed",
