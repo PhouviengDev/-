@@ -80,6 +80,15 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
         : isApproved
           ? "border-emerald-100/70 bg-emerald-600 text-white shadow-[0_4px_12px_rgba(5,150,105,0.3)]"
           : "border-cyan-100/75 bg-cyan-600 text-white shadow-[0_4px_12px_rgba(8,145,178,0.3)]";
+  const vehicleImageRingClassName = isMaintenance
+    ? "border-rose-500/80 shadow-[inset_0_-7px_12px_rgba(244,63,94,0.1),0_0_0_1px_rgba(251,113,133,0.2),0_9px_22px_rgba(3,12,28,0.42),0_0_18px_rgba(244,63,94,0.3)] group-hover:border-rose-400 group-hover:shadow-[inset_0_-7px_12px_rgba(244,63,94,0.12),0_0_0_1px_rgba(251,113,133,0.28),0_10px_24px_rgba(3,12,28,0.46),0_0_22px_rgba(244,63,94,0.4)]"
+    : isOngoing
+      ? "border-blue-500/80 shadow-[inset_0_-7px_12px_rgba(59,130,246,0.1),0_0_0_1px_rgba(96,165,250,0.2),0_9px_22px_rgba(3,12,28,0.42),0_0_18px_rgba(59,130,246,0.3)] group-hover:border-blue-400 group-hover:shadow-[inset_0_-7px_12px_rgba(59,130,246,0.12),0_0_0_1px_rgba(96,165,250,0.28),0_10px_24px_rgba(3,12,28,0.46),0_0_22px_rgba(59,130,246,0.4)]"
+      : isRequesting
+        ? "border-amber-500/80 shadow-[inset_0_-7px_12px_rgba(245,158,11,0.1),0_0_0_1px_rgba(251,191,36,0.2),0_9px_22px_rgba(3,12,28,0.42),0_0_18px_rgba(245,158,11,0.3)] group-hover:border-amber-400 group-hover:shadow-[inset_0_-7px_12px_rgba(245,158,11,0.12),0_0_0_1px_rgba(251,191,36,0.28),0_10px_24px_rgba(3,12,28,0.46),0_0_22px_rgba(245,158,11,0.4)]"
+        : isApproved
+          ? "border-emerald-500/80 shadow-[inset_0_-7px_12px_rgba(16,185,129,0.1),0_0_0_1px_rgba(52,211,153,0.2),0_9px_22px_rgba(3,12,28,0.42),0_0_18px_rgba(16,185,129,0.3)] group-hover:border-emerald-400 group-hover:shadow-[inset_0_-7px_12px_rgba(16,185,129,0.12),0_0_0_1px_rgba(52,211,153,0.28),0_10px_24px_rgba(3,12,28,0.46),0_0_22px_rgba(16,185,129,0.4)]"
+          : "border-cyan-500/80 shadow-[inset_0_-7px_12px_rgba(6,182,212,0.1),0_0_0_1px_rgba(34,211,238,0.2),0_9px_22px_rgba(3,12,28,0.42),0_0_18px_rgba(6,182,212,0.3)] group-hover:border-cyan-400 group-hover:shadow-[inset_0_-7px_12px_rgba(6,182,212,0.12),0_0_0_1px_rgba(34,211,238,0.28),0_10px_24px_rgba(3,12,28,0.46),0_0_22px_rgba(6,182,212,0.4)]";
   const driver = (isOngoing || isApproved) && vehicle.driver ? drivers.find(d => d.name === vehicle.driver) : null;
 
   const bookedByAttendee = useMemo(() => {
@@ -192,7 +201,10 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                     <StatusIcon className="mr-1 h-3 w-3" />
                     {statusInfo.text}
                 </Badge>
-                <div className="absolute inset-0 overflow-hidden rounded-full border-[3px] border-primary/60 bg-[radial-gradient(circle_at_42%_32%,#ffffff_0%,#ffffff_68%,#eafcfd_100%)] shadow-[inset_0_-7px_12px_rgba(75,225,229,0.12),0_0_0_1px_rgba(125,238,241,0.16),0_9px_22px_rgba(3,12,28,0.42),0_0_18px_rgba(75,225,229,0.2)] transition-[border-color,box-shadow,transform] duration-300 group-hover:border-primary/90 group-hover:shadow-[inset_0_-7px_12px_rgba(75,225,229,0.14),0_0_0_1px_rgba(125,238,241,0.22),0_10px_24px_rgba(3,12,28,0.46),0_0_22px_rgba(75,225,229,0.3)]">
+                <div className={cn(
+                    "absolute inset-0 overflow-hidden rounded-full border-[3px] bg-[radial-gradient(circle_at_42%_32%,#ffffff_0%,#ffffff_68%,#eafcfd_100%)] transition-[border-color,box-shadow,transform] duration-300",
+                    vehicleImageRingClassName
+                )}>
                     <Image
                         src={vehicle.imageUrl}
                         alt={vehicle.name}
