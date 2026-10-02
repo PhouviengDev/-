@@ -183,12 +183,17 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                                     ເວລາສິ້ນສຸດໄດ້ຜ່ານໄປແລ້ວ
                                 </Badge>
                             ) : null }
-                            <div className="flex items-center gap-2">
+                            <div className="flex w-full min-w-0 items-start gap-2">
                                 <Avatar className="h-8 w-8 border-white/80 flex-shrink-0">
                                     <AvatarImage src={driver?.imageUrl || selfDriveAttendee?.imageUrl} />
                                     <AvatarFallback className="text-[10px]">{(driver?.name || selfDriveAttendee?.name)?.charAt(0)}</AvatarFallback>
                                 </Avatar>
-                                <p className="font-semibold text-sm truncate text-foreground">{driver?.name || selfDriveAttendee?.name}</p>
+                                <p
+                                    className="line-clamp-2 min-w-0 flex-1 break-words text-left text-sm font-semibold leading-4 text-foreground"
+                                    title={driver?.name || selfDriveAttendee?.name}
+                                >
+                                    {driver?.name || selfDriveAttendee?.name}
+                                </p>
                             </div>
                             <div className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 text-sm leading-5 text-muted-foreground">
                                 <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
