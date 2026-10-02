@@ -26,6 +26,7 @@ import { isAfter, parseISO, format } from "date-fns";
 import { Clock } from "lucide-react";
 import {
     getBookingDisplayStatus,
+    getTimelineBookingForHour,
     getVehicleDisplayStatus,
     isVehicleDisplayStatus,
     VEHICLE_DISPLAY_STATUSES,
@@ -261,7 +262,17 @@ function VehicleDisplay() {
                 return visibleBookings.length === 0;
             }
 
-            return visibleBookings.some(booking => getBookingDisplayStatus(booking) === timelineStatusFilter);
+            return Array.from({ length: 24 }, (_, hour) => hour).some(hour => {
+                const displayedBooking = getTimelineBookingForHour(
+                    visibleBookings,
+                    todayString,
+                    hour,
+                    timelineStatusFilter
+                );
+                return displayedBooking
+                    ? getBookingDisplayStatus(displayedBooking) === timelineStatusFilter
+                    : false;
+            });
         });
     }, [activeBookings, branchFilteredVehicles, timelineStatusFilter, todayString]);
 
@@ -514,6 +525,7 @@ function VehicleDisplay() {
                                 onEditBooking={handleEditBooking} 
                                 canBook={canSubmitRequest}
                                 user={user}
+                                statusFilter={timelineStatusFilter}
                             />
                         )}
                     </div>

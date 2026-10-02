@@ -85,6 +85,68 @@ export function getBookingDisplayStatus(booking: Booking): Exclude<VehicleDispla
   return 'Requesting';
 }
 
+const TIMELINE_BOOKING_STATUSES = new Set<Booking['status']>([
+  'Requesting',
+  'Approved',
+  'Ongoing',
+]);
+
+function timeToMinutes(value: string): number | null {
+  const match = /^(\d{1,2}):(\d{2})$/.exec(value);
+  if (!match) return null;
+
+  const hours = Number(match[1]);
+  const minutes = Number(match[2]);
+  if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) return null;
+
+  return (hours * 60) + minutes;
+}
+
+export function bookingOverlapsTimelineHour(
+  booking: Booking,
+  date: string,
+  hour: number
+): boolean {
+  if (
+    !TIMELINE_BOOKING_STATUSES.has(booking.status)
+    || booking.startDate > date
+    || booking.endDate < date
+  ) {
+    return false;
+  }
+
+  const bookingStart = booking.startDate < date ? 0 : timeToMinutes(booking.goingTime);
+  const bookingEnd = booking.endDate > date ? 24 * 60 : timeToMinutes(booking.comebackTime);
+  if (bookingStart === null || bookingEnd === null || bookingEnd <= bookingStart) return false;
+
+  const slotStart = hour * 60;
+  const slotEnd = slotStart + 60;
+  return bookingStart < slotEnd && bookingEnd > slotStart;
+}
+
+export function getTimelineBookingForHour(
+  bookings: Booking[],
+  date: string,
+  hour: number,
+  preferredStatus?: VehicleDisplayStatus | null
+): Booking | undefined {
+  const matchingBookings = bookings.filter(booking =>
+    bookingOverlapsTimelineHour(booking, date, hour)
+  );
+
+  if (preferredStatus && preferredStatus !== 'Available' && preferredStatus !== 'Maintenance') {
+    const preferredBooking = matchingBookings.find(booking =>
+      getBookingDisplayStatus(booking) === preferredStatus
+    );
+    if (preferredBooking) return preferredBooking;
+  }
+
+  return matchingBookings.sort((a, b) =>
+    VEHICLE_STATUS_META[getBookingDisplayStatus(b)].order
+      - VEHICLE_STATUS_META[getBookingDisplayStatus(a)].order
+  )[0];
+}
+
 export function getVehicleDisplayStatus(vehicle: Vehicle): VehicleDisplayStatus {
   if (vehicle.status === 'Maintenance') return 'Maintenance';
   if (vehicle.bookingStatus === 'Ongoing' && vehicle.startDate !== vehicle.endDate) {

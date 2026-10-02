@@ -14,13 +14,17 @@ import {
   isAfter,
   set,
   getHours,
-  isWithinInterval,
   parseISO,
 } from "date-fns";
 import { useEffect, useMemo, useState } from "react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
-import { getBookingDisplayStatus, VEHICLE_STATUS_META } from "@/lib/vehicle-status";
+import {
+  getBookingDisplayStatus,
+  getTimelineBookingForHour,
+  VEHICLE_STATUS_META,
+  type VehicleDisplayStatus,
+} from "@/lib/vehicle-status";
 
 type VehicleTimelineProps = {
   vehicles: Vehicle[];
@@ -29,13 +33,14 @@ type VehicleTimelineProps = {
   onEditBooking: (booking: Booking, vehicle: Vehicle) => void;
   canBook: boolean;
   user: User | null;
+  statusFilter?: VehicleDisplayStatus | null;
 };
 
 const timeSlots = Array.from({ length: 24 }, (_, i) =>
   `${i.toString().padStart(2, "0")}:00`
 );
 
-export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, canBook, user }: VehicleTimelineProps) {
+export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, canBook, user, statusFilter }: VehicleTimelineProps) {
   const todayString = useMemo(() => format(new Date(), "yyyy-MM-dd"), []);
   const [isClient, setIsClient] = useState(false);
 
@@ -58,24 +63,13 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
 }, [bookings, vehicles, todayString]);
 
   const getBookingForSlot = (vehicleId: string, slot: string) => {
-    const slotDate = parse(slot, "HH:mm", new Date());
-
-    return bookingsByVehicle[vehicleId]?.find((b) => {
-      if (b.startDate < todayString && b.endDate > todayString) return true;
-
-      try {
-        const start = parse(b.goingTime, "HH:mm", new Date());
-        const end = parse(b.comebackTime, "HH:mm", new Date());
-        const adjustedEnd = set(end, { minutes: end.getMinutes() - 1 });
-
-        if (b.startDate < todayString) return !isAfter(slotDate, adjustedEnd);
-        if (b.endDate > todayString) return !isAfter(start, slotDate);
-
-        return isWithinInterval(slotDate, { start, end: adjustedEnd });
-      } catch {
-        return false;
-      }
-    });
+    const hour = Number(slot.slice(0, 2));
+    return getTimelineBookingForHour(
+      bookingsByVehicle[vehicleId] ?? [],
+      todayString,
+      hour,
+      statusFilter
+    );
   };
 
   const getSlotClass = (
