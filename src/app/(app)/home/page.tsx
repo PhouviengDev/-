@@ -354,12 +354,12 @@ function VehicleDisplay() {
     ];
 
     const timelineLegendItems = [
-        { label: "ຫວ່າງ", status: "Available", colorClass: "bg-[#35b9d6]" },
-        { label: "ລໍຖ້າອະນຸມັດ", status: "Requesting", colorClass: "bg-[#d7a94c]" },
-        { label: "ອະນຸມັດແລ້ວ", status: "Approved", colorClass: "bg-[#47c9a2]" },
-        { label: "ກຳລັງເດີນທາງ", status: "Ongoing", colorClass: "bg-[#6688df]" },
-        { label: "ເດີນທາງຕ່າງແຂວງ", status: "On trip province", colorClass: "bg-[#c27b9b]" },
-        { label: "ສ້ອມແປງ", status: "Maintenance", colorClass: "bg-[#cf5b6c]" },
+        { label: "ຫວ່າງ", status: "Available", colorClass: "bg-[#28c2df] shadow-[0_0_10px_rgba(40,194,223,0.75)]" },
+        { label: "ລໍຖ້າອະນຸມັດ", status: "Requesting", colorClass: "bg-[#e5ad3d] shadow-[0_0_10px_rgba(229,173,61,0.75)]" },
+        { label: "ອະນຸມັດແລ້ວ", status: "Approved", colorClass: "bg-[#32c596] shadow-[0_0_10px_rgba(50,197,150,0.75)]" },
+        { label: "ກຳລັງເດີນທາງ", status: "Ongoing", colorClass: "bg-[#6e94ff] shadow-[0_0_10px_rgba(110,148,255,0.75)]" },
+        { label: "ເດີນທາງຕ່າງແຂວງ", status: "On trip province", colorClass: "bg-[#e17daa] shadow-[0_0_10px_rgba(225,125,170,0.75)]" },
+        { label: "ສ້ອມແປງ", status: "Maintenance", colorClass: "bg-[#ef6073] shadow-[0_0_10px_rgba(239,96,115,0.75)]" },
     ];
     
     const handleTimelineFilterClick = (status: string | null) => {
@@ -498,7 +498,7 @@ function VehicleDisplay() {
                             </button>
                             {timelineLegendItems.map(item => (
                                 <button key={item.status} onClick={() => handleTimelineFilterClick(item.status)} className={cn("flex items-center gap-2 rounded-full border border-transparent px-3 py-1.5 text-xs transition-all sm:text-sm", timelineStatusFilter === item.status ? 'border-cyan-200/30 bg-white/[0.1] text-white shadow-[0_0_12px_rgba(103,232,249,0.1)]' : 'hover:bg-white/[0.06]')}>
-                                    <div className={cn("h-3 w-3 rounded-full border border-white/30 shadow-[0_0_8px_currentColor]", item.colorClass)}></div>
+                                    <div className={cn("h-3.5 w-3.5 rounded-full border border-white/40", item.colorClass)}></div>
                                     <span>{item.label}</span>
                                 </button>
                             ))}

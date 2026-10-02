@@ -83,15 +83,15 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
     vehicleStatus: Vehicle["status"],
     canBookSlot: boolean
   ) => {
-    const baseClass = "h-full min-h-9 w-full border-r border-white/[0.1] transition-[background-color,box-shadow] duration-150";
+    const baseClass = "h-full min-h-9 w-full border-r border-white/[0.16] transition-[background-color,box-shadow,filter] duration-150";
 
     if (booking) {
-        let bookingClass = "cursor-pointer shadow-[inset_0_1px_0_rgba(255,255,255,0.16),inset_0_-1px_0_rgba(0,0,0,0.12)]";
+        let bookingClass = "cursor-pointer shadow-[inset_0_2px_0_rgba(255,255,255,0.22),inset_0_-2px_0_rgba(0,0,0,0.16)] hover:brightness-110";
         switch (booking.status) {
-            case "Approved": bookingClass += " bg-[#3ab792]/55 hover:bg-[#47c9a2]/70"; break;
-            case "Ongoing": bookingClass += " bg-[#587bd5]/60 hover:bg-[#6c8ce4]/75"; break;
-            case "Requesting": bookingClass += " bg-[#c99b3f]/60 hover:bg-[#ddb255]/75"; break;
-            default: bookingClass += " bg-[#39b8d4]/50 hover:bg-[#4dc8e2]/65"; break;
+            case "Approved": bookingClass += " bg-[#25ae83] hover:bg-[#32c596]"; break;
+            case "Ongoing": bookingClass += " bg-[#5378d7] hover:bg-[#6489ed]"; break;
+            case "Requesting": bookingClass += " bg-[#d19a2c] hover:bg-[#e5ad3d]"; break;
+            default: bookingClass += " bg-[#1b9dbd] hover:bg-[#29b5d5]"; break;
         }
         return cn(baseClass, bookingClass);
     }
@@ -99,12 +99,12 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
     if (isPastSlot || vehicleStatus === "Maintenance" || !canBookSlot) {
         let disabledClass = "cursor-not-allowed";
         if (isPastSlot) disabledClass += " bg-[#091426]/65";
-        else if (vehicleStatus === "Maintenance") disabledClass += " bg-[#b84f62]/50";
-        else disabledClass += " bg-[#43516c]/45";
+        else if (vehicleStatus === "Maintenance") disabledClass += " bg-[#c7475c] shadow-[inset_0_2px_0_rgba(255,255,255,0.16),inset_0_-2px_0_rgba(0,0,0,0.16)]";
+        else disabledClass += " bg-[#40506c]";
         return cn(baseClass, disabledClass);
     }
 
-    return cn(baseClass, "cursor-pointer bg-[#2497b8]/25 hover:bg-[#35b9d6]/45 hover:shadow-[inset_0_0_0_1px_rgba(104,232,246,0.35)]");
+    return cn(baseClass, "cursor-pointer bg-[#197f9f] shadow-[inset_0_1px_0_rgba(130,235,249,0.16)] hover:bg-[#229ab9] hover:brightness-110 hover:shadow-[inset_0_0_0_1px_rgba(148,240,249,0.5)]");
   };
   
   const gridTemplateColumns = `minmax(120px, 1.5fr) repeat(${timeSlots.length}, minmax(40px, 1fr))`;
