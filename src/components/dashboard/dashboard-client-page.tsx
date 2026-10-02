@@ -6,25 +6,14 @@ import { useAppContext } from "@/context/app-context";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useMemo } from "react";
 import { isThisYear, parseISO, format } from "date-fns";
-import type { Booking } from "@/lib/types";
 import { DriverFeedbackList } from "@/components/dashboard/driver-feedback-list";
 import { CarWorkloadChart } from "@/components/dashboard/car-workload-chart";
-import { cn } from "@/lib/utils";
 import { DriverWorkloadChart } from "@/components/dashboard/driver-workload-chart";
 import { DriverDistanceChart } from "@/components/dashboard/driver-distance-chart";
 import { VehicleDistanceChart } from "./vehicle-distance-chart";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
-
-const BOOKING_STATUS_META: Record<Booking['status'], { label: string; className: string }> = {
-  Requesting: { label: 'Requesting', className: 'border-amber-300/30 bg-amber-400/15 text-amber-200' },
-  Approved: { label: 'Approved', className: 'border-emerald-300/30 bg-emerald-400/15 text-emerald-200' },
-  Ongoing: { label: 'Ongoing', className: 'border-blue-300/30 bg-blue-400/15 text-blue-200' },
-  Completed: { label: 'Completed', className: 'border-cyan-300/30 bg-cyan-400/15 text-cyan-200' },
-  Cancelled: { label: 'Cancelled', className: 'border-rose-300/30 bg-rose-400/15 text-rose-200' },
-  "Don't Approve": { label: 'Not Approved', className: 'border-slate-300/25 bg-slate-400/15 text-slate-200' },
-};
 
 const formatTransactionDate = (value: string, pattern: string) => {
   try {
@@ -66,6 +55,8 @@ export function DashboardClientPage() {
   const tripTransactions = useMemo(() => {
     return allBookings
       .filter(booking => {
+        if (booking.status !== 'Completed') return false;
+
         try {
           return isThisYear(parseISO(booking.startDate));
         } catch {
@@ -111,12 +102,6 @@ export function DashboardClientPage() {
        <Tabs defaultValue="trip-transaction" className="space-y-4">
             <TabsList className="grid w-full grid-cols-3 gap-1 p-1">
                 <TabsTrigger
-                    value="trip-transaction"
-                    className="min-w-0 whitespace-normal px-1.5 py-2 text-center text-[11px] leading-tight sm:px-3 sm:text-sm"
-                >
-                    Trip Transaction
-                </TabsTrigger>
-                <TabsTrigger
                     value="user-comment"
                     className="min-w-0 whitespace-normal px-1.5 py-2 text-center text-[11px] leading-tight sm:px-3 sm:text-sm"
                 >
@@ -128,24 +113,30 @@ export function DashboardClientPage() {
                 >
                     Driver Performance
                 </TabsTrigger>
+                <TabsTrigger
+                    value="trip-transaction"
+                    className="min-w-0 whitespace-normal px-1.5 py-2 text-center text-[11px] leading-tight sm:px-3 sm:text-sm"
+                >
+                    ລາຍການຖ້ຽວ
+                </TabsTrigger>
             </TabsList>
 
             <TabsContent value="trip-transaction" className="mt-0 space-y-4">
                 <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
                     <Card className="min-w-0">
                         <CardHeader>
-                            <CardTitle>Trip Transaction List</CardTitle>
+                            <CardTitle>ລາຍການຖ້ຽວສຳເລັດ</CardTitle>
                             <CardDescription>
-                                The latest 50 booking transactions from this year.
+                                ສະແດງ 50 ຖ້ຽວເດີນທາງທີ່ສຳເລັດຫຼ້າສຸດຂອງປີນີ້.
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
                             {tripTransactions.length === 0 ? (
                                 <div className="flex min-h-40 flex-col items-center justify-center rounded-xl border border-dashed border-border/70 px-4 text-center">
                                     <Calendar className="mb-2 h-6 w-6 text-primary" />
-                                    <p className="font-medium">No trip transactions found</p>
+                                    <p className="font-medium">ບໍ່ພົບລາຍການຖ້ຽວສຳເລັດ</p>
                                     <p className="text-xs text-muted-foreground">
-                                        Choose another report period to view booking activity.
+                                        ຍັງບໍ່ມີຖ້ຽວເດີນທາງທີ່ສຳເລັດໃນປີນີ້.
                                     </p>
                                 </div>
                             ) : (
@@ -153,7 +144,6 @@ export function DashboardClientPage() {
                                     <div className="space-y-2.5">
                                         {tripTransactions.map(booking => {
                                             const vehicle = vehicles.find(item => item.id === booking.vehicleId);
-                                            const status = BOOKING_STATUS_META[booking.status];
 
                                             return (
                                                 <article
@@ -164,21 +154,21 @@ export function DashboardClientPage() {
                                                         <div className="min-w-0">
                                                             <p className="truncate font-semibold">{booking.vehicle}</p>
                                                             <p className="text-xs text-muted-foreground">
-                                                                {vehicle?.licensePlate || "No plate"}
+                                                                {vehicle?.licensePlate || "ບໍ່ມີທະບຽນ"}
                                                             </p>
                                                         </div>
                                                         <Badge
                                                             variant="outline"
-                                                            className={cn("shrink-0", status.className)}
+                                                            className="shrink-0 border-cyan-300/30 bg-cyan-400/15 text-cyan-200"
                                                         >
-                                                            {status.label}
+                                                            ສຳເລັດແລ້ວ
                                                         </Badge>
                                                     </div>
                                                     <div className="mt-2 grid gap-1 text-xs sm:grid-cols-2">
                                                         <p>
                                                             {formatTransactionDate(booking.startDate, "dd MMM yyyy")} · {booking.goingTime}–{booking.comebackTime}
                                                         </p>
-                                                        <p className="truncate sm:text-right">User: {booking.user}</p>
+                                                        <p className="truncate sm:text-right">ຜູ້ຈອງ: {booking.user}</p>
                                                     </div>
                                                     <div className="mt-2 flex min-w-0 items-center gap-1.5 text-xs">
                                                         <span className="truncate">{booking.fromDestination || "N/A"}</span>
@@ -186,7 +176,7 @@ export function DashboardClientPage() {
                                                         <span className="truncate">{booking.toDestination || "N/A"}</span>
                                                     </div>
                                                     <p className="mt-1.5 line-clamp-2 text-xs text-muted-foreground">
-                                                        {booking.purpose || "No purpose provided"}
+                                                        {booking.purpose || "ບໍ່ລະບຸຈຸດປະສົງ"}
                                                     </p>
                                                 </article>
                                             );
@@ -199,18 +189,18 @@ export function DashboardClientPage() {
 
                     <Card className="min-w-0">
                         <CardHeader>
-                            <CardTitle>Transfer Trip Information</CardTitle>
+                            <CardTitle>ຂໍ້ມູນການໂອນຖ້ຽວເດີນທາງ</CardTitle>
                             <CardDescription>
-                                Recorded driver reassignments for the selected report period.
+                                ບັນທຶກການປ່ຽນໂຊເຟີຂອງຖ້ຽວເດີນທາງໃນປີນີ້.
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
                             {transferTrips.length === 0 ? (
                                 <div className="flex min-h-40 flex-col items-center justify-center rounded-xl border border-dashed border-border/70 px-4 text-center">
                                     <Repeat2 className="mb-2 h-6 w-6 text-primary" />
-                                    <p className="font-medium">No transfer records found</p>
+                                    <p className="font-medium">ບໍ່ພົບຂໍ້ມູນການໂອນຖ້ຽວ</p>
                                     <p className="max-w-sm text-xs text-muted-foreground">
-                                        New driver transfers will appear here automatically. Earlier transfers were not recorded by the previous system.
+                                        ການປ່ຽນໂຊເຟີໃໝ່ຈະສະແດງຢູ່ນີ້ອັດຕະໂນມັດ. ລະບົບເກົ່າບໍ່ໄດ້ບັນທຶກຂໍ້ມູນກ່ອນໜ້ານີ້.
                                     </p>
                                 </div>
                             ) : (
@@ -228,7 +218,7 @@ export function DashboardClientPage() {
                                                         <div className="min-w-0">
                                                             <p className="truncate font-semibold">{booking.vehicle}</p>
                                                             <p className="text-xs text-muted-foreground">
-                                                                {vehicle?.licensePlate || "No plate"}
+                                                                {vehicle?.licensePlate || "ບໍ່ມີທະບຽນ"}
                                                             </p>
                                                         </div>
                                                         <span className="shrink-0 text-right text-[11px] text-muted-foreground">
@@ -237,17 +227,17 @@ export function DashboardClientPage() {
                                                     </div>
                                                     <div className="mt-3 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 rounded-lg border border-border/60 bg-background/30 p-2">
                                                         <div className="min-w-0">
-                                                            <p className="text-[10px] uppercase tracking-wide text-muted-foreground">Previous driver</p>
+                                                            <p className="text-[10px] tracking-wide text-muted-foreground">ໂຊເຟີຄົນເກົ່າ</p>
                                                             <p className="break-words text-sm font-semibold">{transfer.fromDriver}</p>
                                                         </div>
                                                         <ArrowRight className="h-4 w-4 shrink-0 text-primary" />
                                                         <div className="min-w-0 text-right">
-                                                            <p className="text-[10px] uppercase tracking-wide text-muted-foreground">New driver</p>
+                                                            <p className="text-[10px] tracking-wide text-muted-foreground">ໂຊເຟີຄົນໃໝ່</p>
                                                             <p className="break-words text-sm font-semibold">{transfer.toDriver}</p>
                                                         </div>
                                                     </div>
                                                     <p className="mt-2 text-xs text-muted-foreground">
-                                                        Transferred by: {transfer.transferredBy || transfer.transferredByEmail || "Unknown user"}
+                                                        ປ່ຽນໂດຍ: {transfer.transferredBy || transfer.transferredByEmail || "ບໍ່ລະບຸຜູ້ໃຊ້"}
                                                     </p>
                                                 </article>
                                             );
