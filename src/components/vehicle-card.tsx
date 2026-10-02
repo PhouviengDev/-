@@ -214,7 +214,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                     </div>
 
                     <div className="mt-2 space-y-1">
-                    {(isOngoing || isApproved) && (driver || selfDriveAttendee) ? (
+                    {(isOngoing || (isApproved && Boolean(driver || selfDriveAttendee))) ? (
                         <div className="flex flex-col items-start gap-1">
                             {isPastEndTime ? (
                                 <Badge variant="destructive" className="text-xs font-normal animate-pulse">
@@ -222,12 +222,14 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                                     ເວລາສິ້ນສຸດໄດ້ຜ່ານໄປແລ້ວ
                                 </Badge>
                             ) : null }
-                            <PersonProfileRow
-                                name={(driver?.name || selfDriveAttendee?.name) as string}
-                                imageUrl={driver?.imageUrl || selfDriveAttendee?.imageUrl}
-                                hidden={isOngoing}
-                                roleLabel="ໂຊເຟີ"
-                            />
+                            {activeDriverName && (
+                                <PersonProfileRow
+                                    name={activeDriverName}
+                                    imageUrl={activeDriverImageUrl}
+                                    hidden={isOngoing}
+                                    roleLabel="ໂຊເຟີ"
+                                />
+                            )}
                             <div className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 text-sm leading-5 text-muted-foreground">
                                 <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                                 {displayScheduleInfo ? <span className="min-w-0">{displayScheduleInfo}</span> : null}
