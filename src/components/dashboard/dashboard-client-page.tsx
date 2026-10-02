@@ -131,7 +131,7 @@ export function DashboardClientPage() {
        
        <Card>
             <CardHeader>
-                <CardTitle>Export Detailed Report</CardTitle>
+                <CardTitle>Report the Trip</CardTitle>
             </CardHeader>
             <CardContent>
                 <div className="flex flex-col sm:flex-row items-start sm:items-center gap-2">
