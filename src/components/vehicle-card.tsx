@@ -2,7 +2,7 @@
 "use client"
 
 import Image from "next/image";
-import { Users, Car, ShieldCheck, Clock, MapPin, Wrench, ArrowRight, AlertTriangle, HelpCircle, Hourglass, CheckCircle, Flag } from "lucide-react";
+import { Users, Car, ShieldCheck, Clock, CalendarDays, MapPin, Wrench, ArrowRight, AlertTriangle, HelpCircle, Hourglass, CheckCircle, Flag } from "lucide-react";
 import type { Vehicle } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -34,6 +34,51 @@ function PersonProfileRow({ name, imageUrl, roleLabel, hidden = false }: { name:
       <p className="line-clamp-2 min-w-0 flex-1 break-words text-left text-sm font-semibold leading-4 text-foreground" title={name}>
         {name}
       </p>
+    </div>
+  );
+}
+
+function normalizePersonName(name: string) {
+  return name.normalize('NFC').trim().replace(/\s+/g, ' ').toLocaleLowerCase();
+}
+
+function BookingPersonRow({ name, role, imageUrl }: { name: string; role: 'booker' | 'traveller'; imageUrl?: string | null }) {
+  const roleLabel = role === 'booker' ? 'ຜູ້ຈອງ' : 'ຜູ້ຮ່ວມເດີນທາງ';
+
+  return (
+    <div
+      className="flex w-full min-w-0 items-start gap-2"
+      aria-label={`${roleLabel}: ${name}`}
+    >
+      <Avatar className={cn(
+        "h-8 w-8 shrink-0 border-2 bg-[#dfeaf3] shadow-[0_2px_8px_rgba(2,10,25,0.4)]",
+        role === 'booker' ? "border-primary/60" : "border-[#9FB8FF]/70"
+      )}>
+        <AvatarImage src={imageUrl || undefined} alt={name} className="object-cover" />
+        <AvatarFallback className="bg-primary/15 text-[10px] font-semibold text-primary">
+          {name.trim().charAt(0)}
+        </AvatarFallback>
+      </Avatar>
+      <span className="line-clamp-2 min-w-0 flex-1 break-words text-left text-sm font-semibold leading-4 text-foreground" title={name}>
+        {name}
+      </span>
+    </div>
+  );
+}
+
+function BookingScheduleRows({ dateInfo, timeInfo }: { dateInfo: string; timeInfo: string }) {
+  return (
+    <div className="space-y-1">
+      {dateInfo ? (
+        <div className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 text-sm leading-5 text-muted-foreground">
+          <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+          <span className="min-w-0">{dateInfo}</span>
+        </div>
+      ) : null}
+      <div className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 text-sm leading-5 text-muted-foreground">
+        <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+        <span className="min-w-0">{timeInfo}</span>
+      </div>
     </div>
   );
 }
@@ -72,8 +117,8 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
       if (emailMatch) return emailMatch;
     }
     if (vehicle.bookedBy) {
-      const bookedByName = vehicle.bookedBy.toLowerCase();
-      return attendees.find(a => a.name.toLowerCase() === bookedByName) || null;
+      const bookedByName = normalizePersonName(vehicle.bookedBy);
+      return attendees.find(a => normalizePersonName(a.name) === bookedByName) || null;
     }
     return null;
   }, [vehicle.bookedBy, vehicle.bookedByEmail, attendees]);
@@ -103,24 +148,40 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
   }, [isMaintenance, vehicle.maintenanceSince]);
 
 
-  const displayDateInfo = () => {
+  const getDisplayScheduleInfo = () => {
     if ((isRequesting || isApproved || isOngoing) && vehicle.startDate && vehicle.goingTime && vehicle.endDate && vehicle.comebackTime) {
-        try {
-            const start = parseISO(vehicle.startDate);
-            const end = parseISO(vehicle.endDate);
+      const timeInfo = `${vehicle.goingTime} - ${vehicle.comebackTime} ໂມງ`;
 
-            if (isSameDay(start, end)) {
-                return `${vehicle.goingTime} - ${vehicle.comebackTime} ໂມງ`;
-            }
-            return `${format(start, 'dd/MM')} ${vehicle.goingTime} - ${format(end, 'dd/MM')} ${vehicle.comebackTime} ໂມງ`;
-        } catch {
-             return `${vehicle.startDate} ${vehicle.goingTime} - ${vehicle.endDate} ${vehicle.comebackTime} ໂມງ`;
+      try {
+        const start = parseISO(vehicle.startDate);
+        const end = parseISO(vehicle.endDate);
+        const isTodayOnly = isSameDay(start, new Date()) && isSameDay(start, end);
+
+        if (isTodayOnly) {
+          return { dateInfo: '', timeInfo };
         }
+
+        const dateInfo = isSameDay(start, end)
+          ? format(start, 'dd/MM/yyyy')
+          : `${format(start, 'dd/MM/yyyy')} - ${format(end, 'dd/MM/yyyy')}`;
+
+        return { dateInfo, timeInfo };
+      } catch {
+        const today = format(new Date(), 'yyyy-MM-dd');
+        const isTodayOnly = vehicle.startDate === today && vehicle.startDate === vehicle.endDate;
+        const dateInfo = isTodayOnly
+          ? ''
+          : vehicle.startDate === vehicle.endDate
+            ? vehicle.startDate
+            : `${vehicle.startDate} - ${vehicle.endDate}`;
+
+        return { dateInfo, timeInfo };
+      }
     }
-    return '';
+    return { dateInfo: '', timeInfo: '' };
   };
 
-  const displayScheduleInfo = displayDateInfo();
+  const { dateInfo: displayBookingDateInfo, timeInfo: displayScheduleInfo } = getDisplayScheduleInfo();
 
   const bookedByUserName = vehicle.bookedBy;
   const bookingAttendeeNames = useMemo(
@@ -134,14 +195,15 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
     const bookedByNames = new Set(
       [bookedByUserName, bookedByAttendee?.name]
         .filter((name): name is string => Boolean(name))
-        .map(name => name.trim().toLowerCase())
+        .map(normalizePersonName)
     );
 
     return bookingAttendeeNames
-      .filter(name => !bookedByNames.has(name.toLowerCase()))
+      .filter(name => !bookedByNames.has(normalizePersonName(name)))
       .map(name => {
-        const profile = attendees.find(attendee => attendee.name.toLowerCase() === name.toLowerCase());
-        return { name, imageUrl: profile?.imageUrl };
+        const normalizedName = normalizePersonName(name);
+        const attendee = attendees.find(item => normalizePersonName(item.name) === normalizedName);
+        return { name, imageUrl: attendee?.imageUrl };
       });
   }, [attendees, bookedByAttendee?.name, bookedByUserName, bookingAttendeeNames]);
 
@@ -230,10 +292,21 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                                     roleLabel="ໂຊເຟີ"
                                 />
                             )}
-                            <div className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 text-sm leading-5 text-muted-foreground">
-                                <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                                {displayScheduleInfo ? <span className="min-w-0">{displayScheduleInfo}</span> : null}
-                            </div>
+                            {bookingAttendeeProfiles.length > 0 && (
+                              <div className="w-full space-y-1" aria-label="ຜູ້ຮ່ວມເດີນທາງ">
+                                {bookingAttendeeProfiles.map(profile => (
+                                  <BookingPersonRow
+                                    key={profile.name}
+                                    name={profile.name}
+                                    role="traveller"
+                                    imageUrl={profile.imageUrl}
+                                  />
+                                ))}
+                              </div>
+                            )}
+                            {displayScheduleInfo ? (
+                              <BookingScheduleRows dateInfo={displayBookingDateInfo} timeInfo={displayScheduleInfo} />
+                            ) : null}
                            <div className="mt-1.5 space-y-1.5">
                                 <div className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 text-sm leading-5 text-foreground">
                                     <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
@@ -252,16 +325,16 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                     ) : (isRequesting || isApproved) && (bookedByDisplayName || vehicle.goingTime) ? (
                         <div className="min-w-0 text-sm space-y-1">
                            {bookedByDisplayName && (
-                                <PersonProfileRow name={bookedByDisplayName} imageUrl={bookedByImageUrl} roleLabel="ຈອງໂດຍ" />
+                                <BookingPersonRow name={bookedByDisplayName} role="booker" imageUrl={bookedByImageUrl} />
                            )}
                            {bookingAttendeeProfiles.length > 0 && (
                                 <div className="space-y-1" aria-label="ຜູ້ຮ່ວມເດີນທາງ">
                                     {bookingAttendeeProfiles.map(profile => (
-                                        <PersonProfileRow
-                                            key={profile.name}
-                                            name={profile.name}
-                                            imageUrl={profile.imageUrl}
-                                            roleLabel="ຜູ້ຮ່ວມເດີນທາງ"
+                                        <BookingPersonRow
+                                          key={profile.name}
+                                          name={profile.name}
+                                          role="traveller"
+                                          imageUrl={profile.imageUrl}
                                         />
                                     ))}
                                 </div>
@@ -287,10 +360,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                                             ເວລາເລີ່ມຕົ້ນຜ່ານໄປແລ້ວ
                                         </Badge>
                                     )}
-                                    <p className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 text-sm leading-5 text-muted-foreground">
-                                        <Clock className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                                        <span className="min-w-0">{displayScheduleInfo}</span>
-                                    </p>
+                                    <BookingScheduleRows dateInfo={displayBookingDateInfo} timeInfo={displayScheduleInfo} />
                                      <div className="mt-1.5 space-y-1.5">
                                         <div className="grid grid-cols-[1rem_minmax(0,1fr)] items-start gap-x-2 text-sm leading-5 text-foreground">
                                             <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />

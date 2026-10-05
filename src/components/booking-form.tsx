@@ -164,6 +164,7 @@ type BookingFormProps = {
     > & { vehicle: Vehicle }
   ) => void
   initialTime?: string | null
+  initialDate?: Date | null
   bookings: Booking[]
   activeTab?: "vehicles" | "motorcycles" | "timeline"
 }
@@ -182,6 +183,7 @@ export function BookingForm({
   onOpenChange,
   onBookingCreated,
   initialTime = null,
+  initialDate = null,
   bookings = [],
   activeTab = "vehicles",
 }: BookingFormProps) {
@@ -269,10 +271,11 @@ export function BookingForm({
       isMotorcycle || (isAttendee && currentUserName) ? [currentUserName] : []
     ).filter(Boolean) as string[]
     const initialDriver = isMotorcycle ? "ຂໍຂັບເອງ" : "ກຳນົດໃຫ້ໂອໂຕ"
+    const defaultDate = initialDate ? new Date(initialDate) : new Date()
 
     return {
-      date: new Date(),
-      returnDate: new Date(),
+      date: defaultDate,
+      returnDate: new Date(defaultDate),
       goingTime,
       comebackTime,
       purpose: "",
@@ -282,7 +285,7 @@ export function BookingForm({
       driver: initialDriver,
       extendReason: '',
     }
-  }, [isEditMode, booking, initialTime, isMotorcycle, currentUserName, isAttendee])
+  }, [isEditMode, booking, initialTime, initialDate, isMotorcycle, currentUserName, isAttendee])
 
   const form = useForm<BookingFormValues>({
     resolver: zodResolver(bookingFormSchema),

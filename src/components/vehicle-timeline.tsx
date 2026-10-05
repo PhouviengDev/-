@@ -12,9 +12,10 @@ import {
   format,
   parse,
   isAfter,
-  set,
+  addHours,
   getHours,
   parseISO,
+  isSameDay,
 } from "date-fns";
 import { useEffect, useMemo, useState } from "react";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
@@ -39,7 +40,8 @@ import {
 type VehicleTimelineProps = {
   vehicles: Vehicle[];
   bookings: Booking[];
-  onBookNow: (vehicle: Vehicle, time: string) => void;
+  selectedDate: Date;
+  onBookNow: (vehicle: Vehicle, time: string, date: Date) => void;
   onEditBooking: (booking: Booking, vehicle: Vehicle) => void;
   canBook: boolean;
   user: User | null;
@@ -50,8 +52,9 @@ const timeSlots = Array.from({ length: 24 }, (_, i) =>
   `${i.toString().padStart(2, "0")}:00`
 );
 
-export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, canBook, user, statusFilter }: VehicleTimelineProps) {
-  const todayString = useMemo(() => format(new Date(), "yyyy-MM-dd"), []);
+export function VehicleTimeline({ vehicles, bookings, selectedDate, onBookNow, onEditBooking, canBook, user, statusFilter }: VehicleTimelineProps) {
+  const selectedDateString = useMemo(() => format(selectedDate, "yyyy-MM-dd"), [selectedDate]);
+  const isSelectedDateToday = isSameDay(selectedDate, new Date());
   const [isClient, setIsClient] = useState(false);
   const [usesTouchDetails, setUsesTouchDetails] = useState(false);
   const [selectedBookingDetails, setSelectedBookingDetails] = useState<{
@@ -76,21 +79,21 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
     const result: Record<string, Booking[]> = {};
     vehicles.forEach(v => result[v.id] = []);
     bookings.forEach(b => {
-        const isActiveToday = b.startDate <= todayString && b.endDate >= todayString;
-        if (isActiveToday && (b.status === 'Approved' || b.status === 'Ongoing' || b.status === 'Requesting')) {
+        const isActiveOnSelectedDate = b.startDate <= selectedDateString && b.endDate >= selectedDateString;
+        if (isActiveOnSelectedDate && (b.status === 'Approved' || b.status === 'Ongoing' || b.status === 'Requesting')) {
             if (result[b.vehicleId]) {
                 result[b.vehicleId].push(b);
             }
         }
     });
     return result;
-}, [bookings, vehicles, todayString]);
+}, [bookings, vehicles, selectedDateString]);
 
   const getBookingForSlot = (vehicleId: string, slot: string) => {
     const hour = Number(slot.slice(0, 2));
     return getTimelineBookingForHour(
       bookingsByVehicle[vehicleId] ?? [],
-      todayString,
+      selectedDateString,
       hour,
       statusFilter
     );
@@ -155,7 +158,7 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
             </div>
             {timeSlots.map((slot) => {
               const slotHour = getHours(parse(slot, "HH:mm", new Date()));
-              const isCurrentHour = isClient && slotHour === new Date().getHours();
+              const isCurrentHour = isClient && isSelectedDateToday && slotHour === new Date().getHours();
               return (
               <div
                 key={slot}
@@ -193,11 +196,12 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
 
                 {timeSlots.map((slot) => {
                   const booking = getBookingForSlot(vehicle.id, slot);
-                  const slotHour = getHours(parse(slot, "HH:mm", new Date()));
                   const now = new Date();
-                  const isPastSlot =
-                    isClient &&
-                    isAfter(now, set(now, { hours: slotHour + 1, minutes: 0 }));
+                  const slotEnd = addHours(
+                    parse(`${selectedDateString} ${slot}`, "yyyy-MM-dd HH:mm", new Date()),
+                    1
+                  );
+                  const isPastSlot = isClient && isAfter(now, slotEnd);
                   const isOwner = Boolean(
                     user
                     && booking
@@ -225,7 +229,7 @@ export function VehicleTimeline({ vehicles, bookings, onBookNow, onEditBooking, 
                                 if (canEdit) {
                                     onEditBooking(booking, vehicle);
                                 } else if (!isDisabled) {
-                                    onBookNow(vehicle, slot);
+                                    onBookNow(vehicle, slot, selectedDate);
                                 }
                            }}
                             disabled={isDisabled && !(usesTouchDetails && booking)}

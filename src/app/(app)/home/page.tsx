@@ -9,7 +9,7 @@ import { useAppContext } from "@/context/app-context";
 import { Skeleton } from "@/components/ui/skeleton";
 import { VehicleTimeline } from "@/components/vehicle-timeline";
 import { cn } from "@/lib/utils";
-import { Search, Plus, Phone, Car, HelpCircle, ShieldCheck, Wrench, CheckCircle } from "lucide-react";
+import { Search, Plus, Phone, Car, HelpCircle, ShieldCheck, Wrench, CheckCircle, CalendarDays, ChevronLeft, ChevronRight } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
@@ -22,8 +22,10 @@ import { Button } from "@/components/ui/button";
 import { AdPopup } from "@/components/ad-popup";
 import { useSearchParams } from "next/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { isAfter, parseISO, format } from "date-fns";
+import { isAfter, parseISO, format, addDays, subDays, isSameDay } from "date-fns";
 import { Clock } from "lucide-react";
+import { Calendar } from "@/components/ui/calendar";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
     getBookingDisplayStatus,
     getTimelineBookingForHour,
@@ -163,8 +165,11 @@ function VehicleDisplay() {
     const [selectedBooking, setSelectedBooking] = useState<Booking | null>(null);
     const [isBookingFormOpen, setIsBookingFormOpen] = useState(false);
     const [selectedTime, setSelectedTime] = useState<string | null>(null);
+    const [selectedBookingDate, setSelectedBookingDate] = useState<Date | null>(null);
     const [activeTab, setActiveTab] = useState<'vehicles' | 'motorcycles' | 'drivers' | 'timeline'>('vehicles');
     const [timelineStatusFilter, setTimelineStatusFilter] = useState<VehicleDisplayStatus | null>(null);
+    const [timelineDate, setTimelineDate] = useState<Date>(() => new Date());
+    const [isTimelineDatePickerOpen, setIsTimelineDatePickerOpen] = useState(false);
 
     const [searchTerm, setSearchTerm] = useState("");
     const [statusFilter, setStatusFilter] = useState<VehicleDisplayStatus | "all">("all");
@@ -190,7 +195,7 @@ function VehicleDisplay() {
     }, [searchParams]);
 
     const canSubmitRequest = isAttendee || isApprover;
-    const todayString = useMemo(() => format(new Date(), 'yyyy-MM-dd'), []);
+    const timelineDateString = useMemo(() => format(timelineDate, 'yyyy-MM-dd'), [timelineDate]);
     const activeBookings = useMemo(() => [
         ...bookings.requesting,
         ...bookings.approved,
@@ -254,19 +259,18 @@ function VehicleDisplay() {
 
             const visibleBookings = activeBookings.filter(booking => (
                 booking.vehicleId === vehicle.id
-                && booking.startDate <= todayString
-                && booking.endDate >= todayString
+                && booking.startDate <= timelineDateString
+                && booking.endDate >= timelineDateString
             ));
 
             if (timelineStatusFilter === 'Available') {
-                return getVehicleDisplayStatus(vehicle) === 'Available'
-                    && visibleBookings.length === 0;
+                return visibleBookings.length === 0;
             }
 
             return Array.from({ length: 24 }, (_, hour) => hour).some(hour => {
                 const displayedBooking = getTimelineBookingForHour(
                     visibleBookings,
-                    todayString,
+                    timelineDateString,
                     hour,
                     timelineStatusFilter
                 );
@@ -275,9 +279,9 @@ function VehicleDisplay() {
                     : false;
             });
         });
-    }, [activeBookings, branchFilteredVehicles, timelineStatusFilter, todayString]);
+    }, [activeBookings, branchFilteredVehicles, timelineStatusFilter, timelineDateString]);
 
-    const handleBookVehicle = (vehicle: Vehicle, time?: string) => {
+    const handleBookVehicle = (vehicle: Vehicle, time?: string, date?: Date) => {
         if (!user) {
             toast({
                 variant: "destructive",
@@ -297,6 +301,7 @@ function VehicleDisplay() {
         setSelectedVehicle(vehicle);
         setSelectedBooking(null);
         setSelectedTime(time || null);
+        setSelectedBookingDate(date || null);
         setIsBookingFormOpen(true);
     };
 
@@ -323,7 +328,7 @@ function VehicleDisplay() {
         }
         // Select a random available vehicle from the filtered list
         const randomVehicle = availableVehicles[Math.floor(Math.random() * availableVehicles.length)];
-        handleBookVehicle(randomVehicle);
+        handleBookVehicle(randomVehicle, undefined, activeTab === 'timeline' ? timelineDate : undefined);
     };
 
     const handleEditBooking = (booking: Booking, vehicle: Vehicle) => {
@@ -337,6 +342,7 @@ function VehicleDisplay() {
         }
         setSelectedBooking(booking);
         setSelectedVehicle(vehicle);
+        setSelectedBookingDate(null);
         setIsBookingFormOpen(true);
     };
 
@@ -499,6 +505,67 @@ function VehicleDisplay() {
                 {activeTab === 'timeline' && (
                     <div className="space-y-4">
                         <div className="glass-panel flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1.5 rounded-2xl border p-2 text-sm text-[#c5d5ed]">
+                            <div className="flex w-full items-center justify-center gap-1 border-b border-white/[0.1] pb-2">
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-8 w-8 rounded-full text-muted-foreground hover:bg-white/[0.08] hover:text-foreground"
+                                    onClick={() => setTimelineDate(current => subDays(current, 1))}
+                                    aria-label="View previous date"
+                                >
+                                    <ChevronLeft className="h-4 w-4" />
+                                </Button>
+                                <Popover open={isTimelineDatePickerOpen} onOpenChange={setIsTimelineDatePickerOpen}>
+                                    <PopoverTrigger asChild>
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            className="h-8 min-w-40 rounded-full border-cyan-200/25 bg-cyan-300/10 px-3 text-xs font-medium text-cyan-100 hover:bg-cyan-300/15 sm:text-sm"
+                                        >
+                                            <CalendarDays className="mr-2 h-4 w-4" />
+                                            {isSameDay(timelineDate, new Date())
+                                                ? `ມື້ນີ້ · ${format(timelineDate, 'dd/MM/yyyy')}`
+                                                : format(timelineDate, 'dd/MM/yyyy')}
+                                        </Button>
+                                    </PopoverTrigger>
+                                    <PopoverContent className="w-auto p-0" align="center">
+                                        <Calendar
+                                            mode="single"
+                                            selected={timelineDate}
+                                            onSelect={(date) => {
+                                                if (!date) return;
+                                                setTimelineDate(date);
+                                                setIsTimelineDatePickerOpen(false);
+                                            }}
+                                            initialFocus
+                                        />
+                                        <div className="border-t p-2">
+                                            <Button
+                                                type="button"
+                                                variant="ghost"
+                                                className="w-full"
+                                                onClick={() => {
+                                                    setTimelineDate(new Date());
+                                                    setIsTimelineDatePickerOpen(false);
+                                                }}
+                                            >
+                                                ກັບຄືນຫາມື້ນີ້
+                                            </Button>
+                                        </div>
+                                    </PopoverContent>
+                                </Popover>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="icon"
+                                    className="h-8 w-8 rounded-full text-muted-foreground hover:bg-white/[0.08] hover:text-foreground"
+                                    onClick={() => setTimelineDate(current => addDays(current, 1))}
+                                    aria-label="View next date"
+                                >
+                                    <ChevronRight className="h-4 w-4" />
+                                </Button>
+                            </div>
                             <button onClick={() => handleTimelineFilterClick(null)} className={cn("flex items-center gap-2 rounded-full border border-transparent px-3 py-1.5 text-xs transition-all sm:text-sm", !timelineStatusFilter ? 'border-cyan-200/30 bg-cyan-300/15 text-cyan-100 shadow-[0_0_12px_rgba(103,232,249,0.12)]' : 'hover:bg-white/[0.06]')}>
                                 <span>ທັງໝົດ</span>
                             </button>
@@ -522,6 +589,7 @@ function VehicleDisplay() {
                             <VehicleTimeline 
                                 vehicles={timelineVehicles} 
                                 bookings={activeBookings} 
+                                selectedDate={timelineDate}
                                 onBookNow={handleBookVehicle} 
                                 onEditBooking={handleEditBooking} 
                                 canBook={canSubmitRequest}
@@ -540,6 +608,7 @@ function VehicleDisplay() {
                     onOpenChange={setIsBookingFormOpen}
                     onBookingCreated={handleBookingCreated}
                     initialTime={selectedTime}
+                    initialDate={selectedBookingDate}
                     bookings={activeBookings}
                     activeTab={activeTab === 'drivers' ? 'vehicles' : activeTab}
                 />
