@@ -254,7 +254,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                         data-ai-hint={vehicle.dataAiHint}
                         sizes="(max-width: 640px) 96px, 128px"
                     />
-                    {isOngoing && activeDriverName && (
+                    {(isOngoing || isApproved) && activeDriverName && (
                         <Avatar
                             className="absolute left-1/2 top-1/2 z-10 h-9 w-9 -translate-x-1/2 -translate-y-1/2 border-2 border-white bg-[#dfeaf3] shadow-[0_3px_12px_rgba(2,10,25,0.55),0_0_0_2px_rgba(110,148,255,0.55)] sm:h-10 sm:w-10"
                             aria-label={`Driver: ${activeDriverName}`}

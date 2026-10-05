@@ -8,7 +8,7 @@ import { collection, onSnapshot, query, deleteField, doc, setDoc } from 'firebas
 import { cloudFunctions, db } from '@/lib/firebase';
 import { httpsCallable } from 'firebase/functions';
 import { toast } from '@/hooks/use-toast';
-import { isBefore, parse } from 'date-fns';
+import { parse } from 'date-fns';
 import { checkOverlap } from '@/lib/utils';
 import { auth } from '@/lib/firebase';
 import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut as firebaseSignOut, type User as FirebaseAuthUser } from 'firebase/auth';
@@ -112,6 +112,43 @@ const sortBookings = (a: Booking, b: Booking) => {
     const dateA = new Date(`${a.startDate}T${a.goingTime}`);
     const dateB = new Date(`${b.startDate}T${b.goingTime}`);
     return dateB.getTime() - dateA.getTime();
+};
+
+const getBookingDateTime = (date: string, time: string) => {
+    const value = parse(`${date} ${time}`, 'yyyy-MM-dd HH:mm', new Date()).getTime();
+    return Number.isNaN(value) ? null : value;
+};
+
+const selectVehicleCardBooking = (bookings: Booking[], now: number) => {
+    const withTimes = bookings.map(booking => ({
+        booking,
+        start: getBookingDateTime(booking.startDate, booking.goingTime),
+        end: getBookingDateTime(booking.endDate, booking.comebackTime),
+    }));
+
+    const ongoing = withTimes
+        .filter(item => item.booking.status === 'Ongoing')
+        .sort((a, b) => (b.start ?? 0) - (a.start ?? 0))[0];
+    if (ongoing) return ongoing.booking;
+
+    const current = withTimes
+        .filter(item => item.start !== null && item.end !== null && item.start <= now && item.end >= now)
+        .sort((a, b) => {
+            const statusPriority = (booking: Booking) => booking.status === 'Approved' ? 0 : 1;
+            return statusPriority(a.booking) - statusPriority(b.booking) || (a.start! - b.start!);
+        })[0];
+    if (current) return current.booking;
+
+    const upcoming = withTimes
+        .filter(item => item.start !== null && item.start > now)
+        .sort((a, b) => (a.start! - b.start!))[0];
+    if (upcoming) return upcoming.booking;
+
+    const mostRecentlyExpired = withTimes
+        .filter(item => item.end !== null)
+        .sort((a, b) => (b.end! - a.end!))[0];
+
+    return mostRecentlyExpired?.booking || bookings[0];
 };
 
 export const AppProvider = ({ children }: { children: ReactNode }) => {
@@ -327,7 +364,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                 .filter(b => b.vehicleId === v.id)
                 .sort((a, b) => new Date(`${a.startDate}T${a.goingTime}`).getTime() - new Date(`${b.startDate}T${b.goingTime}`).getTime());
             
-            const booking = vehicleBookings[0];
+            const booking = selectVehicleCardBooking(vehicleBookings, Date.now());
             if (booking) {
                 return { 
                     ...v, 
