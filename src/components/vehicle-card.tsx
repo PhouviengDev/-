@@ -192,20 +192,22 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
   const bookedByImageUrl = bookedByAttendee?.imageUrl
     || (vehicle.bookedByEmail?.toLowerCase() === user?.email?.toLowerCase() ? user?.photoURL : undefined);
   const bookingAttendeeProfiles = useMemo(() => {
+    return bookingAttendeeNames
+      .map(name => {
+        const normalizedName = normalizePersonName(name);
+        const attendee = attendees.find(item => normalizePersonName(item.name) === normalizedName);
+        return { name, imageUrl: attendee?.imageUrl };
+      });
+  }, [attendees, bookingAttendeeNames]);
+  const additionalBookingAttendeeProfiles = useMemo(() => {
     const bookedByNames = new Set(
       [bookedByUserName, bookedByAttendee?.name]
         .filter((name): name is string => Boolean(name))
         .map(normalizePersonName)
     );
 
-    return bookingAttendeeNames
-      .filter(name => !bookedByNames.has(normalizePersonName(name)))
-      .map(name => {
-        const normalizedName = normalizePersonName(name);
-        const attendee = attendees.find(item => normalizePersonName(item.name) === normalizedName);
-        return { name, imageUrl: attendee?.imageUrl };
-      });
-  }, [attendees, bookedByAttendee?.name, bookedByUserName, bookingAttendeeNames]);
+    return bookingAttendeeProfiles.filter(profile => !bookedByNames.has(normalizePersonName(profile.name)));
+  }, [bookedByAttendee?.name, bookedByUserName, bookingAttendeeProfiles]);
 
   const isPastStartTime = useMemo(() => {
     if (!vehicle.startDate || !vehicle.goingTime) return false;
@@ -288,7 +290,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                                 <PersonProfileRow
                                     name={activeDriverName}
                                     imageUrl={activeDriverImageUrl}
-                                    hidden={isOngoing}
+                                    hidden={isOngoing || isApproved}
                                     roleLabel="ໂຊເຟີ"
                                 />
                             )}
@@ -327,9 +329,9 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                            {bookedByDisplayName && (
                                 <BookingPersonRow name={bookedByDisplayName} role="booker" imageUrl={bookedByImageUrl} />
                            )}
-                           {bookingAttendeeProfiles.length > 0 && (
+                           {additionalBookingAttendeeProfiles.length > 0 && (
                                 <div className="space-y-1" aria-label="ຜູ້ຮ່ວມເດີນທາງ">
-                                    {bookingAttendeeProfiles.map(profile => (
+                                    {additionalBookingAttendeeProfiles.map(profile => (
                                         <BookingPersonRow
                                           key={profile.name}
                                           name={profile.name}

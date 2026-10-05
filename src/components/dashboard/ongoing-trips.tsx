@@ -8,7 +8,7 @@ import {
   CardTitle,
   CardFooter,
 } from "@/components/ui/card"
-import type { Booking, Vehicle, Driver } from "@/lib/types"
+import type { Booking, Vehicle, Driver, Attendee } from "@/lib/types"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
@@ -69,6 +69,10 @@ function formatArrivalPoint(point: any, index: number): string {
   }
 
   return `Point ${index + 1}`
+}
+
+function normalizePersonName(name: string) {
+  return name.normalize("NFC").trim().replace(/\s+/g, " ").toLocaleLowerCase()
 }
 
 /* ===========================
@@ -177,16 +181,31 @@ function OngoingTripCard({
   booking,
   vehicle,
   driver,
+  attendeeDirectory,
   onFinishTrip,
   onEditTrip,
 }: {
   booking: Booking
   vehicle?: Vehicle
   driver?: Driver
+  attendeeDirectory: Attendee[]
   onFinishTrip: (booking: Booking, endKilometers: number) => void
   onEditTrip?: (booking: Booking) => void
 }) {
   const arrivalPoints = booking.arrivalPoints || []
+  const travellerProfiles = useMemo(() => {
+    const uniqueNames = Array.from(
+      new Set((booking.attendees || []).map(name => name.trim()).filter(Boolean))
+    )
+
+    return uniqueNames.map(name => {
+      const normalizedName = normalizePersonName(name)
+      const attendee = attendeeDirectory.find(
+        item => normalizePersonName(item.name) === normalizedName
+      )
+      return { name, imageUrl: attendee?.imageUrl }
+    })
+  }, [attendeeDirectory, booking.attendees])
 
   return (
     <Card className="rounded-xl shadow-lg flex flex-col">
@@ -224,6 +243,32 @@ function OngoingTripCard({
             <span>{formatDestination(booking.toDestination)}</span>
           </div>
         </div>
+        {travellerProfiles.length > 0 && (
+          <div className="space-y-2 border-t border-white/[0.1] pt-3">
+            <div className="flex items-center gap-2 text-xs font-semibold text-muted-foreground">
+              <Users className="h-4 w-4 text-chart-4" />
+              <span>ຜູ້ເດີນທາງ</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {travellerProfiles.map(profile => (
+                <div
+                  key={profile.name}
+                  className="flex min-w-0 items-center gap-2 rounded-full border border-white/[0.12] bg-white/[0.05] py-1 pl-1 pr-3"
+                >
+                  <Avatar className="h-8 w-8 shrink-0 border-2 border-[#9FB8FF]/70 bg-[#dfeaf3]">
+                    <AvatarImage src={profile.imageUrl || undefined} alt={profile.name} className="object-cover" />
+                    <AvatarFallback className="bg-primary/15 text-[10px] font-semibold text-primary">
+                      {profile.name.charAt(0)}
+                    </AvatarFallback>
+                  </Avatar>
+                  <span className="max-w-44 truncate text-xs font-medium text-foreground" title={profile.name}>
+                    {profile.name}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </CardContent>
 
       <CardFooter className="mt-auto flex justify-between">
@@ -255,7 +300,7 @@ export function OngoingTrips({
   onFinishTrip: (booking: Booking, endKilometers: number) => void
   onEditTrip?: (booking: Booking) => void
 }) {
-  const { vehicles, drivers } = useAppContext();
+  const { vehicles, drivers, attendees } = useAppContext();
   const grouped = useMemo(() => {
     return ongoingBookings.reduce((acc, b) => {
       acc[b.startDate] ??= []
@@ -278,10 +323,11 @@ export function OngoingTrips({
             {bookings.map((b) => (
               <OngoingTripCard
                 key={b.id}
-                booking={b}
-                vehicle={vehicles.find((v) => v.id === b.vehicleId)}
-                driver={drivers.find((d) => d.name === b.driver)}
-                onFinishTrip={onFinishTrip}
+                 booking={b}
+                 vehicle={vehicles.find((v) => v.id === b.vehicleId)}
+                 driver={drivers.find((d) => d.name === b.driver)}
+                 attendeeDirectory={attendees}
+                 onFinishTrip={onFinishTrip}
                 onEditTrip={onEditTrip}
               />
             ))}

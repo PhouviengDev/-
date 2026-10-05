@@ -1,10 +1,10 @@
 
 "use client"
 
-import { ArrowRight, Calendar, Repeat2, UserRound } from "lucide-react";
+import { ArrowRight, Calendar, Repeat2, Search, UserRound, UsersRound } from "lucide-react";
 import { useAppContext } from "@/context/app-context";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { isThisYear, parseISO, format } from "date-fns";
 import { DriverFeedbackList } from "@/components/dashboard/driver-feedback-list";
 import { CarWorkloadChart } from "@/components/dashboard/car-workload-chart";
@@ -15,6 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Input } from "@/components/ui/input";
 
 const formatTransactionDate = (value: string, pattern: string) => {
   try {
@@ -24,8 +25,17 @@ const formatTransactionDate = (value: string, pattern: string) => {
   }
 };
 
+const normalizePersonName = (value: string) => (
+  value.normalize("NFC").trim().replace(/\s+/g, " ").toLocaleLowerCase()
+);
+
+const normalizeSearchValue = (value: string) => value.trim().toLocaleLowerCase();
+
+const compactSearchValue = (value: string) => normalizeSearchValue(value).replace(/[\s-]+/g, "");
+
 export function DashboardClientPage() {
   const { vehicles, drivers, attendees, bookings } = useAppContext();
+  const [tripSearchTerm, setTripSearchTerm] = useState("");
 
   const allBookings = useMemo(() => [
     ...bookings.requesting,
@@ -53,7 +63,7 @@ export function DashboardClientPage() {
     return bookings.completed.filter(b => b.status === 'Completed' && b.rating);
   }, [bookings.completed]);
 
-  const tripTransactions = useMemo(() => {
+  const completedTripTransactions = useMemo(() => {
     return allBookings
       .filter(booking => {
         if (booking.status !== 'Completed') return false;
@@ -68,9 +78,28 @@ export function DashboardClientPage() {
         b.startDate.localeCompare(a.startDate)
         || b.goingTime.localeCompare(a.goingTime)
         || b.id.localeCompare(a.id)
-      ))
-      .slice(0, 50);
+      ));
   }, [allBookings]);
+
+  const tripTransactions = useMemo(() => {
+    const query = normalizeSearchValue(tripSearchTerm);
+    const compactQuery = compactSearchValue(tripSearchTerm);
+
+    return completedTripTransactions
+      .filter(booking => {
+        if (!query) return true;
+
+        const vehicle = vehicles.find(item => item.id === booking.vehicleId);
+        const searchableValues = [booking.vehicle, vehicle?.name, vehicle?.licensePlate]
+          .filter((value): value is string => Boolean(value));
+
+        return searchableValues.some(value => (
+          normalizeSearchValue(value).includes(query)
+          || (compactQuery.length > 0 && compactSearchValue(value).includes(compactQuery))
+        ));
+      })
+      .slice(0, 50);
+  }, [completedTripTransactions, tripSearchTerm, vehicles]);
 
   const transferTrips = useMemo(() => {
     return allBookings
@@ -132,6 +161,17 @@ export function DashboardClientPage() {
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
+                            <div className="relative mb-3">
+                                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                                <Input
+                                    type="search"
+                                    value={tripSearchTerm}
+                                    onChange={event => setTripSearchTerm(event.target.value)}
+                                    placeholder="ຄົ້ນຫາຊື່ລົດ ຫຼື ເລກທະບຽນ..."
+                                    aria-label="ຄົ້ນຫາຖ້ຽວທີ່ສຳເລັດແລ້ວດ້ວຍຊື່ລົດ ຫຼື ເລກທະບຽນ"
+                                    className="pl-9"
+                                />
+                            </div>
                             {tripTransactions.length === 0 ? (
                                 <div className="flex min-h-40 flex-col items-center justify-center rounded-xl border border-dashed border-border/70 px-4 text-center">
                                     <Calendar className="mb-2 h-6 w-6 text-primary" />
@@ -146,10 +186,20 @@ export function DashboardClientPage() {
                                         {tripTransactions.map(booking => {
                                             const vehicle = vehicles.find(item => item.id === booking.vehicleId);
                                             const driverName = booking.driver?.trim() || "ບໍ່ລະບຸໂຊເຟີ";
-                                            const normalizedDriverName = driverName.toLocaleLowerCase();
-                                            const driverProfile = drivers.find(item => item.name.trim().toLocaleLowerCase() === normalizedDriverName);
-                                            const selfDriveProfile = attendees.find(item => item.name.trim().toLocaleLowerCase() === normalizedDriverName);
+                                            const normalizedDriverName = normalizePersonName(driverName);
+                                            const driverProfile = drivers.find(item => normalizePersonName(item.name) === normalizedDriverName);
+                                            const selfDriveProfile = attendees.find(item => normalizePersonName(item.name) === normalizedDriverName);
                                             const driverImageUrl = driverProfile?.imageUrl || selfDriveProfile?.imageUrl;
+                                            const travellerProfiles = Array.from(new Set(
+                                                (booking.attendees || [])
+                                                    .map(name => name.trim())
+                                                    .filter(Boolean)
+                                            )).map(name => ({
+                                                name,
+                                                imageUrl: attendees.find(item => (
+                                                    normalizePersonName(item.name) === normalizePersonName(name)
+                                                ))?.imageUrl,
+                                            }));
 
                                             return (
                                                 <article
@@ -192,6 +242,35 @@ export function DashboardClientPage() {
                                                     <p className="mt-1.5 line-clamp-2 text-xs text-muted-foreground">
                                                         {booking.purpose || "ບໍ່ລະບຸຈຸດປະສົງ"}
                                                     </p>
+                                                    {travellerProfiles.length > 0 && (
+                                                        <div className="mt-2 border-t border-border/50 pt-2">
+                                                            <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
+                                                                <UsersRound className="h-3.5 w-3.5 text-primary" />
+                                                                <span>ຜູ້ເດີນທາງ ({travellerProfiles.length})</span>
+                                                            </div>
+                                                            <div className="flex flex-wrap gap-1.5">
+                                                                {travellerProfiles.map(traveller => (
+                                                                    <div
+                                                                        key={traveller.name}
+                                                                        className="flex min-w-0 max-w-full items-center gap-1.5 rounded-full border border-border/60 bg-background/35 py-1 pl-1 pr-2"
+                                                                        title={traveller.name}
+                                                                    >
+                                                                        <Avatar className="h-7 w-7 shrink-0 border border-primary/35">
+                                                                            {traveller.imageUrl && (
+                                                                                <AvatarImage src={traveller.imageUrl} alt={traveller.name} />
+                                                                            )}
+                                                                            <AvatarFallback className="bg-primary/10 text-[10px] font-semibold text-primary">
+                                                                                {traveller.name.slice(0, 1).toLocaleUpperCase()}
+                                                                            </AvatarFallback>
+                                                                        </Avatar>
+                                                                        <span className="max-w-40 truncate text-xs font-medium">
+                                                                            {traveller.name}
+                                                                        </span>
+                                                                    </div>
+                                                                ))}
+                                                            </div>
+                                                        </div>
+                                                    )}
                                                 </article>
                                             );
                                         })}
