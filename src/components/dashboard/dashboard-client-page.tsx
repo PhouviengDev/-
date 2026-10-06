@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
+import { TripUtilizationChart } from "@/components/dashboard/trip-utilization-chart";
 
 const formatTransactionDate = (value: string, pattern: string) => {
   try {
@@ -190,6 +191,12 @@ export function DashboardClientPage() {
                                             const driverProfile = drivers.find(item => normalizePersonName(item.name) === normalizedDriverName);
                                             const selfDriveProfile = attendees.find(item => normalizePersonName(item.name) === normalizedDriverName);
                                             const driverImageUrl = driverProfile?.imageUrl || selfDriveProfile?.imageUrl;
+                                            const tripStartTime = booking.startedAt
+                                                ? formatTransactionDate(booking.startedAt, "HH:mm")
+                                                : booking.goingTime;
+                                            const tripEndTime = booking.finishedAt
+                                                ? formatTransactionDate(booking.finishedAt, "HH:mm")
+                                                : booking.comebackTime;
                                             const travellerProfiles = Array.from(new Set(
                                                 (booking.attendees || [])
                                                     .map(name => name.trim())
@@ -233,6 +240,14 @@ export function DashboardClientPage() {
                                                             {formatTransactionDate(booking.startDate, "dd MMM yyyy")} · {booking.goingTime}–{booking.comebackTime}
                                                         </p>
                                                         <p className="truncate sm:text-right">ຜູ້ຈອງ: {booking.user}</p>
+                                                    </div>
+                                                    <div className="mt-2 flex flex-wrap gap-1.5 text-[11px]">
+                                                        <span className="rounded-md border border-border/60 bg-background/35 px-2 py-1">
+                                                            ເລີ່ມຖ້ຽວ: <strong className="font-semibold text-foreground">{tripStartTime}</strong>
+                                                        </span>
+                                                        <span className="rounded-md border border-border/60 bg-background/35 px-2 py-1">
+                                                            ສິ້ນສຸດຖ້ຽວ: <strong className="font-semibold text-foreground">{tripEndTime}</strong>
+                                                        </span>
                                                     </div>
                                                     <div className="mt-2 flex min-w-0 items-center gap-1.5 text-xs">
                                                         <span className="truncate">{booking.fromDestination || "N/A"}</span>
@@ -341,6 +356,7 @@ export function DashboardClientPage() {
                         </CardContent>
                     </Card>
                 </div>
+                <TripUtilizationChart bookings={allBookings} drivers={drivers} vehicles={vehicles} />
             </TabsContent>
 
             <TabsContent value="user-comment" className="mt-0">
