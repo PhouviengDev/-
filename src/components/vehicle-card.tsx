@@ -98,6 +98,9 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
   const isUnavailable = isOngoing || isMaintenance;
   const showBookingButton = !(isUnavailable && !isRequesting);
   const displayStatus = getVehicleDisplayStatus(vehicle);
+  const showTravellerProfiles = displayStatus === 'Approved'
+    || displayStatus === 'Ongoing'
+    || displayStatus === 'On trip province';
   const statusMeta = VEHICLE_STATUS_META[displayStatus];
   const StatusIcon = displayStatus === 'Maintenance'
     ? Wrench
@@ -192,13 +195,26 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
   const bookedByImageUrl = bookedByAttendee?.imageUrl
     || (vehicle.bookedByEmail?.toLowerCase() === user?.email?.toLowerCase() ? user?.photoURL : undefined);
   const bookingAttendeeProfiles = useMemo(() => {
+    const isSelfDriveBooking = normalizePersonName(vehicle.driver || '') === normalizePersonName('ຂໍຂັບເອງ');
+    const driverNames = new Set(
+      [
+        vehicle.driver,
+        activeDriverName,
+        ...(isSelfDriveBooking ? [bookedByUserName, bookedByAttendee?.name] : []),
+      ]
+        .filter((name): name is string => Boolean(name))
+        .map(normalizePersonName)
+    );
+
     return bookingAttendeeNames
       .map(name => {
         const normalizedName = normalizePersonName(name);
         const attendee = attendees.find(item => normalizePersonName(item.name) === normalizedName);
-        return { name, imageUrl: attendee?.imageUrl };
-      });
-  }, [attendees, bookingAttendeeNames]);
+        return { name, imageUrl: attendee?.imageUrl, normalizedName };
+      })
+      .filter(profile => !driverNames.has(profile.normalizedName))
+      .map(({ name, imageUrl }) => ({ name, imageUrl }));
+  }, [activeDriverName, attendees, bookedByAttendee?.name, bookedByUserName, bookingAttendeeNames, vehicle.driver]);
   const additionalBookingAttendeeProfiles = useMemo(() => {
     const bookedByNames = new Set(
       [bookedByUserName, bookedByAttendee?.name]
@@ -294,7 +310,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                                     roleLabel="ໂຊເຟີ"
                                 />
                             )}
-                            {bookingAttendeeProfiles.length > 0 && (
+                            {showTravellerProfiles && bookingAttendeeProfiles.length > 0 && (
                               <div className="w-full space-y-1" aria-label="ຜູ້ຮ່ວມເດີນທາງ">
                                 {bookingAttendeeProfiles.map(profile => (
                                   <BookingPersonRow
@@ -329,7 +345,7 @@ export function VehicleCard({ vehicle, onBookNow }: VehicleCardProps) {
                            {bookedByDisplayName && (
                                 <BookingPersonRow name={bookedByDisplayName} role="booker" imageUrl={bookedByImageUrl} />
                            )}
-                           {additionalBookingAttendeeProfiles.length > 0 && (
+                           {showTravellerProfiles && additionalBookingAttendeeProfiles.length > 0 && (
                                 <div className="space-y-1" aria-label="ຜູ້ຮ່ວມເດີນທາງ">
                                     {additionalBookingAttendeeProfiles.map(profile => (
                                         <BookingPersonRow
