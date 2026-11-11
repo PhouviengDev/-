@@ -68,9 +68,13 @@ const DRIVER_STATUS_META: Record<Driver["status"], { label: string; className: s
 };
 
 const DRIVER_TRIP_CHART_CONFIG = {
-  trips: {
-    label: "ຈຳນວນຖ້ຽວ",
+  normalTrips: {
+    label: "ຖ້ຽວປົກກະຕິ",
     color: "#49bdd5",
+  },
+  provinceTrips: {
+    label: "ຖ້ຽວຕ່າງແຂວງ",
+    color: "#e17daa",
   },
 };
 
@@ -205,11 +209,21 @@ export function TripUtilizationChart({ bookings, drivers, vehicles }: TripUtiliz
 
   const driverStatisticsData = useMemo(() => (
     driverTripGroups
-      .map(group => ({
-        name: group.driverName,
-        trips: group.trips.length,
-      }))
-      .sort((a, b) => b.trips - a.trips || a.name.localeCompare(b.name))
+      .map(group => {
+        const provinceTrips = group.trips.filter(trip => (
+          trip.booking.startDate !== trip.booking.endDate
+        )).length;
+
+        return {
+          name: group.driverStatus === "On trip province"
+            ? `${group.driverName} (ຕ່າງແຂວງ)`
+            : group.driverName,
+          normalTrips: group.trips.length - provinceTrips,
+          provinceTrips,
+          totalTrips: group.trips.length,
+        };
+      })
+      .sort((a, b) => b.totalTrips - a.totalTrips || a.name.localeCompare(b.name))
   ), [driverTripGroups]);
 
   const summary = useMemo(() => {
@@ -294,6 +308,9 @@ export function TripUtilizationChart({ bookings, drivers, vehicles }: TripUtiliz
               <h3 className="text-sm font-semibold">ສະຖິຕິຈຳນວນຖ້ຽວຂອງໂຊເຟີ</h3>
               <p className="text-xs text-muted-foreground">ຈຳນວນຖ້ຽວທີ່ສຳເລັດຂອງໂຊເຟີແຕ່ລະຄົນໃນວັນທີ່ເລືອກ</p>
             </div>
+            <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
+              <Legend colorClass="bg-[#49bdd5]" label="ຖ້ຽວປົກກະຕິ" />
+            </div>
             <ChartContainer
               config={DRIVER_TRIP_CHART_CONFIG}
               className="w-full"
@@ -316,7 +333,7 @@ export function TripUtilizationChart({ bookings, drivers, vehicles }: TripUtiliz
                 <YAxis
                   type="category"
                   dataKey="name"
-                  width={180}
+                  width={235}
                   tickLine={false}
                   axisLine={false}
                   tick={{ fontSize: 11 }}
@@ -326,13 +343,19 @@ export function TripUtilizationChart({ bookings, drivers, vehicles }: TripUtiliz
                   content={<ChartTooltipContent indicator="line" />}
                 />
                 <Bar
-                  dataKey="trips"
-                  fill="var(--color-trips)"
+                  dataKey="normalTrips"
+                  stackId="trips"
+                  fill="var(--color-normalTrips)"
+                  radius={[5, 0, 0, 5]}
+                />
+                <Bar
+                  dataKey="provinceTrips"
+                  stackId="trips"
+                  fill="var(--color-provinceTrips)"
                   radius={[0, 5, 5, 0]}
-                  minPointSize={2}
                 >
                   <LabelList
-                    dataKey="trips"
+                    dataKey="totalTrips"
                     position="right"
                     className="fill-foreground text-xs font-semibold"
                   />
@@ -343,7 +366,8 @@ export function TripUtilizationChart({ bookings, drivers, vehicles }: TripUtiliz
         )}
 
         <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-muted-foreground">
-          <Legend colorClass="bg-cyan-400/75" label="ສຳເລັດແລ້ວ" />
+          <Legend colorClass="bg-cyan-400/75" label="ຖ້ຽວປົກກະຕິ" />
+          <Legend colorClass="bg-pink-400/75" label="ຖ້ຽວຕ່າງແຂວງ" />
         </div>
 
         {driverTripGroups.length === 0 ? (
@@ -424,7 +448,9 @@ export function TripUtilizationChart({ bookings, drivers, vehicles }: TripUtiliz
                               <div
                                 className={cn(
                                   "absolute inset-y-1 flex min-w-10 items-center justify-between gap-2 overflow-hidden rounded-md border px-2 text-[11px] font-semibold shadow-sm",
-                                  "border-cyan-200/60 bg-cyan-400/75 text-cyan-950"
+                                  trip.booking.startDate !== trip.booking.endDate
+                                    ? "border-pink-200/60 bg-pink-400/75 text-pink-950"
+                                    : "border-cyan-200/60 bg-cyan-400/75 text-cyan-950"
                                 )}
                                 style={{ left: `${left}%`, width: `${width}%` }}
                                 title={`${group.driverName} · ${trip.vehicleName} · ${trip.startTime}–${trip.endTime}`}

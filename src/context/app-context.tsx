@@ -1,7 +1,7 @@
 
 "use client"
 
-import React, { createContext, useContext, useState, ReactNode, useEffect, useMemo } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useEffect, useMemo, useRef, useCallback } from 'react';
 import type { Vehicle, Booking, Driver, Coordinates, ArrivalPoint, Attendee, Approver, User, Reporter, Announcement, HomeHeaderSettings } from '@/lib/types';
 import { updateVehicle as updateVehicleFs, deleteVehicle as deleteVehicleFs, addBooking as addBookingFs, updateBooking as fbUpdateBooking, transferBookingDriver as transferBookingDriverFs, addVehicle as addVehicleFs, addDriver as addDriverFs, updateDriver as updateDriverFs, deleteDriver as deleteDriverFs, addAttendee as addAttendeeFs, updateAttendee as updateAttendeeFs, deleteAttendee as deleteAttendeeFs, addApprover as addApproverFs, updateApprover as updateApproverFs, deleteApprover as deleteApproverFs, addReporter as addReporterFs, updateReporter as updateReporterFs, deleteReporter as deleteReporterFs } from '@/lib/firestore';
 import { collection, onSnapshot, query, deleteField, doc, setDoc } from 'firebase/firestore';
@@ -11,13 +11,27 @@ import { toast } from '@/hooks/use-toast';
 import { parse } from 'date-fns';
 import { checkOverlap } from '@/lib/utils';
 import { auth } from '@/lib/firebase';
-import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut as firebaseSignOut, type User as FirebaseAuthUser } from 'firebase/auth';
+import { onAuthStateChanged, signInWithPopup, signInWithCredential, GoogleAuthProvider, signOut as firebaseSignOut, type OAuthCredential, type User as FirebaseAuthUser } from 'firebase/auth';
 import { syncExistingPushToken } from '@/lib/firebase-messaging';
+import {
+    clearStoredAuthBridgeSession,
+    createAuthBridgeSession,
+    decryptEncodedUrlPayload,
+    deleteFirestoreHandoff,
+    fetchFirestoreHandoffCredential,
+    inspectAuthBridgeReturnUrl,
+    readStoredAuthBridgeSession,
+    shouldFallbackToAuthBridge,
+    shouldUseAuthBridge,
+    subscribeToFirestoreHandoff,
+    type AuthBridgeSession,
+} from '@/lib/auth-bridge';
 
 interface AppContextType {
     user: User | null;
     loadingAuth: boolean;
     signingIn: boolean;
+    authBridgeOverlayDone: boolean;
     userBranch: string;
     isApprover: boolean;
     isAttendee: boolean;
@@ -155,6 +169,9 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const [user, setUser] = useState<User | null>(null);
     const [loadingAuth, setLoadingAuth] = useState(true);
     const [signingIn, setSigningIn] = useState(false);
+    const [authBridgeOverlayDone, setAuthBridgeOverlayDone] = useState(false);
+    const completingBridgeRef = useRef(false);
+    const activeBridgeCleanupRef = useRef<(() => void) | null>(null);
     const [userBranch, setUserBranch] = useState<string>("HQ");
     const [isApprover, setIsApprover] = useState(false);
     const [isAttendee, setIsAttendee] = useState(false);
@@ -187,7 +204,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
     const [loadingAnnouncement, setLoadingAnnouncement] = useState(true);
     const [loadingHomeHeader, setLoadingHomeHeader] = useState(true);
 
-    const commitSignedInUser = (signedInUser: FirebaseAuthUser) => {
+    const commitSignedInUser = useCallback((signedInUser: FirebaseAuthUser) => {
         document.cookie = `__session=1; path=/; max-age=31536000; SameSite=Lax${window.location.protocol === 'https:' ? '; Secure' : ''}`;
         setUser({
             uid: signedInUser.uid,
@@ -195,14 +212,194 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             email: signedInUser.email,
             photoURL: signedInUser.photoURL,
         });
-    };
+    }, []);
+
+    const completeBridgeSignIn = useCallback(async (sessionId: string, credential: OAuthCredential) => {
+        if (completingBridgeRef.current) return;
+        completingBridgeRef.current = true;
+        setSigningIn(true);
+
+        try {
+            const result = await signInWithCredential(auth, credential);
+            activeBridgeCleanupRef.current?.();
+            activeBridgeCleanupRef.current = null;
+            clearStoredAuthBridgeSession();
+            await deleteFirestoreHandoff(sessionId);
+            commitSignedInUser(result.user);
+            window.location.replace('/home');
+        } catch (error) {
+            console.error("Error completing auth bridge sign-in:", error);
+            completingBridgeRef.current = false;
+            clearStoredAuthBridgeSession();
+            setSigningIn(false);
+            setLoadingAuth(false);
+            toast({
+                variant: "destructive",
+                title: "Sign-in Failed",
+                description: getAuthErrorDescription(error),
+            });
+        }
+    }, [commitSignedInUser]);
+
+    const attachBridgeSessionWatcher = useCallback((session: AuthBridgeSession) => {
+        activeBridgeCleanupRef.current?.();
+
+        let disposed = false;
+        let cancelResetTimer: number | null = null;
+
+        const clearCancelTimer = () => {
+            if (cancelResetTimer !== null) {
+                window.clearTimeout(cancelResetTimer);
+                cancelResetTimer = null;
+            }
+        };
+
+        const checkHandoffOnResume = async () => {
+            if (disposed || completingBridgeRef.current) return;
+            if (document.visibilityState === 'hidden') return;
+
+            clearCancelTimer();
+            try {
+                const immediateCred = await fetchFirestoreHandoffCredential(
+                    session.sessionId,
+                    session.secretKey
+                );
+                if (immediateCred && !disposed) {
+                    await completeBridgeSignIn(session.sessionId, immediateCred);
+                    return;
+                }
+            } catch (error) {
+                console.warn("Auth bridge resume check failed:", error);
+            }
+
+            // If the user dismissed the in-app browser sheet without finishing sign-in,
+            // do one short follow-up check in case the Firestore write was still in flight,
+            // then re-enable the Sign In button.
+            cancelResetTimer = window.setTimeout(async () => {
+                if (disposed || completingBridgeRef.current) return;
+                try {
+                    const delayedCred = await fetchFirestoreHandoffCredential(
+                        session.sessionId,
+                        session.secretKey
+                    );
+                    if (delayedCred && !disposed) {
+                        await completeBridgeSignIn(session.sessionId, delayedCred);
+                        return;
+                    }
+                } catch {}
+
+                if (!disposed && !completingBridgeRef.current) {
+                    setSigningIn(false);
+                }
+            }, 1200);
+        };
+
+        const unsubscribeSnapshot = subscribeToFirestoreHandoff(
+            session.sessionId,
+            session.secretKey,
+            (credential) => {
+                if (disposed) return;
+                clearCancelTimer();
+                void completeBridgeSignIn(session.sessionId, credential);
+            }
+        );
+
+        const handleVisibilityChange = () => {
+            if (document.visibilityState === 'visible') {
+                void checkHandoffOnResume();
+            }
+        };
+        const handleWindowFocus = () => {
+            void checkHandoffOnResume();
+        };
+
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+        window.addEventListener('focus', handleWindowFocus);
+        window.addEventListener('pageshow', handleWindowFocus);
+
+        const cleanup = () => {
+            disposed = true;
+            clearCancelTimer();
+            unsubscribeSnapshot();
+            document.removeEventListener('visibilitychange', handleVisibilityChange);
+            window.removeEventListener('focus', handleWindowFocus);
+            window.removeEventListener('pageshow', handleWindowFocus);
+        };
+
+        activeBridgeCleanupRef.current = cleanup;
+        return cleanup;
+    }, [completeBridgeSignIn]);
 
     useEffect(() => {
+        let isMounted = true;
+        const bridgeInspection = inspectAuthBridgeReturnUrl();
+        const awaitingBridgeExchange = bridgeInspection.type === 'returned-matching-session';
+
+        if (bridgeInspection.type === 'returned-isolated-overlay') {
+            setAuthBridgeOverlayDone(true);
+            setSigningIn(false);
+            try {
+                window.close();
+            } catch {}
+        } else if (bridgeInspection.type === 'returned-matching-session') {
+            setSigningIn(true);
+            void (async () => {
+                const { session, encodedPayload } = bridgeInspection;
+                let credential: OAuthCredential | null = null;
+
+                if (encodedPayload) {
+                    try {
+                        credential = await decryptEncodedUrlPayload(encodedPayload, session.secretKey);
+                    } catch (err) {
+                        console.warn("Unable to decrypt URL auth payload, checking Firestore handoff:", err);
+                    }
+                }
+
+                if (!credential) {
+                    try {
+                        credential = await fetchFirestoreHandoffCredential(
+                            session.sessionId,
+                            session.secretKey
+                        );
+                    } catch (err) {
+                        console.warn("Unable to fetch Firestore auth handoff:", err);
+                    }
+                }
+
+                if (!isMounted) return;
+
+                if (credential) {
+                    await completeBridgeSignIn(session.sessionId, credential);
+                } else {
+                    attachBridgeSessionWatcher(session);
+                    setSigningIn(false);
+                    setLoadingAuth(false);
+                }
+            })();
+        } else if (bridgeInspection.type === 'none') {
+            const pendingSession = readStoredAuthBridgeSession();
+            if (pendingSession) {
+                attachBridgeSessionWatcher(pendingSession);
+                void fetchFirestoreHandoffCredential(
+                    pendingSession.sessionId,
+                    pendingSession.secretKey
+                ).then((credential) => {
+                    if (credential && isMounted) {
+                        void completeBridgeSignIn(pendingSession.sessionId, credential);
+                    }
+                }).catch(() => {});
+            }
+        }
+
         const unsubscribe = onAuthStateChanged(
             auth,
             (currentUser) => {
                 if (currentUser) {
+                    activeBridgeCleanupRef.current?.();
+                    activeBridgeCleanupRef.current = null;
+                    clearStoredAuthBridgeSession();
                     commitSignedInUser(currentUser);
+                    setLoadingAuth(false);
                 } else {
                     document.cookie = "__session=; path=/; max-age=0; expires=Thu, 01 Jan 1970 00:00:00 GMT";
                     setUser(null);
@@ -211,8 +408,12 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
                     setIsAttendee(false);
                     setIsDriver(false);
                     setIsReporter(false);
+                    if (!awaitingBridgeExchange || !completingBridgeRef.current) {
+                        if (!awaitingBridgeExchange) {
+                            setLoadingAuth(false);
+                        }
+                    }
                 }
-                setLoadingAuth(false);
             },
             (error) => {
                 console.error("Unable to initialize authentication:", error);
@@ -225,8 +426,13 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             }
         );
 
-        return () => unsubscribe();
-    }, []);
+        return () => {
+            isMounted = false;
+            unsubscribe();
+            activeBridgeCleanupRef.current?.();
+            activeBridgeCleanupRef.current = null;
+        };
+    }, [attachBridgeSessionWatcher, commitSignedInUser, completeBridgeSignIn]);
 
     useEffect(() => {
         const unsubscribers = [
@@ -573,13 +779,37 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         if (signingIn) return;
 
         setSigningIn(true);
+        setAuthBridgeOverlayDone(false);
+
+        const startBridgeFlow = () => {
+            const session = createAuthBridgeSession();
+            attachBridgeSessionWatcher(session);
+            window.location.assign(session.bridgeUrl);
+        };
+
+        // On iPhone/iPad (especially installed Home Screen standalone PWAs where iOS opens
+        // an isolated SFSafariViewController sheet with window.opener === null and partitioned
+        // storage) and embedded mobile browsers, authenticate via the same-origin auth bridge
+        // on vehicle-booking-defa7.firebaseapp.com and exchange the encrypted credential locally.
+        if (shouldUseAuthBridge()) {
+            try {
+                startBridgeFlow();
+                return;
+            } catch (error) {
+                console.error("Error starting auth bridge sign-in: ", error);
+                setSigningIn(false);
+                toast({
+                    variant: "destructive",
+                    title: "Sign-in Failed",
+                    description: getAuthErrorDescription(error),
+                });
+                return;
+            }
+        }
+
         const provider = new GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
         try {
-            // Keep this as the first asynchronous operation after the user's tap.
-            // iOS only allows the OAuth window while the original user activation
-            // is still active. getAuth() already configures durable persistence with
-            // IndexedDB/local/session fallbacks, so no persistence await is needed here.
             const result = await signInWithPopup(auth, provider);
             commitSignedInUser(result.user);
 
@@ -587,14 +817,21 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
             // A full navigation also lets middleware read the newly-created session cookie.
             window.location.replace('/home');
         } catch (error) {
+            if (shouldFallbackToAuthBridge(error)) {
+                try {
+                    startBridgeFlow();
+                    return;
+                } catch (bridgeError) {
+                    console.error("Error falling back to auth bridge: ", bridgeError);
+                }
+            }
             console.error("Error during sign-in: ", error);
+            setSigningIn(false);
             toast({
                 variant: "destructive",
                 title: "Sign-in Failed",
                 description: getAuthErrorDescription(error),
             });
-        } finally {
-            setSigningIn(false);
         }
     };
 
@@ -893,6 +1130,7 @@ export const AppProvider = ({ children }: { children: ReactNode }) => {
         user,
         loadingAuth,
         signingIn,
+        authBridgeOverlayDone,
         userBranch,
         isApprover,
         isAttendee,

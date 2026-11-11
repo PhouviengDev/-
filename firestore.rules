@@ -59,5 +59,27 @@ service cloud.firestore {
           && request.auth.uid == userId;
       }
     }
+
+    // Short-lived AES-256-GCM encrypted OAuth handoff documents for iOS/PWA sign-in.
+    // Unenumerable (list denied); only the authenticated user can create or delete their own handoff.
+    match /authHandoffs/{sessionId} {
+      allow get: if sessionId.size() >= 16 && sessionId.size() <= 64;
+      allow list: if false;
+      allow create: if request.auth != null
+        && sessionId.size() >= 16
+        && sessionId.size() <= 64
+        && request.resource.data.keys().hasOnly(['ciphertext', 'iv', 'uid', 'createdAt', 'expiresAt'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.ciphertext is string
+        && request.resource.data.ciphertext.size() > 0
+        && request.resource.data.ciphertext.size() < 8192
+        && request.resource.data.iv is string
+        && request.resource.data.iv.size() > 0
+        && request.resource.data.iv.size() < 128
+        && request.resource.data.createdAt is int
+        && request.resource.data.expiresAt is int;
+      allow update: if false;
+      allow delete: if request.auth != null && request.auth.uid == resource.data.uid;
+    }
   }
 }

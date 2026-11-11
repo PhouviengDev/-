@@ -4,7 +4,7 @@
 import { useAppContext } from "@/context/app-context";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { LoaderCircle } from "lucide-react";
+import { CheckCircle2, LoaderCircle } from "lucide-react";
 
 function GoogleIcon() {
     return (
@@ -33,7 +33,7 @@ function Logo() {
 }
 
 export default function WelcomePage() {
-    const { signIn, signingIn } = useAppContext();
+    const { signIn, signingIn, authBridgeOverlayDone } = useAppContext();
 
     // Redirection logic is now handled globally by the AuthGuard in layout.tsx
     // to prevent conflicting loops and flickering.
@@ -49,27 +49,43 @@ export default function WelcomePage() {
                     <div className="flex justify-center mb-6">
                         <Logo />
                     </div>
-                    <h1 className="mb-2 font-headline text-3xl font-semibold text-foreground">
-                        ລະບົບຈອງລົດ
-                    </h1>
-                    <p className="mb-8 font-body text-muted-foreground">
-                        ທ່ານສາມາດຈອງໄດ້ເລີຍ
-                    </p>
+                    {authBridgeOverlayDone ? (
+                        <>
+                            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-500/15 text-emerald-300">
+                                <CheckCircle2 className="size-6" aria-hidden="true" />
+                            </div>
+                            <h1 className="mb-2 font-headline text-2xl font-semibold text-foreground">
+                                ເຂົ້າສູ່ລະບົບສຳເລັດແລ້ວ
+                            </h1>
+                            <p className="mb-2 font-body text-sm leading-relaxed text-muted-foreground">
+                                ກະລຸນາກົດປຸ່ມ <span className="font-semibold text-foreground">✕</span> (ຫຼື <span className="font-semibold text-foreground">Done</span>) ດ້ານເທິງຊ້າຍ ເພື່ອກັບເຂົ້າສູ່ແອັບ
+                            </p>
+                        </>
+                    ) : (
+                        <>
+                            <h1 className="mb-2 font-headline text-3xl font-semibold text-foreground">
+                                ລະບົບຈອງລົດ
+                            </h1>
+                            <p className="mb-8 font-body text-muted-foreground">
+                                ທ່ານສາມາດຈອງໄດ້ເລີຍ
+                            </p>
 
-                    <Button
-                        onClick={signIn}
-                        disabled={signingIn}
-                        variant="outline"
-                        size="lg"
-                        className="w-full gap-3 rounded-xl"
-                    >
-                        {signingIn ? (
-                            <LoaderCircle className="size-5 animate-spin" aria-hidden="true" />
-                        ) : (
-                            <GoogleIcon />
-                        )}
-                        {signingIn ? "ກຳລັງເຂົ້າສູ່ລະບົບ..." : "ເຂົ້າສູ່ລະບົບ"}
-                    </Button>
+                            <Button
+                                onClick={signIn}
+                                disabled={signingIn}
+                                variant="outline"
+                                size="lg"
+                                className="w-full gap-3 rounded-xl"
+                            >
+                                {signingIn ? (
+                                    <LoaderCircle className="size-5 animate-spin" aria-hidden="true" />
+                                ) : (
+                                    <GoogleIcon />
+                                )}
+                                {signingIn ? "ກຳລັງເຂົ້າສູ່ລະບົບ..." : "ເຂົ້າສູ່ລະບົບ"}
+                            </Button>
+                        </>
+                    )}
 
                     <div className="my-6">
                         <div className="relative">

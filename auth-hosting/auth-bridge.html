@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="lo">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="referrer" content="no-referrer" />
+  <title>ເຂົ້າສູ່ລະບົບ - CSE Vehicle App</title>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      font-family: -apple-system, BlinkMacSystemFont, "Noto Sans Lao", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 20%, #1c4c74 0%, #103252 48%, #091d32 100%);
+      color: #f8fafc;
+    }
+    .card {
+      width: 100%;
+      max-width: 380px;
+      padding: 32px 24px;
+      border-radius: 22px;
+      background: rgba(25, 62, 96, 0.72);
+      border: 1px solid rgba(148, 197, 248, 0.22);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      text-align: center;
+    }
+    .spinner {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      border: 3px solid rgba(125, 211, 252, 0.22);
+      border-top-color: #38bdf8;
+      animation: spin 0.85s linear infinite;
+    }
+    .check {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      background: rgba(34, 197, 94, 0.18);
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      color: #4ade80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 700;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.6;
+      color: rgba(226, 232, 240, 0.82);
+    }
+    .actions {
+      margin-top: 22px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      min-height: 46px;
+      padding: 11px 18px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid rgba(148, 197, 248, 0.3);
+      background: rgba(56, 189, 248, 0.18);
+      color: #f8fafc;
+      transition: background 0.15s ease;
+    }
+    .btn:hover {
+      background: rgba(56, 189, 248, 0.28);
+    }
+    .btn-secondary {
+      background: transparent;
+      border-color: rgba(255, 255, 255, 0.16);
+      color: rgba(226, 232, 240, 0.85);
+      font-weight: 500;
+    }
+    .hint {
+      margin-top: 14px;
+      font-size: 12px;
+      color: rgba(186, 230, 253, 0.72);
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div id="spinner" class="spinner" aria-hidden="true"></div>
+    <div id="check" class="check" aria-hidden="true">✓</div>
+    <h1 id="title">ກຳລັງເຂົ້າສູ່ລະບົບ...</h1>
+    <p id="message">ກະລຸນາລໍຖ້າ ກຳລັງເຊື່ອມຕໍ່ບັນຊີ Google ຂອງທ່ານ</p>
+    <div id="actions" class="actions">
+      <button id="primaryBtn" type="button" class="btn">ລອງເຂົ້າສູ່ລະບົບອີກຄັ້ງ</button>
+      <a id="secondaryLink" href="https://vehicle.cselao.la/welcome" class="btn btn-secondary">ກັບຄືນສູ່ແອັບ</a>
+    </div>
+    <p id="hint" class="hint">ຖ້າໜ້ານີ້ບໍ່ປິດເອງ ກະລຸນາກົດປຸ່ມ ✕ ດ້ານເທິງຊ້າຍເພື່ອກັບເຂົ້າສູ່ແອັບ</p>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithRedirect,
+      getRedirectResult
+    } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc
+    } from "https://www.gstatic.com/firebasejs/12.0.0/firebase-firestore.js";
+
+    const DEFAULT_ORIGIN = "https://vehicle.cselao.la";
+    const CANONICAL_AUTH_HOST = "vehicle-booking-defa7.firebaseapp.com";
+    const STORAGE_PREFIX = "cse_auth_bridge_v1";
+    const SESSION_MAX_AGE_MS = 10 * 60 * 1000;
+    const HANDOFF_TTL_MS = 5 * 60 * 1000;
+
+    // Ensure we always execute on the exact authDomain so signInWithRedirect is 100% same-origin.
+    if (window.location.hostname === "vehicle-booking-defa7.web.app") {
+      const target = new URL(window.location.href);
+      target.hostname = CANONICAL_AUTH_HOST;
+      window.location.replace(target.toString());
+    }
+
+    const FALLBACK_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyDKEG4hk7jTEiGmHgEhoa7WM7j7xKTi03o",
+      authDomain: CANONICAL_AUTH_HOST,
+      projectId: "vehicle-booking-defa7",
+      storageBucket: "vehicle-booking-defa7.firebasestorage.app",
+      messagingSenderId: "676021112125",
+      appId: "1:676021112125:web:5728c14a5988ac86260954"
+    };
+
+    const spinnerEl = document.getElementById("spinner");
+    const checkEl = document.getElementById("check");
+    const titleEl = document.getElementById("title");
+    const messageEl = document.getElementById("message");
+    const actionsEl = document.getElementById("actions");
+    const primaryBtnEl = document.getElementById("primaryBtn");
+    const secondaryLinkEl = document.getElementById("secondaryLink");
+    const hintEl = document.getElementById("hint");
+
+    function normalizeAllowedOrigin(rawOrigin) {
+      if (!rawOrigin) return DEFAULT_ORIGIN;
+      try {
+        const parsed = new URL(rawOrigin);
+        const origin = parsed.origin;
+        if (
+          origin === "https://vehicle.cselao.la" ||
+          origin === "https://vehicle-booking-defa7.web.app" ||
+          origin === "https://vehicle-booking-defa7.firebaseapp.com" ||
+          (parsed.protocol === "https:" &&
+            parsed.hostname.endsWith("--vehicle-booking-defa7.us-central1.hosted.app")) ||
+          ((parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1") &&
+            (parsed.protocol === "http:" || parsed.protocol === "https:"))
+        ) {
+          return origin;
+        }
+      } catch {
+        // Fall through to default origin.
+      }
+      return DEFAULT_ORIGIN;
+    }
+
+    function toBase64Url(bytes) {
+      let binary = "";
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+    }
+
+    function fromBase64Url(str) {
+      const padded = str.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((str.length + 3) % 4);
+      const binary = atob(padded);
+      const out = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        out[i] = binary.charCodeAt(i);
+      }
+      return out;
+    }
+
+    async function encryptPayload(plaintext, secretKeyB64) {
+      const keyBytes = fromBase64Url(secretKeyB64);
+      const cryptoKey = await crypto.subtle.importKey(
+        "raw",
+        keyBytes,
+        { name: "AES-GCM" },
+        false,
+        ["encrypt"]
+      );
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const encoded = new TextEncoder().encode(plaintext);
+      const encryptedBuffer = await crypto.subtle.encrypt(
+        { name: "AES-GCM", iv },
+        cryptoKey,
+        encoded
+      );
+      return {
+        iv: toBase64Url(iv),
+        ciphertext: toBase64Url(new Uint8Array(encryptedBuffer))
+      };
+    }
+
+    function saveBridgeState(state) {
+      const serialized = JSON.stringify(state);
+      try {
+        sessionStorage.setItem(STORAGE_PREFIX, serialized);
+      } catch {}
+      try {
+        localStorage.setItem(`${STORAGE_PREFIX}:${state.session}`, serialized);
+      } catch {}
+    }
+
+    function readBridgeState(expectedSession) {
+      const candidates = [];
+      try {
+        const fromSession = sessionStorage.getItem(STORAGE_PREFIX);
+        if (fromSession) candidates.push(fromSession);
+      } catch {}
+      if (expectedSession) {
+        try {
+          const fromLocal = localStorage.getItem(`${STORAGE_PREFIX}:${expectedSession}`);
+          if (fromLocal) candidates.push(fromLocal);
+        } catch {}
+      }
+
+      for (const raw of candidates) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed.session !== "string" || typeof parsed.key !== "string") {
+            continue;
+          }
+          if (expectedSession && parsed.session !== expectedSession) {
+            continue;
+          }
+          if (typeof parsed.startedAt === "number" && Date.now() - parsed.startedAt > SESSION_MAX_AGE_MS) {
+            continue;
+          }
+          return {
+            session: parsed.session,
+            key: parsed.key,
+            origin: normalizeAllowedOrigin(parsed.origin),
+            startedAt: parsed.startedAt || Date.now()
+          };
+        } catch {}
+      }
+      return null;
+    }
+
+    function clearBridgeState(sessionId) {
+      try {
+        sessionStorage.removeItem(STORAGE_PREFIX);
+      } catch {}
+      if (sessionId) {
+        try {
+          localStorage.removeItem(`${STORAGE_PREFIX}:${sessionId}`);
+        } catch {}
+      }
+    }
+
+    function showRetryUi(title, message, origin, onRetry) {
+      spinnerEl.style.display = "none";
+      checkEl.style.display = "none";
+      titleEl.textContent = title;
+      messageEl.textContent = message;
+      secondaryLinkEl.href = `${origin}/welcome?auth_cancelled=1`;
+      secondaryLinkEl.textContent = "ກັບຄືນສູ່ແອັບ";
+      actionsEl.style.display = "flex";
+      primaryBtnEl.onclick = onRetry;
+    }
+
+    function showCompletedUi(returnUrl) {
+      spinnerEl.style.display = "none";
+      checkEl.style.display = "flex";
+      titleEl.textContent = "ເຂົ້າສູ່ລະບົບສຳເລັດແລ້ວ";
+      messageEl.textContent = "ກຳລັງພາທ່ານກັບເຂົ້າສູ່ລະບົບຈອງລົດ...";
+      primaryBtnEl.textContent = "ເປີດເຂົ້າສູ່ແອັບ";
+      primaryBtnEl.onclick = () => {
+        window.location.replace(returnUrl);
+      };
+      secondaryLinkEl.style.display = "none";
+      actionsEl.style.display = "flex";
+      hintEl.style.display = "block";
+    }
+
+    const app = initializeApp(FALLBACK_FIREBASE_CONFIG);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    function createGoogleProvider() {
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      return provider;
+    }
+
+    async function writeFirestoreHandoff(sessionId, payload) {
+      const handoffRef = doc(db, "authHandoffs", sessionId);
+      try {
+        await setDoc(handoffRef, payload);
+      } catch (firstErr) {
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        await setDoc(handoffRef, payload);
+      }
+    }
+
+    async function run() {
+      const searchParams = new URLSearchParams(window.location.search);
+      const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+
+      const urlSession = searchParams.get("session") || "";
+      const urlOrigin = normalizeAllowedOrigin(searchParams.get("origin"));
+      const hashKey = hashParams.get("key") || "";
+
+      // Visit 1: Fresh request from CSE Vehicle App containing #key=...
+      if (urlSession.length >= 16 && hashKey.length >= 32) {
+        const state = {
+          session: urlSession,
+          key: hashKey,
+          origin: urlOrigin,
+          startedAt: Date.now()
+        };
+        saveBridgeState(state);
+
+        // Strip #key=... before triggering signInWithRedirect so the key never leaves local storage
+        // and Visit 2 cleanly enters the getRedirectResult branch.
+        const cleanSearch = `?session=${encodeURIComponent(urlSession)}&origin=${encodeURIComponent(urlOrigin)}`;
+        window.history.replaceState(null, "", `${window.location.pathname}${cleanSearch}`);
+
+        await signInWithRedirect(auth, createGoogleProvider());
+        return;
+      }
+
+      // Visit 2: Returning from Google OAuth -> /__/auth/handler -> /auth-bridge.html
+      const state = readBridgeState(urlSession);
+      if (!state) {
+        window.location.replace(`${urlOrigin}/welcome`);
+        return;
+      }
+
+      try {
+        const result = await getRedirectResult(auth);
+        if (!result) {
+          showRetryUi(
+            "ຍັງບໍ່ທັນໄດ້ເລືອກບັນຊີ",
+            "ກະລຸນາເລືອກບັນຊີ Google ຂອງທ່ານເພື່ອເຂົ້າສູ່ລະບົບຈອງລົດ",
+            state.origin,
+            async () => {
+              actionsEl.style.display = "none";
+              spinnerEl.style.display = "block";
+              titleEl.textContent = "ກຳລັງເຂົ້າສູ່ລະບົບ...";
+              messageEl.textContent = "ກະລຸນາລໍຖ້າ ກຳລັງເຊື່ອມຕໍ່ບັນຊີ Google ຂອງທ່ານ";
+              await signInWithRedirect(auth, createGoogleProvider());
+            }
+          );
+          return;
+        }
+
+        const credential = GoogleAuthProvider.credentialFromResult(result);
+        if (!credential) {
+          throw new Error("Missing Google OAuth credential from redirect result.");
+        }
+
+        const plaintext = JSON.stringify({
+          credential: credential.toJSON(),
+          idToken: credential.idToken || null,
+          accessToken: credential.accessToken || null,
+          email: result.user.email || null,
+          ts: Date.now()
+        });
+        const encrypted = await encryptPayload(plaintext, state.key);
+
+        // Channel 1: Write AES-256-GCM encrypted handoff to Firestore for iOS standalone PWA WKWebView.
+        try {
+          await writeFirestoreHandoff(state.session, {
+            ciphertext: encrypted.ciphertext,
+            iv: encrypted.iv,
+            uid: result.user.uid,
+            createdAt: Date.now(),
+            expiresAt: Date.now() + HANDOFF_TTL_MS
+          });
+        } catch (firestoreErr) {
+          console.warn("Firestore handoff write failed, relying on URL return channel:", firestoreErr);
+        }
+
+        clearBridgeState(state.session);
+
+        // Channel 2: Redirect back into PWA scope (auto-dismisses SFSafariViewController when supported).
+        const returnUrl =
+          `${state.origin}/welcome?auth_session=${encodeURIComponent(state.session)}` +
+          `#auth_payload=${encodeURIComponent(`${encrypted.iv}.${encrypted.ciphertext}`)}`;
+
+        showCompletedUi(returnUrl);
+        window.location.replace(returnUrl);
+      } catch (err) {
+        console.error("Auth bridge error:", err);
+        showRetryUi(
+          "ເຂົ້າສູ່ລະບົບບໍ່ສຳເລັດ",
+          "ບໍ່ສາມາດເຊື່ອມຕໍ່ບັນຊີ Google ໄດ້ ກະລຸນາລອງໃໝ່ອີກຄັ້ງ",
+          state.origin,
+          async () => {
+            actionsEl.style.display = "none";
+            spinnerEl.style.display = "block";
+            titleEl.textContent = "ກຳລັງເຂົ້າສູ່ລະບົບ...";
+            messageEl.textContent = "ກະລຸນາລໍຖ້າ ກຳລັງເຊື່ອມຕໍ່ບັນຊີ Google ຂອງທ່ານ";
+            await signInWithRedirect(auth, createGoogleProvider());
+          }
+        );
+      }
+    }
+
+    run();
+  </script>
+</body>
+</html>
